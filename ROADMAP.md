@@ -11713,3 +11713,24 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **当前位置与剩余步骤。** 十七判据齐备，负效果从写入侧补到读取时的前提链。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① 付费臂 ① R104b proposer / ② R244 dispatch 须用户最终确认后走 workflow（本地无 LLM key，本轮未触发）；② 读回过 R253 净增益门再决定是否上线；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
 
 **第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R261 的撤回门是通用读时判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。
+
+
+## R262（read 29 Nov，¥0）— 过时竞争陈述组装门：把"记忆负效果"补到注入前的版本选择
+
+> **状态，29 Nov：read，¥0，未调用模型、未开付费臂。** 第 8 问反复追问"记忆的东西与用记忆的方式不对导致负效果"。R244–R261 的十七条判据覆盖了写入、修订、撤销、可信度、净增益、门控编排、付费出价、读时组装、重放接口指纹、注入范围、写入时可见性路由与读取时前提链撤回，但**没有一条在组装时问"即将注入的证据里，是不是有一条同事实的旧版本正占着窗口，而检索到的最新事实并不能抵消它"**。本轮复刻 Obsolete-Facts（Poikarayil 等，NeurIPS 2026 PALM workshop，arXiv 2610.36308，2026-10-26，MemoryAgentBench 的 FactConsolidation），把"检索对了还不够"做成机器判据。
+
+![R262 — 过时竞争陈述组装门：四阶梯 + A/B 100%→44.6%/87.8% + 预算悖论 45%→32% + 三处可证伪边界](figures/r262-obsolete-competition.png)
+
+**联网一手证据（29 Nov）。** Obsolete-Facts 把记忆基准里被折叠进单一分数的"检索"与"选答案"拆开。在冻结提示词、固定四句证据的受控实验里，把一条无关陈述换成**同一事实的过时竞争陈述**（低编号旧版本），Qwen2.5-7B 准确率从 100% 掉到 44.6%、Qwen3-14B 从 100% 掉到 87.8%，50 个有害配对翻转**全部选了 stale 值**。在 6K 历史上，BM25 证据预算从 64 增到 512 token，准确率单调从 45% 掉到 32%，而 gold 审计发现**每个检索集里都有最新陈述**——多出来的证据不是新捞到的竞争者，而是加剧了一个本已困难的版本选择；conflict 问题准确率 25.7%→12.2%，无冲突问题 100%→88.5%。作者**没有给出完整算法**，明确停止在高层方向：retire / down-weight / 显式标记 superseded facts inactive，同时保留 provenance。本轮忠实复刻其 benchmark 时序规则（同事实高编号取代低编号）为组装侧的退休门，不引入任何 published 分数当 microglia 分数。
+
+**核对空白，避免重复造轮子。** R250 stale-revocation（TEPA）处理"新值是否已在 store 中逐出旧值"；R261 dependency-tether（Tether）处理"缓存判定的前提链是否仍有效"。Obsolete-Facts 的伤害发生在**检索之后、答案之前的组装窗口**：过时竞争者与最新事实同时被检索进窗口（latest support 100/100），模型仍选错。这是十七条判据外的结构性空白；R257 context-pollution 对"待注入上下文的历史占比"下组装决策，本轮对"窗口内同事实的版本竞争"下组装决策，二者正交——前者管日志占比，后者管版本新旧。
+
+**实现。** `packages/core/src/apply/obsolete-competition.ts` 导出 `obsoleteCompetition(input)`：输入 statements（每项 `{id, factKey, serial, tokens}`，serial 非负整数、tokens 正整数）+ budgetTokens（非负整数）+ 惰性 latestPresent + 可选 ablations。按输入顺序累加 tokens 到预算得注入窗口（恰好填满 `<=` 纳入、超出跳过）。对窗口内每条陈述：若同 factKey 存在**严格更高 serial**（在全 store 找，非局部）→ `superseded-injected`（retire），否则 current；store 里有过时陈述但被预算挡在窗口外 → `superseded-stored`（retain 但计数）；空窗口 → `no-window`。severity 四阶梯裁定（3 injected / 2 stored / 1 clean / 0 no-window），不依赖检查顺序。三处可证伪边界：竞争 vs 无关（不同 factKey 是噪声，不 retire）、严格 `serial >`（相等安全）、`latestPresent` 惰性（检索对了仍需 retire——复刻论文 gold audit 是 diagnostic 而非可部署方案）。三消融 supersession/window/locality 逐一中和信号重跑阶梯，verdict 翻转即命名决定性门；locality 消融证明撤回门的非局部性（被预算挤出的取代者不再计数）。成本 = 退休竞争者释放的 token 千分比 `freedMilli`。published 比率导出为 `OBSOLETE_RATES_MILLI`（qwen25Clean 1000、qwen25Competing 446、qwen3Clean 1000、qwen3Competing 878、bm25Budget64 450、bm25Budget512 320、conflict64 257、conflict512 122、noConflict64 1000、noConflict512 885、harmfulStale 1000、supportAudit 1000），仅供 reader 绑定、从不计分。全整数运算，无模型/时钟/网络/宿主域耦合。作为 observer 缝接入 apply barrel，默认关闭、零字节回归。
+
+**门禁与三读者。** 行为测试 30 + 绑定测试 4 = 34 测试，新模块 TS 四维 100%（210/210 语句、73/73 分支、9/9 函数、210/210 行）；Python reader `obsolete_competition.py` 无共享代码从字节重推导窗口/分区/每条 firing rung/verdict/decidingSignal/id 分区/成本/消融，单段 97.79%（375/382 语句，开放弧为 load_json 非 dict、build 畸形 case、self-test 失败断言与 CLI argparse/exit 路径，与 R252~R261 同类）；fixture 16 案覆盖 2 verdict × 4 reason × 3 可证伪边界 + 惰性审计 + 预算悖论（窄/宽预算）+ 非局部撤回 + 三消融。CI `--expect-files` 48→49；README core 66→67 模块、15,964→16,341 行、测试数 6,978→7,012；coupling 283→284 模块重生成、11 项检查、core 0 领域耦合；`eval:verifiers` 加 self-test；全量 `pnpm check` EXIT=0。
+
+**发现并修复的真实问题。** ① RED-first 阶段测试把两 case 的 `id` 也纳入"惰性 verdict 恒等"比较，导致本应相等的读数因 id 不同而误判——修正比较时排除 id/latestPresent 两个应差异字段，保留其余逐字段恒等断言。② GREEN 初版 locality 消融方向写反（base 用 window 而非 store 找取代者），经 fixture `current-pushed-out-by-budget` 的消融翻转断言发现并修正为"base 非局部、ablation 才局部"。③ Python reader self-test 的多处 `mutated(fn, target)` 辅助误传 check/verify 函数对象导致 JSON 序列化失败——统一改为 `check(mutated(fn, built))` / `verify(fixture, mutated(fn, built))` 结构。④ 覆盖率收口补 19 处真实守卫 tamper，把 reader 从 92.35% 提到 97.79%，拒绝为不可达路径注水。⑤ 绘图右上 100% 标签与 50/50 注释、右下 X 轴标签与底部文字重叠——下调注释位置、压缩左下说明为三行并留边距消除。
+
+**当前位置与剩余步骤。** 十八判据齐备，负效果从写入侧补到注入前的版本选择。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① 付费臂 R104b proposer / R244 dispatch 须用户最终确认后走 workflow（本地无 LLM key，本轮未触发）；② 读回过 R253 净增益门再决定是否上线；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
+
+**第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R262 的组装门是通用注入判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。

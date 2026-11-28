@@ -19581,3 +19581,14 @@ R252 98%、R253 99.1% 同类）；全量 `pnpm check` 退出码 0（326 测试�
 **发现并修复的真实错误。** ① Python reader `check()` 中 `ablation signal cannot be a reason` 守卫不可达：`removedSignal` 已被 `in ABLATABLE` 校验，ABLATABLE 与 VERDICT reason 两集合无交集。删除该守卫及对应 tamper，覆盖率如实落在 98.65%，不为覆盖死代码注水。② TS 首次全量 check 报 `'input' is declared but never read`（classify 参数），删除未使用参数（Python reader 本就对称）。③ 覆盖率收口暴露两处真实分支——同一 produced key 多条 derivation 边、闭包经多路径重复到达同节点——补 `shared-producer-diamond` fixture 覆盖，未简化实现。④ 绘图标题/副标题重叠、底部留白过多，下移标题、压缩画布高度消除。
 
 **没有做什么。** 未把 Tether published 数字当 microglia 分数；未在 sandbox 无 cortex 代码时声称 link 成功；未重跑烧配额的 embedding 探针；未开付费臂；未就 Agent 记忆打榜。R261 是通用读时撤回判据，未耦合 nl2sql/chart 垂域。
+
+
+## R262 审计（29 Nov）
+
+**验证了什么。** 复刻 Obsolete-Facts（arXiv 2610.36308）的组装时过时竞争陈述门，逐机制对照论文：同事实低编号版本是竞争者、不同事实陈述是无害噪声、严格编号取代（相等安全）、非局部取代（superseder 可在窗口外）、gold 审计 latestPresent 惰性。四处可证伪点全部钉成 fixture 案：`unrelated-noise` 钉住不同 factKey 不 retire、`strict-serial-equal` 钉住相等 serial 安全、`latest-present-inert` 与 `latest-absent-inert` 钉住审计标志不改变 verdict、`current-pushed-out-by-budget` 钉住被预算挤出的取代者仍使注入的旧陈述 retire。`budget-narrow`/`budget-wide` 钉住预算悖论（更宽预算注入更多竞争者）。三消融逐一翻转 verdict 命名决定性门。Python reader 独立从字节重推导，与 TS 产品经 manifest 逐字段比对，不共享代码。
+
+**覆盖率与门禁。** 新模块 34 测试（行为 30 + 绑定 4）、TS 四维 100%（210 语句/73 分支/9 函数/210 行）；Python reader 单段 97.79%（375/382，开放弧为 load_json 非 dict、build 畸形 case、self-test 失败断言与 argparse/exit，与 R252~R261 同类）；README core 66→67 模块、15,964→16,341 行、6,978→7,012 测试；coupling 283→284 模块、11 项检查、core 0 领域耦合；`--expect-files` 48→49。全量 `pnpm check` EXIT=0。
+
+**发现并修复的真实错误。** ① 行为测试中"latestPresent 恒等"断言把两 case 的 `id` 也纳入对象比较，本应相等却因 id 不同失败——修正比较时排除 id 与 latestPresent 两个应差异字段，保留其余逐字段恒等，未弱化断言。② GREEN 实现 locality 消融方向写反：base 用 window 找取代者、ablation 用 store，与"base 非局部"设计相反；`ablation-locality` case 的翻转断言暴露，修正为 base 用 store、仅 locality ablation 用 window。③ Python reader self-test 的 `mutated(fn, target)` 辅助在多处被误传 `check`/`verify` 函数对象作 target，`json.dumps` 报 `Object of type function is not JSON serializable`——统一为 `check(mutated(fn, built))` / `verify(fixture, mutated(fn, built))`；一处 duplicate-ablation tamper 缺 check 包裹导致语法错误，一并修正。④ 覆盖率 92.35% 暴露 19 处真实 check() 守卫未测（schema/verdict/reason/signal/分区/成本/消融各守卫），补 tamper 至 97.79%，拒绝为不可达路径注水。⑤ 绘图右上 100% 标签压住 50/50 注释、右下 X 轴标签与底部文字重叠，下调注释、压缩左下说明为三行并留边距消除。
+
+**没有做什么。** 未把 Obsolete-Facts published 数字当 microglia 分数；未在 sandbox 无 cortex 代码时声称 link 成功；未重跑烧配额的 embedding 探针；未开付费臂；未就 Agent 记忆打榜。R262 是通用组装撤回判据，未耦合 nl2sql/chart 垂域。作者未提出完整算法，本轮只复刻其 benchmark 时序规则与高层退休方向，未虚构论文没有的阈值。

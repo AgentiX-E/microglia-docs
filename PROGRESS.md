@@ -31378,3 +31378,14 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **发现并修复**：Python reader 一处死守卫（removedSignal 已被 ABLATABLE 校验，再查 verdict reason 永假），删除而非注水覆盖；两处真实分支（共享 producer、菱形重复到达）补 fixture 而非简化实现；绘图标题重叠与底部留白调整布局。
 - **成本**：¥0，未调用模型，未开付费臂。
 - **图**：`figures/r261-dependency-tether.png`（五阶梯 + 62%→0.3% 发布率 + 成本/三边界）。
+
+
+## R262（29 Nov，¥0）— 过时竞争陈述组装门（Obsolete-Facts 版本选择机制）
+
+- **结论**：补上十七条判据的结构性空白——组装时不问"即将注入的证据里同事实旧版本是否正占着窗口、而检索到的最新事实不能抵消它"。复刻 Obsolete-Facts（Poikarayil 等，NeurIPS 2026 PALM，arXiv 2610.36308）：冻结提示词四句证据下换一条过时竞争陈述，Qwen2.5 100%→44.6%、Qwen3 100%→87.8%，50 个有害翻转全选 stale；BM25 预算 64→512 准确率 45%→32% 而最新陈述每集都在。
+- **核对空白**：R250 撤销（store 新值逐出旧值）、R261 撤回（前提链失效）已覆盖不同阶段；检索后、答案前的组装窗口版本竞争是新增空白；R257 管日志占比，本轮管版本新旧，正交。
+- **实现**：`obsolete-competition.ts` 的 `obsoleteCompetition(input)`，窗口按 token 预算累加（恰好填满 `<=` 纳入），同 factKey 严格更高 serial 在全 store 找（非局部）→ `superseded-injected` retire；store 有但窗口外 → `superseded-stored` retain；四阶梯（3/2/1/0）；三可证伪边界（竞争 vs 无关、严格 serial >、latestPresent 惰性）；三消融 supersession/window/locality；`OBSOLETE_RATES_MILLI` 预注册只绑定不计分；observer 缝接入 apply barrel、默认关闭、零字节回归。
+- **测试**：30 行为 + 4 绑定 = 34 测试，TS 四维 100%（210/210、73/73、9/9、210/210）；Python reader 97.79%（375/382，开放弧为 argparse/exit 与 self-test 断言）；fixture 16 案（2 verdict × 4 reason × 3 边界 + 惰性审计 + 预算悖论 + 非局部撤回 + 三消融）；CI `--expect-files` 49；README core 67 模块 / 16,341 行 / 7,012 测试；coupling 284 模块 11 项通过。
+- **发现并修复**：惰性比较误含 id 字段（修正排除应差异字段）；locality 消融方向写反（经消融翻转断言修正）；Python self-test 的 mutated 辅助误传函数对象（统一 check/verify 包裹）；补 19 处真实守卫 tamper 提升覆盖率；绘图多处标签重叠（调布局消除）。
+- **成本**：¥0，未调用模型，未开付费臂。
+- **图**：`figures/r262-obsolete-competition.png`（四阶梯 + A/B 100%→44.6%/87.8% + 预算悖论 + 三边界）。

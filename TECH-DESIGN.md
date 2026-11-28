@@ -13862,3 +13862,18 @@ pack.decision 之外的新字段供宿主读取。为 R104b 铺路：proposer �
 **与编排层的关系。** R261 与前序判据分工不同：R257 对"待注入上下文组成"下组装决策，R258 对"经验接口指纹是否仍有效"下重放决策，R259 对"记忆形成范围是否适合当前任务"下注入决策，R260 对"事实是否决策关键但对检索不可见、须常驻"下写入路由决策，R261 对"缓存判定依赖的前提链是否仍有效"下读取撤回决策。五者可作为 experience-gate 的不同阶段。cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253）。
 
 **三读者契约。** TS 产品 + 独立 `dependency_tether.py`（字节重推导，无共享代码）+ fixture/manifest 逐字段绑定；`--expect-files` 48。observer 缝接入 apply barrel，默认关闭、零字节回归。付费臂须用户最终确认后才由 workflow dispatch 触发。
+
+
+## R262 技术设计（29 Nov）— 过时竞争陈述组装门（注入前版本选择）
+
+**判据位置。** `packages/core/src/apply/obsolete-competition.ts`，纯函数、零成本、无模型、无宿主域耦合。输入：id + statements（每项 `{id, factKey, serial, tokens}`，serial 非负整数、tokens 正整数）+ budgetTokens（非负整数）+ latestPresent（惰性布尔）+ 可选 ablations。输出：verdict / reason / decidingSignal / statementCount / windowCount / currentCount / supersededCount / storedSupersededCount / injectedTokens / freedTokens / freedMilli / latestPresent / budgetTokens / windowIds / retainedIds / retiredIds / ratesMilli / ablations。所有数值整数。
+
+**窗口与竞争读数。** 按 statements 输入顺序累加 tokens，若 `used + tokens <= budgetTokens` 纳入否则跳过（恰好填满纳入）。`storeHigh`：全 store 每 factKey 的最高 serial。`windowHigh`：base 用 storeHigh（非局部），locality ablation 用 `highestSerial(window)`。对窗口内每条陈述，`isSuperseded = neutral !== 'supersession' && item.serial < windowHigh[factKey]` → retiredIds + freedTokens，否则 retainedIds。storedSupersededCount：base（非 window、非 locality ablation）下，store 中不在窗口且 serial 低于 storeHigh 的陈述数。published 比率导出为 `OBSOLETE_RATES_MILLI`，仅供 reader 绑定、从不计分。
+
+**四阶梯（severity 表裁定，非检查顺序）。** `superseded-injected`（severity 3）→ `retire`；`superseded-stored`（2）→ `retain`；`clean`（1）→ `retain`；`no-window`（0）→ `retain`。集合 reason = 所有 firing rung 的最严格者（先收集 rungs 再 decide）。decidingSignal 由获胜 reason 派生：injected→supersession、stored→window、clean/no-window→none。三处可证伪边界由读数保证：不同 factKey 无取代（噪声）、严格 `serial >`（相等安全）、latestPresent 只回显不进入任何 rung。
+
+**成本与消融。** injectedTokens = 窗口 tokens 之和；freedTokens = retired 陈述 tokens 之和；freedMilli = round(freedTokens×1000/injectedTokens)，空窗口取 0。retainedIds/retiredIds 分割窗口（之和 = windowCount）。ablations 中和 supersession（无陈述可过时）/ window（预算忽略，全纳入）/ locality（取代者须在窗口内）之一重跑阶梯，verdict 翻转即命名决定性门；locality 消融是"失效非局部"的可证伪读数。
+
+**与编排层的关系。** R262 与前序判据分工不同：R257 对"待注入上下文组成"下组装决策，R258 对"经验接口指纹是否仍有效"下重放决策，R259 对"记忆形成范围是否适合当前任务"下注入决策，R260 对"事实是否决策关键但对检索不可见、须常驻"下写入路由决策，R261 对"缓存判定依赖的前提链是否仍有效"下读取撤回决策，R262 对"注入窗口内同事实的版本竞争"下组装决策。六者可作为 experience-gate 的不同阶段。cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253）。
+
+**三读者契约。** TS 产品 + 独立 `obsolete_competition.py`（字节重推导，无共享代码）+ fixture/manifest 逐字段绑定；`--expect-files` 49。observer 缝接入 apply barrel，默认关闭、零字节回归。付费臂须用户最终确认后才由 workflow dispatch 触发。作者未给出完整算法；本模块只实现其 benchmark 时序规则与高层退休方向，不虚构论文没有的阈值或检测器。
