@@ -5849,3 +5849,19 @@ the attractive number is noise. The whole cycle — dry-run on a green tree, off
 hits, byte-level readback, cost ledger — costs a few yuan and keeps the product and the benchmark reading the
 same integers. The goal is unchanged: extract the right lesson, use it at the right time, trust it by the right
 amount, and prove the whole cycle is worth what it costs.
+
+
+## The stability-plasticity decision (R266)
+
+The user's deepest concern is that memory can hurt even when stored correctly, because it is used wrongly.
+MemProbe (EMNLP 2026 Main) gave this a diagnostic: memory is reconstructive, shaped by interference, source
+reliability, reinforcement and reactivation, and a single QA score hides whether a system updates wrongly,
+confuses facts, or fails to forget. Under one protocol Full-context scores 88.8 and A-MEM 88.4 yet exhibit
+distinct behavioural profiles, while Mem0's vendor figure of 93.4 collapses to 41.5 third-party. microglia's
+answer is a zero-cost gate that treats each challenge to a memory as a three-way decision: overwrite
+(plasticity), preserve (stability), or mark uncertain — with the reconsolidation window as the necessary
+condition for overwrite, corroboration as the rescue for an unreliable source, and consolidation as the anchor
+that tops interference. Downstream accuracy is deliberately inert, because equal scores can hide different
+behaviour. This keeps the product and the benchmark reading the same integers, costs nothing, and moves the
+flywheel one step closer to extracting the right lesson, using it at the right time, and trusting it by the
+right amount.

@@ -405,3 +405,16 @@ own sides against the run-level provenance census rather than trusting either.
 The synthesis this project adds is the **witness**: a deterministic, model-free check that a
 guideline covers what it claims and nothing it does not — and the collateral count that comes out
 of it, which no system on the board publishes.
+
+
+## R266 — stability-plasticity as a generalisation axis
+
+| paper | memory unit | mechanism | taken | deliberately not taken |
+|---|---|---|---|---|
+| **MemProbe** (EMNLP 2026) | reconstructive memory | interference / misinformation / consolidation / reconsolidation paradigms; equal scores, different profiles | three-way decision (overwrite/preserve/uncertain); window necessary for overwrite; inert downstream score | its 56-episode diagnostic suite (a benchmark, not a product gate) |
+| **JANUS** (NeurIPS 2026) | model parameters | post-hoc Parameter Space Orthogonality rectification | the framing that stability-plasticity is fixable without retraining the substrate | parameter-level Jacobian projection (out of the zero-cost gate scope) |
+| **RGMem** (ICML 2026) | multi-scale profile | critical-threshold phase transition at θinf=3 | the notion of a threshold separating over-plastic from over-stable | its renormalisation-group operators (training-time, not an apply gate) |
+
+The synthesis this project adds is a **deterministic three-way decision** over memory challenges: the window,
+corroboration and consolidation are ablatable signals, the strictest rung decides, and the downstream score is
+never consulted — so a product gate can be audited without a model call or a benchmark submission.

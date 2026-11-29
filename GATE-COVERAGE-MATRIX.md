@@ -60,3 +60,12 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `V49-dose-truncated` | arm-indexed | a one-slot arm whose every pack carries at most one item | — |
 | `V50-admission-engaged` | arm-indexed | a per-question admission arm with a floor fitted per fold | — |
 | `V51-channel-applied` | arm-indexed | a channel arm that rewrites the prompt, and its share floor | — |
+
+
+| `R266-misinformation-unconfirmed` | supplyable | an unreliable source with no corroboration, marked uncertain |
+| `R266-reconsolidation-overwrite` | supplyable | a corroborated strong challenge inside the window, overwriting |
+| `R266-interference-reweight` | supplyable | strong interference outside the window, reweighted |
+| `R266-consolidated` | supplyable | a memory whose consolidation tops the challenge, preserved |
+| `R266-ablation-decides` | supplyable | four signal ablations naming the deciding paradigm |
+| `R266-instability-reported` | supplyable | round(1000·(overwrite+unconfirmed)/N) over challenges |
+| `R266-downstream-inert` | supplyable | downstream accuracy echoed but never consulted |

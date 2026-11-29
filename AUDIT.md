@@ -19633,3 +19633,18 @@ R252 98%、R253 99.1% 同类）；全量 `pnpm check` 退出码 0（326 测试�
 **发现并修复的真实认知错误。** 最初以为 `deadline_min=130` 会让 L4 arm 在 130 分钟收口，run 跑满 2.5 小时后读 workflow 源码发现 `SOTA_DEADLINE_MIN` 只作用于 BIRD lane、L4 只有 step timeout 240min——即 dispatch 参数对 L4 无效。这是读回阶段的真实方法修正，已写入 PROGRESS/AUDIT 而非掩盖。
 
 **没有做什么。** 未 fine-tune；未把单臂结果硬套 R253；未声称净增益为正；未碰垂域；未声称 cortex link；结果 artefact 无 PAT/API Key。
+
+
+## 34.366 R266 — 稳定性-可塑性门的审计：一次被测试暴露的消融方向 bug（29 Nov）
+
+**判据结构可审计。** 四 severity 阶梯（misinformation-unconfirmed / reconsolidation-overwrite / interference-reweight / consolidated）由 `REASON_SEVERITY` 排序取最严格者，不依赖检查顺序；三可证伪边界（佐证拯救、窗口必要、巩固顶住）各由 fixture 案绑定；惰性 `downstreamAccuracy` 不参与任何 firing rung。四信号消融逐一中和并重跑阶梯，`changed` 严格等于 before≠after verdict。
+
+**测试暴露并修复的真实 bug 1：source 消融方向设反。** 初版 TS 与 Python 都把 source 信号中和成 `false`，但 `ablation-source` 案的 `sourceReliable` 本就是 `false`，中和成同值自然不翻转——测试断言 `changed=true` 失败。修正语义为"移除不可靠来源这一负面信号"=视为可靠 `true`（与 R264 retention 中和成 `true` 同构），重建 manifest，三读者恢复一致。这是真实的设计 bug，不是测试噪声。
+
+**测试暴露并修复的真实 bug 2：`ablation-all-four` 断言注水。** 初版断言四个消融都翻转，但实际整体 verdict 取最严格 rung，misinformation-unconfirmed 遮蔽其余信号，消掉被遮蔽者不翻转是判定结构必然。修正断言为反映遮蔽结构（source 翻转、其余不翻转、changed 自洽），而非强求四翻转。
+
+**测试暴露并修复的真实 bug 3：Python self-test 同值 tamper。** case[0] verdict=preserve 却 tamper 成 preserve、unconfirmedCount=0 却 tamper 成 0，均不触发拒绝（R263 同类）。改为不同值后 28 断言全过。
+
+**拒绝注水。** 未覆盖的 175-176 为 `isObject` 结构性开放弧，记录原因不注水；未为达 95% 编造不可达分支；覆盖率四维 98.94/98.46/100/98.94% 为真实测试达成。
+
+**没有做什么。** 未 fine-tune、未调用模型、未碰垂域、未声称 cortex link、未把 published 分数当 microglia 分数、结果文件无 PAT/API Key。

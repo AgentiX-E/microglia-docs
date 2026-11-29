@@ -31445,3 +31445,36 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 
 **第 9 问（cortex）状态。** 付费臂是 τ²-retail 通用经验记忆实验，评估对象仍是"给 cortex 带来的净增益"（R253 测）；本轮单臂无法判净增益，待 cortex 就绪与 both 臂后再评。未引入 cortex 代码、未就 Agent 记忆打榜，守住通用放大器目标。
 - **图**：`figures/r265-paid-frontier.png`（左：Nov 2026 准确率×检索 token 前沿，开源自托管 vs 闭源；右：本轮付费臂 +10pp delta 不显著的 CI 跨 0 与字符数预测证伪）。
+
+
+## R266（29 Nov，¥0）— 稳定性-可塑性门（MemProbe 四认知范式：何时覆盖、保留、标记不确定）
+
+- **结论**：补上二十一判据的结构性空白——第 8 问反复追问"记忆的东西与用记忆的方式不对导致负效果"。R244–R265 覆盖写入、修订、撤销、可信度、净增益、门控编排、付费出价、读时组装、重放接口指纹、注入范围、写入可见性路由、读取前提链撤回、注入前版本选择、写入来源确认、时效保真与采纳，但**没有一条问"面对一次对记忆的挑战，该覆盖（可塑）、保留（稳定）、降权，还是标记不确定——且答案是否随再巩固窗口改变"**。本轮复刻 MemProbe（Ding & Wu，EMNLP 2026 主会，arXiv 2609.30558，认知科学启发的记忆诊断框架），把"稳定性-可塑性权衡"做成机器判据。
+- **联网一手证据（29 Nov）**：MemProbe 指出记忆是重构性的，受干扰、来源可靠性、强化与再激活塑造；四范式（interference / misinformation / consolidation strength / reconsolidation window）操纵"何时该更新、保留、当作不确定"。56-episode 诊断套件、六套增量记忆系统统一协议下：全上下文 88.8、A-MEM 88.4、LangMem 65.2、Graphiti 62.5、MemoryOS 60.3、Mem0 41.5（Mem0 官方自报 93.4）——**相同总分呈现不同行为画像**，端到端 QA 单分数掩盖"更新错了""记混了""该忘没忘"。本轮忠实复刻四范式机制与三态决策，不引入任何 published 分数当 microglia 分数。另注 JANUS（NeurIPS 2026，arXiv 2609.19985）与 RGMem（ICML 2026，存在 θinf=3 临界相变：过低过拟合噪声、过高 profile 僵化）提供稳定性-可塑性权衡的旁证，本轮未复刻其参数级方法（属训练/参数空间，非本仓零成本门范围）。
+- **核对空白**：R250 撤销（同实体矛盾逐出）、R262 版本竞争（注入窗口内 serial 更高者退休）、R263 来源确认（谁说的）、R264 时效（有效期/采纳）都不问"挑战强度 vs 巩固强度 + 是否在再巩固窗口 + 来源可靠性/佐证"。再巩固窗口是覆盖的必要条件、巩固顶住干扰、佐证拯救不可靠来源——三者构成正交新维度。
+- **实现**：`packages/core/src/apply/stability-plasticity.ts` 导出 `stabilityPlasticity(input)`：输入 challenges（每项 `{id, sourceReliable, corroboration, interference, consolidation, inReconsolidationWindow}`）+ 惰性 `downstreamAccuracy` + 可选 ablations。四阶梯 severity（4 misinformation-unconfirmed→uncertain / 3 reconsolidation-overwrite→overwrite / 2 interference-reweight→reweight / 1 consolidated→preserve / 0 no-challenges），不依赖检查顺序。**三可证伪边界**：单个佐证拯救不可靠来源（是"可靠性+佐证"而非裸来源位定义干扰）、再巩固窗口是覆盖必要条件（同强干扰在窗口外只 reweight）、巩固顶住干扰（即使窗口内，interference<=consolidation 仍 preserve）。`downstreamAccuracy` 只回显不参与判定（呼应"相同分数不同行为"）。`instabilityMilli` = round(1000·(overwrite+unconfirmed)/N)，空集 0。published 分数导出为 `MEMPROBE_RATES_MILLI`（fullContext 888 / amem 884 / mem0 415 / langmem 652 / graphiti 625 / memoryos 603 / episodes 56 / paradigms 4），仅供 reader 绑定、从不计分。四消融 source/corroboration/interference/reconsolidation-window 逐一中和信号重跑阶梯，verdict 翻转即命名决定性门；observer 缝接入 apply barrel、默认关闭、零字节回归。
+- **测试**：25 行为 + 4 绑定 = 29 测试（补 4 条 malformed-ablations 真实守卫后），新模块 TS 四维 98.94/98.46/100/98.94%（未覆盖 175-176 为 isObject 结构性开放弧，与 R252–R265 同类）；Python reader `stability_plasticity.py` 无共享代码从字节重推导四分类/每条 firing rung/verdict/decidingSignal/instability/id 分区/消融，self-test 28 断言；fixture 16 案（4 verdict × 5 reason × 3 可证伪边界 + 惰性下游 + instability 部分 + 四消融含遮蔽效应）；CI `--expect-files` 51→52；README core 69→70 模块 / 17,016→17,360 行 / 7,079→7,108 测试；coupling 286→287 模块 11 项通过；全量 `pnpm check` EXIT=0（348 测试文件、7,108 测试）。
+- **发现并修复的真实问题**：① source 消融方向设反——TS 与 Python 都把 source 中和成 false，但 case 本就 sourceReliable=false，中和成同值不翻转；修正语义为"移除不可靠来源这一负面信号"=视为可靠 true（与 R264 retention 中和成 true 同构），重建 manifest 后三读者一致。② `ablation-all-four` 断言错误假设四消融都翻转——整体 verdict 取最严格 rung，misinformation-unconfirmed 遮蔽其余信号，消掉被遮蔽者不翻转是判定结构必然；修正断言为"source 翻转、其余被遮蔽不翻转、changed 与 verdict 比较自洽"，拒绝注水。③ Python reader self-test 两处 tamper 用同值（case[0] verdict=preserve 却 tamper 成 preserve、unconfirmedCount=0 却 tamper 成 0），不触发拒绝——改为不同值（R263 同类真实 bug）。④ 图表 instability 公式框逸出左面板、paradigm 表 "Ablatable signal" 列截断、Mem0 自报标注碰撞——调整 gridspec、列宽与标注位置消除。
+- **成本**：¥0，未调用模型，未开付费臂。
+- **图**：`figures/r266-stability-plasticity.png`（五阶梯 + MemProbe 自报 vs 第三方实测鸿沟 + 四范式消融信号表）。
+
+
+## R266（read 29 Nov，¥0）— 稳定性-可塑性门：把"记忆负效果"补到重构性使用决策
+
+> **状态，29 Nov：read，¥0，未调用模型、未开付费臂。** 用户第 8 问坚持"记忆的东西与用记忆的方式不对导致负效果"。R244–R265 的二十一判据覆盖写入、修订、撤销、可信度、净增益、门控编排、付费出价、读时组装、重放接口指纹、注入范围、写入可见性路由、读取前提链撤回、注入前版本选择、写入来源确认、时效保真与采纳，但**没有一条问"面对一次挑战，记忆该覆盖、保留、降权还是标记为不确定——且答案是否随再巩固窗口改变"**。本轮复刻 MemProbe（arXiv 2609.30558），把认知科学的四范式做成机器判据。
+
+![R266 — 稳定性-可塑性门：五阶梯 + MemProbe 分数鸿沟 + 四范式消融信号](figures/r266-stability-plasticity.png)
+
+**联网一手证据（29 Nov）。** MemProbe 用认知科学范式重新测记忆系统：记忆是重构性的，受干扰、来源可靠性、强化、再激活塑造。四范式（interference、misinformation、consolidation strength、reconsolidation window）操纵"何时该更新、保留、当作不确定"。56-episode 诊断套件、六套增量记忆系统统一协议：全上下文 88.8、A-MEM 88.4、LangMem 65.2、Graphiti 62.5、MemoryOS 60.3、Mem0 41.5，而 Mem0 官方自报 93.4——中间落差不能用"口径不同"解释。核心论点更狠：**相同总分不代表行为相同**，综合分相近的系统在单个范式上天差地别；QA 单分数掩盖"更新错了""记混了""该忘没忘"。旁证 JANUS（NeurIPS 2026）把抗遗忘从事中约束改为事后参数矫正，RGMem（ICML 2026）发现 θinf=3 的临界相变（过低过拟合瞬时噪声、过高 profile 僵化跟不上偏移）——都佐证稳定性-可塑性是真实权衡，但其参数级/训练时方法不在本仓零成本门范围。
+
+**核对空白，避免重复造轮子。** R250 撤销问"新值是否逐出旧值"；R262 问"注入窗口内同事实版本竞争"；R263 问"候选是谁说的、用户确认过吗"；R264 问"临时指令有无时效、过期是否被采纳"。MemProbe 的伤害发生在**重构性使用决策**：一条记忆面对新挑战时，覆盖太易（可塑过度→被干扰带偏）或保留太死（稳定过度→该更新没更新）都坏事，而再巩固窗口决定何时覆盖被许可。这是二十一判据外的结构性空白；三态决策（overwrite/preserve/uncertain）正交于来源/范围/版本/时效/撤销。
+
+**实现。** `stabilityPlasticity(input)`：输入 challenges（每项 `{id, sourceReliable, corroboration, interference, consolidation, inReconsolidationWindow}`）+ 惰性 `downstreamAccuracy` + 可选 ablations。四阶梯 severity（4 misinformation-unconfirmed→uncertain / 3 reconsolidation-overwrite→overwrite / 2 interference-reweight→reweight / 1 consolidated→preserve / 0 no-challenges），不依赖检查顺序。**三处可证伪边界**：单个佐证拯救不可靠来源（是"可靠性+佐证"而非裸来源位定义干扰）、再巩固窗口是覆盖必要条件（同强干扰在窗口外只 reweight）、巩固顶住干扰（即使窗口内 interference<=consolidation 仍 preserve）。`downstreamAccuracy` 只记录回显、永不进入 firing rung——后来答对不能洗白本不该发生的覆盖/保留，呼应 MemProbe "相同分数不同行为"。`instabilityMilli` = round(1000·(overwrite+unconfirmed)/N)，空集 0。published 分数导出为 `MEMPROBE_RATES_MILLI`（fullContext 888 / amem 884 / mem0 415 / langmem 652 / graphiti 625 / memoryos 603 / episodes 56 / paradigms 4），仅供 reader 绑定、从不计分。四消融 source/corroboration/interference/reconsolidation-window 逐一中和信号重跑阶梯，verdict 翻转即命名决定性门；全整数运算，无模型/时钟/网络/宿主域耦合。作为 observer 缝接入 apply barrel，默认关闭、零字节回归。
+
+**门禁与三读者。** 行为 25 + 绑定 4 = 29 测试（补 4 条 malformed-ablations 真实守卫后），新模块 TS 四维 98.94/98.46/100/98.94%；Python reader `stability_plasticity.py` 无共享代码从字节重推导四分类/每条 firing rung/verdict/decidingSignal/instability/id 分区/消融，self-test 28 断言；fixture 16 案（4 verdict × 5 reason × 3 可证伪边界 + 惰性下游 + instability 部分 + 四消融含遮蔽效应）；CI `--expect-files` 51→52；README core 69→70 模块、17,016→17,360 行、7,079→7,108 测试；coupling 286→287 模块 11 项通过；全量 `pnpm check` EXIT=0（348 测试文件、7,108 测试）。
+
+**发现并修复的真实问题。** ① source 消融方向设反：TS 与 Python 都把 source 中和成 false，而 case 本就 sourceReliable=false，中和成同值不翻转——修正语义为"移除不可靠来源负面信号"=视为可靠 true（与 R264 retention 中和成 true 同构），重建 manifest 后三读者一致；这是测试暴露的真实设计 bug，非注水。② `ablation-all-four` 断言错误：整体 verdict 取最严格 rung，misinformation-unconfirmed 遮蔽其余信号，消掉被遮蔽者不翻转是判定结构必然——修正断言为"source 翻转、其余被遮蔽、changed 自洽"，拒绝注水。③ Python self-test 两处 tamper 用同值不触发拒绝（R263 同类真实 bug）——改为不同值。④ 图表三处布局重叠/逸出——调整布局消除。
+
+**当前位置与剩余步骤。** 二十一判据齐备，负效果从时效保真补到重构性使用决策。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① both 臂付费 run 判 R253 净增益（已 dispatch，读回中）；② provider fallback 优化（¥0）；③ Zhipu embedding 探针（¥0，烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
+
+**第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R266 的三态决策门是通用使用判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。

@@ -11785,3 +11785,18 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **判定。** 点估计为正但不显著、字符数预测证伪、单臂无 baseline 可判净增益——**不足以把 collapse 单元上线为默认配置**，不因点估计好看而放松。这不是失败：付费臂的价值正是用实证阻止了一次基于噪声的上线。
 
 **当前位置与剩余步骤。** 二十判据 + 首次付费实证。最优剩余路径：① 判净增益须授权 `both` 臂（≈¥5.5）；② 本轮证伪的字符数预测转入零成本判据（R265 SP-Balance）；③ provider fallback（¥0）；④ Zhipu embedding 探针（¥0，烧配额，非优先）。付费臂一律先出价、用户最终确认后才 dispatch。
+
+
+## R266（read 29 Nov，¥0）— 稳定性-可塑性门
+
+**研究问题。** 第 8 问的负效果也可来自"使用方式"：一条记忆面对新挑战时，覆盖太易（可塑过度）或保留太死（稳定过度）都坏事，而何时覆盖取决于再巩固窗口。MemProbe（Ding & Wu，EMNLP 2026 Main，arXiv 2609.30558）用四认知范式（interference / misinformation / consolidation strength / reconsolidation window）把这个问题做成诊断，并证明相同总分掩盖不同行为画像（全上下文 88.8、A-MEM 88.4、LangMem 65.2、Graphiti 62.5、MemoryOS 60.3、Mem0 41.5，而 Mem0 自报 93.4）。
+
+**实现。** `packages/core/src/apply/stability-plasticity.ts` 导出 `stabilityPlasticity(input)`：输入 challenges（每项 `{id, sourceReliable, corroboration, interference, consolidation, inReconsolidationWindow}`）+ 惰性 `downstreamAccuracy` + 可选 ablations。四阶梯 severity（4 misinformation-unconfirmed→uncertain / 3 reconsolidation-overwrite→overwrite / 2 interference-reweight→reweight / 1 consolidated→preserve / 0 no-challenges），严格取最严格 firing rung、不依赖检查顺序。三可证伪边界：单个佐证拯救不可靠来源；再巩固窗口是覆盖必要条件；巩固顶住干扰（窗口内亦然）。`downstreamAccuracy` 惰性只回显，呼应"相同分数不同行为"。`instabilityMilli` = round(1000·(overwrite+unconfirmed)/N)，空集 0。`MEMPROBE_RATES_MILLI` 只绑定不计分。四消融逐一中和信号、verdict 翻转即命名决定性门。全整数、无模型/时钟/网络/宿主域耦合，observer 缝接 apply barrel、默认关闭、零字节回归。
+
+**门禁与三读者。** 行为 25 + 绑定 4 = 29 测试，新模块 TS 四维 98.94/98.46/100/98.94%；Python reader `stability_plasticity.py` 无共享代码从字节重推导，self-test 28 断言；fixture 16 案；CI `--expect-files` 51→52；README core 69→70/17,016→17,360/7,079→7,108；coupling 286→287；全量 `pnpm check` EXIT=0。
+
+**发现并修复的真实问题。** source 消融方向设反（中和成 false 而 case 本就 false，改为视为可靠 true 后重建 manifest）；`ablation-all-four` 断言错误假设四消融都翻转（改为反映遮蔽结构）；Python self-test 两处同值 tamper 不触发拒绝（改不同值）；图表三处布局问题。
+
+**当前位置与剩余步骤。** 二十一判据齐备。最优剩余路径：① both 臂付费 run 判 R253 净增益（已 dispatch，读回中）；② provider fallback（¥0）；③ Zhipu embedding 探针（¥0 烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
+
+**第 9 问（cortex）状态。** sandbox 无 cortex 代码本体；未打 Agent 记忆榜、未引入 cortex 代码，守住通用放大器目标；评估对象仍是给 cortex 带来的净增益（R253 测）。

@@ -13919,3 +13919,28 @@ delta +10pp CI[-5,25] p=0.3437；字符数节省预测证伪（2208>2205）；co
 **成本工程。** 2627 calls、prompt 13.16M（91.2% cached）、completion 0.29M；周日 off-peak deepseek-flash
 费率 $0.3832≈¥2.76，较工作日 peak 省 50%，较无缓存省约 ¥11.45。`deadline_min` 对 L4 无效（仅 BIRD lane
 用 `SOTA_DEADLINE_MIN`），L4 step timeout 240min——此认知在读回时经源码核对修正并记录。
+
+
+## R266 — stability-plasticity gate in the apply layer
+
+`packages/core/src/apply/stability-plasticity.ts` exports `stabilityPlasticity(input)` and is re-exported by the
+apply barrel under a default-off observer seam (zero-byte regression for existing callers). Input:
+`challenges[]` of `{id, sourceReliable, corroboration, interference, consolidation, inReconsolidationWindow}`,
+an inert `downstreamAccuracy`, and optional `ablations[]` of `{id, removedSignal}`. For each challenge the
+ladder is: (4) unreliable source with zero corroboration → `misinformation-unconfirmed`/uncertain; (3) inside
+the reconsolidation window with interference > consolidation → `reconsolidation-overwrite`/overwrite; (2)
+interference > consolidation outside the window → `interference-reweight`/reweight; (1) otherwise →
+`consolidated`/preserve. The verdict is the strictest firing rung by `REASON_SEVERITY`, independent of check
+order; `instabilityMilli = round(1000·(overwrite + unconfirmed)/N)`, vacuously 0.
+
+Ablation neutralises exactly one signal: `source`→reliable=true (remove the unreliable-source penalty),
+`corroboration`→0, `interference`→0, `reconsolidation-window`→false. Because the strictest rung shadows the
+others, neutralising a shadowed signal need not flip the verdict — an honest property of a priority ladder,
+asserted as such in the fixture rather than papered over. The four id partitions sum to the challenge count.
+
+Three-reader contract: the TS product, the independent Python reader `eval/tools/stability_plasticity.py`
+(no shared code; re-derives every field from the fixture bytes), and the fixture/manifest pair bound by
+`stability-plasticity-manifest.test.ts`. `--check` validates manifest invariants; `--verify` refuses drift;
+`--self-test` drives 28 refusal/boundary/tamper assertions. Wired into `ci.yml` (three coverage-instrumented
+commands, `--expect-files 52`) and `eval:verifiers`. New module TS four-dimension coverage 98.94/98.46/100/98.94%
+(the 175-176 `isObject` branch arms are structural open arcs, recorded not exempted).
