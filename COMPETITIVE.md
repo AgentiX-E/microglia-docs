@@ -11673,3 +11673,27 @@ numbers as its own score, has no submission on this board, invoked no paid model
 temporal-context-loss mechanism (temporary instruction stored without expiry -> standing rule) as a free,
 deterministic write/recall gate (R264). The evaluation object once cortex is ready remains the net gain microglia
 adds to cortex (R253).
+
+
+## Competitive leaderboard refresh + first paid readback (29 Nov, R265)
+
+The user confirmed the bid and microglia ran its first paid workflow dispatch (`sota.yml` run `46213513002`,
+`R104-the-unit-arm`, tau2-retail single arm, BIRD/text2sql lane skipped). Readback: collapse-unit pass^4 72.50%
+vs per-failure 62.50%, paired delta +10.00pp but p=0.3437 (95% CI [-5,25]) — not significant, and the registered
+chars/request saving was falsified (2208 > 2205). 4/5 pre-registered predictions passed. Conclusion: the point
+estimate does not justify promoting the collapse unit; a single arm cannot be graded on R253 net gain (no
+reference baseline). Cost ¥2.76 at Sunday off-peak (2627 calls, 91.2% prefix-cache hit rate). microglia still has
+no submission on the accuracy boards and does not claim accuracy SOTA.
+
+Live research this round surfaced newer accuracy frontier entries worth recording (all self-reported, different
+protocols, numbers not imported as microglia scores): **Scalaris** 92.2% LongMemEval-S / 90.77% LoCoMo with
+Qwen3-32B at ~4,116 retrieved context tokens/query — about 10x fewer than Hindsight's 94.6% at 43,625 tokens
+(temporal KG for user facts + atomic vector units for assistant replies; proprietary/enterprise); **APEX-MEM**
+88.88% LoCoMo / 86.2% LongMemEval (append-only attribute graph, multi-tool retrieval, open-source); **SAG-Mem**
+83.08% LoCoMo / 80.20% LongMemEval (BM25 + evidence-guided lexical expansion, no LLM at build time — a
+low-cost frontier point); **MIRIX-2.0** 91.4% LoCoMo / 72.6% LongMemEval-S (six-component multi-agent memory,
+source hypergraph, open-source); **Agent Zero Memory** still the strongest earlier self-report at 95.60% / 93.60%.
+The LongMemEval "leaderboard Rashomon" (64%-100% spread across protocols, oracle upper bound ~92%) still applies.
+The cost axis is the durable differentiator: SAG-Mem builds with no model inference; Scalaris cuts retrieved
+tokens ~10x; microglia's contribution is a zero-cost, provider-agnostic write/recall gate stack that improves
+the memory flywheel without a model call, evaluated as net gain to cortex once cortex is ready (R253).

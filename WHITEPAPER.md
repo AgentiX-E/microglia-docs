@@ -5834,3 +5834,18 @@ selective-repair flag is inert (a later clean-up never launders a bad write), an
 the same integers so product and benchmark cannot drift. The goal does not change — extract the right lesson, use
 it at the right time, trust it by the right amount, and prove the whole cycle is worth what it costs. R264 adds the
 time discipline the memory cycle had been assuming: that a rule remembers when it stops being true.
+
+
+## The first paid readback (R265): letting evidence stop a launch
+
+The user confirmed the bid, and microglia spent ¥2.76 to learn that a +10pp point estimate was not a result. The
+paid dispatch (run `46213513002`, tau2-retail single arm, BIRD/text2sql lane skipped) read back a collapse-unit
+pass^4 of 72.50% against per-failure 62.50% — but the paired delta carried a 95% interval of [-5, 25] points and
+p=0.3437, and the registered claim that the folded unit would serve fewer characters was falsified (2208 vs 2205).
+Four of five pre-registered predictions passed, one was refuted, and a single arm offered no baseline against
+which to grade net gain. The honest conclusion was not to promote the unit. This is the discipline the memory
+flywheel needs: a paid arm is not a vote of confidence, it is a measurement whose job includes telling us when
+the attractive number is noise. The whole cycle — dry-run on a green tree, off-peak dispatch, 91.2% prefix-cache
+hits, byte-level readback, cost ledger — costs a few yuan and keeps the product and the benchmark reading the
+same integers. The goal is unchanged: extract the right lesson, use it at the right time, trust it by the right
+amount, and prove the whole cycle is worth what it costs.

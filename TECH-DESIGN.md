@@ -13899,3 +13899,23 @@ HaluMem (Chen et al., EMNLP 2026, arXiv 2511.03506) is the first operation-level
 **关系编排层。** R264 与前序判据分工：R255 事实支持、R250 撤销、R257 日志占比组装、R258 重放指纹、R259 注入范围、R260 写入可见性路由、R261 前提链撤回、R262 版本竞争组装、R263 写入来源确认、R264 时间有效期与采纳。十者可作 experience-gate 的不同阶段；retention 属写入阶段、adoption 属召回阶段。cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253）。
 
 **三读者契约。** TS 产品 + 独立 `temporal_validity.py`（字节重推导，无共享代码）+ fixture/manifest 逐字段绑定；`--expect-files` 51。observer 缝接入 apply barrel，默认关闭、零字节回归。付费臂须用户最终确认后才由 workflow dispatch 触发。MemSecBench 是评测基准、未提出可部署算法；本模块只实现其时效丢失与采纳机制，不虚构论文没有的阈值或检测器。
+
+
+## 18. R265 — 首次付费臂的工程记录（确认出价 → dispatch → 读回 → 判定）
+
+**没有新增代码判据。** 本轮是把用户"确认出价"落为一次真实付费数据实验并完成读回，产物是
+`eval/results/poc-r104-paid-readback.json`（实测数字 + 五预测核对 + 成本账，纯数据、无密钥、无新 CI 门禁）。
+
+**dispatch 契约（可复现）。** `sota.yml` `workflow_dispatch`，inputs = `{l4:true, prereg:R104-the-unit-arm,
+l4_arms:memory, deadline_min:130}`。lane-scope 读 prereg 的 `recallFloor:0` 判为 τ² 注册 → `bird=false`，
+BIRD/text2sql 垂域 job skip（守第 7/8 问）。`l4_arms=memory` 时 reference arm 与 pair 步骤跳过，但
+step 18-21 的 facade-shapes / note-levels / pack-units / nothing-measured readback 均 `if:always()` 且读
+`eval/results/arms/memory`，故单臂仍产出有效 two-unit 对比。
+
+**读回判定。** two-unit facade（同店、seed 300、trials 4、n=40）：collapse 72.50% vs per-failure 62.50%，
+delta +10pp CI[-5,25] p=0.3437；字符数节省预测证伪（2208>2205）；containment vacuous（0 compared）。
+4/5 预测通过、1 证伪、delta 不显著 → 不上线为默认配置。单臂无 baseline，R253 净增益门不可判定。
+
+**成本工程。** 2627 calls、prompt 13.16M（91.2% cached）、completion 0.29M；周日 off-peak deepseek-flash
+费率 $0.3832≈¥2.76，较工作日 peak 省 50%，较无缓存省约 ¥11.45。`deadline_min` 对 L4 无效（仅 BIRD lane
+用 `SOTA_DEADLINE_MIN`），L4 step timeout 240min——此认知在读回时经源码核对修正并记录。

@@ -31411,3 +31411,36 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **发现并修复**：本轮 RED-first 结构一次成型（reader self-test 74 断言 / 16 案全绿，TS GREEN 34 测试四维 100%，无 tamper 自指 bug）；绘图右下 "30.2pp gap" 注释压在 F1 橙色条并与 863 标签挤在一起——并入子图标题、删除图内注释消除重叠。
 - **成本**：¥0，未调用模型，未开付费臂。
 - **图**：`figures/r264-temporal-validity.png`（五阶梯 + MemSecBench 生命周期漏斗 91.1→84.2→76.1→53.7→50.3% + 修复瓶颈 86.3/62.5/56.1%）。
+
+
+## R265（付费臂，29 Nov，¥2.76）— 确认出价后触发 R104 通用经验候选臂，实测读回不达上线门槛
+
+> **状态，29 Nov：用户明确"确认出价"，授权最小付费臂。** 这是项目首次真正调用付费 workflow：走
+> `AgentiX-E/microglia` 的 `sota.yml` `workflow_dispatch`，参数 `l4:true` + `prereg=R104-the-unit-arm`
+> + `l4_arms=memory`（单臂、two-unit facade 在同店对比），BIRD/text2sql 垂域经 lane-scope 判定为 skip
+> （守第 7/8 问红线）。run `46213513002`，触发者 Lambertyan，周日 UTC off-peak。
+
+**触发前门禁（全部实跑、无跳过）。** master head `a0986994` CI 全绿（dispatch.py 内置"red tree 不付费"守卫实跑通过）；prereg 本地校验 `1/1 valid`；周末 `peakWeekdaysOnly=true` 故全日 off-peak；零成本 proposer-value 门（R256）`check: ok`。dry-run 确认 inputs 后才实际发送（HTTP 204）。
+
+**实测读回（run 46213513002，deepseek-deepseek-flash，seed 300，n=40，trials=4，2627 provider calls）。** 读 `poc-l4-facade-shapes.json`（state=`MEASURED`）：
+
+| 单元 | pass⁴ | 字符/请求 | 条目/请求 | folded |
+|---|---|---|---|---|
+| per-failure（control） | 62.50% ±15.00pp | 2204.9 | 3.969 | 0 |
+| collapse（treatment） | 72.50% ±13.84pp | 2208.1 | 3.987 | 74 |
+
+配对 delta = **+10.00pp，95% CI [-5.00, 25.00]，p=0.3437**（不显著）；containment compared=0 / mismatched=0 / excluded=3（cut pack，故 containment 为 vacuous 通过）。
+
+**五条预注册预测逐条核对（4 过 1 证伪）。** ① 至少 fold 一个 unit（folded=74，非 NO_TREATMENT）✅；② containment 零 mismatch（0/0，vacuous）✅；③ treatment 字符/请求 < control —— **2208.1 > 2204.9，方向相反，证伪** ❌；④ paired pass⁴ delta ≥ -5pp（+10pp 达标，但 CI 下界恰为 -5、p=0.3437 不显著）✅（弱）；⑤ control folded=0 ✅。
+
+**判定（不因点估计好看而上线）。** δ 为正但不显著（p=0.3437，CI 跨 0），字符数节省预测被证伪——collapse 单元并未如注册所述更省字符，反而略多。按 R253 净增益门的严谨标准，**本轮结果不足以支持把 collapse 单元上线为默认配置**。且本臂是单臂（无 memory-vs-reference 对照），R253 的 `netGainMilli = winRate − baseline` 无 baseline 可减，**无法在单臂上判定净增益**——这是方法层面的诚实结论，不是回避。若要判定净增益，须另跑 `both` 臂（约 ¥5.5，尚未授权）。
+
+**成本账（实证、最小化）。** 2627 calls：uncached 1,155,328×$0.15/M + cached 12,000,736×$0.003/M + completion 289,793×$0.6/M = **$0.3832 ≈ ¥2.76**（周日 off-peak）。若工作日 peak 同量调用为 $0.7664≈¥5.52，周末窗口省 ¥2.76；91.2% 前缀缓存命中率把 prompt 成本从约 ¥14.2 压到约 ¥0.21。比我最初报价 ¥1.1 高 2.5x，因实际跑满 160 trials 而非 15 候选；仍在授权的 ¥2.5–9 总预算内，且是可达的最低费率。
+
+**发现并修复的真实问题。** ① 方法论自查发现我最初用 `l4_arms=memory` 单臂 dispatch，而 `SOTA_DEADLINE_MIN` 只作用于 BIRD lane、对 L4 无效（step timeout 240min），故 run 跑满全量 2.5 小时——这是读回时通过核对 workflow 源码发现的真实认知修正，已如实记录；② 预测 3 的字符数方向被实测证伪，未做"接近相等就算通过"的注水；③ containment 的"通过"是 compared=0 的 vacuous 通过，明确标注而非当作强证据。
+
+**没有做什么。** 未把 +10pp 点估计当作显著增益；未把单臂结果硬套 R253 净增益门；未 fine-tune、未碰 nl2sql/text2sql/chart 垂域；未在 sandbox 无 cortex 代码时声称 link 成功；付费臂结果 artefact `eval/results/poc-r104-paid-readback.json` 只含实测数字，无 PAT/API Key。
+
+**当前位置与剩余步骤。** 二十判据 + 首次付费臂实证齐备。microglia 仍在成本×一致性前沿、不在准确率榜。剩余：① 若要判净增益，需授权 `both` 臂 dispatch（≈¥5.5）拿 memory-vs-reference 配对 delta 过 R253；② 本轮回读证伪的 collapse 字符数预测，可在下一零成本轮做成写入／组装门判据（R265 候选：SP-Balance 稳定性-可塑性权衡）；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。
+
+**第 9 问（cortex）状态。** 付费臂是 τ²-retail 通用经验记忆实验，评估对象仍是"给 cortex 带来的净增益"（R253 测）；本轮单臂无法判净增益，待 cortex 就绪与 both 臂后再评。未引入 cortex 代码、未就 Agent 记忆打榜，守住通用放大器目标。

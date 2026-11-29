@@ -19620,3 +19620,16 @@ R252 98%、R253 99.1% 同类）；全量 `pnpm check` 退出码 0（326 测试�
 **发现并修复的真实问题。** 本轮 RED-first 一次成型，无 tamper 自指或消融反向 bug（前两轮的高频问题）；绘图右下注释与条形重叠一处，并入标题消除。
 
 **没有做什么。** 未把 MemSecBench published 数字当 microglia 分数；未在 sandbox 无 cortex 代码时声称 link 成功；未重跑烧配额的 embedding 探针；未开付费臂；未就 Agent 记忆打榜。R264 是通用写入/召回时效判据，未耦合 nl2sql/chart 垂域。
+
+
+## 34.365 R265 — 首次付费臂的读回审计：一次被实证阻止的上线（29 Nov）
+
+**触发链条可审计。** 用户文本"确认出价"→ dry-run 校验（master head `a0986994` CI 全绿守卫实跑）→ prereg `1/1 valid` → 周末 off-peak 确认 → 实际 dispatch（HTTP 204，run `46213513002`，actor Lambertyan）→ run success → 下载 artifacts（pair 35KB + evidence 20.6MB，113 files）→ 逐字段读回。链路每步有 artefact 或 API 记录，无密钥入仓。
+
+**实测数字（无注水）。** `poc-l4-facade-shapes.json`：state=MEASURED；per-failure pass⁴ 62.50%/2204.9 chars/folded 0；collapse pass⁴ 72.50%/2208.1 chars/folded 74；delta +10.00pp CI[-5,25] p=0.3437；containment 0/0/excluded 3。
+
+**五预测核对的诚实处。** 预测 3（字符数更少）被实测证伪——未把 2208 vs 2205 的 0.1% 反向差当作"约等于通过"；预测 4 的 +10pp 达标但 CI 跨 0、p=0.3437，标注为"弱通过/不显著"；预测 2 的 containment 通过是 compared=0 的 vacuous 通过，明确标注而非强证据。三处都拒绝把不利数据包装成有利结论。
+
+**发现并修复的真实认知错误。** 最初以为 `deadline_min=130` 会让 L4 arm 在 130 分钟收口，run 跑满 2.5 小时后读 workflow 源码发现 `SOTA_DEADLINE_MIN` 只作用于 BIRD lane、L4 只有 step timeout 240min——即 dispatch 参数对 L4 无效。这是读回阶段的真实方法修正，已写入 PROGRESS/AUDIT 而非掩盖。
+
+**没有做什么。** 未 fine-tune；未把单臂结果硬套 R253；未声称净增益为正；未碰垂域；未声称 cortex link；结果 artefact 无 PAT/API Key。

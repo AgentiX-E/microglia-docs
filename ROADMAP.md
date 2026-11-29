@@ -11776,3 +11776,12 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **当前位置与剩余步骤。** 二十判据齐备，负效果从写入来源确认补到时间有效期与采纳。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① 付费臂 R104b proposer / R244 dispatch 须用户最终确认后走 workflow（本地无 LLM key，本轮未触发）；② 读回过 R253 净增益门再决定是否上线；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
 
 **第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R264 的时效门是通用写入/召回判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。
+
+
+## R265（付费臂 readback，29 Nov，¥2.76）— 首次确认出价实测：不达上线门槛
+
+**做了什么。** 用户明确"确认出价"后，首次触发付费 workflow（`sota.yml` dispatch，`R104-the-unit-arm`，τ² 通用记忆单臂，BIRD 垂域 skip）。run `46213513002` success，读回 two-unit facade 对比：collapse pass⁴ 72.50% vs per-failure 62.50%，配对 delta +10pp 但 p=0.3437 不显著；字符数节省预测被证伪（2208>2205）。五条预测 4 过 1 证伪。成本 ¥2.76（周日 off-peak，2627 calls，91.2% 缓存命中）。
+
+**判定。** 点估计为正但不显著、字符数预测证伪、单臂无 baseline 可判净增益——**不足以把 collapse 单元上线为默认配置**，不因点估计好看而放松。这不是失败：付费臂的价值正是用实证阻止了一次基于噪声的上线。
+
+**当前位置与剩余步骤。** 二十判据 + 首次付费实证。最优剩余路径：① 判净增益须授权 `both` 臂（≈¥5.5）；② 本轮证伪的字符数预测转入零成本判据（R265 SP-Balance）；③ provider fallback（¥0）；④ Zhipu embedding 探针（¥0，烧配额，非优先）。付费臂一律先出价、用户最终确认后才 dispatch。
