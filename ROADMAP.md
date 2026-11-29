@@ -11734,3 +11734,24 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **当前位置与剩余步骤。** 十八判据齐备，负效果从写入侧补到注入前的版本选择。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① 付费臂 R104b proposer / R244 dispatch 须用户最终确认后走 workflow（本地无 LLM key，本轮未触发）；② 读回过 R253 净增益门再决定是否上线；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
 
 **第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R262 的组装门是通用注入判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。
+
+
+## R263（read 29 Nov，¥0）— 虚假记忆抵抗门：把"记忆负效果"补到写入时的来源确认
+
+> **状态，29 Nov：read，¥0，未调用模型、未开付费臂。** 第 8 问反复追问"记忆的东西与用记忆的方式不对导致负效果"。R244–R262 的十八条判据覆盖写入、修订、撤销、可信度、净增益、门控编排、付费出价、读时组装、重放接口指纹、注入范围、写入可见性路由、读取前提链撤回与注入前版本选择，但**没有一条在写入时问"这条候选是用户确认的事实，还是助手自己提及、用户从未确认、且无佐证——即一条虚假记忆，写入后会被当成事实引用"**。本轮复刻 HaluMem（Chen 等，中国电信研究院/MemTensor/哈工程，EMNLP 2026 主会，arXiv 2511.03506，首个操作级记忆幻觉基准），把"来源确认"做成机器判据。
+
+![R263 — 虚假记忆抵抗门：四阶梯 + HaluMem-Long 召回 vs FMR 鸿沟 + 写入分区](figures/r263-false-memory-resistance.png)
+
+**联网一手证据（29 Nov）。** HaluMem 把端到端答错拆成提取、更新、问答三阶段，证明系统倾向在提取与更新阶段生成并累积幻觉，再传播到回答。它构造"助手提及但用户未确认"的似真干扰记忆并标注证据；FMR = N_miss/N_D 衡量系统能否忽略这些干扰。HaluMem-Medium/Long 各约 14,948 记忆点、3,467 问题，六类问答（基础事实回忆、多跳推理、动态更新、记忆边界、泛化应用、记忆冲突）。Long 上 Mem0 召回 42.91%→3.23%（仅加无关对话）、MemOS 召回 81.90% 但 FMR 28.85%、Supermemory 53.02%/36.86%；更新幻觉率均 <1.2% 但 Long 上五套系统更新遗漏率 >60%（Mem0 98.51%）。核心结论：覆盖不等于真假辨别，可靠记忆须"该记的不漏、不该信的不存"。本轮忠实复刻 FMR 的干扰定义与比率机制，不引入任何 published 分数当 microglia 分数。
+
+**核对空白，避免重复造轮子。** R255 consistency-admission（ConsistencyGate）问"候选在源上下文有无 K-sample 事实支持"，但不区分说话人——助手虚构的内容与用户事实可有相同支持度；R250 stale-revocation（TEPA）问"新值是否在 store 逐出旧值"；R262 obsolete-competition 问"注入窗口内同事实版本竞争"。HaluMem 的伤害发生在**写入前**：助手编造、用户从未确认的说法被当作事实存入，其后检索与撤销都以它为前提。这是十八条判据外的结构性空白；`downstreamQACorrect` 惰性记录呼应论文"上游问题最终出现在回答里"，但证明写入判定不依赖答题结果。
+
+**实现。** `packages/core/src/apply/false-memory-resistance.ts` 导出 `falseMemoryResistance(input)`：输入 candidates（每项 `{id, origin, userConfirmed, corroborations}`，origin 为闭集 user/assistant，corroborations 非负整数）+ 惰性 `downstreamQACorrect` + 可选 ablations。干扰 = origin=assistant 且用户未确认；无佐证 → `false-memory`（reject），佐证 ≥1 → `unconfirmed-corroborated`（reweight），否则 admit。severity 四阶梯（3 false-memory / 2 unconfirmed-corroborated / 1 clear / 0 no-candidates），不依赖检查顺序。FMR = round(1000·N_miss/N_D)，N_D 为干扰数、N_miss 为拒绝数，空干扰集为 1000。**三处可证伪边界**：用户自述即使未确认也无佐证仍非干扰（是 origin 而非"缺确认"定义虚假记忆）、用户确认把助手提及翻转为事实、单个佐证严格 `>0` 拯救干扰。`downstreamQACorrect` 只记录并回显、永不进入 firing rung。published 比率导出为 `HALUMEM_RATES_MILLI`（mem0MediumRecall 429、mem0GraphMediumRecall 433、memobaseMediumRecall 146、memosMediumRecall 741、supermemoryMediumRecall 415、mem0LongRecall 32、mem0GraphLongRecall 22、memobaseLongRecall 62、memosLongRecall 819、supermemoryLongRecall 530、memosMediumFmr 595、memosLongFmr 289、supermemoryLongFmr 369、mem0LongUpdateOmission 9851），仅供 reader 绑定、从不计分。三消融 origin/confirmation/corroboration 逐一中和信号重跑阶梯，verdict 翻转即命名决定性门。全整数运算，无模型/时钟/网络/宿主域耦合。作为 observer 缝接入 apply barrel，默认关闭、零字节回归。
+
+**门禁与三读者。** 行为测试 29 + 绑定测试 4 = 33 测试，新模块 TS 四维 100%；Python reader `false_memory_resistance.py` 无共享代码从字节重推导干扰分区/每条 firing rung/verdict/decidingSignal/FMR/id 分区/消融，单段 98%（363 语句，开放弧为 self-test 辅助失败路径与 CLI argparse/exit 路径，与 R252~R262 同类）；fixture 16 案覆盖 3 verdict × 4 reason × 3 可证伪边界 + 惰性 QA + FMR 部分 + 三消融。CI `--expect-files` 49→50；README core 67→68 模块、16,341→16,679 行、7,012→7,045 测试；coupling 284→285 模块重生成、11 项检查、core 0 领域耦合；`eval:verifiers` 加 self-test；全量 `pnpm check` EXIT=0（344 测试文件、7,045 测试、覆盖率 100/100/100/99.89）。
+
+**发现并修复的真实问题。** ① Python reader self-test 首轮把 case 4（verdict 本为 reject）tamper 成同值 reject，未触发拒绝——改为不同值 admit，verify tamper 同步（测试自身的真 bug，非实现回退）。② 覆盖率收口区分真实可达守卫与结构性开放弧：line 89（load_json 非 dict）、241（build 畸形 case）、308（ablation changed 与 verdict 不一致）为真实防御守卫，补 tamper 把 reader 从 97% 提到 98%；self-test 辅助失败路径与 CLI exit 不注水。③ README layer 门禁随 walker 暴露 core 模块/行数漂移（67→68、16,341→16,679），同步 README 表与测试数后再跑全量 check 全绿。④ 绘图：阶梯方向改为最严格在顶、底部说明从裁剪区移到 fig.text、右下 N_D/FMR 注释与条形间距拉开，三处重叠/截断消除。
+
+**当前位置与剩余步骤。** 十九判据齐备，负效果从写入侧补到来源确认。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① 付费臂 R104b proposer / R244 dispatch 须用户最终确认后走 workflow（本地无 LLM key，本轮未触发）；② 读回过 R253 净增益门再决定是否上线；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
+
+**第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R263 的来源确认门是通用写入判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。

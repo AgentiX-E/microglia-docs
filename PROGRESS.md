@@ -31389,3 +31389,14 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **发现并修复**：惰性比较误含 id 字段（修正排除应差异字段）；locality 消融方向写反（经消融翻转断言修正）；Python self-test 的 mutated 辅助误传函数对象（统一 check/verify 包裹）；补 19 处真实守卫 tamper 提升覆盖率；绘图多处标签重叠（调布局消除）。
 - **成本**：¥0，未调用模型，未开付费臂。
 - **图**：`figures/r262-obsolete-competition.png`（四阶梯 + A/B 100%→44.6%/87.8% + 预算悖论 + 三边界）。
+
+
+## R263（29 Nov，¥0）— 虚假记忆抵抗门（HaluMem 写入时来源确认机制）
+
+- **结论**：补上十八条判据的结构性空白——写入时不问"这条候选记忆是用户确认的事实，还是助手自己提及、用户从未确认、且无独立佐证的干扰"。复刻 HaluMem（Chen 等，中国电信研究院/MemTensor/哈工程，EMNLP 2026 主会，arXiv 2511.03506，首个操作级记忆幻觉基准）：把答错拆成提取/更新/问答三阶段，幻觉在提取与更新阶段生成累积再传播到回答；FMR = N_miss/N_D。HaluMem-Long 上 MemOS 抽取召回 81.90% 但 FMR 仅 28.85%、Supermemory 53.02%/36.86%——覆盖不等于真假辨别。
+- **核对空白**：R255 consistency-admission 问"候选在源上下文有无事实支持"（不区分说话人）；R250 撤销（新值覆盖旧值）；R262 组装（窗口内版本竞争）；均不问"这条记忆是谁说的、用户确认过吗"。写入时来源确认是新增空白。
+- **实现**：`false-memory-resistance.ts` 的 `falseMemoryResistance(input)`，候选 `{id, origin, userConfirmed, corroborations}`，干扰 = assistant 提及且用户未确认；无佐证 → `reject`（false-memory），佐证≥1 → `reweight`（unconfirmed-corroborated），其他 → `admit`；四阶梯 severity（3/2/1/0）；FMR = round(1000·N_miss/N_D)，空集 1000；三可证伪边界（用户自述永非干扰、用户确认翻转、单个佐证拯救）；`downstreamQACorrect` 惰性只回显；`HALUMEM_RATES_MILLI` 预注册只绑定不计分；三消融 origin/confirmation/corroboration；observer 缝接入 apply barrel、默认关闭、零字节回归。
+- **测试**：29 行为 + 4 绑定 = 33 测试，新模块 TS 四维 100%；Python reader 98%（363 语句，开放弧为 self-test 辅助与 CLI argparse/exit）；fixture 16 案（3 verdict × 4 reason × 3 边界 + 惰性 QA + FMR 部分 + 三消融）；CI `--expect-files` 50；README core 68 模块 / 16,679 行 / 7,045 测试；coupling 285 模块 11 项通过；全量 `pnpm check` EXIT=0。
+- **发现并修复**：① Python reader self-test 首轮把 case 4（verdict 本为 reject）tamper 成同值 reject，未触发拒绝——改为不同值 admit，verify tamper 同步。② 覆盖率收口区分真实可达守卫与结构性开放弧：line 89（load_json 非 dict）、241（build 畸形 case）、308（ablation changed 不一致）为真实守卫，补 tamper 把 reader 从 97% 提到 98%；self-test 辅助失败路径与 CLI exit 不注水。③ README layer 门禁随 walker 暴露 core 67→68/16,341→16,679 漂移，同步后再跑全量 check 全绿。④ 绘图阶梯方向、底部说明截断、右下注释与条形重叠三处，逐一调布局消除。
+- **成本**：¥0，未调用模型，未开付费臂。
+- **图**：`figures/r263-false-memory-resistance.png`（四阶梯 + HaluMem-Long 召回 vs FMR 鸿沟 + 写入分区与 FMR 核算）。

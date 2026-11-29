@@ -19592,3 +19592,16 @@ R252 98%、R253 99.1% 同类）；全量 `pnpm check` 退出码 0（326 测试�
 **发现并修复的真实错误。** ① 行为测试中"latestPresent 恒等"断言把两 case 的 `id` 也纳入对象比较，本应相等却因 id 不同失败——修正比较时排除 id 与 latestPresent 两个应差异字段，保留其余逐字段恒等，未弱化断言。② GREEN 实现 locality 消融方向写反：base 用 window 找取代者、ablation 用 store，与"base 非局部"设计相反；`ablation-locality` case 的翻转断言暴露，修正为 base 用 store、仅 locality ablation 用 window。③ Python reader self-test 的 `mutated(fn, target)` 辅助在多处被误传 `check`/`verify` 函数对象作 target，`json.dumps` 报 `Object of type function is not JSON serializable`——统一为 `check(mutated(fn, built))` / `verify(fixture, mutated(fn, built))`；一处 duplicate-ablation tamper 缺 check 包裹导致语法错误，一并修正。④ 覆盖率 92.35% 暴露 19 处真实 check() 守卫未测（schema/verdict/reason/signal/分区/成本/消融各守卫），补 tamper 至 97.79%，拒绝为不可达路径注水。⑤ 绘图右上 100% 标签压住 50/50 注释、右下 X 轴标签与底部文字重叠，下调注释、压缩左下说明为三行并留边距消除。
 
 **没有做什么。** 未把 Obsolete-Facts published 数字当 microglia 分数；未在 sandbox 无 cortex 代码时声称 link 成功；未重跑烧配额的 embedding 探针；未开付费臂；未就 Agent 记忆打榜。R262 是通用组装撤回判据，未耦合 nl2sql/chart 垂域。作者未提出完整算法，本轮只复刻其 benchmark 时序规则与高层退休方向，未虚构论文没有的阈值。
+
+
+## R263 审计（29 Nov，¥0）
+
+**判据与证据一致性。** HaluMem（arXiv 2511.03506）的 FMR 定义逐字核对：FMR = N_miss/N_D，N_D 为干扰记忆总数、N_miss 为成功忽略的干扰数；干扰 = "AI mentions but the user does not confirm"。预注册常量 `HALUMEM_RATES_MILLI` 的 14 个值逐一对照论文 Table 3（Medium/Long 各系统 recall、FMR、Long 更新遗漏率），仅供 reader 绑定、从不计分。microglia 无 FactConsolidation/HaluMem 提交、未调用模型，未把 published 分数当自身分数。
+
+**实现审阅。** `falseMemoryResistance` 的四阶梯由 severity 表裁定、不依赖检查顺序；FMR 整数千分比在 N_D=0 时定义为空集 1000（vacuous truth，与 R262 freedMilli 空窗口同族）；三处可证伪边界（用户自述、用户确认翻转、严格佐证 >0）均由 fixture 与 Python self-test 双重钉住；`downstreamQACorrect` 惰性只回显——证明写入判定不受答题结果污染。计算无误、设计无误、方向无误：混淆"缺确认"与"助手来源"是本轮要堵的洞，实现以 origin 为唯一干扰前提，避免把用户自述误杀为虚假记忆。
+
+**测试方法与验收。** RED-first：先写 33 个测试（行为 29 + 绑定 4）与 fixture/reader，确认 TS 实现缺失时测试失败（RED），再实现至 GREEN；新模块 TS 四维 100%。独立 Python reader 从字节重推导，三读者（产品 TS / Python reader / fixture-manifest 逐字段）互相绑定；覆盖率 98%，开放弧均为 self-test 辅助与 CLI exit，无 ignore 注释、无 mock。全量 `pnpm check` EXIT=0：344 测试文件、7,045 测试、typecheck/审计/全部 eval lane/bundle size 全过；两仓 CI 工作流解析通过。
+
+**发现并修复的真实问题。** ① self-test tamper 选了与 case 原值相同的 verdict，未触发拒绝——修正为不同值；这是测试构造错误，由 self-test 自己暴露。② 覆盖率区分真实守卫与开放弧：三条真实防御守卫（load_json 非 dict、build 畸形 case、ablation changed 不一致）补 tamper 提升至 98%，拒绝为不可达路径注水。③ README layer 门禁暴露 core 模块/行数漂移，同步后全绿。④ 绘图三处布局问题（阶梯方向、底部截断、右下注释重叠）逐一修正。
+
+**没有做什么。** 未把 HaluMem published 数字当 microglia 分数；未在 sandbox 无 cortex 代码时声称 link 成功；未重跑烧配额的 embedding 探针；未开付费臂；未就 Agent 记忆打榜。R263 是通用写入来源确认判据，未耦合 nl2sql/chart 垂域。HaluMem 未提出可部署的修复算法（它是评测基准），本模块只复刻其干扰定义与 FMR 机制，未虚构论文没有的阈值或检测器。

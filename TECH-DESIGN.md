@@ -13877,3 +13877,12 @@ pack.decision 之外的新字段供宿主读取。为 R104b 铺路：proposer �
 **与编排层的关系。** R262 与前序判据分工不同：R257 对"待注入上下文组成"下组装决策，R258 对"经验接口指纹是否仍有效"下重放决策，R259 对"记忆形成范围是否适合当前任务"下注入决策，R260 对"事实是否决策关键但对检索不可见、须常驻"下写入路由决策，R261 对"缓存判定依赖的前提链是否仍有效"下读取撤回决策，R262 对"注入窗口内同事实的版本竞争"下组装决策。六者可作为 experience-gate 的不同阶段。cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253）。
 
 **三读者契约。** TS 产品 + 独立 `obsolete_competition.py`（字节重推导，无共享代码）+ fixture/manifest 逐字段绑定；`--expect-files` 49。observer 缝接入 apply barrel，默认关闭、零字节回归。付费臂须用户最终确认后才由 workflow dispatch 触发。作者未给出完整算法；本模块只实现其 benchmark 时序规则与高层退休方向，不虚构论文没有的阈值或检测器。
+
+
+## R263 — Write-time false-memory-resistance and its place in the cycle
+
+HaluMem (Chen et al., EMNLP 2026, arXiv 2511.03506) is the first operation-level hallucination benchmark for memory systems; it shows that errors are born in extraction and updating and propagate to answering, and that coverage (extraction recall) does not imply truth discrimination (FMR). R263 turns that insight into a write-time gate. `falseMemoryResistance(input)` classifies each candidate by who mentioned it and whether the user confirmed it: an assistant mention the user never confirmed is a distractor; with no independent corroboration it is a false memory (`reject`, `false-memory`), with corroboration it is kept but marked (`reweight`, `unconfirmed-corroborated`), and a user-stated or user-confirmed candidate is `admit`. FMR = round(1000·N_miss/N_D), vacuously 1000 for an empty distractor set. The four-rung severity table decides by strictest rung regardless of check order; three pre-registered falsifiable boundaries (user statement is never a distractor; user confirmation flips an assistant mention to a fact; a single corroboration strictly rescues) pin the semantics; `downstreamQACorrect` is inert — echoed but never consulted, so a right answer cannot launder a memory that should not have been written.
+
+**关系编排层。** R263 与前序判据分工：R255 对"候选在源上下文有无事实支持"下写入正确性决策（不区分说话人），R250 对"新值是否在 store 逐出旧值"下撤销决策，R257 对"待注入上下文日志占比"下组装决策，R258 对"经验接口指纹是否有效"下重放决策，R259 对"记忆形成范围是否适合当前任务"下注入决策，R260 对"关键事实是否被检索可见"下写入路由决策，R261 对"缓存判定前提链是否有效"下读取撤回决策，R262 对"注入窗口内版本竞争"下组装决策，R263 对"候选是谁说的、用户确认过吗"下写入来源决策。九者可作 experience-gate 的不同阶段；cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253）。
+
+**三读者契约。** TS 产品 + 独立 `false_memory_resistance.py`（字节重推导，无共享代码）+ fixture/manifest 逐字段绑定；`--expect-files` 50。observer 缝接入 apply barrel，默认关闭、零字节回归。付费臂须用户最终确认后才由 workflow dispatch 触发。HaluMem 是评测基准、未提出可部署算法；本模块只实现其干扰定义与 FMR 机制，不虚构论文没有的阈值或检测器。
