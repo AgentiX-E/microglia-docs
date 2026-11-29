@@ -5955,3 +5955,24 @@ none of these criteria knows SQL or charts, and none imports a competitor score 
 stays the cost×consistency frontier rather than the accuracy board; the accuracy SOTA holders are
 unchanged. When cortex is ready the evaluation object remains the net gain microglia adds to it (R253),
 currently unresolved — a direction with a positive point estimate but a confidence interval crossing zero.
+
+
+## R270 — a relevant memory is not automatically an admissible one
+
+The standing thesis is that the negative effect of memory comes from what is stored and how it is
+used. R259 asked whether a rule formed under another task's authority may be reused; R270 asks the
+prior, sharper question: may this relevant memory be used here at all? Following arXiv 2610.07309,
+admissibility is a conjunction of scope, policy and lifecycle, each verified from released metadata.
+The paper's decisive result is that a text-only verifier cannot detect inadmissibility under a 1%
+false-denial limit while a metadata reference preserves the required evidence — so this gate reads
+structured metadata and treats memory text as an echo, never as evidence of admissibility.
+
+The gate is three-valued. An inadmissible memory is quarantined; an unresolved one is fail-closed —
+withheld and reported with a risk bound rather than admitted by default. This is the first time the
+product treats "cannot verify" as its own state instead of collapsing it into "safe". Four gates now
+compose in one recall seam, each a distinct deterministic question, each naming its refusal; the
+strictest (admissibility-unresolved) owns the silence. microglia makes no multiplicative-safety claim:
+gates ask different questions over a shrinking set, and independence remains an open, measurable
+question (see the earlier Evaluate the Stack result, arXiv 2610.07359). The evaluation object stays
+the net gain microglia adds to cortex (R253), currently unresolved — a direction with a positive
+point estimate but a confidence interval crossing zero.

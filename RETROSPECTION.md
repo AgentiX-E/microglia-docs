@@ -471,3 +471,24 @@ What must stay honest: the "Evaluate the Stack" paper (arXiv 2610.07359) is a di
 intuition that three gates multiply protection. The retro lesson is to keep naming each refusal and refuse
 the multiplicative safety claim, not to celebrate a three-gate stack as three independent layers. The
 retrieval-admissibility blank (arXiv 2610.07309) is logged as future work, not silently absorbed.
+
+
+## R270 retro (30 Nov) — the value of a third state
+
+What went well: the third-valued logic was pinned by a RED-first pure-function suite and a three-reader
+byte agreement over 12 cases, then reached the product through a wiring suite that failed six ways
+before the implementation and passed all seven after. The invariant that an absent gate is never
+called held throughout. The `unresolved` state stayed fail-closed — no temptation to default unknown
+to safe — and bounds were expressed in integers so the two readers could not drift on rounding.
+
+What the tests caught: the reader self-test initially passed a derived reading into a fixture as if
+it were raw input, and the reader correctly refused it. The repo's own audit rule flagged the phrase
+"fail dominates: any dimension" as an untyped escape hatch (`:` followed by `any`); reworded the
+comment rather than weakening the rule. Two figure-layout passes fixed an overflowing note box and a
+crowded truth-table label.
+
+What must stay honest: GateMem (arXiv 2606.18829) shows policy-aware retrieval trades utility for
+safety and that explicit memory systems do not automatically govern — a warning that a tri-state gate
+is necessary but not sufficient, and that the net gain to cortex still has to be measured, not
+asserted. The paper's disclosure result rests on only one of four confidence intervals excluding zero;
+the figure says so, and no general disclosure-reduction claim is made.

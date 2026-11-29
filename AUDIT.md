@@ -19859,3 +19859,28 @@ gates does not multiply protection when errors are correlated. This design there
 three gates ask three distinct deterministic questions over a shrinking set and name which one refused;
 it does not assert an independent-layer or multiplicative-safety guarantee. Retrieval-admissibility
 (arXiv 2610.07309) is logged as an uncovered blank for a future criterion, not silently claimed as covered.
+
+
+## R270 audit (30 Nov, ¥0) — third-valued, fail-closed, metadata-only
+
+What was verified, not assumed: the RED-first traces (19 pure-function tests — module absent then
+19 pass; 7 wiring tests — 6 failing / 1 passing before the implementation, 7 passing after), the
+three-reader agreement (TS product, independent Python reader, fixture/manifest) field by field over
+12 cases covering every verdict/reason/status, the Python reader's simulated-CI coverage of 96.88%
+(self-test + check + verify under the instrumented command), `pnpm typecheck EXIT=0`, `bundle:size`
+PASS at the raised ceiling, coupling ledger 11 checks over 291 modules, and the full `pnpm check
+EXIT=0` (359 files, 7,255 tests, four-dimension coverage 99.97/99.83/100/99.97). No model was called
+and no paid workflow dispatched; no PAT or API key appears in any artefact.
+
+Design audit: the three tri-states come only from structured released metadata; text is echoed and
+never read by any decision, which is the exact product analogue of the paper's finding that text-only
+verifiers miss violations. `unresolved` is fail-closed (flagged and withheld), not defaulted to admit —
+a real mutation of the old "unknown = safe" behaviour. Risk bounds use integer thousandths with floor
+lower / ceil upper so the product and the independent reader agree without floating point.
+
+Two real fixes, recorded rather than hidden: the reader self-test initially fed a derived reading
+back as a fixture input (the reader correctly refused "retrieved must be an array"); it now passes the
+raw input. The `audit.mjs` forbidden-pattern rule `:\s*any\b` matched the English comment "fail
+dominates: any dimension" — the comment was reworded with a dash rather than granting an exemption,
+keeping the gate's discriminating power. Coupling snapshot legitimately grew 290→291 modules for the
+new apply module and was refreshed; the bundle ceiling rose by a stated mechanism, not padding.

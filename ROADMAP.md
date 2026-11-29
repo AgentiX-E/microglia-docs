@@ -11917,3 +11917,28 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 | P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
 
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 sbGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
+
+
+## R270（实现 30 Nov，¥0）—— 检索可采纳性门到达运行时：第三个判定维度、第三个值
+
+> **状态，30 Nov：三态门实现 + 三读者逐字段绑定 + 运行时接线 + 门禁全绿 + 双仓同步，¥0，未调用模型、未开付费臂。** 第 8 问反复追问"记忆的东西与使用方式导致负效果"。R269 把 scope-boundary 门接入运行时，并登记了一个结构性空白：arXiv 2610.07309 The Right Memory in the Wrong Context 的三态 retrieval-admissibility。本轮把那个空白实现为第四个 host 注入门 `raGate`，接入 `recall→buildPack`，关闭第 6 问的又一条产品/测评割裂，并第一次把"未确定"作为独立值而非默认放行。
+
+**联网一手证据（30 Nov）。** ① **The Right Memory in the Wrong Context**（arXiv 2610.07309，NeurIPS 2026 Workshop，University of Arkansas at Little Rock）定义 `admissible_z(m) = scope_z(m) ∧ policy_z(m) ∧ lifecycle_z(m)`，对每个记忆-查询对给出 admissible/inadmissible/unresolved 三态；3,767 查询（RHELM+MemOps）post-hoc Top-20 重排把锚点召回 0.432→0.533、80% 可行性 0.237→0.311、精确相似度计算 -98.3%；72 例冻结诊断中 **released-metadata reference 保住必需证据，而两个 text-only verifier 在 1% required-anchor false-denial 约束下都检测不到违规**；1,523 例中 namespace routing 带来 +0.053~0.068 判分增益（观察性，召回也变）；16 个受控暴露情境中仅 1/4 读者 CI 排除零（+0.156，95% CI [0.031,0.312]）。已研读其开源仓 `ziwang11112/right-memory-wrong-context`（MIT，Python 3.11+，四阶段 eval：candidate support / eligibility / exposure / disclosure，三值 decision + unresolved bounds）。② **GateMem**（arXiv 2606.18829）——多 principal 共享记忆治理基准，RAG-POLICY（requester+policy metadata）比 RAG-NAIVE 显著降泄漏但损效用，A-MEM/MEM0/REMEM 不自动提供治理，MGS 乘性评分（高效用+重泄漏=低分）；REMEM 1k tok/ckpt 但 260s/ckpt。③ 治理衰减一手（arXiv 2606.22528，7 模型 1,323 回合）：策略在完整上下文 0% 违规，单次压缩后升至 30%（DeepSeek-V4/Kimi-K2.5 达 59%），band-out 操作通道不可绕过的网关层执行才能守住。三者共同指向 R270 的核心：**维度必须来自可信 metadata，文本不可信**。
+
+**实现。** `apply/retrieval-admissibility.ts` 纯函数：每个候选的三条 released-metadata 维度（scope/policy/lifecycle，各 pass/fail/unresolved），Kleene 强 AND（fail 主导→inadmissible；无 fail 但有 unresolved→unresolved；全 pass→admissible）；整集 verdict（任一 inadmissible→quarantine；否则任一 unresolved→unresolved；否则 admit）。**text 仅 echo、从不参与任何判定**——直接产品化论文"text-only verifier 检测不到违规"的结论。unresolved fail-closed（记忆被扣留、绝不默认放行），附整数千分位风险边界（下界 floor(1000A/N)，上界 ceil(1000(A+U)/N)，空集 1000/1000，无浮点）。逐维消融（移除某维视为 pass）量化每维净贡献。所有 guard 拒绝非法 tri-state/维度，绝不默认 pass。运行时 `RaGate` 与 ccGate/adGate/sbGate 同构，在 sbGate 之后对幸存者调用，`unresolved` 产生具名静默 `admissibility-unresolved`（严格度最高），`MicrogliaOptions.raGate → Microglia.recall → buildPack` 全链透传，缺省 absent 零字节回归；运行时不 import 纯函数模块（bundle 限制）。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：纯函数测试实现前因模块不存在失败（RED），实现后 19 测试全过；三读者绑定（TS 产品 / 独立 Python reader / fixture-manifest）逐字段一致；接线测试实现前 6 失败/1 通过（RED），实现后 7 全过。Python reader self-test 39 断言、CI 三条命令模拟覆盖率 96.88%。bundle core raw 56,600→56,900、gzip 19,500→19,600（实测 56,739/19,464，机制理由入脚本注释）。coupling snapshot 289→290→**291 模块**（合法新模块，11 checks 全过）。README 层表 core 72/18,445→73/18,789 行、测试 7,226→**7,255**、覆盖率 99.97/99.83/100/99.97。全量 `pnpm check EXIT=0`（359 测试文件、7,255 测试）。`audit.mjs` 曾因注释 `fail dominates: any ...` 命中 `:\s*any` 门禁，改写措辞后 audit: ok（真实根因修复，非豁免）。
+
+**发现并修复的真实问题。** ① 测试 BUG：reader self-test 的 fixture 误把 reading 结果 `unr` 当原始 input 传入，导致 "retrieved must be an array" 拒绝——改为传 `unr_input`。② 用例未传 flaggedIds 的构造问题（上轮同类）本轮在接线测试中预先规避。③ audit 的 `:\s*any` 命中注释，改写为破折号句式。④ 绘图两轮：说明框文字溢出、真值表标题贴近，缩短文字/调字号后消除。
+
+**当前位置与剩余步骤。** 四道门（组合腐蚀/采纳仲裁/适用范围/检索可采纳性）现已运行时可达且串联，三态判定与 fail-closed 首次进入产品；仍未 fine-tune、未碰垂域、未声称 cortex link。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 19 个纯函数判据按需注入运行时（复用 ccGate/adGate/sbGate/raGate 模式） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | R271 GateMem 式多-principal 治理门（requester+policy metadata，MGS 乘性评分） | 1 迭代 | ¥0 | 研究储备已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消：题库 115、MDE 11.09pp | — | ¥0（不花） | — |
+| P2 | 若要判 5pp，换任务池 ≥566 的 benchmark（如 GateMem/MemOps，指标不同、不可替代 τ²） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 raGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。

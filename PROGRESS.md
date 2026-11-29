@@ -31607,3 +31607,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：`figures/r269-scope-gate-runtime.png`（准确率×成本前沿 + 三道门串联 + 三篇文献量化对照）。
 - **当前位置与剩余步骤**：三道门运行时可达且串联。最优剩余路径：P0 其余 20 判据注入运行时（¥0）；P1 R270 retrieval-admissibility 三态门（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## R270（实现 30 Nov，¥0）—— 检索可采纳性三态门运行时接线 + 四篇一手文献
+
+- **结论**：把 arXiv 2610.07309 的 retrieval-admissibility 三态门实现为纯函数并以 host 注入回调 `raGate` 接入 `recall→buildPack`，成为第四道串联门。`admissible = scope ∧ policy ∧ lifecycle`（Kleene 强 AND），三态 admissible/inadmissible/unresolved；text 仅 echo 从不 consult（产品化论文"text-only verifier 检测不到违规"的结论）；unresolved fail-closed 具名静默 `admissibility-unresolved`，附整数千分位风险边界。缺省 absent 零字节回归。
+- **联网一手证据（30 Nov）**：① Right Memory Wrong Context（2610.07309，NeurIPS 2026 Workshop）：3,767 查询召回 0.432→0.533、80% 可行性 0.237→0.311、-98.3% 相似度计算；72 例中 released-metadata 保住证据而 text-only verifier 全失效；16 情境仅 1/4 CI 排除泄漏（+0.156，CI [0.031,0.312]）；研读其 MIT 开源仓四阶段架构。② GateMem（2606.18829）：多 principal 治理基准，RAG-POLICY 降泄漏损效用、A-MEM/MEM0/REMEM 不自动治理、MGS 乘性评分。③ 治理衰减（2606.22528）：7 模型 1,323 回合，单压缩后违规 0%→30%。所有 published 比率只作 reader 绑定常量，从不计分为 microglia 分数。
+- **实现**：`apply/retrieval-admissibility.ts` 纯函数（三值 AND、三态 verdict、flagged=inadmissible∪unresolved、bounds、逐维消融、全 guard 拒绝）；`eval/tools/retrieval_admissibility.py` 独立 reader（39 断言 self-test + build/check/verify）；fixture 12 例覆盖全部 verdict/reason/status；`kernel/types.ts` 新增 `RaGate` 类型族 + `admissibility-unresolved` suppressed + `pack.raGate` observer；`apply/pack.ts` 在 sbGate 之后调用，严格静默优先级 admissibility-unresolved > scope-withheld > adoption-rejected > compositional-block；`capture/options.ts`/`microglia.ts` 全链透传。
+- **测试（RED-first，真实无 mock）**：纯函数 19 测试（RED：模块不存在→GREEN 19 全过）；三读者绑定 3 测试逐字段一致；接线 7 测试（RED：6 失败/1 通过→GREEN 7 全过，真实 EmbeddedMemory）。Python reader CI 三命令模拟覆盖率 96.88%。
+- **门禁与纠错**：bundle core raw 56,600→56,900、gzip 19,500→19,600（实测 56,739/19,464）；coupling 291 模块（11 checks 全过）；README core 72/18,445→73/18,789、测试 7,226→7,255、覆盖率 99.97/99.83/100/99.97；CI expect-files 56→57 并挂载三条 reader coverage 命令；`pnpm check EXIT=0`（359 文件、7,255 测试）。真实问题：reader self-test fixture 误传 reading 结果而非 input（改传 `unr_input`）；audit 命中注释 `any`（改措辞）；绘图两轮修溢出/贴近。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r270-retrieval-admissibility.png`（准确率×成本前沿 + 四道门串联 + 三值 AND 真值表 + 两篇文献量化对照）。
+- **当前位置与剩余步骤**：四道门运行时可达且串联，三态与 fail-closed 首次进入产品。最优剩余路径：P0 其余 19 判据注入运行时（¥0）；P1 R271 GateMem 式多-principal 治理门（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。

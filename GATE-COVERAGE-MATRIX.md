@@ -116,3 +116,13 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R269-wiring-red-first` | supplyable | 6 failing then 7 passing wiring tests over a real EmbeddedMemory, four-dimension coverage held >=95% |
 | `R269-no-multiplicative-claim` | supplyable | three gates documented as distinct deterministic questions, not independent layers (arXiv 2610.07359 warning) |
 | `R269-retrieval-admissibility-blank` | future | tri-state admissible/inadmissible/unresolved logged as candidate R270, not claimed as covered |
+
+## R270 additions
+
+| `R270-tri-state-admissibility` | supplyable | scope ∧ policy ∧ lifecycle in Kleene strong AND; admissible/inadmissible/unresolved |
+| `R270-text-never-consulted` | supplyable | memory text echoed but read by no decision (paper's text-only-verifier finding) |
+| `R270-unresolved-fail-closed` | supplyable | unresolved memory flagged and withheld; all-unresolved set yields admissibility-unresolved silence, strictest label |
+| `R270-integer-bounds` | supplyable | lower floor(1000A/N), upper ceil(1000(A+U)/N), empty set 1000/1000, no floating point |
+| `R270-dimension-ablation` | supplyable | removing one dimension (treat as pass) names the verdict change per dimension |
+| `R270-fourth-gate-wiring` | supplyable | raGate runs after sbGate over survivors; absent is zero-byte regression; 7 RED-first wiring tests on real store |
+| `R270-gatemem-benchmark-blank` | future | multi-principal governance benchmark (arXiv 2606.18829) logged as candidate R271, not claimed as covered |

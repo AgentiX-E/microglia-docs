@@ -11838,3 +11838,34 @@ that would justify such a claim is false. The evaluation object once cortex is r
 microglia adds to cortex (R253), currently UNRESOLVED.
 
 ![R269 scope gate runtime](figures/r269-scope-gate-runtime.png)
+
+
+## R270 competitive note (30 Nov, ¥0) — admissibility is a third axis, and a third state
+
+No score, submission or ranking changed this round. R270 adds the retrieval-admissibility gate
+(arXiv 2610.07309) as a fourth host-injected criterion on the runtime recall seam, and — more
+importantly — adds a **third verdict state** (`unresolved`) that is fail-closed with a risk bound,
+rather than silently admitting what cannot be verified.
+
+Literature studied this round (numbers imported only as reader-binding constants, never as
+microglia scores): **The Right Memory in the Wrong Context** (arXiv 2610.07309, NeurIPS 2026
+Workshop) — 3,767 queries, anchor recall 0.432→0.533, yet only 1 of 16 disclosure CIs excludes
+leakage (+0.156, CI [0.031, 0.312]), and text-only verifiers detect no violations under a 1%
+false-denial limit while a released-metadata reference preserves evidence; its MIT code releases a
+four-stage evaluator (candidate support / eligibility / exposure / disclosure). **GateMem**
+(arXiv 2606.18829) — multi-principal shared-memory governance benchmark; RAG-POLICY (requester +
+policy metadata) cuts disclosure but trades utility, A-MEM/MEM0/REMEM do not auto-govern, MGS is
+multiplicative so high utility with heavy leakage scores low. **Governance decay** (arXiv
+2606.22528) — 7 models, 1,323 turns, policy violation 0%→30% after one compaction, stopped only by
+an out-of-band execution gate.
+
+microglia still has no submission on LongMemEval/LoCoMo/MemProbe/HaluMem/MemSecBench/GateMem/BIRD/τ²
+accuracy boards, imports no competitor score, and invoked no model this round. The accuracy SOTA
+holders are unchanged (Synap 95.6% LongMemEval / 93.2% LoCoMo, published figures); microglia remains
+on the cost×consistency frontier, not the accuracy board. Its sharpened, honest differentiator is a
+zero-cost, provider-agnostic, domain-independent gate stack with pinned runtime reachability, now
+including a tri-state admissibility decision and an explicit refusal to default-unknown-to-safe.
+GateMem is logged as a new benchmark for the board (net gain to cortex remains the evaluation object,
+R253, UNRESOLVED).
+
+![R270 retrieval admissibility](figures/r270-retrieval-admissibility.png)

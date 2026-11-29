@@ -14145,3 +14145,36 @@ Bundle budget. Adding the third hook raised the core ceiling from 56,000/19,300 
 not padding. `types.ts` is declaration-only and excluded from coverage; `pack.ts`'s new branches are
 covered by the wiring tests. Full gate: `pnpm check EXIT=0` (356 test files, 7,226 tests, coverage
 99.97/99.84/100/99.97).
+
+
+## §19.91 R270 — three-valued admissibility on the recall seam
+
+The recall seam now composes four host-injected callbacks after MMR and before the speak decision:
+`ccGate` (R267), `adGate` (R268), `sbGate` (R259) and `raGate` (R270). `raGate` implements the
+definition from arXiv 2610.07309:
+
+    admissible_z(m) = scope_z(m) AND policy_z(m) AND lifecycle_z(m)
+
+Each of the three dimensions is a tri-state supplied from released metadata (`pass | fail |
+unresolved`). They are combined with a Kleene strong AND: a `fail` dimension dominates →
+`inadmissible`; else an `unresolved` dimension → `unresolved`; else `admissible`. The set verdict is
+`quarantine` if any item is inadmissible, else `unresolved` if any is unresolved, else `admit`.
+Memory text is echoed into the reading but **never consulted** — this is the product form of the
+paper's decisive result that text-only verifiers detect no violations under a 1% false-denial limit
+while a released-metadata reference preserves required evidence.
+
+`unresolved` is fail-closed: the item is flagged and withheld, never admitted by default, and an all-
+unresolved set yields a named `admissibility-unresolved` silence — the strictest label in the chain
+(`admissibility-unresolved > scope-withheld > adoption-rejected > compositional-block`). Risk bounds
+report the resolved-admissible lower bound and the admissible+unresolved upper bound in integer
+thousandths (floor lower, ceil upper, empty set 1000/1000): no floating point crosses the
+product/reader boundary. Per-dimension ablations remove one dimension (treat it as pass) and name the
+verdict change, so each released-metadata dimension's net contribution is measurable.
+
+The runtime imports no gate module — those bytes do not fit the core bundle — so the host closes over
+the pure function and passes only the callback. `RaGate` mirrors the other three gates: it receives
+the surviving `{ id, text }` set plus the live context and returns `{ verdict, reason, flaggedIds }`.
+With no gate injected, no call is made, no field is written and the pack is byte-identical, pinned by
+RED-first wiring tests. Bundle ceiling raised 56,600→56,900 raw / 19,500→19,600 gzip (measured
+56,739 / 19,464) as one mechanism. Full gate: `pnpm check EXIT=0` (359 files, 7,255 tests, coverage
+99.97/99.83/100/99.97).
