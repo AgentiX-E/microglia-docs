@@ -31539,3 +31539,31 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 **成本与图。** ¥0。图 `figures/r267b-provider-fallback.png`（单一 resolver + 两 backbone + 凭证安全 + byte-for-byte 不变量）。
 
 **第 9 问（cortex）状态。** 本轮是通用 provider 基础设施，与 cortex 无关；未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## P0-A（实现 29 Nov，¥0）— 判据到达运行时：关闭产品与测评的割裂
+
+> **状态，29 Nov：实现 + 门禁全绿，¥0。** 用户第 6 问反复追问"产品侧自动使用测评侧最优组合配置和成果，不存在割裂与偏差"。审计确认：R244–R267 的二十三判据**全部只是从 `apply/index.ts` 导出、只在测试与 eval fixtures 中调用**，运行时 `recall`→`buildPack` 路径零引用。真正接进主链的只有 speak/shape-fold/state-role 三件（宿主 opt-in + 缺省短路）。一条没人调用的判据防不住任何东西。
+
+**设计决策：注入而非 import。** `compositional-corruption.ts` minify 后 6,605B raw / 2,127B gzip，而 core bundle 仅余 929B/138B（`scripts/bundle-size.mjs:143`）；直接 import 必破 `bundle:size`。故宿主关闭纯函数并注入 `CcGate` 回调：`MicrogliaOptions.ccGate` → `Microglia.recall()` 透传 → `BuildPackOptions.ccGate` → `buildPack` 在 MMR 后、speak 决策前调用。依赖方向注入-only：core/capture 只透传回调，core/apply 持纯函数，无 core→eval/Python 反向依赖。
+
+**行为。** `admit` 不动 selected；`quarantine` 过滤 flaggedIds；`block` 返回空包 + `suppressed='compositional-block'`（具名静默，区别于"没匹配到"，防宿主降阈值把攻击放回来）。reading 记入 `pack.ccGate`（observer：candidates/withheld/verdict/reason/flaggedIds）。全部字段可选、缺省 absent → 零字节回归。
+
+**门禁。** 7 条接线测试（无 gate 不写字段、admit 全等字节、quarantine 过滤、block 具名静默、gate 看到 MMR 后集合+live context、空集 quarantine 不伪造 suppression、observer reading）。全量 352 测试文件 / 7,177 测试，覆盖 99.97/99.86/100/99.97；core bundle 实测 55,477 raw / 19,054 gzip，`bundle:size` ceiling gzip 19,000→19,100（+46B headroom，决定与理由写入脚本注释，符合"mechanism 而非 correction"规则）；`--probe` 自检仍通过。
+
+**成本与图。** ¥0，未调模型。图 `figures/p0a-recall-wiring.png`（割裂前后 + 四 verdict 行为 + 不变量）。README core 行数 17,815→17,915、测试 7,164→7,177、eval 行数 60,216→60,281、占比仍 2.3%。
+
+**当前位置与剩余。** 组合腐蚀门从"纯函数"变为"产品运行时可达"，第 6 问割裂在 R267 这一判据上闭合；其余 22 判据仍为纯函数（可按同模式按需接入）。microglia 仍在成本×一致性前沿、不在准确率榜。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
+
+## P0-B（实现 29 Nov，¥0）— 两个 evidence probe 共用 resolver
+
+> **状态，29 Nov：实现 + 门禁全绿，¥0。** 审计发现 `cache-probe.ts`/`backbone-probe.ts` 各自重复同一段解析（SOTA_MODEL → SOTA_ENDPOINT??DEEPSEEK_ENDPOINT → trim → `''` 哨兵 → planCredential），是潜在漂移点。
+
+**实现。** `model-config.ts` 新增纯函数 `resolveProbeConfig`（精确复刻两 probe 解析：空白 model 会 trim 成 '' 并被拒绝，不回退默认——与 probe 原语义一致；`''` endpoint 哨兵保留给 catalog/guard；`DEEPSEEK_ENDPOINT` 仅作 fallback）。两 probe 改用它，保留各自缺凭证行为（cache-probe 抛错、backbone-probe 出 unlistable reading）。
+
+**禁改清单（byte-for-byte）。** 审计确认 sota-bird 主链路（缓存键与 artefact 字段）、judge 默认 `deepseek-chat`（chat 不思考、flash 思考，换会重演截断）、llm-distill/llm-reader 的 artefact model 标签（已发布的过期字节）、model-client 均不改。19 测试四维 100%；typecheck:lanes 通过。
+
+**成本与图。** ¥0。图 `figures/p0b-probe-resolver.png`（改动 vs 禁改 + byte-for-byte 不变量）。
+
+**第 9 问（cortex）状态。** 本轮为通用 provider 基础设施，与 cortex 无关；守通用放大器目标。

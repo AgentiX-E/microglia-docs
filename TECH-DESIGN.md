@@ -13996,3 +13996,30 @@ CI `--expect-files 53`. Full `pnpm check` EXIT=0: 351 test files, 7,164 tests, 9
 model and key through it. Default (no `SOTA_*`) is byte-for-byte the historical DeepSeek URL/model/key and request
 body, so no published arm changes. Credential guard refuses a borrowed key on a foreign non-loopback host.
 13 tests at 100% on all four TS dimensions; no fetch/clock/mutation in the module.
+
+
+## P0 — runtime gate wiring and probe resolver design
+
+**Injection contract.** `CcGate = ({items, context}) => {verdict, reason, flaggedIds}` lives in `kernel/types.ts`
+(types only, no bundle weight). `MicrogliaOptions.ccGate` → `Microglia.recall()` → `BuildPackOptions.ccGate`.
+`buildPack` calls it after `mmrSelect` and before `decideSpeak`, over
+`selected.map(item => ({id: item.id, text: recallText(item)}))` with `query.text` as context. `flagged =
+new Set(cc.flaggedIds)` when verdict != admit; `kept = selected.filter(id not in flagged)`; `ccReading =
+{...cc, candidates: selected.length, withheld: selected.length - kept.length}`. `decideSpeak` sees `kept.length`.
+`block` short-circuits to `emptyPack` with `suppressed: 'compositional-block'`. The final pack spreads
+`ccGate: ccReading` only when a gate was injected.
+
+**Why injection instead of import.** Gate module 6,605 B raw / 2,127 B gzip; core bundle ceiling 56,000 raw /
+19,000 gzip with measured headroom 929 B / 135 B. Direct import would fail `bundle:size`. The callback carries
+only the verdict, so the runtime stays small and the dependency direction stays capture→apply→kernel.
+
+**Byte-for-byte evidence.** `compositional-corruption-recall.test.ts`: no-gate pack has no `ccGate` field;
+admit-everything gate renders identical bytes/ids/hash; quarantine withholds flagged ids; block produces the
+named silence; gate observes the MMR-selected set and live context. Bundle measured 55,477 raw / 19,054 gzip;
+ceiling gzip 19,000 → 19,100 with the decision recorded in `bundle-size.mjs`.
+
+**Probe resolver.** `resolveProbeConfig({model, endpoint, endpointFallback, sotaKey, deepseekKey})` returns
+`{configured, endpoint, url, modelSent, key, keySource, credentialHost}`. Exact semantics:
+`(model ?? 'deepseek-flash').trim()`, `(endpoint ?? endpointFallback ?? '').trim()`, `url = endpoint === '' ?
+DEEPSEEK_CHAT_URL : endpoint`, `credentialHost = endpoint === '' ? '' : hostOf(endpoint)`, `planCredential(...)`,
+`modelSent = splitProvider(configured).sent` with empty rejected. 19 tests at 100% four-dimension coverage.

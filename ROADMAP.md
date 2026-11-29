@@ -11830,3 +11830,19 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 | P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
 
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED（方向正不显著）；守通用放大器目标，未引入 cortex 代码。
+
+
+## P0（29 Nov，¥0）—— 判据可达运行时 + probe resolver 统一
+
+**已完成。** P0-A 把组合腐蚀门以注入回调方式接入 `recall`→`buildPack` 运行时（缺省零字节回归），关闭 R267 判据上的产品/测评割裂；P0-B 把两个 evidence probe 的重复解析统一到 `resolveProbeConfig`（默认 byte-for-byte）。均全量门禁绿、双仓同步。
+
+**剩余最优路径（P0–P3）。**
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 把其余 22 个纯函数判据按需注入运行时（复用 ccGate 模式，逐判据零字节回归） | 每判据 0.5 迭代 | ¥0 | 无 |
+| P1 | 组合腐蚀门 retrieval-set 级实证读回（joint/same-key/dormancy 各翻转） | 1 次 workflow ~3h | ¥2–9，须出价确认 | 用户批准 |
+| P1 | 判显著 5pp：~385 任务配对样本 | 单次 ~4h | ¥50+，须出价确认 | 用户批准 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码。

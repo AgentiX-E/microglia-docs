@@ -5900,3 +5900,20 @@ The gate costs no model call and no money. It is a general property of how memor
 vertical task. This is the second half of the flywheel's central claim: extracting the right experience is not
 enough if the way it is served can turn benign records into a harmful composition. The evaluation object once
 cortex is ready remains the net gain this adds to cortex, measured by R253 — never a self-reported score.
+
+
+## A mechanism must be reachable (P0)
+
+A criterion that exists only in a test is advice, not a mechanism. Twenty-three gates had been built, bound to
+independent readers, and audited — yet none was called by the product's recall path. The product and the
+evaluation agreed on paper because the product never consulted the agreement. P0 closes this for the
+compositional gate: the host injects a callback, the recall path runs it over the retrieved set, and the pack
+records what it decided. The default remains byte-identical to every pack a published number was measured
+under, so the change adds reachability without invalidating the record.
+
+The same discipline governs provider configuration. Two evidence probes had duplicated the same parsing, a
+drift waiting to happen; one resolver now performs it, with the default byte-for-byte identical. But the
+benchmark main lane and the judge lanes are deliberately left alone: their model ids and cache keys are
+published bytes, and the judge's `deepseek-chat` is a reasoned choice (a chat model does not reason; a flash
+model does). Unification is not uniformity — the goal is that a reader can tell which calls are the same and
+which are intentionally different, and that neither moves without a decision written down.

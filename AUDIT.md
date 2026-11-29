@@ -19691,3 +19691,34 @@ dispatched this round.
 
 **What was not done.** No fine-tune, no vertical-domain coupling, no cortex link claim, no submission to an accuracy
 board, no promotion of any product default, no re-run of a published arm.
+
+
+## P0 audit (29 Nov, ¥0)
+
+**The split was real, not rhetorical.** Standing question 6 asks for a 100% mechanism ensuring the product
+uses the evaluation's best configuration. This audit found all twenty-three apply criteria exported but with
+zero runtime callers — they existed in tests and fixtures only. P0-A closes this for R267. The fix is an
+injected callback, not an import, because the gate's 6,605 B would break the core bundle's 929 B headroom;
+injection keeps the dependency direction one-way (capture passes a callback, apply holds the pure function).
+
+**Zero-byte regression verified.** With no `ccGate`, `buildPack` makes no gate call and writes no field;
+`compositional-corruption-recall.test.ts` asserts rendered bytes, ids and hash are identical between no gate
+and an admit-everything gate. `quarantine` recomputes `withheld` from `selected.length - kept.length` so the
+count is derivable, not asserted. `block` produces a named `compositional-block` silence rather than reusing
+`nothing-matched`, so a host cannot misread a deliberate refusal as a retrieval failure.
+
+**Bundle ceiling raise is a written decision.** gzip 19,000 → 19,100, measured 19,054, i.e. 46 B of headroom —
+the smallest this gate has taken. The rationale sits beside the number in `scripts/bundle-size.mjs`, per the
+file's own rule that a mechanism (this is a runtime decision, not a correction) must be argued rather than
+silently budgeted. `--probe` still rejects a halved ceiling, so the gate is not blunted.
+
+**Probe unification preserves published bytes.** Only the two evidence probes changed. The benchmark main lane
+(`sota-bird.ts`, cache keys and artefact fields), judge lanes (`deepseek-chat` is deliberate — a chat model does
+not reason while a flash model does; switching recreated a truncation), and published `llm-*` model labels are
+untouched. `planCredential` still owns the no-misroute rule; `resolveProbeConfig` reproduces the `''` sentinel
+and the whitespace-model rejection exactly (a whitespace-only `SOTA_MODEL` trims to `''` and is refused rather
+than silently defaulting).
+
+**No credentials.** No PAT, `DEEPSEEK_API_KEY`, `ZHIPU_API_KEY` or `SOTA_API_KEY` value appears in code,
+fixtures, artefacts or this document. No paid workflow was dispatched. No arm was re-run because no published
+call changed.

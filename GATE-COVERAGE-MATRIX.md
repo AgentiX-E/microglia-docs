@@ -88,3 +88,11 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R267b-provider-default-byte-identical` | supplyable | no-SOTA override resolves the historical URL/model/key and request body |
 | `R267b-credential-not-misrouted` | supplyable | a borrowed key never crosses to a foreign host; named lane key may |
 | `R267b-pure-resolver` | supplyable | no fetch, no clock, no mutation; four TS dimensions at 100% |
+
+
+| `P0-gate-reaches-runtime` | supplyable | host-injected ccGate called in buildPack, no default behaviour change |
+| `P0-zero-byte-regression` | supplyable | no gate writes no field; admit gate renders identical bytes/ids/hash |
+| `P0-named-block-silence` | supplyable | block yields compositional-block, distinct from nothing-matched |
+| `P0-injection-no-import` | supplyable | runtime never imports the gate; dependency direction stays one-way |
+| `P0-probe-resolver-byte-identical` | supplyable | two probes share resolveProbeConfig with byte-for-byte defaults |
+| `P0-published-bytes-frozen` | supplyable | sota-bird/judge/llm-* model ids and cache keys unchanged |

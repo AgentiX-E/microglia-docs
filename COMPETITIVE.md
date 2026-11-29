@@ -11769,3 +11769,17 @@ Provider-agnostic resolution of the evidence probes (`resolveChatConfig`) remove
 changes; this is infrastructure. Accuracy SOTA and microglia's position are unchanged.
 
 ![R267b provider fallback](figures/r267b-provider-fallback.png)
+
+
+## P0 competitive note (29 Nov, ¥0) — reachability is the differentiator, not another score
+
+No benchmark, no score and no ranking changed this round. P0-A makes the compositional gate reachable at
+runtime (injected callback, default byte-identical); P0-B unifies the two evidence probes' configuration
+resolver. Both are infrastructure. The accuracy SOTA holders are unchanged (Synap 95.6% LongMemEval / 93.2%
+LoCoMo, published figures), microglia still has no submission on the accuracy boards, and imports no competitor
+score. Its differentiator remains the zero-cost, provider-agnostic gate stack and now the fact that a gate is
+actually callable by the product — a criterion nobody calls compares to no criterion at all.
+
+![P0-A recall wiring](figures/p0a-recall-wiring.png)
+
+![P0-B probe resolver](figures/p0b-probe-resolver.png)
