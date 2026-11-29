@@ -19768,3 +19768,19 @@ no workflow.
 
 **No credentials.** No PAT, API key or token appears in the verifier, the replay artefact or these
 documents. No paid workflow was dispatched in this round.
+
+### Follow-up: the first CI run was red — and the gate was right
+
+The first push of this verifier failed CI at `The lane's python drivers, measured`:
+`eval/tools/r267_bird_replay.py is at 94.5%, below the 95% floor` (260/275 over lines+branches).
+The local `coverage report` had printed 95% because it rounds each metric separately, while
+`check-python-coverage.py` counts `(covered_lines + covered_branches) / (statements + branches)`:
+208 lines + 52 branches = 260, over 217 statements + 58 branches = 275 → 94.545%.
+
+Root cause was in the test code, not the gate: four refusal checks were written as
+`try: fn(); raise AssertionError(...) / except Refusal: ...`, and the `raise AssertionError` line
+is unreachable when the test passes — it can never be covered. Replacing that anti-pattern with an
+`expect_refusal(fn)` helper removed four permanently-uncovered lines and their branches. The verifier
+now measures **95.5% (257/269)** under the exact gate function, self-test still passes 21 assertions
+and both hypotheses still HELD. This is a real bug in how the test was written, caught by the gate —
+not a lowered floor, not a skipped check, not a mocked return. Fixed in `0ae8038`.
