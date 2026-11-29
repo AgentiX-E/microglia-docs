@@ -19826,3 +19826,15 @@ second mechanism (R268's `adGate` call, flagged-id filter, named silence and obs
 weight, not padding: the runtime still does not import the pure gate. The gzip ceiling was raised
 deliberately 19,100→19,300 with the reason recorded in `scripts/bundle-size.mjs`, and `--probe` still
 refuses a halved budget. No floor was lowered, no check skipped, no branch ignored.
+
+### Follow-up: the first push was incomplete — local green, CI red
+
+The first push of R268 went red in CI while `pnpm check` was green locally: six adoption-wiring tests
+failed because the gate was never called, and the core line census read 18,318 in CI against 18,355
+locally. Root cause was not the code but the push manifest: `packages/core/src/apply/pack.ts` — the file
+that actually calls `adGate` inside `buildPack` — was omitted from the `--add` list. The local tree had
+it; the pushed tree did not. The 37-line census gap was exactly the missing hook. Fixed by pushing the
+one file (`e01778f`), then verified by comparing the SHA-1 git blob hash of every one of the 23 changed
+files against the remote tree recursively: all 23 match, zero differences. Lesson recorded: after a
+manual push manifest, compare local blob hashes with the remote tree rather than trusting a local green
+gate — a green workspace proves nothing about what was actually pushed.
