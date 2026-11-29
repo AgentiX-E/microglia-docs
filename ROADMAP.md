@@ -11800,3 +11800,16 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **当前位置与剩余步骤。** 二十一判据齐备。最优剩余路径：① both 臂付费 run 判 R253 净增益（已 dispatch，读回中）；② provider fallback（¥0）；③ Zhipu embedding 探针（¥0 烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
 
 **第 9 问（cortex）状态。** sandbox 无 cortex 代码本体；未打 Agent 记忆榜、未引入 cortex 代码，守住通用放大器目标；评估对象仍是给 cortex 带来的净增益（R253 测）。
+
+
+## R266b（付费臂 readback，29 Nov，¥5.54）— both 臂净增益 UNRESOLVED
+
+**做了什么。** 用户"确认出价"授权 both 臂：`sota.yml` dispatch `{l4:true, prereg:R104-the-unit-arm, l4_arms:both, deadline_min:130}`，run `46227908766` success（3h15m，两臂均成功）。读本次 `poc-l4-pair.json`（非历史 gold `poc-l4-pair-official.json`）：memory pass⁴ 0.675 vs reference 0.625，paired 40，delta +5.00pp CI[-10,20] p=0.7539，lost 4/gained 6，verdict UNRESOLVED（MDE 22.15pp，tasksForFivePp=385）。
+
+**判定。** 方向为正但不显著，R253 净增益 UNRESOLVED（非 GAIN 非 HARM），不上线、不改默认。与 R265 单臂 +10pp 不显著一致：n=40 设计分辨不出微增益。
+
+**成本。** 5293 calls、prompt 25.64M（91.14% cached）、completion 0.60M；off-peak ¥5.54，peak ¥11.07，符合标价 ≈¥5.5。
+
+**当前位置与剩余步骤。** 二十一判据 + 两次付费实证，净增益 UNRESOLVED。剩余：① 更大配对样本 ~385 任务判 5pp（¥50+，须重新出价确认）；② R267 组合腐蚀门（MemPoison L2/L3，零成本）；③ provider fallback（¥0）；④ Zhipu embedding 探针（¥0 烧配额）。未 fine-tune、未碰垂域、未声称 cortex link。
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），本轮 UNRESOLVED（方向正不显著）；守通用放大器目标，未引入 cortex 代码。

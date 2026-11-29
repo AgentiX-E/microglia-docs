@@ -19648,3 +19648,16 @@ R252 98%、R253 99.1% 同类）；全量 `pnpm check` 退出码 0（326 测试�
 **拒绝注水。** 未覆盖的 175-176 为 `isObject` 结构性开放弧，记录原因不注水；未为达 95% 编造不可达分支；覆盖率四维 98.94/98.46/100/98.94% 为真实测试达成。
 
 **没有做什么。** 未 fine-tune、未调用模型、未碰垂域、未声称 cortex link、未把 published 分数当 microglia 分数、结果文件无 PAT/API Key。
+
+
+## 34.367 R266b — both 臂读回审计：一次避免引用历史 gold 的逐字段核对（29 Nov）
+
+**触发链条可审计。** 用户文本"确认出价"→ master head `d57f45c4` CI 全绿守卫实跑 → dry-run inputs 核对 → HTTP 204 dispatch（run `46227908766`，actor Lambertyan）→ run success（3h15m，两臂均 success）→ 下载 37KB pair artefact → 逐字段读回。链路每步有 artefact 或 API 记录，无密钥入仓。
+
+**读回正确性的关键把关：区分本次 run 与历史 gold。** pair artefact 内含六个 `poc-l4-pair*.json`。`poc-l4-pair-official.json` 的 first/second 路径是 `/tmp/official/arms/...`（delta +2.5pp，p=1.0，pass⁴ 0.900/0.925）——那是预注册的历史 study 对照，不是本次 run。本次真实输出 `poc-l4-pair.json` 的路径是 `/home/runner/work/microglia/...`，delta +5pp，p=0.7539，pass⁴ 0.675/0.625，与 job 日志 `[poc-l4] pass4=0.675`（memory）/`0.625`（reference）及 `[l4-pair] delta=5.00pp p=0.7539` 逐字吻合。三源交叉（artefact 路径 + job 日志 + pair 时间戳）确认引用正确，避免把历史 +2.5pp/p=1.0 误当本次结果。
+
+**实测数字（无注水）。** memory 2627 calls / pass⁴ 0.675 / prompt 13.21M / uncached 1.16M；reference 2666 calls / pass⁴ 0.625 / prompt 12.43M / uncached 1.11M；paired 40，delta +5.00pp，CI[-10,20]，p=0.7539，lost 4/gained 6；verdict UNRESOLVED（MDE 22.15pp，tasksForFivePp=385）。成本 ¥5.54（off-peak），peak ¥11.07。
+
+**判定的诚实处。** delta 方向为正（+5pp，6 修 4 破），但 p=0.7539、CI 跨 0、远低于 MDE——明确判 UNRESOLVED（非 GAIN 非 HARM），不把正点估计包装成显著增益，不上线、不改默认。与 R265 +10pp 不显著结论一致，共同指向 n=40 设计分辨率不足。
+
+**没有做什么。** 未 fine-tune、未上线、未把 UNRESOLVED 说成 GAIN、未碰垂域、未声称 cortex link、readback artefact 无 PAT/API Key。

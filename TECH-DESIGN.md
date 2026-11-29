@@ -13944,3 +13944,20 @@ Three-reader contract: the TS product, the independent Python reader `eval/tools
 `--self-test` drives 28 refusal/boundary/tamper assertions. Wired into `ci.yml` (three coverage-instrumented
 commands, `--expect-files 52`) and `eval:verifiers`. New module TS four-dimension coverage 98.94/98.46/100/98.94%
 (the 175-176 `isObject` branch arms are structural open arcs, recorded not exempted).
+
+
+## R266b — both-arm pairing and the R253 verdict
+
+`workflow_dispatch` `{l4:true, prereg:R104-the-unit-arm, l4_arms:both, deadline_min:130}` on master head
+`d57f45c4` produced run `46227908766`. The `L4 arm — memory` step (240-minute ceiling) and `L4 arm — reference`
+step (120-minute ceiling) each wrote `eval/results/arms/{memory,reference}/poc-l4.json`; the `Pair the arms` step
+ran `eval:l4-pair`, reading those two files (L4_FIRST=reference, L4_SECOND=memory) and emitting
+`eval/results/poc-l4-pair.json`. The bundle also carries pre-registered historical gold files
+(`poc-l4-pair-official.json`, `/tmp/official` paths) used only as study controls — the readback must select the
+run's own `poc-l4-pair.json` and cross-check its runner paths against the job log.
+
+Measured: reference pass^4 0.625 (2666 calls), memory 0.675 (2627 calls), paired 40, delta +5.00pp, CI [-10,20],
+p=0.7539, lost 4 / gained 6, servedPacks 160. Verdict UNRESOLVED: 5pp at p=0.7539 does not clear the 22.15pp MDE;
+`tasksForFivePp=385`, `detectableAtFivePp=false`. R253 net gain is therefore UNRESOLVED, neither GAIN nor HARM.
+Cost: 5293 calls, prompt 25.64M (91.14% cached), completion 0.60M → $0.7689 ≈ ¥5.54 off-peak (¥11.07 peak).
+The artefact `eval/results/poc-l4-both-readback.json` records only measured integers/strings and the cost ledger.

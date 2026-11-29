@@ -5865,3 +5865,17 @@ that tops interference. Downstream accuracy is deliberately inert, because equal
 behaviour. This keeps the product and the benchmark reading the same integers, costs nothing, and moves the
 flywheel one step closer to extracting the right lesson, using it at the right time, and trusting it by the
 right amount.
+
+
+## The second paid readback: UNRESOLVED is a result (R266b)
+
+The user confirmed the bid for a both-arm dispatch. Run `46227908766` measured memory pass^4 0.675 against a
+reference 0.625 on the same forty tau2-retail tasks, paired: +5.00pp, 95% CI [-10, 20], p=0.7539, six tasks
+repaired and four broken. The verdict is UNRESOLVED — positive in direction, but this design resolves only
+22.15pp and would need 385 tasks to establish five points. That is not a failure and not a win: it is a
+measurement telling us the sample cannot support a product decision. The readback discipline mattered here: the
+uploaded bundle also carried a historical `/tmp/official` pair at +2.5pp/p=1.0, and quoting it would have been a
+different (and wrong) result. Path-and-log cross-checks pinned the reading to this run. The cost was ¥5.54
+off-peak, half the weekday rate. The goal is unchanged: extract the right lesson, use it at the right time,
+trust it by the right amount, and prove the cycle is worth what it costs — including when the honest answer is
+"not resolved".

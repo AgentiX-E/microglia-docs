@@ -69,3 +69,9 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R266-ablation-decides` | supplyable | four signal ablations naming the deciding paradigm |
 | `R266-instability-reported` | supplyable | round(1000·(overwrite+unconfirmed)/N) over challenges |
 | `R266-downstream-inert` | supplyable | downstream accuracy echoed but never consulted |
+
+
+| `R266b-pair-resolved` | arm-indexed | memory and reference arms paired per task on this run's own artefact |
+| `R266b-net-gain-graded` | arm-indexed | R253 verdict GAIN/HARM/UNRESOLVED from the paired delta and MDE |
+| `R266b-cost-ledgered` | supplyable | off-peak/peak cost from both arms' usage, no credentials |
+| `R266b-run-gold-separated` | supplyable | this run's pair file distinguished from historical /tmp/official gold |

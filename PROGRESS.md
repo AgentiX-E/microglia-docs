@@ -31478,3 +31478,32 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 **当前位置与剩余步骤。** 二十一判据齐备，负效果从时效保真补到重构性使用决策。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① both 臂付费 run 判 R253 净增益（已 dispatch，读回中）；② provider fallback 优化（¥0）；③ Zhipu embedding 探针（¥0，烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
 
 **第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R266 的三态决策门是通用使用判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。
+
+
+## R266b（付费臂，29 Nov，¥5.54）— both 臂实测读回：方向为正但不显著，R253 净增益 UNRESOLVED
+
+> **状态，29 Nov：用户"确认出价"授权 both 臂（文档标价的 ≈¥5.5）。** 走 `AgentiX-E/microglia` 的 `sota.yml` `workflow_dispatch`，inputs `{l4:true, prereg:R104-the-unit-arm, l4_arms:both, deadline_min:130}`，run `46227908766`，conclusion success，actor Lambertyan，周日 off-peak。BIRD/text2sql 垂域经 lane-scope skip（守第 7/8 问红线）。
+
+**触发前门禁（全部实跑、无跳过）。** master head `d57f45c4` CI 全绿（dispatch.py 的 red-tree 不付费守卫实跑）；dry-run inputs 核对后 HTTP 204 实际 dispatch；周日 `peakWeekdaysOnly=true` 全日 off-peak；run 全程 3h15m（memory 臂 2h15m + reference 臂 ~1h），两臂均 success。
+
+**实测读回（本次 run 的 `eval/results/poc-l4-pair.json`，非历史 gold）。** memory pass⁴ **0.675**（2627 calls）vs reference pass⁴ **0.625**（2666 calls）；paired 40，delta **+5.00pp**，95% CI **[-10, 20]**，**p=0.7539**；lost=4 / gained=6（6 修 4 破）；servedPacks=160。verdict **UNRESOLVED**：5pp @ p=0.7539 未达本样本可分辨的 **22.15pp**；tasksForFivePp=385（要 385 任务才能分辨 5pp），detectableAtFivePp=false。
+
+**关键读回纪律：区分本次 run 与历史 gold。** pair artefact 内含 `poc-l4-pair-official.json`（路径 `/tmp/official/`，pass⁴ 0.900/0.925、delta +2.5pp、p=1.0）——那是预注册的历史 study 对照，不是本次 run。本次真实输出是 `poc-l4-pair.json`（路径 `/home/runner/work/microglia/...`，delta +5pp、p=0.7539）。逐字段核对路径与时间戳后确认引用的是本次 run，避免把历史数当新结果——这是本轮最重要的读回正确性把关。
+
+**判定（方向正但不上线）。** delta 为正（+5pp，memory 0.675 > reference 0.625，6 修 4 破），方向与"小正向记忆增益"一致，但 p=0.7539、CI 跨 0、远低于 22.15pp 分辨率——**R253 净增益门判 UNRESOLVED，既非 GAIN 也非 HARM**。按严谨标准不因点估计好看而上线；未改任何产品默认配置。这与 R265 collapse 单臂 +10pp 不显著（p=0.3437）方向一致：本 benchmark 的 n=40 设计不足以判定微增益。
+
+**成本账（实证、最小化）。** 5293 calls：prompt 25.64M（91.14% cached=23.37M，uncached 2.27M）、completion 0.60M；off-peak $0.7689≈**¥5.54**，peak 同量 ¥11.07——周末窗口省 50%，符合文档标价 ≈¥5.5，在授权的 ¥2.5–9 总预算内。
+
+**与 R265 单臂的关系。** R265 单臂测 collapse-vs-per-failure（同店两 facade），无 memory-vs-reference baseline，无法判 R253；本轮 both 臂补上 baseline，得到 memory-vs-reference 配对 delta。两次都是"正点估计、不显著、不上线"，共同证据是：**当前 n=40 设计分辨不出微增益，要判 5pp 需 385 任务（约 10× 样本）**——这是方法层面的诚实结论，不是回避。
+
+**没有做什么。** 未把 +5pp 当显著增益；未上线任何默认；未 fine-tune；未碰垂域；未声称 cortex link；readback artefact 无 PAT/API Key。
+
+**当前位置与剩余步骤。** 二十一判据 + 两次付费臂实证齐备，R253 净增益 UNRESOLVED（方向正、不显著）。microglia 仍在成本×一致性前沿、不在准确率榜。剩余：① 若要显著判 5pp，需 ~385 任务的更大配对样本（约 10× 成本，¥50+，须重新出价并经确认——本轮不做）；② R267 组合腐蚀门（MemPoison L2/L3，零成本，研究储备已记）；③ provider fallback（¥0）；④ Zhipu embedding 探针（¥0 烧配额，非优先）。
+
+**第 9 问（cortex）状态。** 付费臂是 τ²-retail 通用经验记忆实验，评估对象仍是"给 cortex 带来的净增益"（R253 测）；本轮 UNRESOLVED（方向正不显著），待更大样本与 cortex 就绪后再评。未引入 cortex 代码、未就 Agent 记忆打榜，守住通用放大器目标。
+- **图**：`figures/r266b-both-arm.png`（准确率×成本前沿 + both 臂 +5pp delta 不显著 + 两臂 pass⁴ + 成本账）。
+
+
+## R266b（read 29 Nov，付费臂 ¥5.54）— 净增益门 UNRESOLVED：方向为正，样本不足以定论
+
+> 用户"确认出价"授权 both 臂后，第二次付费 workflow（run `46227908766`）实测读回。memory 0.675 vs reference 0.625，配对 delta **+5.00pp**（CI[-10,20]，p=0.7539）——方向为正、不显著，**R253 判 UNRESOLVED**。6 修 4 破；本样本 MDE 22.15pp，判 5pp 需 385 任务。成本 ¥5.54（5293 calls、91.1% 缓存、周日 off-peak，较 peak 省 50%）。读回严格区分本次 `poc-l4-pair.json` 与历史 gold `poc-l4-pair-official.json`（后者 /tmp/official 路径、+2.5pp/p=1.0，不属本次 run）。不上线、不改默认。剩余：更大配对样本（~385 任务，¥50+，须重新出价确认）、R267 组合腐蚀门（零成本）、provider fallback（¥0）。第 9 问：评估对象仍是给 cortex 的净增益，本轮 UNRESOLVED，守通用放大器目标。

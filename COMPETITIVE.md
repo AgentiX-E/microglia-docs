@@ -11708,3 +11708,30 @@ Live research this round surfaced **MemProbe** (Ding & Wu, EMNLP 2026 Main, arXi
 microglia imports none of these scores — it has no submission on MemProbe and invoked no model this round — but reproduces the mechanism as a free write/recall-time gate: a challenge to a memory is overwritten (plasticity), preserved (stability), reweighted or marked uncertain by four ablatable signals, with the reconsolidation window necessary for overwrite. The accuracy SOTA holders are unchanged (Synap on LongMemEval 95.6% and LoCoMo 93.2%, published figures); microglia remains on the cost × consistency frontier, not on the accuracy board. The evaluation object once cortex is ready remains the net gain microglia adds to cortex, which R253 measures. All paid arms together are ~¥2.5–9 and none was triggered this round beyond the already-dispatched R266 both-arm readback.
 
 ![R266 stability-plasticity gate: ladder, MemProbe score gap, four paradigms](figures/r266-stability-plasticity.png)
+
+## R267 research note (29 Nov) — MemPoison L2/L3: the write-time blind spot microglia has not closed yet
+
+Live research while the R266 both-arm ran surfaced **MemPoison** (Gao et al., arXiv 2607.14651, 1227 hand-validated cases, 4 attack types, 3 injection channels, 3 memory substrates, 7 open + 3 closed model families). Its three-tier taxonomy is the sharpest statement yet of the user's standing concern that *how* memory is used causes the negative effect: **L1** direct single-record corruption, **L2** compositional multi-record corruption, **L3** context-triggered dormant corruption. The finding: baseline write-time defences such as consistency checks substantially suppress L1 but fail to reliably suppress L2 and L3 — records that look benign individually become harmful through joint retrieval composition or trigger-conditioned activation. Mechanistic Influence Decomposition (MID) names this a structural blind spot of write-time filtering and argues for context-sensitive, adaptive defence.
+
+Corroborating 2026 works: **Trojan Hippo Bench** (Das et al., AISec'26, arXiv 2605.01970) plants a dormant payload via one untrusted tool call that activates only when the user later discusses finance/health/identity — 85–100% ASR undefended, persisting past 100 benign sessions; **MemoryDojo** (Yang et al., arXiv 2611.09721, 155 trajectories, 5 backends) shows all systems susceptible with large variance; **"Utility Under Attack"** (arXiv 2608.21230) adds only 360 fabricated memories (1.2% of corpus) and drops LongMemEval_S accuracy 0.850→0.300, with write-time screening refusing 0 of 360; **InjecMEM** (SJTU/Ant, arXiv 2608.23471) reaches 48.6%/76.6% conditional ASR on MemGPT/MemoryOS; and **PFM pre-generation pathology** (arXiv 2610.10265) locates the bottleneck at key-slot assignment, not retrieval.
+
+**Gap against microglia's current stack.** R250 (store revocation), R263 (write-time source), R264 (temporal validity) and R266 (stability-plasticity) all judge a memory **one record at a time at write/recall**. None asks "does this *set* of individually-benign memories become harmful when jointly retrieved, or when a dormant trigger fires?" That is the L2/L3 structural blank — and it is exactly the "memory used wrongly" mechanism the user keeps pressing. This is a **candidate R267**, not yet implemented: a zero-cost, provider-agnostic composition-time gate that flags a retrieved set whose joint semantics conflict or whose dormant trigger matches the live context, with pre-registered falsifiable boundaries (benign co-retrieval vs harmful composition, trigger present vs absent, single-record vs composed). No scores are imported; no model was called for this research note.
+
+
+## R266b competitive readback (29 Nov) — the both-arm net gain is UNRESOLVED, not a ranking change
+
+The user confirmed the bid and microglia ran its second paid workflow dispatch (`sota.yml` run `46227908766`,
+`R104-the-unit-arm`, both arms, tau2-retail lane; BIRD/text2sql skipped by lane-scope). Readback of **this run's**
+`poc-l4-pair.json` (not the historical `/tmp/official` gold): memory pass^4 0.675 vs reference 0.625, paired delta
++5.00pp, 95% CI [-10, 20], p=0.7539, 6 repaired / 4 broken, verdict **UNRESOLVED** — the 40-pair design resolves
+only 22.15pp, and detecting 5pp would need 385 tasks. The direction is consistent with a small memory benefit but
+the sample cannot establish it; R253 net gain is UNRESOLVED, neither GAIN nor HARM. Nothing was promoted. Cost
+¥5.54 off-peak (5293 calls, 91.1% cache hits), 50% below the ¥11.07 peak rate.
+
+This does not change the competitive board. microglia still has no submission on LongMemEval / LoCoMo / MemProbe /
+HaluMem / MemSecBench, imports no competitor score, and remains on the cost × consistency frontier rather than the
+accuracy board. The accuracy SOTA holders are unchanged (Synap 95.6% LongMemEval / 93.2% LoCoMo, published
+figures). The evaluation object once cortex is ready remains the net gain microglia adds to cortex, which R253
+measures — and this run reports it as UNRESOLVED with a positive-but-non-significant direction.
+
+![R266b both-arm readback: frontier, +5pp delta, two arms, cost](figures/r266b-both-arm.png)
