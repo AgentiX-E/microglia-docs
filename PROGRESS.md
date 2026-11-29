@@ -31444,3 +31444,4 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 **当前位置与剩余步骤。** 二十判据 + 首次付费臂实证齐备。microglia 仍在成本×一致性前沿、不在准确率榜。剩余：① 若要判净增益，需授权 `both` 臂 dispatch（≈¥5.5）拿 memory-vs-reference 配对 delta 过 R253；② 本轮回读证伪的 collapse 字符数预测，可在下一零成本轮做成写入／组装门判据（R265 候选：SP-Balance 稳定性-可塑性权衡）；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。
 
 **第 9 问（cortex）状态。** 付费臂是 τ²-retail 通用经验记忆实验，评估对象仍是"给 cortex 带来的净增益"（R253 测）；本轮单臂无法判净增益，待 cortex 就绪与 both 臂后再评。未引入 cortex 代码、未就 Agent 记忆打榜，守住通用放大器目标。
+- **图**：`figures/r265-paid-frontier.png`（左：Nov 2026 准确率×检索 token 前沿，开源自托管 vs 闭源；右：本轮付费臂 +10pp delta 不显著的 CI 跨 0 与字符数预测证伪）。

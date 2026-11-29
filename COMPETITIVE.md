@@ -11697,3 +11697,5 @@ The LongMemEval "leaderboard Rashomon" (64%-100% spread across protocols, oracle
 The cost axis is the durable differentiator: SAG-Mem builds with no model inference; Scalaris cuts retrieved
 tokens ~10x; microglia's contribution is a zero-cost, provider-agnostic write/recall gate stack that improves
 the memory flywheel without a model call, evaluated as net gain to cortex once cortex is ready (R253).
+
+![R265 accuracy x cost frontier and paid readback](figures/r265-paid-frontier.png)
