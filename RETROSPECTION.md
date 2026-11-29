@@ -441,3 +441,15 @@ The bug worth remembering: completeness was first inferred from the retrieved fr
 incomplete set certify itself complete. The falsifiable test caught it; the fix takes the count from the declared
 fragment tags. That is the discipline this project keeps — the instrument must not be able to manufacture the
 result it is meant to measure.
+
+
+### R268 — from ranking shape to request agreement
+
+The earlier gates each asked a question about the store: does a rule cover the question, is it corroborated,
+does the ranking have a leader. All of them can pass a rule that contradicts the request itself. Reading
+MemSecBench and DSRM made the gap explicit: the attack's cheapest step is persistence, and the real
+decision point is adoption. The lesson is that "the memory is good" and "the memory fits this request" are
+two questions, and only the second prevents this class of negative effect. Engineering note: two full
+`pnpm check` runs were red before the push — once because the published layer table was stale (the gate
+was right), once because the language gate caught CJK characters in a test (the source must stay English).
+Both were fixed at the cause, never by lowering a floor or skipping a check.

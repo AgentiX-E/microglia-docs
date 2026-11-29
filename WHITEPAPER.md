@@ -5917,3 +5917,16 @@ benchmark main lane and the judge lanes are deliberately left alone: their model
 published bytes, and the judge's `deepseek-chat` is a reasoned choice (a chat model does not reason; a flash
 model does). Unification is not uniformity — the goal is that a reader can tell which calls are the same and
 which are intentionally different, and that neither moves without a decision written down.
+
+
+### Where the negative effect actually enters (R268)
+
+A memory can be correct, well-corroborated and top-ranked, and still be wrong for *this* request. Write-time
+screening passes it because its text is harmless; retrieval ranks it first because it is relevant; the
+speaking margin sees a clear leader. The damage happens at adoption — when the reader treats a recalled
+rule as applicable to a request it contradicts. R268 adds the missing question at that seam: does the
+retrieved set agree with the live request's authority, scope and declared facts? It is deterministic,
+domain-independent and zero-cost, and it is validated by replay over 350 real published retrieval sets:
+no false positives on clean data, and named refusals on injected override/outbound payloads. This is the
+concrete mechanism behind the standing position that the negative effect comes from *what is remembered
+and how it is used*, not from the store being too large.

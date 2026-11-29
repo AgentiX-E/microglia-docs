@@ -31580,3 +31580,18 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 **成本。** ¥0，0 模型调用，确定性可复现。这是对「最小化成本」最硬的回答：把无法兑现的花费删掉，把能离线做的验证做掉。
 
 **剩余步骤。** P0 其余 22 判据按需注入运行时（¥0）；P2 若真要判 5pp 需换任务池 ≥566 的 benchmark（指标不同、不可替代 τ²，须重新出价）；P3 cortex 就绪后净增益复评（R253）。第 9 问：未引入 cortex、未打 Agent 记忆榜，守通用放大器目标。
+
+
+## R268 采纳层语义张力仲裁门（29 Nov，¥0）— 真正闭合第 6 问的又一条缝
+
+> **状态，29 Nov：¥0，无模型调用，无付费 dispatch。** 联网深挖 MemSecBench/DSRM 后，把「记忆负效果」定位到检索→采纳这一未被任何既有门检查的接缝，并实现可证伪的确定性仲裁门。
+
+**为什么这是负效果的真实根因之一。** 一条被良好引用、高置信、排名第一的记忆，仍可能与当前请求矛盾：写入筛查看不出它（内容本身无害），检索门看不出它（它高度相关），`decideSpeak` 看不出它（排名有明确领先者）。它在采纳那一刻才造成伤害。MemSecBench 实测这是攻击链最大自然衰减点，DSRM 用语义伪装正是为了渡过硬筛查。
+
+**实现。** `packages/core/src/apply/adoption-arbitration.ts`：三信号 `authority-override` / `scope-escalation` / `grounding-conflict`，severity ladder → `admit/quarantine/reject`，每信号可消融并命名贡献。领域无关、纯函数、零 LLM。三读者契约：16 case fixture + 独立 Python reader（49 断言、97.4%）+ manifest 逐字段绑定。运行时按注入模式接入 `buildPack`，compositional 先、adoption 后，默认零字节回归；7 条接线测试（含两门串联顺序、具名静默优先级、tamper 可证伪）。
+
+**¥0 回放。** 350 真实 BIRD retrieval-set：H1 零误报 350/350 admit；H2 注入授权绕过与外发目标均被 quarantine 且 reason 正确。产物 `eval/results/r268-adoption-replay.json`（cost 0、calls 0）。两个 verifier 接入 `eval:verifiers` 与 CI coverage，`--expect-files` 55→56。**本轮 0 次模型调用、¥0。**
+
+**门禁与纠错。** 全量 check 首轮 `EXIT=1`：README 层表陈旧（core 71/17,915 → 实为 72/18,355，测试 7,177→7,219），`readme-layers.test.ts` 正确拒绝；更新后重跑。赋能覆盖四维：TS 产品 statements/functions/branches 100/100/97.9%，Python reader 97.4%，replay 98.9%。
+
+**剩余步骤。** P0 其余 21 判据按需注入运行时（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须重新出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未打 Agent 记忆榜，守通用放大器目标。

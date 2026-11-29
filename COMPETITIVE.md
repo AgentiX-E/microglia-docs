@@ -11797,3 +11797,18 @@ is unchanged and sharpened: a zero-cost, provider-agnostic gate stack whose beha
 real data rather than only asserted on fixtures.
 
 ![Cost minimisation — withdraw ¥50+, replay at ¥0](figures/r267-cost-minimisation.png)
+
+
+## R268 competitive note (29 Nov, ¥0) — no benchmark, score or submission changed
+
+No score, submission or ranking changed. R268 adds a *defence mechanism*, not an accuracy claim, and
+is validated only on published bytes already on disk. Literature studied this round: MemSecBench
+(2026) — 84% poison persistence, largest attack-chain decay at retrieval→adoption; DSRM (2026) —
+semantic disguise bypasses write-time screening; Utility-Under-Attack — bounded occupancy beats
+additive source weighting (p=0.80). microglia still has no submission on LongMemEval/LoCoMo/BIRD/
+τ², imports no competitor score, and the accuracy SOTA holders are unchanged. The differentiated,
+sharpened claim is a zero-cost, provider-agnostic, domain-independent gate stack whose behaviour is
+now demonstrated on real retrieval sets and whose runtime reachability is pinned — not asserted on
+fixtures alone.
+
+![R268 adoption arbitration](figures/r268-adoption-arbitration.png)

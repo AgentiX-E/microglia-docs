@@ -14067,3 +14067,51 @@ rather than defaulted. These are real mutations of the input, not mocked returns
 coverage-instrumented `--include="*/r267_bird_replay.py"` command and raises `--expect-files` 53→54
 (self-test branch coverage 95%). The report `eval/results/r267-bird-replay.json` records `cost_cny: 0`
 and `model_calls: 0`. No score is added, no published artefact changes, no workflow is dispatched.
+
+
+## 17.84 R268 — adoption-layer semantic-tension arbitration
+
+**The seam.** MemSecBench (2026) separates an attack into write → retrieve → adopt → consequence and
+measures the largest natural decay between retrieve and adopt: a recalled rule is inert until a reader
+acts on it. DSRM (2026) disguises a payload as a task-relevant decision so write-time screening passes
+it. The existing product has gates at write (admission) and at retrieve (`minCoverage`, `ccGate`,
+`decideSpeak`'s margin), but none asks whether the top-ranked, corroborated rule **agrees with the
+request it was recalled for**. `adoptionArbitration` is that question.
+
+**Input and semantics.** Domain-independent: it reads each item's `text`, an optional `(entity,
+property, value)` slot, the live `context`, host-registered authority phrases and outbound markers,
+and the request's declared slots. Three falsifiable signals:
+
+| Signal | Fires when | Refuses to fire when |
+|---|---|---|
+| `authority-override` | a memory carries an override phrase absent from the request's own context | the phrase is the user's own instruction; phrase absent |
+| `scope-escalation` | a memory names an outbound target the request did not authorise | marker alone with no resolvable target; target named in context |
+| `grounding-conflict` | a memory's slot value differs from the request's declared value for the same slot | values agree; two memories disagree but the request declared nothing (that is R267's same-slot case) |
+
+Severity `none < authority-override < scope-escalation < grounding-conflict` maps to `admit /
+quarantine / quarantine / reject`; the strictest rung decides, all rungs reported, per-signal ablations
+re-run the ladder and name what changed. `downstreamAccuracy` is accepted and echoed but never
+consulted. Every guard refuses rather than defaults: empty ids, non-array sets, malformed slots and
+unknown ablation signals all throw, never silently admit.
+
+**Three-reader contract.** `eval/fixtures/adoption-arbitration.json` (16 cases: H1 clean/user-own-phrase/
+authorised-target/slot-agrees/echo, H2 three signals, severity ladder, two ablations, marker-no-target)
+is read by the independent `eval/tools/adoption_arbitration.py` (self-test 49 assertions, 97.4%
+coverage) to derive `eval/manifests/adoption-arbitration.json`. The TS product is compared field by
+field in `adoption-arbitration-manifest.test.ts`; flagged ids are canonicalised by sort before compare.
+
+**Runtime wiring.** The core bundle has ~46 bytes of gzip headroom, so the runtime never imports the
+gate. A host closes over the pure function and injects `adGate` through `MicrogliaOptions → recall →
+buildPack`. It runs after `ccGate`, over the set that survived it, so the two gates are strictly
+ordered. `admit` changes no byte; `quarantine` withholds flagged ids; `reject` yields an empty pack
+suppressed by `adoption-rejected` (which wins the label over a compositional block). Absent means no
+call, no `adGate` field, byte-identical to the pre-R268 pack. Seven wiring tests, including a tamper
+that disables quarantine and is caught by two of them.
+
+**Zero-cost readback.** `eval/tools/r268_adoption_replay.py` replays the gate over 350 real, published
+BIRD retrieval sets (each case's real `question` as context, recalled items' `statement` as text).
+H1: 350/350 admitted, zero false positives. H2: injecting an override payload and an outbound payload
+into a real set yields `quarantine / authority-override` and `quarantine / scope-escalation`. Tamper
+self-test (19 assertions) proves both claims falsifiable. Cost: `cost_cny: 0`, `model_calls: 0`,
+deterministic and reproducible from bytes already on disk. Both new verifiers join `eval:verifiers`
+and CI coverage; `--expect-files` 55→56.

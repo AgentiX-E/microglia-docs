@@ -11873,3 +11873,22 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 | P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
 
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码。
+
+
+## R268 — 采纳层语义张力仲裁门（29 Nov，¥0）
+
+**触发：第 8 问 + 联网深挖。** MemSecBench（2026）实测投毒记忆 84% 持久化，攻击链最大自然衰减点在「检索→采纳」之间；DSRM（2026）用语义伪装让恶意决策看起来与任务相关，绕过写入筛查。两者与用户反复强调的「记忆的东西和使用方式不正确导致负效果」交汇在一个明确缺口：`decideSpeak` 只问排名有没有领先者，从不问被召回的集合是否与当前请求一致。
+
+**实现（已 DONE，¥0）。** `adoption-arbitration.ts` 领域无关、确定性、零 LLM：三信号 `authority-override`（记忆带请求未使用的授权绕过短语）、`scope-escalation`（记忆点名请求未授权的外发目标）、`grounding-conflict`（记忆 slot 值与请求声明值冲突）；severity ladder 映射 `admit/quarantine/reject`。三读者契约（TS 产品 / 独立 Python reader / fixture+manifest，16 case 逐字段绑定）。运行时按 P0-A 注入模式接入 `buildPack`（两门串联：compositional 先、adoption 后；默认 absent 零字节回归，42 测试含 tamper 可证伪）。¥0 离线回放：350 真实 BIRD retrieval-set，H1 零误报（350/350 admit）、H2 两类注入必 quarantine，TS=reader 字节一致。
+
+**更新后的剩余最优路径。**
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| **DONE** | R268 采纳层仲裁门 + ¥0 回放 | 当场 | **¥0** | 无 |
+| P0 | 其余 21 个纯函数判据按需注入运行时（复用 ccGate/adGate 模式） | 0.5 迭代/判据 | ¥0 | 无 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消：题库 115、MDE 11.09pp | — | ¥0（不花） | — |
+| P2 | 若要判 5pp，换任务池 ≥566 的 benchmark（指标不同、不可替代 τ²） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。

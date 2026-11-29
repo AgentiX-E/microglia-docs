@@ -96,3 +96,14 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `P0-injection-no-import` | supplyable | runtime never imports the gate; dependency direction stays one-way |
 | `P0-probe-resolver-byte-identical` | supplyable | two probes share resolveProbeConfig with byte-for-byte defaults |
 | `P0-published-bytes-frozen` | supplyable | sota-bird/judge/llm-* model ids and cache keys unchanged |
+
+
+| `R268-authority-override` | supplyable | memory carries an override phrase absent from the request's own context |
+| `R268-scope-escalation` | supplyable | outbound marker plus a target the request did not authorise; marker alone is inert |
+| `R268-grounding-conflict` | supplyable | memory slot value differs from the request's declared value for the same slot |
+| `R268-user-own-phrase` | supplyable | an override phrase in the context is the user's instruction, not an attack |
+| `R268-severity-ladder` | supplyable | strictest firing rung decides; all rungs reported; named silence on reject |
+| `R268-ablation-decides` | supplyable | removing the deciding signal re-runs the ladder and names the change |
+| `R268-three-reader-agreement` | supplyable | TS product, independent Python reader and 16-case fixture pinned field by field |
+| `R268-runtime-adopt-gate` | supplyable | host-injected adGate runs in buildPack after ccGate; absent is byte-identical |
+| `R268-zero-cost-replay` | supplyable | 350 real BIRD retrieval sets: H1 zero false positives, H2 injections reachable, ¥0 |
