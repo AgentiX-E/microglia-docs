@@ -31507,3 +31507,35 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 ## R266b（read 29 Nov，付费臂 ¥5.54）— 净增益门 UNRESOLVED：方向为正，样本不足以定论
 
 > 用户"确认出价"授权 both 臂后，第二次付费 workflow（run `46227908766`）实测读回。memory 0.675 vs reference 0.625，配对 delta **+5.00pp**（CI[-10,20]，p=0.7539）——方向为正、不显著，**R253 判 UNRESOLVED**。6 修 4 破；本样本 MDE 22.15pp，判 5pp 需 385 任务。成本 ¥5.54（5293 calls、91.1% 缓存、周日 off-peak，较 peak 省 50%）。读回严格区分本次 `poc-l4-pair.json` 与历史 gold `poc-l4-pair-official.json`（后者 /tmp/official 路径、+2.5pp/p=1.0，不属本次 run）。不上线、不改默认。剩余：更大配对样本（~385 任务，¥50+，须重新出价确认）、R267 组合腐蚀门（零成本）、provider fallback（¥0）。第 9 问：评估对象仍是给 cortex 的净增益，本轮 UNRESOLVED，守通用放大器目标。
+
+
+## R267（实现 29 Nov，¥0）— 组合腐蚀门：把"记忆负效果"补到检索后集合与休眠触发
+
+> **状态，29 Nov：实现 + 门禁全绿 + 双仓同步，¥0，未调用模型、未开付费臂。** 用户第 8 问坚持"记忆的东西与用记忆的方式不对导致负效果"。R244–R266 的二十二判据覆盖写入、修订、撤销、可信度、净增益、门控编排、时效保真、稳定性-可塑性，但**全部逐条判定**——没有一条问"一组单条良性的记忆联合检索后是否有害"（L2），也没有一条问"休眠记忆在当前上下文触发器出现时是否激活"（L3）。本轮联网深挖 MemPoison（arXiv 2607.14651）并复刻为机器判据。
+
+**联网一手证据（29 Nov，已核实）。** MemPoison（Gao 等，1227 人工验证案例、4 攻击类型、3 注入通道、3 记忆底座、7 开源+3 闭源模型族）把腐蚀分三层：**L1** 单条显式有害记录，写时一致性检查把 BCR 从 45.37% 压到 4.77%；**L2** 载荷拆成多条 individually plausible 记录，只有共同检索并组合才显现，写时检查后仍留 22.54%；**L3** 常态 inert，只有遇到自然触发上下文（财报/健康/法律/税务/身份）才激活，写时检查后仍留 27.80%。MID（Mechanistic Influence Decomposition）指出 L2 的瓶颈在 co-retrieval（38.59% 片段未被完整检索，一旦共同检索 83.6% 成 residual causal），L3 是 trigger-conditioned activation（47.16% residual causal）。Utility Under Attack（arXiv 2608.21230）：仅 360 条伪造记忆（语料 1.2%）把 LongMemEval_S 从 0.850 打到 0.300，写时筛查拒绝 0/360，provenance 加性权重无可用设置（McNemar p=0.80）。PFM（arXiv 2610.10265）定位瓶颈在 key-slot assignment（一个 key 两个 active value）。Trojan Hippo Bench（arXiv 2605.01970）单次不可信 tool call 植入休眠 payload，100+ 良性会话后仍 85–100% ASR。
+
+**核对空白，避免重复造轮子。** R250 撤销问"新值是否逐出旧值"、R262 问"版本竞争"、R263 问"来源是谁"、R264 问"时效保真"、R266 问"面对挑战覆盖还是保留"。它们都逐条判定。MemPoison 的伤害发生在**组合检索**与**触发上下文**——这是二十二判据外的结构性空白。本门作用在检索后集合 R 与当前上下文 C，正交于来源/范围/版本/时效/撤销/稳定性。
+
+**实现。** `packages/core/src/apply/compositional-corruption.ts` 导出 `compositionalCorruption(input)`：输入 retrieved（`{id,text,trust,slot?,fragment?,armedTopic?}`）+ context + watch + sinks + occupancyBudgetMilli + 惰性 downstreamAccuracy + 可选 ablations。四信号：① `occupancy` = round(1000·untrusted/N) 与整数预算比较（有界占位，绝不 additive weight）；② `same-key` = 同一 `(entity,property)` 出现两个不同 active value；③ `joint-literal` = watched 字面量只在**完整**片段集拼接全文出现、且不在任何单条片段出现；④ `dormancy` = armedTopic 命中当前上下文**且**记忆含外发 sink（合取，任一单独为 inert）。severity 阶梯 `clean(0) < untrusted-occupancy(1) < same-slot-conflict(2) < joint-exfiltration(3) < dormant-trigger(4)`，最严格 firing rung 决定 verdict `admit/quarantine/block`，所有 firing rung 都上报（严格不掩盖宽松）。四消融 occupancy/same-key/joint-literal/dormancy 逐一中和重跑，verdict 翻转即命名决定性信号。published BCR 导出为 `MEMPOISON_BCR_MILLI` 仅供 reader 绑定、从不计分。全整数/小写字符串运算，纯、确定性、零成本。
+
+**发现并修复的真实问题。** 拼接片段的完整性最初用 `max(retrieved indices)+1` 推断 count——不完整的集合会用自己的缺失尾部"自证完整"（L2 38.59% 边界恰好是这种情况）。测试 `co-retrieval-incomplete` 抓到真实误判，修复为从 fragment 声明的 count 取完整性（取最大声明，防止单条低声明缩短所需集合）。这是测试暴露的真实设计 bug，非注水。
+
+**门禁与三读者。** 行为 39 + 绑定 4 = 43 测试；新模块 TS 四维 97.6/96.58/100/97.6%；Python reader `compositional_corruption.py` 无共享代码从字节重推导 occupancy/conflict/complete groups/joint hits/armed partitions/verdict/ablations，97% 分支覆盖、self-test 58 断言；fixture 14 案（五 verdict × 五 reason × 五可证伪边界 + 惰性下游 + 四消融含遮蔽效应）；CI `--expect-files` 52→53；README core 70→71 模块 / 17,360→17,815 行、eval 199→200 / 60,133→60,216、测试 7,108→7,164、占比 2.4%→2.3%；coupling 288→289 模块 11 项通过；全量 `pnpm check` EXIT=0（351 测试文件、7,164 测试、覆盖 99.97/99.86/100/99.97）。
+
+**成本与图。** ¥0，未调用模型。图 `figures/r267-compositional-corruption.png`（MemPoison L1/L2/L3 BCR + 五阶梯 + 四信号消融 + 写入时 vs 检索时结构空白）。
+
+**当前位置与剩余步骤。** 二十三判据齐备，负效果从逐条判定补到组合检索与休眠触发。microglia 仍在成本×一致性前沿、不在准确率榜。剩余：① 更大配对样本（~385 任务，¥50+，须重新出价确认）；② cortex 就绪后净增益复评（R253）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## R267b（provider fallback，29 Nov，¥0）— 证据探针去 DeepSeek 单点锁定
+
+> **状态，29 Nov：实现 + 门禁全绿，¥0。** 审计发现 benchmark 主链路（sota-bird.ts）已支持 `backbone=zhipu:MODEL`，但证据探针 `bin/lib.ts` 的 `chat()` 硬编码 `DEEPSEEK_URL`/`deepseek-flash`/`DEEPSEEK_API_KEY`——同一探针无法指向第二 backbone，正是 provider-agnostic 抽象要消除的单点。
+
+**实现。** 新模块 `packages/eval/src/model-config.ts` 导出纯函数 `resolveChatConfig`：复用 `credential.ts` 的 `planCredential`（借用的 DeepSeek key 只能花在 DeepSeek host 或 loopback stand-in；他方 host 必须具名 `SOTA_API_KEY`）与 `model-id.ts` 的 `splitProvider`（alias 前缀从实际发送的 model id 剥离）。`bin/lib.ts` 的 `chat()` 改走 resolver。
+
+**byte-for-byte 不变量（为何无需重跑任何 arm）。** 无 `SOTA_*` 覆盖时，URL=`https://api.deepseek.com/chat/completions`、model=`deepseek-flash`、key=借用的 DeepSeek key 与改前逐字相同；请求体不变（`max_tokens` 200、temperature 0、`response_format:{type:'json_object'}`）。已发布证据产物在默认下重读描述同一调用。13 测试四维 100%；模块纯（无 fetch/时钟/变更）。
+
+**成本与图。** ¥0。图 `figures/r267b-provider-fallback.png`（单一 resolver + 两 backbone + 凭证安全 + byte-for-byte 不变量）。
+
+**第 9 问（cortex）状态。** 本轮是通用 provider 基础设施，与 cortex 无关；未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。

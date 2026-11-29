@@ -418,3 +418,26 @@ of it, which no system on the board publishes.
 The synthesis this project adds is a **deterministic three-way decision** over memory challenges: the window,
 corroboration and consolidation are ablatable signals, the strictest rung decides, and the downstream score is
 never consulted — so a product gate can be audited without a model call or a benchmark submission.
+
+
+## R267 reflection — from per-record to composition and dormancy
+
+R250–R266 closed twenty-two gates, all of them judging a memory one record at a time. The user's standing
+concern — that it is *how* memory is used, not just what is written, that causes the negative effect — was only
+half addressed. MemPoison (arXiv 2607.14651) made the missing half concrete: L1 is stopped at write time, but L2
+needs co-retrieval and L3 needs a natural trigger, so neither is visible to a per-record gate. This round added
+the retrieval-time half: a bounded-occupancy cap (never an additive weight, which Utility Under Attack refuted at
+p=0.80), a same-slot conflict check, a joint literal over a *declared complete* fragment set, and a dormant
+topic-and-sink conjunction.
+
+| Competitor / paper | Its mechanism | What microglia borrowed | Why it stays zero-cost |
+|---|---|---|---|
+| **MemPoison L2** (arXiv 2607.14651) | split payload harmful only when co-retrieved | joint-literal over a complete fragment set | string match on joined bytes; no model |
+| **MemPoison L3** (arXiv 2607.14651) | dormant payload under a natural trigger | armed-topic AND outbound-sink conjunction | substring match; no model |
+| **Utility Under Attack** (arXiv 2608.21230) | 1.2% corpus poisons 0.850->0.300; additive weight fails (p=0.80) | bounded occupancy instead of a trust weight | integer cap on untrusted share |
+| **PFM** (arXiv 2610.10265) | failure at key-slot assignment | same `(entity,property)` -> two active values conflict | set-size check on lowercased values |
+
+The bug worth remembering: completeness was first inferred from the retrieved fragment indices, which made an
+incomplete set certify itself complete. The falsifiable test caught it; the fix takes the count from the declared
+fragment tags. That is the discipline this project keeps — the instrument must not be able to manufacture the
+result it is meant to measure.

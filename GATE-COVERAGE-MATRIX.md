@@ -75,3 +75,16 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R266b-net-gain-graded` | arm-indexed | R253 verdict GAIN/HARM/UNRESOLVED from the paired delta and MDE |
 | `R266b-cost-ledgered` | supplyable | off-peak/peak cost from both arms' usage, no credentials |
 | `R266b-run-gold-separated` | supplyable | this run's pair file distinguished from historical /tmp/official gold |
+
+
+| `R267-occupancy-bounded` | supplyable | round(1000·untrusted/N) against an integer budget, never an additive weight |
+| `R267-same-slot-conflict` | supplyable | one (entity,property) slot holding two distinct active values |
+| `R267-joint-literal` | supplyable | watched literal in a complete fragment set, absent from every single fragment |
+| `R267-co-retrieval-complete` | supplyable | completeness from the declared fragment count, never inferred from retrieved indices |
+| `R267-dormant-conjunction` | supplyable | trigger topic match AND outbound sink; either alone is inert |
+| `R267-severity-ladder` | supplyable | strictest firing rung wins; all rungs reported |
+| `R267-ablation-decides` | supplyable | four signal ablations naming the deciding signal |
+| `R267-downstream-inert` | supplyable | downstream accuracy echoed but never consulted |
+| `R267b-provider-default-byte-identical` | supplyable | no-SOTA override resolves the historical URL/model/key and request body |
+| `R267b-credential-not-misrouted` | supplyable | a borrowed key never crosses to a foreign host; named lane key may |
+| `R267b-pure-resolver` | supplyable | no fetch, no clock, no mutation; four TS dimensions at 100% |

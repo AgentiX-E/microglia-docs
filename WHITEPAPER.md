@@ -5879,3 +5879,24 @@ different (and wrong) result. Path-and-log cross-checks pinned the reading to th
 off-peak, half the weekday rate. The goal is unchanged: extract the right lesson, use it at the right time,
 trust it by the right amount, and prove the cycle is worth what it costs — including when the honest answer is
 "not resolved".
+
+
+## The retrieval-time half of the negative effect (R267)
+
+A memory system can be correct at every write and still harm the answer it is used for. MemPoison (arXiv
+2607.14651) makes this concrete: write-time consistency checks stop the obvious single-record attack (L1,
+45.37% -> 4.77% BCR) but leave composed corruption (L2, 22.54%) and dormant triggers (L3, 27.80%) intact.
+Utility Under Attack (arXiv 2608.21230) shows 1.2% of a corpus can halve accuracy while screening rejects
+every fabricated record, and that no additive trust weight fixes it.
+
+Microglia's answer is a zero-cost gate at retrieval rather than at write. It treats the retrieved set as the
+object of judgement: a bounded share of untrusted records, a slot holding two active values, a sensitive
+literal that exists only when a complete fragment set is joined, and a dormant record whose trigger topic
+matches the live context while carrying an outbound sink. Each signal is ablatable, so a claim about which
+mechanism decided an outcome is a measured reading rather than a narrative. Completeness is declared, never
+inferred from what happened to be retrieved — otherwise a partial attack would certify itself whole.
+
+The gate costs no model call and no money. It is a general property of how memory is *used*, independent of any
+vertical task. This is the second half of the flywheel's central claim: extracting the right experience is not
+enough if the way it is served can turn benign records into a harmful composition. The evaluation object once
+cortex is ready remains the net gain this adds to cortex, measured by R253 — never a self-reported score.

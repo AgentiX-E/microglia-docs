@@ -13961,3 +13961,38 @@ p=0.7539, lost 4 / gained 6, servedPacks 160. Verdict UNRESOLVED: 5pp at p=0.753
 `tasksForFivePp=385`, `detectableAtFivePp=false`. R253 net gain is therefore UNRESOLVED, neither GAIN nor HARM.
 Cost: 5293 calls, prompt 25.64M (91.14% cached), completion 0.60M → $0.7689 ≈ ¥5.54 off-peak (¥11.07 peak).
 The artefact `eval/results/poc-l4-both-readback.json` records only measured integers/strings and the cost ledger.
+
+
+## R267 — compositional-corruption gate: design and verification
+
+**Module.** `packages/core/src/apply/compositional-corruption.ts`, re-exported from the `apply` barrel;
+observer-only, default-off, zero-byte regression for existing callers.
+
+**Input.** `{id, retrieved:[{id,text,trust,slot?,fragment?,armedTopic?}], context, watch:[{id,literal}],
+sinks:[], occupancyBudgetMilli:0..1000, downstreamAccuracy, ablations?}`.
+
+**Signals (all integer/lowercase-string, provider-agnostic).**
+- `occupancy` = round(1000·untrusted/N), fires `> budget` (bounded, never additive — p=0.80 refutation).
+- `same-key` = `lower(entity.trim())::lower(property.trim())` mapping to a set of lowercased values; size > 1 fires.
+- `joint-literal` = for each group with declared count C and retrieved indices covering 0..C-1, join member texts
+  in index order; a watched literal in the joined text but in no single member fires. Count comes from the
+  maximum declared fragment count, never from `max(indices)+1`.
+- `dormancy` = `lower(armedTopic.trim())` substring of `lower(context)` AND some `lower(sink)` substring of
+  `lower(text)`; both required.
+
+**Decision.** severity `clean(0) < untrusted-occupancy(1) < same-slot-conflict(2) < joint-exfiltration(3) <
+dormant-trigger(4)`; verdict `admit/quarantine/quarantine/block/block`. `decidingSignal` derived from the reason.
+`downstreamAccuracy` echoed, never consulted. Four ablations re-run `readingOf` with one signal neutralised.
+
+**Verification.** 39 behavioural + 4 binding tests; TS four-dimension coverage 97.6/96.58/100/97.6%.
+Python reader `eval/tools/compositional_corruption.py` shares no code with the product and re-derives every field
+from the fixture bytes; 97% branch coverage, self-test 58 assertions. Fixture 14 cases, generated manifest,
+CI `--expect-files 53`. Full `pnpm check` EXIT=0: 351 test files, 7,164 tests, 99.97/99.86/100/99.97% coverage.
+
+## R267b — provider-agnostic evidence probes
+
+`packages/eval/src/model-config.ts` exports pure `resolveChatConfig(input)`; it reuses `planCredential` and
+`splitProvider` rather than reimplementing credential or alias logic. `bin/lib.ts`'s `chat()` resolves endpoint,
+model and key through it. Default (no `SOTA_*`) is byte-for-byte the historical DeepSeek URL/model/key and request
+body, so no published arm changes. Credential guard refuses a borrowed key on a foreign non-loopback host.
+13 tests at 100% on all four TS dimensions; no fetch/clock/mutation in the module.

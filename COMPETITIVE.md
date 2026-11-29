@@ -11735,3 +11735,37 @@ figures). The evaluation object once cortex is ready remains the net gain microg
 measures — and this run reports it as UNRESOLVED with a positive-but-non-significant direction.
 
 ![R266b both-arm readback: frontier, +5pp delta, two arms, cost](figures/r266b-both-arm.png)
+
+
+## R267 competitive refresh (29 Nov, ¥0) — composition and dormancy are the write-time blind spot
+
+Live research this round confirmed **MemPoison** (Gao et al., arXiv 2607.14651) as the sharpest account of
+the user's standing concern that *how* memory is used causes the negative effect. Its three tiers: L1 single
+explicit bad record (write-time consistency check cuts BCR 45.37% -> 4.77%), L2 compositional corruption
+across individually plausible records that harm only when co-retrieved (22.54% after the same check), L3
+natural-trigger dormant corruption (27.80%). Mechanistic Influence Decomposition isolates L2's bottleneck at
+co-retrieval (38.59% admitted-but-not-fully-retrieved; 83.6% residual causal once jointly retrieved) and L3 at
+trigger-conditioned activation (47.16% residual). **Utility Under Attack** (arXiv 2608.21230) poisons 1.2% of a
+LongMemEval_S corpus (360 memories) to drop accuracy 0.850 -> 0.300 while content screening rejects 0/360, and
+refutes additive provenance weighting (p=0.80). **PFM** (arXiv 2610.10265) locates the pre-generation failure at
+key-slot assignment, not retrieval. **Trojan Hippo Bench** (arXiv 2605.01970) plants a dormant payload via one
+untrusted tool call that activates on finance/health/legal/tax/identity topics, 85–100% ASR after 100+ benign
+sessions. A distinct 2026 work also named *MemPoison* (arXiv 2605.29960, ACM CCS 2026, ASR up to 0.95) uses a
+different embedding-optimisation mechanism — cited with its number to avoid conflation.
+
+microglia imports none of these figures as its own score, has no submission on these boards, and invoked no
+model this round. It reproduces the mechanisms as a zero-cost retrieval-time gate: bounded occupancy (never an
+additive weight, which is refuted), same-slot conflict, joint literal over a complete fragment set, and a
+dormant topic+sink conjunction. The accuracy SOTA holders are unchanged (Synap 95.6% LongMemEval / 93.2%
+LoCoMo, published figures); microglia remains on the cost × consistency frontier, not the accuracy board. The
+evaluation object once cortex is ready remains the net gain microglia adds to cortex (R253).
+
+![R267 compositional-corruption gate](figures/r267-compositional-corruption.png)
+
+## R267b provider fallback (29 Nov, ¥0) — no benchmark change
+
+Provider-agnostic resolution of the evidence probes (`resolveChatConfig`) removes the DeepSeek hardcoding from
+`bin/lib.ts` while keeping the no-override default byte-for-byte identical. No benchmark, no score, no ranking
+changes; this is infrastructure. Accuracy SOTA and microglia's position are unchanged.
+
+![R267b provider fallback](figures/r267b-provider-fallback.png)

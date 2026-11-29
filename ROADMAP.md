@@ -11813,3 +11813,20 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **当前位置与剩余步骤。** 二十一判据 + 两次付费实证，净增益 UNRESOLVED。剩余：① 更大配对样本 ~385 任务判 5pp（¥50+，须重新出价确认）；② R267 组合腐蚀门（MemPoison L2/L3，零成本）；③ provider fallback（¥0）；④ Zhipu embedding 探针（¥0 烧配额）。未 fine-tune、未碰垂域、未声称 cortex link。
 
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），本轮 UNRESOLVED（方向正不显著）；守通用放大器目标，未引入 cortex 代码。
+
+
+## R267 / R267b（29 Nov，¥0）—— 剩余最优路径的推进
+
+**已完成（本轮）。** R267 组合腐蚀门（retrieval-time L2/L3，¥0）与 R267b provider fallback（¥0）均实现、全量门禁绿、双仓同步。二十三判据齐备；provider 层不再单点锁定。
+
+**剩余步骤（P0–P3，按零成本优先、可并行排序）。**
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 组合腐蚀门的实证：在 τ²-retail 上做 retrieval-set 级别的可证伪读回（joint/same-key/dormancy 各翻转） | 1 次 workflow ~3h | ¥2–9，须出价确认 | 用户最终批准 |
+| P1 | 更大配对样本判显著 5pp（~385 任务，10× 样本） | 单次 workflow ~4h | ¥50+，须出价确认 | 用户最终批准 |
+| P1 | 把 R267 门接入运行时 recall 路径（当前为 observer，默认关闭、零字节回归） | 1 迭代 | ¥0 | 无 |
+| P2 | provider fallback 扩展到 benchmark 主链路的 evidence 探针统一 resolver | 0.5 迭代 | ¥0 | 无 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED（方向正不显著）；守通用放大器目标，未引入 cortex 代码。

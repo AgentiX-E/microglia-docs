@@ -19661,3 +19661,33 @@ R252 98%、R253 99.1% 同类）；全量 `pnpm check` 退出码 0（326 测试�
 **判定的诚实处。** delta 方向为正（+5pp，6 修 4 破），但 p=0.7539、CI 跨 0、远低于 MDE——明确判 UNRESOLVED（非 GAIN 非 HARM），不把正点估计包装成显著增益，不上线、不改默认。与 R265 +10pp 不显著结论一致，共同指向 n=40 设计分辨率不足。
 
 **没有做什么。** 未 fine-tune、未上线、未把 UNRESOLVED 说成 GAIN、未碰垂域、未声称 cortex link、readback artefact 无 PAT/API Key。
+
+
+## R267 / R267b audit (29 Nov, ¥0)
+
+**Correctness of the new gate.** `compositionalCorruption` is pure, integer/lowercase-string only, with no
+clock, network, model or host-domain coupling. The severity ladder is computed from the strictest firing rung
+independent of check order; all firing rungs are reported so a strict rung cannot hide a looser one. Every malformed
+input (blank id, duplicate memory id, unknown trust, malformed slot/fragment/armed topic, bad budget, malformed
+ablation) refuses with a named config error rather than defaulting to `admit`. Three-reader agreement is field-by-field:
+the TS product, an independent Python reader with no shared code, and the fixture/manifest are compared by a vitest
+binding test; CI runs the reader's self-test/check/verify under an enforced 95% branch floor with `--expect-files 53`.
+
+**The real bug the tests caught.** Completeness was first inferred from retrieved fragment indices
+(`max(indices)+1`), which made an incomplete set certify itself complete — exactly the L2 38.59% boundary the gate
+exists to detect. Fixed by taking the declared fragment count (largest declaration wins). This is a root-cause fix,
+not an exemption or a mock: the `co-retrieval-incomplete` case now fires the guard and the Python reader derives the
+same reading independently.
+
+**Provider fallback byte-for-byte claim.** Verified that with no `SOTA_*` override, `resolveChatConfig` returns the
+historical URL, `deepseek-flash` model and borrowed key, and that `chat()`'s request body is unchanged
+(`max_tokens` 200, temperature 0, `response_format:{type:'json_object'}`). Credential safety is delegated to the
+already-tested `planCredential`: a borrowed DeepSeek key to a foreign, non-loopback host refuses before the first
+call. No arm was re-run because no published call changed. 13 tests at 100% on all four TS dimensions.
+
+**No credential leakage.** No PAT, `DEEPSEEK_API_KEY`, `ZHIPU_API_KEY` or `SOTA_API_KEY` value appears in code,
+fixtures, manifests, artefacts or this document; only variable names and measured integers. No paid workflow was
+dispatched this round.
+
+**What was not done.** No fine-tune, no vertical-domain coupling, no cortex link claim, no submission to an accuracy
+board, no promotion of any product default, no re-run of a published arm.
