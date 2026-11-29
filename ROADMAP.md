@@ -11892,3 +11892,28 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 | P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
 
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+
+## R269（实现 29 Nov，¥0）—— 适用范围门到达运行时：三道门在一条 recall 缝上串联
+
+> **状态，29 Nov：接线实现 + 门禁全绿 + 双仓同步，¥0，未调用模型、未开付费臂。** 第 6 问反复追问"产品侧自动使用测评侧最优成果、不存在割裂"，第 8 问反复追问"记忆的东西与使用方式导致负效果"。R267/P0-A 把组合腐蚀门、R268 把采纳仲裁门接入运行时，但 R259 的 scope-boundary 门仍只是从 apply barrel 导出、运行时零引用。本轮把它以 host 注入回调方式接入 `recall→buildPack`，与既有两门串联，关闭又一条产品/测评割裂缝。
+
+**联网一手证据（29 Nov，本轮新发现三篇）。** ① **MCB / "Remember, Verify, or Ask?"**（arXiv 2608.19564，2026-08-20）把 memory admission 拆成 persist/ephemeral/verify/clarify 四种携带 authority 与 scope 的动作（而非 topic："一次交互的信息不应自动成为持久 state"）；两名非作者复核一致率 97.1%/κ=0.962；Qwen3.5-9B 上 few-shot 0.557→0.771（p=0.002）但 clarification recall 仅 0.333，policy prompt 把 erroneous persistence 0.243→0.100（p=0.038）而总增益不显著；**label–tool agreement 仅 0.229(Qwen)/0.571(Claude)**，即模型口头选择无法可靠迁移到操作接口。这与 R259 "记忆在原场景形成的授权/验证/语气假设被跨任务复用"机制直接对应。② **The Right Memory in the Wrong Context**（arXiv 2610.07309，NeurIPS 2026 Workshop）对 RHELM+MemOps 的 3,767 查询做事后重分析，admissibility 重排把 Top-20 锚点召回 0.432→0.533，但 16 个受控揭露情境中仅 1 个置信区间排除"相关但不可用内容仍被字面引用"（+0.156，95% CI [0.031,0.312]）；三态 admissible/inadmissible/unresolved 是**本仓尚未覆盖的结构性空白**（候选 R270 门，本轮只登记为惰性研究储备，不实现）。③ **Evaluate the Stack, Not the Layer**（arXiv 2610.07359）在 1,119 笔标注行为上实测：两个 LLM judge 叠加仅等效 1.2–1.4 层防护（φ 中位数 +0.430），规则层+judge 等效 1.86–2.09 层（φ 仅 +0.014）——这是对"三道门串联"必须诚实记录的**可证伪边界**：本轮不声称三层=三倍防护、不作乘法式安全声称。
+
+**实现。** `SbGate` 类型族（`kernel/types.ts`）与 `ccGate`/`adGate` 同构：host 注入回调（运行时因 core bundle 字节限制不 import 纯函数模块），`buildPack` 在 adoption 门之后、speak 决策之前调用，传入前两门幸存者的 `{id,text}` 与 live context。`admit` 不动集合、`quarantine` 过滤 flaggedIds、`withhold` 产生具名静默 `scope-withheld`；reading 记入 `pack.sbGate`（observer）。三道门在一条缝上串联，严格静默优先级 `scope-withheld > adoption-rejected > compositional-block`（后一道门只看前一道的幸存者，故更严格者胜出）。`MicrogliaOptions.sbGate → Microglia.recall → buildPack` 全链透传；缺省 absent → 零调用、零字段、字节恒等。
+
+**门禁与可证伪边界。** 新接线测试 7 条（真实 `EmbeddedMemory`，非 mock）：无 gate 不写字段；admit 字节恒等且记录 observer；quarantine 过滤并记 withheld；withhold 具名静默；空 quarantine 不伪造 suppression；withhold 静默标签优先于 reject 与 block；scope 门只看前两门幸存者（串联顺序）。RED-first 实证：实现前 6 失败/1 通过，实现后 7 全过。`bundle:size` 按机制理由上调 core raw 56,000→56,600、gzip 19,300→19,500（实测 56,306/19,340，留 294/160 余量，理由写入脚本注释）。README 层表 core 18,355→18,445 行、测试 7,219→7,226、覆盖率 branch 99.86→99.84；`readme-layers.test.ts` 与全量 `pnpm check EXIT=0`（356 测试文件、7,226 测试、覆盖 99.97/99.84/100/99.97）。
+
+**发现并修复的真实问题。** ① GREEN 首轮 `withhold` 测试期望 `withheld=2` 实得 0——测试构造未传 flaggedIds；按现有 block/reject 契约，withheld 是"实际扣留的 id 数"须由 gate 声明，故补传 flaggedIds 而非放宽断言（拒绝注水）。② 绘图三轮迭代修复：箭头压框内文字、sbGate 副标题被说明框截断、第三篇文献正文与结论贴近——调整框高/间隙、说明移出、行距后消除。
+
+**当前位置与剩余步骤。** 三道门（组合腐蚀/采纳仲裁/适用范围）现已运行时可达且串联，第 6 问割裂在这三条判据上闭合；仍未 fine-tune、未碰垂域、未声称 cortex link。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 20 个纯函数判据按需注入运行时（复用 ccGate/adGate/sbGate 模式） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | R270 retrieval-admissibility 三态门（admissible/inadmissible/unresolved，2610.07309 机制） | 1 迭代 | ¥0 | 无（研究储备已登记） |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消：题库 115、MDE 11.09pp | — | ¥0（不花） | — |
+| P2 | 若要判 5pp，换任务池 ≥566 的 benchmark（指标不同、不可替代 τ²） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 sbGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。

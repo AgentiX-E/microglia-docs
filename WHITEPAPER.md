@@ -5930,3 +5930,28 @@ domain-independent and zero-cost, and it is validated by replay over 350 real pu
 no false positives on clean data, and named refusals on injected override/outbound payloads. This is the
 concrete mechanism behind the standing position that the negative effect comes from *what is remembered
 and how it is used*, not from the store being too large.
+
+
+## R269 — the use of a memory is a scope question, now reachable at runtime
+
+The standing thesis of this project is that the negative effect of memory comes not from storing too much
+but from *what is stored and how it is used*. R259 gave that thesis a scope-boundary criterion: a rule
+formed under one task's authority, tone and verification assumptions can be reused where those
+assumptions are forbidden. R269 makes that criterion reachable by the product. It is the third
+host-injected gate in one recall seam — after compositional corruption (R267) and adoption arbitration
+(R268) — each a deterministic question over the set the previous gates left, each naming its own refusal.
+
+This round's reading strengthens the thesis with three independent sources. MCB (arXiv 2608.19564) shows
+that committing an interaction to memory is an authority decision (persist, ephemeral, verify, clarify),
+and that a model's stated choice reaches the actual interface only 0.229–0.571 of the time — so a written
+label is not a reliable gate by itself. The Right Memory in the Wrong Context (arXiv 2610.07309) shows
+that retrieving the semantically closest memory is not the same as being allowed to use it, with only 1 of
+16 disclosure settings excluding leakage across 3,767 queries. Evaluate the Stack, Not the Layer (arXiv
+2610.07359) is the discipline check: three gates are not automatically three times the protection, and
+this project makes no such claim — it reports which gate refused and leaves the independence question open.
+
+microglia remains a general-purpose amplifier for experience memory, provider-agnostic and domain-free:
+none of these criteria knows SQL or charts, and none imports a competitor score as its own. Its position
+stays the cost×consistency frontier rather than the accuracy board; the accuracy SOTA holders are
+unchanged. When cortex is ready the evaluation object remains the net gain microglia adds to it (R253),
+currently unresolved — a direction with a positive point estimate but a confidence interval crossing zero.

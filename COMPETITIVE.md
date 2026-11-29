@@ -11812,3 +11812,29 @@ now demonstrated on real retrieval sets and whose runtime reachability is pinned
 fixtures alone.
 
 ![R268 adoption arbitration](figures/r268-adoption-arbitration.png)
+
+
+## R269 competitive note (29 Nov, ¥0) — reachability compounds, but gates are not independent
+
+No score, submission or ranking changed this round. R269 adds a third host-injected criterion to the
+runtime recall seam (scope-boundary, R259), after compositional-corruption (R267) and adoption-arbitration
+(R268). It is a defence mechanism with an observer reading, not an accuracy claim.
+
+Literature studied this round, with its own numbers imported only as reader-binding constants, never as
+microglia scores: **MCB** (arXiv 2608.19564) — authority/scope admission choices, label–tool agreement
+0.229/0.571, erroneous persistence 0.243→0.100 (p=0.038); **The Right Memory in the Wrong Context**
+(arXiv 2610.07309, NeurIPS 2026 Workshop) — retrieval admissibility over 3,767 queries, recall 0.432→0.533,
+only 1 of 16 disclosure settings excluding leakage, tri-state admissible/inadmissible/unresolved (a blank
+microglia has not yet covered); **Evaluate the Stack, Not the Layer** (arXiv 2610.07359) — two stacked
+LLM judges buy only 1.2–1.4 effective layers (φ +0.430), rule+judge 1.86–2.09 (φ +0.014).
+
+microglia still has no submission on LongMemEval/LoCoMo/MemProbe/HaluMem/MemSecBench/BIRD/τ² accuracy
+boards, imports no competitor score, and invoked no model this round. The accuracy SOTA holders are
+unchanged (Synap 95.6% LongMemEval / 93.2% LoCoMo, published figures); microglia remains on the cost×consistency
+frontier, not the accuracy board. The sharpened, honest differentiator is a zero-cost, provider-agnostic,
+domain-independent gate stack with pinned runtime reachability — and now an explicit refusal to claim
+multiplicative protection from stacking gates, because the third paper shows the independence assumption
+that would justify such a claim is false. The evaluation object once cortex is ready remains the net gain
+microglia adds to cortex (R253), currently UNRESOLVED.
+
+![R269 scope gate runtime](figures/r269-scope-gate-runtime.png)

@@ -453,3 +453,21 @@ two questions, and only the second prevents this class of negative effect. Engin
 `pnpm check` runs were red before the push — once because the published layer table was stale (the gate
 was right), once because the language gate caught CJK characters in a test (the source must stay English).
 Both were fixed at the cause, never by lowering a floor or skipping a check.
+
+
+## R269 retro (29 Nov) — reachability is a discipline, not a scoreboard
+
+What went well: the RED-first discipline was observable, not asserted — six wiring tests failed before the
+implementation and all seven passed after. Three consecutive gates now share one seam with a well-defined
+strictest-label rule, and the golden invariant (absent gate = byte-identical pack) was pinned by tests over
+a real store rather than a mock.
+
+What the tests caught: the `withhold` case expected a `withheld` count of 2 while the injected gate declared
+no flagged ids. The correct fix was to make the fixture declare the ids it removes, because `withheld` means
+"ids actually removed"; loosening the assertion would have hidden the mismatch. Three rounds of figure layout
+fixes (an arrow over box text, a clipped subtitle, a cramped literature row) are recorded rather than hidden.
+
+What must stay honest: the "Evaluate the Stack" paper (arXiv 2610.07359) is a direct warning against the
+intuition that three gates multiply protection. The retro lesson is to keep naming each refusal and refuse
+the multiplicative safety claim, not to celebrate a three-gate stack as three independent layers. The
+retrieval-admissibility blank (arXiv 2610.07309) is logged as future work, not silently absorbed.

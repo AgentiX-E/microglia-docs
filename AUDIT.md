@@ -19838,3 +19838,24 @@ one file (`e01778f`), then verified by comparing the SHA-1 git blob hash of ever
 files against the remote tree recursively: all 23 match, zero differences. Lesson recorded: after a
 manual push manifest, compare local blob hashes with the remote tree rather than trusting a local green
 gate — a green workspace proves nothing about what was actually pushed.
+
+
+## R269 audit (29 Nov, ¥0) — seam composition and the independence warning
+
+What was verified, not assumed: the RED-first trace (6 failing / 1 passing wiring tests before the
+implementation, 7 passing after), `pnpm typecheck EXIT=0`, `bundle:size` PASS at the raised ceiling,
+`readme-layers.test.ts` PASS after the layer table was corrected from 18,355 to 18,445 core lines, and
+the full `pnpm check EXIT=0` (356 files, 7,226 tests, four-dimension coverage 99.97/99.84/100/99.97).
+No model was called and no paid workflow was dispatched; no PAT or API key appears in any artefact.
+
+Design audit of the three-gate seam: each gate receives only the survivors of the previous one plus the
+live context, so the strictest named silence is well-defined and the composition is a single decision,
+not three independent votes. The `withheld` count is the number of ids a gate actually declared and
+removed, not a fabricated constant — the GREEN-stage `withhold` test initially expected 2 while the gate
+declared no flagged ids; the test was corrected to declare them rather than the assertion weakened.
+
+Intellectual honesty recorded as a falsifiable limit: Evaluate the Stack (arXiv 2610.07359) shows stacking
+gates does not multiply protection when errors are correlated. This design therefore asserts only that the
+three gates ask three distinct deterministic questions over a shrinking set and name which one refused;
+it does not assert an independent-layer or multiplicative-safety guarantee. Retrieval-admissibility
+(arXiv 2610.07309) is logged as an uncovered blank for a future criterion, not silently claimed as covered.

@@ -31595,3 +31595,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 **门禁与纠错。** 全量 check 首轮 `EXIT=1`：README 层表陈旧（core 71/17,915 → 实为 72/18,355，测试 7,177→7,219），`readme-layers.test.ts` 正确拒绝；更新后重跑。赋能覆盖四维：TS 产品 statements/functions/branches 100/100/97.9%，Python reader 97.4%，replay 98.9%。
 
 **剩余步骤。** P0 其余 21 判据按需注入运行时（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须重新出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未打 Agent 记忆榜，守通用放大器目标。
+
+
+## R269（实现 29 Nov，¥0）—— 适用范围门运行时接线 + 三篇一手文献
+
+- **结论**：把 R259 scope-boundary 门接入 `recall→buildPack` 运行时，与 R267 组合腐蚀门、R268 采纳仲裁门在一条缝上串联，关闭第 6 问的又一条产品/测评割裂。三道门均为 host 注入回调，缺省 absent 零字节回归；静默优先级 `scope-withheld > adoption-rejected > compositional-block`。
+- **联网一手证据（29 Nov）**：① MCB（arXiv 2608.19564）——persist/ephemeral/verify/clarify 四种 authority 动作，label–tool agreement 0.229/0.571，erroneous persistence 0.243→0.100(p=0.038)；与 R259 形成场景复用机制对应。② The Right Memory in the Wrong Context（arXiv 2610.07309，NeurIPS 2026 Workshop）——3,767 查询、Top-20 召回 0.432→0.533、16 情境仅 1 个 CI 排除泄漏，三态 admissible/inadmissible/unresolved 是本仓结构性空白，登记为候选 R270 门。③ Evaluate the Stack, Not the Layer（arXiv 2610.07359）——两 judge 叠加仅 1.2–1.4 等效层（φ +0.430），规则+judge 1.86–2.09（φ +0.014）；作为可证伪边界，本轮不声称三道门=三倍防护。所有 published 比率只作 reader 绑定常量，从不计分。
+- **实现**：`kernel/types.ts` 新增 `SbGate`/`SbGateInput`/`SbGateResult`/`SbGateReading`/`SbGateVerdict`，`KnowledgePack.sbGate` observer 字段与 `suppressed` 字面量加 `scope-withheld`。`apply/pack.ts` 在 adGate 之后调用 sbGate（传前两门幸存者 + live context），`admit` 不变/quarantine 过滤/withhold 具名静默，全链改用 `finalKept`。`capture/options.ts`/`microglia.ts` 透传 `MicrogliaOptions.sbGate`。运行时不 import 纯函数（bundle 限制），与 ccGate/adGate 同构。
+- **测试（RED-first，真实无 mock）**：新接线测试 7 条，用真实 `EmbeddedMemory`：无 gate 不写字段、admit 字节恒等、quarantine 过滤、withhold 具名静默、空 quarantine 不伪造 suppression、静默标签优先级、串联顺序只看幸存者。实现前 6 失败/1 通过（RED），实现后 7 全过（GREEN）；typecheck `EXIT=0`。
+- **门禁与纠错**：`bundle:size` core raw 56,000→56,600、gzip 19,300→19,500（实测 56,306/19,340，机制理由入脚本注释）；README 层表 core 18,355→18,445、测试 7,219→7,226、覆盖率 99.97/99.84/100/99.97；`readme-layers.test.ts` 拒绝旧数后已同步。全量 `pnpm check EXIT=0`（356 测试文件、7,226 测试）。真实问题：GREEN 首轮 withhold 测试构造未传 flaggedIds 导致 withheld=0（按 block/reject 契约补传，不放宽断言）；绘图三轮修箭头压字、副标题截断、行距贴近。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r269-scope-gate-runtime.png`（准确率×成本前沿 + 三道门串联 + 三篇文献量化对照）。
+- **当前位置与剩余步骤**：三道门运行时可达且串联。最优剩余路径：P0 其余 20 判据注入运行时（¥0）；P1 R270 retrieval-admissibility 三态门（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。

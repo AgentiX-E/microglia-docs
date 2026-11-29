@@ -107,3 +107,12 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R268-three-reader-agreement` | supplyable | TS product, independent Python reader and 16-case fixture pinned field by field |
 | `R268-runtime-adopt-gate` | supplyable | host-injected adGate runs in buildPack after ccGate; absent is byte-identical |
 | `R268-zero-cost-replay` | supplyable | 350 real BIRD retrieval sets: H1 zero false positives, H2 injections reachable, ¥0 |
+
+## R269 additions
+
+| `R259-gate-reaches-runtime` | supplyable | host-injected sbGate runs in buildPack after ccGate and adGate; absent is byte-identical |
+| `R269-three-gate-chain` | supplyable | one recall seam, survivors-only ordering, strictest label scope-withheld > adoption-rejected > compositional-block |
+| `R269-sbGate-verdicts` | supplyable | admit byte-identical / quarantine filters flagged ids / withhold yields named scope-withheld silence |
+| `R269-wiring-red-first` | supplyable | 6 failing then 7 passing wiring tests over a real EmbeddedMemory, four-dimension coverage held >=95% |
+| `R269-no-multiplicative-claim` | supplyable | three gates documented as distinct deterministic questions, not independent layers (arXiv 2610.07359 warning) |
+| `R269-retrieval-admissibility-blank` | future | tri-state admissible/inadmissible/unresolved logged as candidate R270, not claimed as covered |

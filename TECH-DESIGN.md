@@ -14115,3 +14115,33 @@ into a real set yields `quarantine / authority-override` and `quarantine / scope
 self-test (19 assertions) proves both claims falsifiable. Cost: `cost_cny: 0`, `model_calls: 0`,
 deterministic and reproducible from bytes already on disk. Both new verifiers join `eval:verifiers`
 and CI coverage; `--expect-files` 55→56.
+
+
+## §19.90 R269 — chainable host-injected gate seam (scope-boundary reaches the runtime)
+
+The recall seam now composes three host-injected callbacks in a fixed order after MMR and before the
+speak decision: `ccGate` (R267 compositional-corruption), `adGate` (R268 adoption-arbitration), `sbGate`
+(R259 scope-boundary). Each is a pure function the host closes over; the runtime carries only the call
+because the gate modules' bytes do not fit the core bundle. `SbGate` mirrors `CcGate`/`AdGate`: it receives
+the surviving `{ id, text }` set plus the live request context, and returns `{ verdict, reason, flaggedIds }`
+with verdict in `admit | quarantine | withhold`.
+
+Semantics: `admit` leaves the set byte-identical; `quarantine` withholds the flagged ids; `withhold` forces
+an empty pack whose `suppressed` label is `scope-withheld`. Every reading is recorded on the pack as an
+observer (`pack.sbGate: SbGateReading` with `candidates` and `withheld` counts). With no gate injected the
+call site is absent, the field is absent, and every pack is byte-identical to the pre-R259 pack — pinned by
+7 RED-first wiring tests over a real `EmbeddedMemory`.
+
+Strictest-label rule. A later gate sees only the survivors of the earlier ones, so a refusal from the later,
+narrower gate wins the named silence: `scope-withheld > adoption-rejected > compositional-block >`
+`suppressionOf(silentBecause)`. A host can therefore tell which gate refused instead of lowering thresholds
+until the attack returns. The three gates are **not** claimed to be independent: Evaluate the Stack (arXiv
+2610.07359) measures that stacked judges buy fewer effective layers than independence assumes (φ +0.430
+between judges, +0.014 rule-to-judge), and this design makes no multiplicative safety claim — each gate is
+a distinct deterministic question over a shrinking set, with its own falsifiable boundary and observer.
+
+Bundle budget. Adding the third hook raised the core ceiling from 56,000/19,300 to 56,600/19,500 raw/gzip
+(measured 56,306/19,340; 294/160 bytes of headroom), argued as one mechanism in `scripts/bundle-size.mjs`,
+not padding. `types.ts` is declaration-only and excluded from coverage; `pack.ts`'s new branches are
+covered by the wiring tests. Full gate: `pnpm check EXIT=0` (356 test files, 7,226 tests, coverage
+99.97/99.84/100/99.97).
