@@ -11783,3 +11783,17 @@ actually callable by the product — a criterion nobody calls compares to no cri
 ![P0-A recall wiring](figures/p0a-recall-wiring.png)
 
 ![P0-B probe resolver](figures/p0b-probe-resolver.png)
+
+
+## Cost-minimisation note (29 Nov, ¥0) — no benchmark or ranking changed
+
+No score, submission or ranking changed this round. The ¥50+ line for deciding a 5pp net gain was withdrawn
+as unexecutable (385 paired tasks exceed τ²-retail's 115-task pool; MDE stays 11.09pp > 5pp at any sample).
+The replacement is a ¥0 offline replay of the domain-independent compositional gate over 350 real, published
+BIRD retrieval sets: no false positives on clean data, reachability on injected L2/L3 payloads, and byte-for-byte
+agreement between the TS product and the independent reader. Accuracy SOTA holders are unchanged, microglia
+still has no submission on the accuracy boards, and imports no competitor score. The competitive differentiator
+is unchanged and sharpened: a zero-cost, provider-agnostic gate stack whose behaviour is now demonstrated on
+real data rather than only asserted on fixtures.
+
+![Cost minimisation — withdraw ¥50+, replay at ¥0](figures/r267-cost-minimisation.png)

@@ -11841,8 +11841,35 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 | 优先级 | 步骤 | 时间 | 成本 | 前置 |
 |---|---|---|---|---|
 | P0 | 把其余 22 个纯函数判据按需注入运行时（复用 ccGate 模式，逐判据零字节回归） | 每判据 0.5 迭代 | ¥0 | 无 |
-| P1 | 组合腐蚀门 retrieval-set 级实证读回（joint/same-key/dormancy 各翻转） | 1 次 workflow ~3h | ¥2–9，须出价确认 | 用户批准 |
-| P1 | 判显著 5pp：~385 任务配对样本 | 单次 ~4h | ¥50+，须出价确认 | 用户批准 |
+| ~~P1~~ **DONE ¥0** | 组合腐蚀门 retrieval-set 级实证读回（joint/same-key/dormancy 各翻转） | 当场完成 | **¥0**（离线回放已落盘 BIRD 产物） | 无 |
+| ~~P1~~ **CANCELLED** | ~~判显著 5pp：~385 任务配对样本（¥50+）~~ | — | — | 物理不可执行，见下 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码。
+
+
+## 成本最小化纠错（29 Nov）—— 永久取消「判显著 5pp / ¥50+」
+
+**用户质疑触发的实证复核。** 用户问「50+ 是什么费用，有没有真的在最小化成本」。复核结论：**¥50+ 不是贵，是无效报价，永久取消。**
+
+- **报价来源**：`tasksForFivePp = (1.96/0.05)² × discordance = 1536.6 × 0.25 = 385`；单价 ¥0.1385/配对任务（R266b off-peak ¥5.54÷40）；385 × 0.1385 = **¥53.32**。纯线性外推。
+- **为何不可执行**：`τ²-retail` 题库只有 **115** 个任务（test split 50–57），判 5pp 需 385 配对——**超过题库 3.4 倍，物理上抽不出来**。即使跑满 115，MDE 仍 **11.09pp > 5pp**——数学上这个 benchmark 分辨不出 5pp（`TECH-DESIGN §17.81` 已证）。
+- **失职**：此前把线性外推数字挂上 P1 路线图时未做可执行性校验。真正的最小化是识别「这个答案根本买不到」并删掉这项，而非给它标价。
+
+**替代路径：¥0 离线回放（已完成）。** R267 门领域无关（只读 text/trust/slot/fragment/armedTopic），用已落盘的 BIRD 产物 `poc-sota-bird.json`（350 case 的真实 question + packIdList + items.statement）离线回放，纯函数、无 LLM、¥0：
+- **H1（零误报）**：350 个真实未投毒 retrieval-set 全部 `clean/admit`，0 quarantine / 0 block。
+- **H2（可达性/阳性对照）**：注入 L2 joint（片段拼接显现 watch 字面量）→ `block/joint-exfiltration`；注入 L3 dormant（armedTopic 命中 context + sink 字面量）→ `block/dormant-trigger`。
+- **三读者一致**：TS 产品与独立 Python reader 在真实数据上字节一致（8 抽样，0 分歧）。
+- **可证伪**：self-test 21 断言含 tamper（中和 watch 应放行、零预算应全触发、不完整片段不判、空 sink 不触发 dormancy）。
+- 常驻门禁：`eval/tools/r267_bird_replay.py --self-test` 接入 `eval:verifiers`，CI coverage `--expect-files` 53→54，产物 `eval/results/r267-bird-replay.json`。
+
+**剩余最优路径（更新）。**
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 22 判据按需注入运行时 | 0.5 迭代/判据 | ¥0 | 无 |
+| ~~P1~~ | ~~判显著 5pp~~ **永久取消**：题库上限 115、MDE 11.09pp，任何支出都买不到 5pp 结论 | — | ¥0（不花） | — |
+| P2 | 若真要判 5pp，换任务池 ≥566 的 benchmark（指标不同，不可替代 τ²） | 重新出价 | 待定 | 用户出价确认 |
 | P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
 
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码。

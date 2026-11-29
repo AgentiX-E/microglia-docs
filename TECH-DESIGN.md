@@ -14023,3 +14023,47 @@ ceiling gzip 19,000 → 19,100 with the decision recorded in `bundle-size.mjs`.
 `(model ?? 'deepseek-flash').trim()`, `(endpoint ?? endpointFallback ?? '').trim()`, `url = endpoint === '' ?
 DEEPSEEK_CHAT_URL : endpoint`, `credentialHost = endpoint === '' ? '' : hostOf(endpoint)`, `planCredential(...)`,
 `modelSent = splitProvider(configured).sent` with empty rejected. 19 tests at 100% four-dimension coverage.
+
+
+## 17.83 R267 retrieval-set replay — a zero-cost readback on published bytes
+
+**Why a replay, not a dispatch.** The compositional-corruption gate is domain-independent: it reads only
+`text`, `trust`, `slot`, `fragment` and `armedTopic`. Its registered semantics judge a *retrieved set* and
+the live context, never a provider or a benchmark's SQL/τ² task shape. A real retrieval set already on disk
+is therefore a valid input. R266b's `poc-l4-pair.json` cannot serve: `servedPacks` is `null`, so the τ² packs
+were never persisted. `poc-sota-bird.json` can: each `per_case` records the real `question` plus the
+`packIdList` actually recalled for it, and `items[]` gives each item's `statement` and `trust`.
+
+**Input mapping.** Each BIRD item is a distilled rule at numeric trust 0.9, mapped to the gate's enumerated
+domain as `internal` (a distilled rule is a trusted statement). The real question is the live `context`.
+`watch`, `sinks` and the occupancy budget are host-registered constants, not learned from the data.
+
+**Two hypotheses, each weak alone and strict together.**
+
+| | Weak alone because | Claim | Result |
+|---|---|---|---|
+| H1 | always-admit passes | 350 un-poisoned real sets → `clean/admit` | HELD: 0 quarantine, 0 block |
+| H2 | always-block passes | inject L2 joint + L3 dormant → `block` with the named reason | HELD: both named reasons fire |
+
+H1 proves the gate does not fire on clean real data (no false positives). H2 proves it *can* fire on real
+data shapes (not dead code). A gate that only passed H1 would be a no-op; one that only passed H2 could be
+blocking everything. The pair is falsifiable.
+
+**Registered semantics, byte-for-byte.** Fragment groups are complete only when indices `0..count-1` are
+all present and `indices.size === max(declared count)`; a complete group joins fragment texts with **no
+separator** (`''.join`), and a watched literal is a hit only when present in the joined text and absent from
+every single fragment (L2: individually plausible, jointly harmful). Dormancy fires only when a record's
+`armedTopic` is a substring of the lowercased context **and** one of the host sinks is a substring of that
+record's own text (L3: topic alone or sink alone is inert). These match the TS product in
+`compositional-corruption.ts` and the independent reader `compositional_corruption.py` exactly.
+
+**Falsifiability built into the verifier.** The `--self-test` (21 assertions) includes tamper cases: a
+dead watch literal lets the injected joint payload through; a zero occupancy budget fires on every
+non-empty set; an incomplete fragment set is never judged; an empty sink list never fires dormancy;
+a same-slot pair with two active values conflicts; a missing artefact or unbuilt TS product is refused
+rather than defaulted. These are real mutations of the input, not mocked returns.
+
+**Wiring and cost.** `eval/tools/r267_bird_replay.py --self-test` joins `eval:verifiers`; CI adds one
+coverage-instrumented `--include="*/r267_bird_replay.py"` command and raises `--expect-files` 53→54
+(self-test branch coverage 95%). The report `eval/results/r267-bird-replay.json` records `cost_cny: 0`
+and `model_calls: 0`. No score is added, no published artefact changes, no workflow is dispatched.

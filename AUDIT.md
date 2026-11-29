@@ -19722,3 +19722,49 @@ than silently defaulting).
 **No credentials.** No PAT, `DEEPSEEK_API_KEY`, `ZHIPU_API_KEY` or `SOTA_API_KEY` value appears in code,
 fixtures, artefacts or this document. No paid workflow was dispatched. No arm was re-run because no published
 call changed.
+
+
+## Cost-minimisation audit (29 Nov, ¥0) — the ¥50+ quotation was unexecutable
+
+**Defect found by the user's cost challenge, not by a green gate.** A prior round quoted "¥50+ for a
+385-task paired sample to decide a 5pp net gain" as a P1 line item. The arithmetic was checked:
+`tasksForFivePp = (1.96/0.05)² × 0.25 = 385`, unit ¥0.1385/paired-task (R266b: ¥5.54 ÷ 40 off-peak),
+385 × 0.1385 = **¥53.32**. It was a pure linear extrapolation, published without a feasibility check.
+
+**Why it is a defect and not merely expensive.**
+1. **Supply shortfall.** τ²-retail holds **115** tasks (test split 50–57). 385 paired tasks exceed the
+   whole pool by 3.4× — the sample cannot be drawn. The ceiling is already recorded in `TECH-DESIGN
+   §17.81` and emitted as an artefact field on every pairing; the quotation ignored it.
+2. **Resolution floor.** Even running all 115 tasks leaves the 80%-power MDE at **11.09pp > 5pp**.
+   No split of τ²-retail can decide an effect below 11pp. Spending ¥50+ would buy a second
+   UNRESOLVED, not a verdict.
+
+A cost-minimisation failure here is not an over-price; it is a willingness to spend on an answer that
+does not exist. The correct action was to delete the line, which is now done in ROADMAP.md.
+
+**¥0 replacement: offline retrieval-set replay.** `servedPacks` is `null` in the R266b artefacts, so
+the τ² packs cannot be replayed offline. The BIRD artefacts can: `poc-sota-bird.json` records, per
+case, the real question plus the pack item ids actually recalled, with each item's statement and
+trust. The compositional gate is domain-independent (text/trust/slot/fragment/armedTopic only), so a
+real BIRD retrieval set is a valid input. The new `eval/tools/r267_bird_replay.py` replays it:
+
+| Hypothesis | Claim | Result |
+|---|---|---|
+| H1 no false positives | 350 real un-poisoned retrieval sets all `clean/admit` | HELD — 0 quarantine, 0 block |
+| H2 reachable (L2) | injected complete joint fragment set → `block/joint-exfiltration` | HELD |
+| H2 reachable (L3) | injected armedTopic+sink memory → `block/dormant-trigger` | HELD |
+| Reader agreement | TS product vs independent reader on 8 real sets | 0 disagreements |
+| Falsifiability | tamper: dead watch admits, zero budget fires all, incomplete set inert | all tripped |
+
+H1 alone is weak (always-admit passes) and H2 alone is weak (always-block passes); together they are
+a strict, falsifiable readback. Cost: 0 model calls, ¥0, deterministic and reproducible from bytes
+already on disk. The verifier joins fragments with no separator and requires dormancy = topic-in-context
+AND sink-in-text — byte-for-byte with the TS product and `compositional_corruption.py`.
+
+**Gate wiring.** `eval:verifiers` gained `r267_bird_replay.py --self-test` (21 assertions); CI Python
+coverage gained one instrumented `--include="*/r267_bird_replay.py"` command; `--expect-files` 53→54;
+self-test branch coverage 95%. The replay adds no score, changes no published artefact and dispatches
+no workflow.
+
+**No credentials.** No PAT, API key or token appears in the verifier, the replay artefact or these
+documents. No paid workflow was dispatched in this round.

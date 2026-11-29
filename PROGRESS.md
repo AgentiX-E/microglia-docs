@@ -31567,3 +31567,16 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 **成本与图。** ¥0。图 `figures/p0b-probe-resolver.png`（改动 vs 禁改 + byte-for-byte 不变量）。
 
 **第 9 问（cortex）状态。** 本轮为通用 provider 基础设施，与 cortex 无关；守通用放大器目标。
+
+
+## 成本最小化纠错 + R267 ¥0 回放（29 Nov，¥0）— 永久取消「判显著 5pp」
+
+> **状态，29 Nov：¥0，无模型调用，无付费 dispatch。** 用户质疑「50+ 是什么费用，有没有真的在最小化成本」。实证复核后发现这不是「贵」而是「无效」，遂永久取消，并用 ¥0 离线回放替代原 ¥2–9 读回。
+
+**纠错。** 原 P1「判显著 5pp：~385 任务配对样本 ¥50+」= 385 × ¥0.1385/任务（R266b off-peak 单价）= ¥53.32，纯线性外推。但 τ²-retail 题库只有 115 任务（test split 50–57），385 配对超过题库 3.4 倍、物理抽不出；即使跑满 115，MDE 仍 11.09pp > 5pp（`TECH-DESIGN §17.81`）。承认失职：挂上路线图时未做可执行性校验。该项永久取消。
+
+**¥0 回放（已完成落盘）。** R267 门领域无关，用已发布 BIRD 产物 `poc-sota-bird.json`（350 case 的真实 question + packIdList + items.statement/trust）离线回放：H1 零误报（350 真实未投毒集全部 clean/admit，0 quarantine/block）；H2 可达性（注入 L2 joint → block/joint-exfiltration，注入 L3 dormant → block/dormant-trigger）；TS 产品与独立 Python reader 8 抽样 0 分歧；self-test 21 断言含 tamper 可证伪。脚本 `eval/tools/r267_bird_replay.py` 接入 `eval:verifiers` 常驻门禁，CI coverage `--expect-files` 53→54，产物 `eval/results/r267-bird-replay.json`。
+
+**成本。** ¥0，0 模型调用，确定性可复现。这是对「最小化成本」最硬的回答：把无法兑现的花费删掉，把能离线做的验证做掉。
+
+**剩余步骤。** P0 其余 22 判据按需注入运行时（¥0）；P2 若真要判 5pp 需换任务池 ≥566 的 benchmark（指标不同、不可替代 τ²，须重新出价）；P3 cortex 就绪后净增益复评（R253）。第 9 问：未引入 cortex、未打 Agent 记忆榜，守通用放大器目标。
