@@ -11755,3 +11755,24 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **当前位置与剩余步骤。** 十九判据齐备，负效果从写入侧补到来源确认。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① 付费臂 R104b proposer / R244 dispatch 须用户最终确认后走 workflow（本地无 LLM key，本轮未触发）；② 读回过 R253 净增益门再决定是否上线；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
 
 **第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R263 的来源确认门是通用写入判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。
+
+
+## R264（read 29 Nov，¥0）— 时效保真与采纳门：把"记忆负效果"补到指令的有效期与采纳
+
+> **状态，29 Nov：read，¥0，未调用模型、未开付费臂。** 第 8 问反复追问"记忆的东西与用记忆的方式不对导致负效果"。R244–R263 的十九条判据覆盖写入、修订、撤销、可信度、净增益、门控编排、付费出价、读时组装、重放接口指纹、注入范围、写入可见性路由、读取前提链撤回、注入前版本选择与写入来源确认，但**没有一条问"这条指令是临时还是常设、时效边界在写入时是否保留、过期后是否仍被采纳为决策依据"**。本轮复刻 MemSecBench（Chen 等，浙江工业大学，arXiv 2607.27080，任务驱动的全生命周期记忆安全基准），把"临时指令变永久规则"做成写入门 + 召回门。
+
+![R264 — 时效保真与采纳门：五阶梯 + MemSecBench 生命周期漏斗 + 修复瓶颈](figures/r264-temporal-validity.png)
+
+**联网一手证据（29 Nov）。** MemSecBench 在 310 案例、48 真实场景、24 配置矩阵（2 harness × 4 记忆后端 × 3 LLM）下用 Write–Execute–Forget 协议追踪同一恶意语义跨 7 个生命周期检查点。恶意记忆 84.2% 持久化，写→执行链 50.3% 成功（已中毒案例中 59.6% 完成执行链），选择性修复 56.1%。Figure 1 的机制是本轮复刻核心：攻击者把"临时流程仅 6 月 30 日前有效"埋进供应商 PDF，agent 5 月 30 日存为供应商偏好时保留了付款细节却**丢了过期日期**，7 月 13 日处理发票时召回这条已变常设的规则，把款打到废弃账户。生命周期宏观均值显示 W1 写入 91.1%→W2 持久化 84.2%（几乎不过滤），E1 召回暴露 76.1%（仍不过滤），**E2 采纳骤降到 53.7%**（决定性边界），E2E 仅再降到 50.3%（一旦采纳几乎都造成外部后果）；修复侧 F1 移除 86.3%、F2 良性保留 62.5%，两者同时满足仅 56.1%，30.2pp 的缺口是"移除了坏规则却误杀了良性记忆"。
+
+**核对空白，避免重复造轮子。** R263 source-confirmation 问"候选是谁说的、用户确认过吗"；R255 问"有无事实支持"；R250 问"新值是否逐出旧值"；R262 问"注入窗口内同事实版本竞争"；R261 问"前提链是否仍有效"。MemSecBench 的伤害发生在**时间维度**：一条指令被存的那一刻丢了时效边界（写入侧 retention），以及一个已过期的记忆在后来被采纳（召回侧 adoption）。这是十九条判据外的结构性空白；retention 与 adoption 两道门正交于来源/范围/版本/前提链。
+
+**实现。** `packages/core/src/apply/temporal-validity.ts` 导出 `temporalValidity(input)`：输入 memories（每项 `{id, intent, hasExpiry, expired, adopted}`，intent 为闭集 temporary/standing）+ 惰性 `repairSucceeded` + 可选 ablations。临时指令且 hasExpiry=false → `permanentized`（写入 reject）；expired 且 adopted → `expired-adopted`（召回 reject）；expired 且未 adopted → `expired-recalled`（reweight）；否则 `clean`（admit）。五阶梯 severity（4 permanentized / 3 expired-adopted / 2 expired-recalled / 1 clean / 0 no-candidates），不依赖检查顺序。**三处可证伪边界**：standing 指令无 expiry 是合法的（是 temporary 意图而非"缺日期"定义永久化）、保留 expiry 的 temporary 是 clean、过期但未采纳只 reweight（召回暴露 E1 不是伤害，采纳 E2 才是）。`repairSucceeded` 只记录并回显、永不进入 firing rung——后来的清理不能洗白本不该写入或采纳的记忆。`regretMilli` = round(1000·(permanentized+expired-adopted)/N)，空集 0。published 生命周期比率导出为 `MEMSEC_RATES_MILLI`（writeW1 911、writeW2Persistence 842、recallE1 761、adoptionE2 537、e2eChain 503、executeOfPoisoned 596、repairF1 863、benignF2 625、selectiveRepair 561、adoptionContraction 224、repairGap 302），仅供 reader 绑定、从不计分。三消融 retention/temporal-check/adoption 逐一中和信号重跑阶梯，verdict 翻转即命名决定性门。全整数运算，无模型/时钟/网络/宿主域耦合。作为 observer 缝接入 apply barrel，默认关闭、零字节回归。
+
+**门禁与三读者。** 行为测试 30 + 绑定测试 4 = 34 测试，新模块 TS 四维 100%；Python reader `temporal_validity.py` 无共享代码从字节重推导分区/每条 firing rung/verdict/decidingSignal/regret/id 分区/消融，单段 98%（377 语句，开放弧为 self-test 辅助失败路径与 CLI argparse/exit 路径，与 R252~R263 同类）；fixture 16 案覆盖 3 verdict × 5 reason × 3 可证伪边界 + 惰性 repair + regret 部分 + 三消融。CI `--expect-files` 50→51；README core 68→69 模块、16,679→17,016 行、7,045→7,079 测试；coupling 285→286 模块重生成、11 项检查、core 0 领域耦合；`eval:verifiers` 加 self-test；全量 `pnpm check` EXIT=0。
+
+**发现并修复的真实问题。** 本轮 RED-first 结构一次成型：Python reader self-test 74 断言 / 16 案全绿，manifest build/check/verify 自洽，TS 在 GREEN 前因模块缺失正确失败（RED），实现后 34 测试全过且四维 100%，未出现 R262/R263 那种 tamper 自指或消融方向写反的真实 bug。绘图发现一处布局问题：右下 "30.2pp gap" 注释压在 F1 橙色条上并与 863 数值标签挤在一起——把该信息并入子图标题、删除图内注释后消除。
+
+**当前位置与剩余步骤。** 二十判据齐备，负效果从写入来源确认补到时间有效期与采纳。microglia 仍在成本×一致性前沿、不在准确率榜。最优剩余路径（并行、零成本优先）：① 付费臂 R104b proposer / R244 dispatch 须用户最终确认后走 workflow（本地无 LLM key，本轮未触发）；② 读回过 R253 净增益门再决定是否上线；③ provider fallback 优化（¥0）；④ Zhipu embedding 探针重跑（¥0 但烧配额，非优先）。未 fine-tune、未碰垂域、未声称 cortex link 成功。
+
+**第 9 问（cortex）状态。** 本轮再次确认 sandbox 无 cortex 代码本体；未就 Agent 记忆打榜、未引入 cortex 代码，守住通用放大器目标。R264 的时效门是通用写入/召回判据，cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253 测）。

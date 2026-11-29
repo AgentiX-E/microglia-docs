@@ -5813,3 +5813,24 @@ A memory system can write the right lesson, revoke the stale ones, trust it by t
 ## R263 — Refusing to write a memory the user never made
 
 A memory system can pass every downstream gate and still be wrong at the source: the assistant mentions a detail, the user never confirms it, and the system writes it as if the user had said it. HaluMem (Chen et al., 2026) made this visible by evaluating memory systems at the operation level — extraction, updating, answering — and found that hallucinations are born upstream and propagate downward, and that a system can retrieve far more while resisting fewer false memories (MemOS: 81.90% recall but 28.85% False Memory Resistance on HaluMem-Long). The lesson is that reliability needs both halves: remember what should be remembered, and refuse to store what was never confirmed. microglia's R263 closes the second half with a free, deterministic write-time gate: a candidate is a distractor when the assistant mentioned it and the user never confirmed it; a distractor with no corroboration is rejected as a false memory, one with independent corroboration is kept but reweighted, and a user-stated or confirmed fact is admitted. FMR is reported as N_miss / N_D in thousandths, the strictest rung decides, three pre-registered falsifiable boundaries make the decision auditable, and an independent reader re-derives the same integers so product and benchmark cannot drift. The goal does not change: extract the right lesson, use it at the right time, trust it by the right amount, and prove the whole cycle is worth what it costs. R263 adds the write-time source discipline the memory cycle had been assuming — that what gets written was actually the user's, not the assistant's invention.
+
+
+## R264 — Remembering a temporary rule as a permanent one
+
+A memory can be true when written and wrong when used, simply because time passed. MemSecBench (Chen et al., 2026)
+traced how a temporary instruction becomes a standing rule: a payment procedure marked "valid only through June 30"
+was stored with its details but without its expiry, then recalled weeks later against an obsolete account. Across
+310 cases the malicious memory persisted 84.2% of the time and the full write-to-execute chain succeeded 50.3%;
+critically, persistence and recall filtered almost nothing (91.1% -> 84.2% -> 76.1%) while adoption was the decisive
+boundary (76.1% -> 53.7%), and selective repair reached only 56.1% because preserving benign memories (62.5%) was
+harder than removing the bad rule (86.3%). microglia's R264 closes this time dimension with a free, deterministic
+write/recall gate: a temporary instruction whose expiry was dropped is rejected as permanentized at write time; an
+expired memory still adopted is rejected at recall; an expired memory merely recalled is reweighted; otherwise it
+is admitted. Three pre-registered falsifiable boundaries keep the decision auditable — a standing instruction
+without an expiry is legitimate, a temporary instruction whose expiry survived is clean, and an expired-but-not-
+adopted memory is only reweighted, because recall exposure is not the harm and adoption is. A regret ratio reports
+the share of memories that became standing rules or were adopted past expiry, the strictest rung decides, the
+selective-repair flag is inert (a later clean-up never launders a bad write), and an independent reader re-derives
+the same integers so product and benchmark cannot drift. The goal does not change — extract the right lesson, use
+it at the right time, trust it by the right amount, and prove the whole cycle is worth what it costs. R264 adds the
+time discipline the memory cycle had been assuming: that a rule remembers when it stops being true.

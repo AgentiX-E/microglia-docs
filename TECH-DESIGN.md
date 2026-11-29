@@ -13886,3 +13886,16 @@ HaluMem (Chen et al., EMNLP 2026, arXiv 2511.03506) is the first operation-level
 **关系编排层。** R263 与前序判据分工：R255 对"候选在源上下文有无事实支持"下写入正确性决策（不区分说话人），R250 对"新值是否在 store 逐出旧值"下撤销决策，R257 对"待注入上下文日志占比"下组装决策，R258 对"经验接口指纹是否有效"下重放决策，R259 对"记忆形成范围是否适合当前任务"下注入决策，R260 对"关键事实是否被检索可见"下写入路由决策，R261 对"缓存判定前提链是否有效"下读取撤回决策，R262 对"注入窗口内版本竞争"下组装决策，R263 对"候选是谁说的、用户确认过吗"下写入来源决策。九者可作 experience-gate 的不同阶段；cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253）。
 
 **三读者契约。** TS 产品 + 独立 `false_memory_resistance.py`（字节重推导，无共享代码）+ fixture/manifest 逐字段绑定；`--expect-files` 50。observer 缝接入 apply barrel，默认关闭、零字节回归。付费臂须用户最终确认后才由 workflow dispatch 触发。HaluMem 是评测基准、未提出可部署算法；本模块只实现其干扰定义与 FMR 机制，不虚构论文没有的阈值或检测器。
+
+
+## R264 — 时效保真与采纳门（temporal-validity）技术设计
+
+**问题定位。** 记忆负效果的时间维度：一条临时指令在写入时丢了时效边界会变成常设规则（temporal-context loss），一个已过期的记忆在后来仍被采纳为决策依据会造成下游伤害。复刻自 MemSecBench（arXiv 2607.27080）的 Figure 1 机制与生命周期漏斗。
+
+**契约。** `temporalValidity(input)`：输入 memories（每项 `{id, intent, hasExpiry, expired, adopted}`，intent 闭集 temporary/standing）+ 惰性 `repairSucceeded` + 可选 ablations。判定四分支：temporary 且 !hasExpiry → `permanentized`；expired 且 adopted → `expired-adopted`；expired 且 !adopted → `expired-recalled`；否则 `clean`。五阶梯 severity（4/3/2/1/0）裁定 verdict，不依赖检查顺序。成本 `regretMilli` = round(1000·(permanentized+expired-adopted)/N)，空集 0。三消融 retention/temporal-check/adoption 命名决定性门。
+
+**三处可证伪边界。** standing 无 expiry 合法（temporary 意图才定义永久化）；保留 expiry 的 temporary 是 clean；过期未采纳只 reweight（召回暴露不是伤害、采纳才是）。`repairSucceeded` 惰性回显、永不进 rung——清理不洗白本不该写入或采纳的记忆。
+
+**关系编排层。** R264 与前序判据分工：R255 事实支持、R250 撤销、R257 日志占比组装、R258 重放指纹、R259 注入范围、R260 写入可见性路由、R261 前提链撤回、R262 版本竞争组装、R263 写入来源确认、R264 时间有效期与采纳。十者可作 experience-gate 的不同阶段；retention 属写入阶段、adoption 属召回阶段。cortex 就绪后评估对象仍是它给 cortex 带来的净增益（R253）。
+
+**三读者契约。** TS 产品 + 独立 `temporal_validity.py`（字节重推导，无共享代码）+ fixture/manifest 逐字段绑定；`--expect-files` 51。observer 缝接入 apply barrel，默认关闭、零字节回归。付费臂须用户最终确认后才由 workflow dispatch 触发。MemSecBench 是评测基准、未提出可部署算法；本模块只实现其时效丢失与采纳机制，不虚构论文没有的阈值或检测器。

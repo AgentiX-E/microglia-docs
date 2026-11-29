@@ -19605,3 +19605,18 @@ R252 98%、R253 99.1% 同类）；全量 `pnpm check` 退出码 0（326 测试�
 **发现并修复的真实问题。** ① self-test tamper 选了与 case 原值相同的 verdict，未触发拒绝——修正为不同值；这是测试构造错误，由 self-test 自己暴露。② 覆盖率区分真实守卫与开放弧：三条真实防御守卫（load_json 非 dict、build 畸形 case、ablation changed 不一致）补 tamper 提升至 98%，拒绝为不可达路径注水。③ README layer 门禁暴露 core 模块/行数漂移，同步后全绿。④ 绘图三处布局问题（阶梯方向、底部截断、右下注释重叠）逐一修正。
 
 **没有做什么。** 未把 HaluMem published 数字当 microglia 分数；未在 sandbox 无 cortex 代码时声称 link 成功；未重跑烧配额的 embedding 探针；未开付费臂；未就 Agent 记忆打榜。R263 是通用写入来源确认判据，未耦合 nl2sql/chart 垂域。HaluMem 未提出可部署的修复算法（它是评测基准），本模块只复刻其干扰定义与 FMR 机制，未虚构论文没有的阈值或检测器。
+
+
+## R264 审计（29 Nov）
+
+**判据与空白核对。** R264 复刻 MemSecBench（arXiv 2607.27080）的 temporal-context loss，补的空白经逐条核对为真：R244–R263 十九条判据无一问"指令是临时还是常设、写入时是否保留 expiry、过期后是否仍被采纳"。retention（写入门）与 adoption（召回门）两信号与来源（R263）、范围（R259）、版本（R262）、前提链（R261）正交，无重复造轮子。
+
+**一手证据保真。** 84.2% 持久化、50.3% E2E、59.6%（中毒案例中完成执行）、56.1% 选择性修复、生命周期 W1 91.1→W2 84.2→E1 76.1→E2 53.7→E2E 50.3、修复 F1 86.3 / F2 62.5 全部逐字取自论文正文与 Figure 4，作为 `MEMSEC_RATES_MILLI` 只绑定不计分；未把 published 数字当 microglia 分数，未虚构论文没有的检测阈值或算法（MemSecBench 是评测基准，不提供可部署修复方案）。
+
+**实现与计算审计。** 五阶梯 severity 用 `REASON_SEVERITY` 表裁定、不依赖检查顺序；三处可证伪边界均有 fixture 案逐字段断言；`regretMilli = round(1000·(permanentized+expired-adopted)/N)` 空集 0、部分 500 均由 reader 与产品双向核对；`repairSucceeded` 惰性（回显但永不进 rung）由 repair-succeeded/failed 两案对比除 id 与 flag 外全字段恒等验证。全整数运算、无模型/时钟/网络/宿主域耦合。
+
+**覆盖率与门禁。** 新模块 TS 四维 100%；Python reader 98%（开放弧为 self-test 断言失败辅助路径、quiet 的 SystemExit 捕获与 main 兜底 return，均为结构性开放弧，非死代码，拒绝注水）；34 测试全过；coupling 286 模块 / core 0 耦合 / 11 项检查；CI `--expect-files` 51；全量 `pnpm check` EXIT=0。
+
+**发现并修复的真实问题。** 本轮 RED-first 一次成型，无 tamper 自指或消融反向 bug（前两轮的高频问题）；绘图右下注释与条形重叠一处，并入标题消除。
+
+**没有做什么。** 未把 MemSecBench published 数字当 microglia 分数；未在 sandbox 无 cortex 代码时声称 link 成功；未重跑烧配额的 embedding 探针；未开付费臂；未就 Agent 记忆打榜。R264 是通用写入/召回时效判据，未耦合 nl2sql/chart 垂域。

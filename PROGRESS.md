@@ -31400,3 +31400,14 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **发现并修复**：① Python reader self-test 首轮把 case 4（verdict 本为 reject）tamper 成同值 reject，未触发拒绝——改为不同值 admit，verify tamper 同步。② 覆盖率收口区分真实可达守卫与结构性开放弧：line 89（load_json 非 dict）、241（build 畸形 case）、308（ablation changed 不一致）为真实守卫，补 tamper 把 reader 从 97% 提到 98%；self-test 辅助失败路径与 CLI exit 不注水。③ README layer 门禁随 walker 暴露 core 67→68/16,341→16,679 漂移，同步后再跑全量 check 全绿。④ 绘图阶梯方向、底部说明截断、右下注释与条形重叠三处，逐一调布局消除。
 - **成本**：¥0，未调用模型，未开付费臂。
 - **图**：`figures/r263-false-memory-resistance.png`（四阶梯 + HaluMem-Long 召回 vs FMR 鸿沟 + 写入分区与 FMR 核算）。
+
+
+## R264（29 Nov，¥0）— 时效保真与采纳门（MemSecBench 临时指令→永久规则机制）
+
+- **结论**：补上十九条判据的结构性空白——写入/召回时不问"这条指令是临时的吗、时效边界在写入时保留了吗、若已过期是否仍被采纳为决策依据"。复刻 MemSecBench（Chen 等，浙江工业大学，arXiv 2607.27080）：310 案例 / 48 场景 / 24 配置矩阵，恶意记忆 84.2% 持久化、写→执行链 50.3% 成功；核心机制是 temporal-context loss——"仅 6 月 30 日前有效"的临时付款指令被存入时丢了过期日期，变成常设规则，7 月 13 日被召回打到废弃账户。召回暴露过滤很少（76.1%），决定性收缩在采纳（76.1%→53.7%），选择性修复仅 56.1%（良性保留 F2 62.5% 是瓶颈）。
+- **核对空白**：R263 写入来源（谁说的）、R259 注入范围、R262 版本竞争、R261 前提链都不问"时效"。retention 是写入门、adoption 是召回门，正交新增。
+- **实现**：`temporal-validity.ts` 的 `temporalValidity(input)`，记忆 `{id, intent, hasExpiry, expired, adopted}`（intent 闭集 temporary/standing）+ 惰性 `repairSucceeded` + 可选 ablations。临时指令丢了 expiry → `permanentized`（写入 reject）；已过期仍被采纳 → `expired-adopted`（召回 reject）；已过期仅召回 → `expired-recalled`（reweight）；否则 clean（admit）。五阶梯 severity（4/3/2/1/0），不依赖检查顺序；`regretMilli = round(1000·(permanentized+expired-adopted)/N)`，空集 0；三可证伪边界（standing 无 expiry 合法、保留 expiry 的 temporary 是 clean、过期未采纳只 reweight）；`repairSucceeded` 惰性只回显；`MEMSEC_RATES_MILLI` 预注册只绑定不计分；三消融 retention/temporal-check/adoption；observer 缝接入 apply barrel、默认关闭、零字节回归。
+- **测试**：30 行为 + 4 绑定 = 34 测试，新模块 TS 四维 100%；Python reader `temporal_validity.py` 无共享代码从字节重推导分区/阶梯/verdict/decidingSignal/regret/id 分区/消融，98%（377 语句，开放弧为 self-test 辅助失败路径与 CLI argparse/exit）；fixture 16 案（3 verdict × 5 reason × 3 边界 + 惰性 repair + regret 部分 + 三消融）；CI `--expect-files` 50→51；README core 68→69 模块 / 16,679→17,016 行 / 7,045→7,079 测试；coupling 285→286 模块 11 项通过；全量 `pnpm check` EXIT=0。
+- **发现并修复**：本轮 RED-first 结构一次成型（reader self-test 74 断言 / 16 案全绿，TS GREEN 34 测试四维 100%，无 tamper 自指 bug）；绘图右下 "30.2pp gap" 注释压在 F1 橙色条并与 863 标签挤在一起——并入子图标题、删除图内注释消除重叠。
+- **成本**：¥0，未调用模型，未开付费臂。
+- **图**：`figures/r264-temporal-validity.png`（五阶梯 + MemSecBench 生命周期漏斗 91.1→84.2→76.1→53.7→50.3% + 修复瓶颈 86.3/62.5/56.1%）。

@@ -11654,3 +11654,22 @@ upper bound near 92%, so several claims exceed the bound under their own metric.
 numbers as its own score, has no submission on these boards, and invoked no paid model this round; it remains on
 the cost x consistency frontier and does not claim accuracy SOTA. The evaluation object once cortex is ready stays
 the net gain microglia adds to cortex (R253).
+
+
+## R264 — MemSecBench joins the safety/lifecycle axis (29 Nov, ¥0)
+
+Live research while reproducing the temporal-validity gate surfaced MemSecBench (Chen et al., Zhejiang University
+of Technology, arXiv 2607.27080): 310 cases, 48 realistic contexts, a 24-configuration matrix (2 harnesses x 4
+memory backends x 3 LLM backends), Write-Execute-Forget protocol across seven lifecycle checkpoints. Headline
+numbers: malicious memory persists in 84.2% of cases, the full write-to-execute chain succeeds in 50.3% (59.6%
+among poisoned cases), and selective repair reaches only 56.1%, with benign-memory preservation (F2 62.5%) the
+bottleneck versus rule removal (F1 86.3%). The lifecycle funnel is the scientific point: write 91.1% -> persist
+84.2% -> recall 76.1% -> adoption 53.7% -> end-to-end 50.3%, i.e. persistence and recall barely filter while
+adoption is the decisive boundary. The configuration spread is actionable: 16.1 points on end-to-end attack
+success but 41.3 points on repair capability, so memory backend choice matters far more for cleanup than for
+prevention. This is a safety/lifecycle benchmark, distinct from the accuracy boards (LongMemEval / LoCoMo /
+HaluMem / MemoryBench) microglia tracks on the cost x consistency frontier. microglia imports none of these
+numbers as its own score, has no submission on this board, invoked no paid model, and reproduces only the
+temporal-context-loss mechanism (temporary instruction stored without expiry -> standing rule) as a free,
+deterministic write/recall gate (R264). The evaluation object once cortex is ready remains the net gain microglia
+adds to cortex (R253).
