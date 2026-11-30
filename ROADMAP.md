@@ -12012,3 +12012,28 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 bsGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
 
 ![R273 budgeted selection](figures/r273-budgeted-selection.png)
+
+
+## R274（实现 30 Nov，¥0）—— 证据链门到达运行时：第八道门、教训可核对 + 依赖失效撤回
+
+> 第 8 问持续追问「记忆的东西和使用方式导致负效果」。前七门回答「能否准入 / 是否有帮助 / 预算」，R274 第一次回答「这条教训本身对不对、它依赖的前提还成不成立」。复刻两篇一手论文，全程 ¥0、零模型调用。
+
+**联网一手证据（30 Nov）。** ① WikiTrace / Evidence-Linked Memory（arXiv 2611.14320，Lee/Choi/Baek/Hwang，KAIST AI，ACL Rolling Review 2026-10）：教训从轨迹提炼却被脱离轨迹投喂，agent 无法核对；退化案例中 **52%** 找回一条被遵循却错误的教训；三个下钻触发（缺细节 / 与另一条冲突 / 来自失败任务），下钻到诊断摘要与原始轨迹后退化率 **6.5%→4.5%**、整体 +3.2pp；拆出 Gain/Regression 双指标避免整体准确率掩盖退化；GitHub `yukyeongleee/wikitrace` 开源。② Tether（arXiv 2610.25123，Wang et al.）：失效非局部——签名密钥被吊销，建在其上的旧 verdict 不会与之同框却仍被投喂；原子事实记忆发布 **62%** 上游失败对象（Mem0 42%、A-Mem/Graphiti 9% 且 0.83–0.86 次/候选复验），Tether 写入时记录依赖版本、读取时任何依赖失效即撤回，降到 **0.3%** 且少 37% 验证调用；跨会话关系分离时回升到 9.4–22.1%。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** `apply/evidence-provenance.ts` 纯函数：每条 lesson 带 origin outcome（success/failure）、detailComplete、conflictIds、两态证据链（diagnosis + trajectory，各 supports/contradicts/unresolved）与写入时依赖版本表。下钻触发 = 缺细节 ∨ 冲突 ∨ 来自失败任务；被下钻且证据 contradicts → withdraw，unresolved → 整集 fail-closed `evidence-unresolved`，supports → 保留并记 verified；独立于下钻，任何 currentVersion ≠ expectedVersion → withdraw（Tether 非局部性）。text 仅 echo 不参与判定。三项消融（no-descent / no-tether / trust-text 纯文本基线）各重跑判定并报告 verdict 是否翻转。整集 verdict：unresolved > withdraw > admit；静默优先级 `evidence-unresolved > budget-unresolved > utility-unresolved > governance-unresolved > admissibility-unresolved > scope-withheld > adoption-rejected > compositional-block`。运行时 `EvGate` 与其他七门同构，在 bsGate 后对幸存者调用，`MicrogliaOptions.evGate → Microglia.recall → buildPack` 全链透传，缺省 absent 零字节回归。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：纯函数 55 测试（RED：模块不存在→GREEN 55 全过）；三读者绑定 3 测试逐字段一致（12 例，覆盖全部 verdict/reason/触发/消融）；接线测试实现前 6 失败/1 通过（RED），实现后 7 全过（真实 EmbeddedMemory）。自查补齐 10 条 guard 拒绝断言把新模块分支覆盖从 92.85% 拉到 99.03%（四维 100/100/100/99.03）。独立 Python reader 57 断言、98% 分支覆盖。bundle 实测 58,420 raw / 19,955 gzip，在既有 58,500/20,100 ceiling 内故不提高。coupling 294→**295 模块**（core 76/20,078→77/20,568，11 checks 全过）。README 层表同步；CI expect-files 60→61 并挂载三条 evidence reader coverage 命令；`pnpm check` 全绿（371 测试文件、**7,439 测试**、覆盖率 99.95/99.75/100/99.95）。
+
+**当前位置与剩余步骤。** 八道门（组合腐蚀/采纳仲裁/适用范围/检索可采纳性/多主体治理/反事实效用/预算选择/证据链）现已运行时可达且串联；判定从「集合级选择」扩展到「教训正确性 + 依赖有效性」。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 15 个纯函数判据按需注入运行时（复用 cc/ad/sb/ra/gg/cu/bs/evGate 模式） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | WikiTrace/Tether/MemCredit/GateMem/BudgetMem 排行榜 ¥0 离线回放 | 1 迭代 | ¥0 | 研究储备已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换任务池 ≥566 的 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 evGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
+
+![R274 evidence provenance](figures/r274-evidence-provenance.png)

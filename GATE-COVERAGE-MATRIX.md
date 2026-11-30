@@ -151,3 +151,7 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R273-budgeted-selection-pure` | supplyable | 32 测试：整数交叉相乘 credit-per-token、同组重打分、budget ceiling、严格阈值、三态、三消融、全 guard 拒绝 |
 | `R273-seventh-gate-wiring` | supplyable | bsGate 在 cuGate 后对幸存者调用；absent 零字节回归；8 RED-first 接线测试 |
 | `R273-three-reader-binding` | supplyable | TS 产品 / 独立 Python reader（44 断言，99% 分支覆盖）/ fixture+manifest（12 例）逐字段一致 |
+| `R274-evidence-provenance-pure` | supplyable | 55 测试： descended 三触发（缺细节/冲突/失败来源）、诊断与轨迹三态核对、Tether 依赖版本撤回、fail-closed evidence-unresolved、三消融、全 guard 拒绝、text echo-only |
+| `R274-eighth-gate-wiring` | supplyable | evGate 在 bsGate 后对幸存者调用；absent 零字节回归；7 RED-first 接线测试；evidence-unresolved 静默优先级最高 |
+| `R274-three-reader-binding` | supplyable | TS 产品 / 独立 Python reader（57 断言，98% 分支覆盖）/ fixture+manifest（12 例）逐字段一致 |
+| `R274-bundle-no-raise` | supplyable | 第八 observer hook 实测 58,420 raw / 19,955 gzip，在既有 58,500 / 20,100 ceiling 内，按实测规则不提高 |

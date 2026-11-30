@@ -14223,3 +14223,26 @@ raised 56,900→57,300 raw / 19,600→19,800 gzip (measured 57,184 / 19,605) as 
 - **消融**：`no-rescore`（不折减）、`blend-relevance`（50/50 混入相关性，复现 84.33→78.36）、`fill-budget`（threshold→0，把 ceiling 当 quota）；各自重跑并报告 before/after selectedIds 与 spentTokens。
 - **运行时接线**：`BsGate`/`BsGateInput`/`BsGateResult`/`BsGateReading`/`BsGateVerdict` 类型族（kernel/types.ts），`KnowledgePack.bsGate` observer + `suppressed` 字面量 `budget-unresolved`；pack.ts 在 cuGate 后对幸存者调用，最严格静默标签；决策/positive/absence 全改用第七门幸存集合；`capture/options.ts`/`microglia.ts` 全链透传。运行时不 import 纯函数（bundle 限制）；纯门以 `flaggedIds = 全集 − selectedIds` 表达白名单，运行时只按 flaggedIds 过滤，无第二套选择逻辑。
 - **门禁实测**：bundle core raw 58,014/gzip 19,849 → ceiling 58,500/20,100（余量 486/251）；coupling 294 模块（core 76/20,078 行）；`pnpm check EXIT=0`（368 文件/7,375 测试，覆盖 99.95/99.76/100/99.95）；Python reader 99%（382/387）；CI expect-files 60。
+
+
+## R274 - Evidence-provenance gate（技术设计，30 Nov，¥0）
+
+**问题。** 前七门都在判「能否准入 / 是否有帮助 / 预算」，但一条教训可以全部通过却仍是错的：它由一条模型看不到的轨迹提炼，无法核对（WikiTrace 2611.14320）；或它依赖的前提在写入后被吊销，而失效是非局部的——旧 verdict 与吊销公告不会同框（Tether 2610.25123）。
+
+**数据结构（全部整数 / 闭集枚举）。** 每条 lesson：`originOutcome ∈ {success, failure}`、`detailComplete: boolean`、`conflictIds: string[]`、`evidence: { diagnosis, trajectory }`（各 `supports|contradicts|unresolved`）、`dependencies: { key, expectedVersion, currentVersion }[]`。`text` 仅 echo，不参与任何判定。
+
+**判定算法（纯函数 `evidenceProvenance`）。** 对每个 lesson：
+1. 下钻触发 = `!detailComplete ∨ conflictIds.length>0 ∨ originOutcome==='failure'`；
+2. 若下钻：`contradicts` 出现 → `contradictionIds`（withdraw）；否则 `unresolved` 出现 → `unresolvedIds`（整集 fail-closed）；否则 → `verifiedIds`（保留）；
+3. 独立地：任一 `currentVersion ≠ expectedVersion` → `revokedIds`（withdraw，无需下钻）；
+4. 整集 verdict：`unresolvedIds非空 → unresolved`（flagged = 全集）`> withdrawnIds非空 → withdraw`（flagged = withdrawn）`> admit`。空集 admit 不制造 suppression。
+
+withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优先级：`evidence-unresolved > budget-unresolved > utility-unresolved > governance-unresolved > admissibility-unresolved > scope-withheld > adoption-rejected > compositional-block`。
+
+**三读者绑定。** TS 产品 `evidenceProvenance`、独立 Python reader `evidence_provenance.py`（57 self-test 断言、98% 分支）、fixture+manifest（12 例）逐字段一致：id/verdict/reason、descent/verified/contradiction/unresolved/revoked/withdrawn/admitted/flagged ids、五个 count、descentTriggers、publishedMilli、三消融。任何一字段分歧即失败并停构建。
+
+**三消融（量化每个决策净贡献）。** `no-descent`（不下钻 → 被下钻的 contradicted lesson 被 admit）、`no-tether`（不撤回 → revoked verdict 被 admit）、`trust-text`（纯文本基线 → 全部 admit）。每个消融重跑判定并报 before/after verdict 与 changed。
+
+**运行时接线。** `kernel/types.ts`：`EvGateItem/Input/Verdict/Result/Reading/EvGate` + `KnowledgePack.evGate` observer + `evidence-unresolved` suppressed 字面量。`apply/pack.ts`：在 bsGate 之后对幸存者调用 evGate，按 flaggedIds 过滤（与七门同构，无第二套逻辑），speaker census 与 positive/absence split 改用 `afterEv`，静默链最高优先级。`capture/options.ts`/`microglia.ts` 全链透传。运行时不 import 纯模块（bundle 限制），宿主闭包注入。实测 58,420 raw / 19,955 gzip 在既有 ceiling 内。
+
+**质量。** RED-first：55 纯函数测试 + 3 三读者绑定 + 7 接线测试（6 失败→7 通过，真实 EmbeddedMemory）；新模块四维 100/100/100/99.03；全仓 7,439 测试、99.95/99.75/100/99.95；¥0、零模型调用；无 mock。

@@ -31656,3 +31656,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：`figures/r273-budgeted-selection.png`（MemCredit 预算-增益/成本前沿 + 七道门串联 + credit-per-token 公式 + 文献量化对照）。
 - **当前位置与剩余步骤**：七道门运行时可达且串联。最优剩余路径：P0 其余 16 判据注入运行时（¥0）；P1 MemCredit/GateMem/BudgetMem 排行榜回放（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## R274（实现 30 Nov，¥0）—— 证据链门运行时接线 + WikiTrace/Tether 一手论文
+
+- **结论**：把 arXiv 2611.14320（WikiTrace）的教训-证据链下钻与 arXiv 2610.25123（Tether）的依赖失效撤回合并实现为纯函数 `evidenceProvenance`，以 host 注入回调 `evGate` 接入 `recall→buildPack`，成为第八道串联门。下钻触发 = 缺细节 ∨ 冲突 ∨ 来自失败任务；被下钻且诊断/轨迹 contradicts → withdraw，unresolved → fail-closed `evidence-unresolved`，supports → 保留；任何依赖版本失效独立地 withdraw（非局部失效）。缺省 absent 零字节回归，静默优先级 `evidence-unresolved > budget-unresolved > ...`。
+- **联网一手证据（30 Nov）**：① WikiTrace（2611.14320，KAIST AI，ACL 2026 RR）：52% 退化案例找回被遵循却错误的教训；下钻到诊断+原始轨迹退化 6.5%→4.5%、+3.2pp；三触发；开源仓 `yukyeongleee/wikitrace`。② Tether（2610.25123）：原子事实记忆发布 62% 上游失败对象，Mem0 42%、A-Mem/Graphiti 9%，Tether 写入记录依赖版本、读取即撤回，0.3% 且少 37% 验证调用，跨会话分离回升 9.4–22.1%。所有 published 比率只作 reader 绑定常量，从不计分。
+- **实现**：`apply/evidence-provenance.ts` 纯函数（三触发、三态证据、依赖撤回、整集 verdict、三消融、全 guard 拒绝、text echo-only）；`eval/tools/evidence_provenance.py` 独立 reader（57 断言 self-test + build/check/verify，98% 分支覆盖）；fixture 12 例覆盖全部 verdict/reason/触发/消融；`kernel/types.ts` 新增 `EvGate` 类型族 + `evidence-unresolved` suppressed + `pack.evGate` observer；`apply/pack.ts` 在 bsGate 后调用，speaker 决策与 positive/absence 改用第八门幸存者；`capture/options.ts`/`microglia.ts` 全链透传。
+- **测试（RED-first，真实无 mock）**：纯函数 55 测试（RED：模块不存在→GREEN 55 全过）；三读者绑定 3 测试逐字段一致；接线 7 测试（RED：6 失败/1 通过→GREEN 7 全过，真实 EmbeddedMemory）。自查修复：新模块 branch 覆盖初版 92.85% 未达 95% 门禁——补 10 条 guard 拒绝断言后 99.03%，不放宽任何断言。
+- **门禁与纠错**：bundle 实测 58,420/19,955（ceiling 58,500/20,100 内，不提高）；coupling 294→295 模块（core 76/20,078→77/20,568，11 checks 全过）；README 层表 core 77/20,568、测试→7,439、覆盖率 99.95/99.75/100/99.95；CI expect-files 60→61 并挂载三条 evidence reader coverage 命令；`pnpm check EXIT=0`（371 文件、7,439 测试）。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r274-evidence-provenance.png`（退化率×两门对照 + 八道门串联 + 三触发/依赖撤回决策表 + 两篇文献量化）。
+- **当前位置与剩余步骤**：八道门运行时可达且串联。最优剩余路径：P0 其余 15 判据注入运行时（¥0）；P1 WikiTrace/Tether/MemCredit/GateMem/BudgetMem ¥0 离线回放；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。

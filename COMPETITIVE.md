@@ -11913,3 +11913,21 @@ is made.
 当前 SOTA：决策效用 / 预算选择维度为 MemCredit（榜上分数）；microglia 贡献的是把该机制做成运行时可达的第七道门，非榜位。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。microglia 为 TypeScript/NodeJS 纯函数门、零 LLM 调用；LLM 经 provider-agnostic 抽象。
 
 ![R273 budgeted selection](figures/r273-budgeted-selection.png)
+
+
+## R274 —— 记忆正确性 / 证据链赛道竞品对照
+
+| 系统 | 来源 | 关键指标（published，仅绑定常量） | 是否用 LLM | 栈 | microglia 位置 |
+|---|---|---|---|---|---|
+| WikiTrace / Evidence-Linked Memory（证据链核对 SOTA） | arXiv 2611.14320, KAIST AI | 52% 退化案例找回被遵循却错误的教训；下钻退化 6.5%→4.5%、+3.2pp；五 benchmark；拆 Gain/Regression 双指标 | 是（insight→diagnosis→trajectory 三层 + terminal tools） | Python（开源 `yukyeongleee/wikitrace`） | `evGate` 三触发下钻机制入运行时，无榜位 |
+| Tether（依赖失效撤回） | arXiv 2610.25123 | 原子事实 62% 上游失败对象；Mem0 42%、A-Mem/Graphiti 9%；Tether 0.3%、少 37% checks；跨会话分离回升 9.4–22.1% | 是（写入记依赖、读取即撤回） | Python | 依赖版本撤回已复刻为纯函数 |
+| HaluMem（错误记忆抵抗，R263 已登记） | EMNLP 2026 / arXiv 2511.03506 | MemOS-Long FMR 28.85%；覆盖≠辨别 | 是 | Python | `falseMemoryResistance` 判据已登记，未接线 |
+| microglia `evGate` | 本仓 R274 | 三触发 + 三态证据 + 版本撤回 + 三消融；整数精确；不 claim 榜位 | 否（纯函数，宿主注入） | TypeScript/NodeJS | ¥0、0 模型调用 |
+
+**领域定位（第 1/7/8 问）。** 竞品比较领域仍是「通过提取总结记忆/经验提高任务成功率」的数据飞轮；证据链核对与依赖失效撤回正属于该领域内「记忆负效果」这一子问题。nl2sql/text2charts/data2charts 属 AgentiX-E/nl2charts，不在 microglia 赛道；microglia 不耦合任何垂域。评估对象是给 cortex 的净增益（R253，待 cortex 发布），当前无榜上提交。
+
+**同图双维（第 3 问）。** 图 `figures/r274-evidence-provenance.png` 左侧以 published 退化率/不安全发布率对照两门效果（开源研究，Python），microglia 明确标注「无榜上提交、不 import 竞品分数」；右侧展示八门串联与判定机制。产品类型区分：WikiTrace/Tether/HaluMem = 开源研究（Python）；microglia = 开源自托管（TypeScript/NodeJS，纯函数门，零 LLM）。
+
+当前 SOTA：证据链核对维度 WikiTrace、依赖失效撤回维度 Tether（均为 published 分数）；microglia 贡献是把两个机制做成运行时可达的第八道门，非榜位。所有 published 比率只作 reader 绑定常量。
+
+![R274 evidence provenance](figures/r274-evidence-provenance.png)

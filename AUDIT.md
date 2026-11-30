@@ -19914,3 +19914,17 @@ or PAT appears in any committed file; both repositories were checked for secrets
 - **自查发现并修复的真实问题**：① 纯函数空集 verdict 初版返回 quarantine，测试正确拒绝——改为 admit（空集无可扣留，制造 suppression 会破坏字节恒等契约，遵守 R270/R271 先例），不放宽断言。② 两个测试断言写错：blank id 测试多传了合法输入却期望抛错（删除该行）、relevance 测试把 selectedIds 顺序写反（B credit 800 > A 应先选，改断言顺序但保留「relevance 不参与排序」核心）。③ reader 初版 `_load` 直接抛 FileNotFoundError 而非 Refusal，self-test 的 missing-file 拒绝分支失败——改为先检查 is_file。④ reader 覆盖 89%（guard/空集/fixture 校验分支未覆盖），补 19 个可证伪拒绝断言 + 空集用例后达 99%。
 - **门禁审计**：所有 ceiling 上调均附机制理由（第七门 hook + flagged 过滤 + 命名静默 + observer），非 padding；coupling 新模块为合法新增（294）；无 API key / PAT 入仓；外部仓四文档追加章节 CJK 字符数 0。
 - **方向审计**：守「通过提取总结记忆和经验提高任务成功率」通用目标；bsGate 领域无关，不耦合 nl2sql/text2charts/data2charts；未引入 cortex、未就 Agent 记忆打榜；评估对象仍是给 cortex 的净增益（R253，UNRESOLVED）。七门非七倍保护——错误可能相关（arXiv 2610.07359）。
+
+
+## R274 audit（30 Nov，¥0）
+
+**审计对象。** 证据链门 `evGate` 的新增字节、接线、覆盖率与成本主张。
+
+**发现并修复的真实问题。**
+1. 新模块 branch 覆盖率初版 92.85%，低于四维 ≥95% 门禁。根因：guard 短路分支（evidence 非对象、diagnosis/trajectory 未知枚举、dependency 非对象/负版本、ablation 非对象/空 id/非数组）未被纯函数测试触发。修复：补 10 条可证伪拒绝断言（每条断言抛错），branch 覆盖率升至 99.03%，未放宽任何断言、未加 ignore 注释。
+2. README 层表与 walker 漂移：coupling 重算后 core 由 76/20,078 变为 77/20,568，`readme-layers.test.ts` 两条断言失败。修复：按 walker 真实值同步 README（不是放宽测试），全量测试恢复全绿。
+3. 绘图首版：两处 delta 标注（`-2.0pp`/`-61.7pp`）压住柱顶数字。修复：移到柱组上方统一高度，复检无重叠/裁切。
+
+**未发现的问题。** 纯函数与独立 reader 逐字段一致（12 例）；absent evGate 零字节回归（接线测试验证不调用、不写字段）；bundle 58,420/19,955 在 ceiling 内（不提高，符合「只按实测提高」规则）；coupling core coupled=0；无 API key / PAT 入库；无付费 dispatch。
+
+**结论。** R274 满足：RED-first、无 mock、四维 ≥95%、三读者绑定、CI 可复现、成本 ¥0。审计通过。
