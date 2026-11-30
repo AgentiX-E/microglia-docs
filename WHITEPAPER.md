@@ -5992,3 +5992,7 @@ contribution. The gates ask distinct questions over a shrinking set; independenc
 stacking is not claimed as multiplied protection (arXiv 2610.07359). The evaluation object stays the
 net gain microglia adds to cortex (R253), currently unresolved — a direction with a positive point
 estimate but a confidence interval crossing zero.
+
+## R272 白皮书增补 —— 从「准入治理」到「效用治理」
+
+前五代门把「哪些记忆可以进入提示」逐层收紧：组合腐蚀、采纳仲裁、适用范围、检索可采纳性、多主体治理。但它们共同假设「被准入的记忆是有用的」。MemCredit（arXiv 2611.15600）证伪了这个假设：语义相关与反事实效用的 Spearman ρ=−0.011，86.9% 的记忆在给定决策步无可测量贡献，失败上下文的边际效用（+0.176）是正常上下文（+0.029）的六倍——记忆价值是状态条件的、稀疏的、不可由相关性代理的。STALE（2605.06527）进一步表明新观察会无显式否定地使旧记忆失效。R272 据此引入第六道门：用配对反事实增量（with − without）量化每条记忆的当下边际效用，只隔离负效用的记忆，保留中性记忆（避免丢弃稀疏的有用者），对不可信信用 fail-closed。这道门让 microglia 的「数据飞轮」第一次区分「记住了多少」与「此刻帮了多少」——后者才是提升任务成功率的直接量。评估对象仍是给 cortex 的净增益（R253，当前 UNRESOLVED），本轮为通用注入判据，不就 Agent 记忆打榜。

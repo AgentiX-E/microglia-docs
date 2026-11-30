@@ -14204,3 +14204,12 @@ was caught by a test and fixed with a dedicated `badPermille` (no assertion rela
 raised 56,900→57,300 raw / 19,600→19,800 gzip (measured 57,184 / 19,605) as one mechanism. Coupling
 291→292 modules. Full gate: `pnpm check EXIT=0` (362 files, 7,291 tests, coverage
 99.97/99.82/100/99.97).
+
+## R272 技术设计增补 —— 反事实效用门的整数精确设计
+
+- **签名信用**：每条记忆 `{withQuality, withoutQuality}` ∈ [0,1000]∩Z 两读，`delta = with − without` ∈ [−1000,1000] 整数无浮点。beneficial(+)/neutral(0)/detrimental(−) 按符号；两道 released-metadata 三值门 `paired`/`state` 任一 fail 或 unresolved → credit 不可信 → status unresolved，delta 强制为 0。
+- **整集判定**：任一 detrimental → quarantine（隔离负迁移），否则任一 unresolved → unresolved（fail-closed），否则 admit。只隔离 detrimental、保留 neutral，编码 MemCredit「86.9% 效用稀疏」——隔离 neutral 会丢弃少数有用记忆。flaggedIds = detrimental ∪ unresolved。
+- **整数聚合**：四状态 permille 率（空集 0），netUtilityMilli = Σ resolved delta，meanUtilityMilli = floor(net / resolved)。unresolved 信用不计入 net。全整数、无浮点跨产品/reader 边界。
+- **消融**：移除 `paired` 或 `state`（视为 pass）重算，报告 before/after verdict、before/after net utility、unmaskedDetrimentalIds（原非 detrimental 而消融后 detrimental 的 id），量化每道门净贡献——移除 state 门会暴露「曾有效但已过期且有害」的记忆（STALE），移除 paired 门会暴露混淆的 delta。
+- **运行时接线**：`CuGate`/`CuGateInput`/`CuGateResult`/`CuGateReading`/`CuGateVerdict` 类型族（kernel/types.ts），`KnowledgePack.cuGate` observer + `suppressed` 字面量 `utility-unresolved`；pack.ts 在 ggGate 后对幸存者调用，最严格静默标签；决策/positive/absence 全改用第六门幸存集合；capture/options.ts 与 microglia.ts 全链透传。运行时不 import 纯函数（bundle 限制）。
+- **门禁实测**：bundle core raw 57,607/gzip 19,730 → ceiling 57,900/19,900（余量 293/170）；coupling 293 模块（core 75/19,649 行）；`pnpm check EXIT=0`（365 文件/7,332 测试，覆盖 99.96/99.79/100/99.96）；Python reader 97.3%；CI expect-files 59。

@@ -11886,3 +11886,16 @@ evaluation object remains the net gain to cortex (R253, UNRESOLVED); no Agent-me
 is made.
 
 ![R271 multi-principal governance](figures/r271-multi-principal-governance.png)
+
+## R272 竞品对照增补 —— 决策效用维度
+
+| 方法 / 系统 | 来源 | 是否用 LLM | 技术栈 | 关键指标 | Token 成本 |
+|---|---|---|---|---|---|
+| MemCredit | arXiv 2611.15600 | 是（反事实信用 + utility 估计器） | Python | ALFWorld 500-tok SR@50 86.57%、750-tok 90.30%；WebShop 0.612 | 152.1 token/decision（比 MemArbiter 少约 2.8×） |
+| STALE / CUPMem | arXiv 2605.06527 | 是 | Python | 400 场景、1,200 查询、最佳模型 55.2% | 上下文至 150K |
+| MemHarness | arXiv 2607.28272 | 是（GRPO 训练重构策略） | Python | ALFWorld 85.2%、WebShop 75.6%（重构后） | 逐字回放 76.4→70.1（负例） |
+| microglia `cuGate` | 本仓 R272 | 否（纯函数，宿主注入） | TypeScript/NodeJS | 整数签名 delta + 两消融；不 claim 榜位 | ¥0、0 模型调用 |
+
+当前 SOTA = MemCredit（决策效用维度，ALFWorld/WebShop）；microglia 明确「无榜上提交」，贡献的是把决策效用门做成运行时可达的通用机制，而非榜位。所有 published 比率只作 reader 绑定常量。
+
+![R272 counterfactual utility](figures/r272-counterfactual-utility.png)

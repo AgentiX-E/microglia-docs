@@ -19899,3 +19899,10 @@ with a real temporary file. The coupling snapshot legitimately grew 291→292 mo
 module and was refreshed; the bundle ceiling rose by a stated mechanism (the host-injected gate hook,
 its flagged-id filter, the named fail-closed silence and the observer reading), not padding. No API key
 or PAT appears in any committed file; both repositories were checked for secrets before push.
+
+## R272 审计记录（30 Nov）
+
+- **算术审计**：delta、四状态 permille 率、net/mean utility 全整数；空集率 0、net/mean 0；unresolved 信用不入 net。23 类 guard 覆盖非法 id/非数组/非对象/非字符串/非整数/越界 permille/非法三值/非法消融/重复 id/不可移除门——全部 refuse 而非默认 pass。
+- **接线审计**：六门串行，后门只看前门 survivors；静默优先级 utility > governance > admissibility > scope > adoption > compositional；缺省 absent 时零调用零字段、包字节恒等（RED-first 接线测试验证）。
+- **自查发现并修复的真实 bug**：① `unmaskedDetrimentalIds` 用 `.filter().map()`，map 索引相对过滤后数组会取错 id，改为先 map 携带 id 再 filter；② reader self-test 把 reading 结果当 fixture input 传入导致 `items must be an array`，改为保留 `detr_input` 原始输入。两者均未放宽任何断言。
+- **门禁审计**：所有 ceiling 上调均附机制理由（第六门 hook + 过滤 + 命名静默 + observer），非 padding；coupling 新模块为合法新增（293）；无 API key / PAT 入仓；外部仓四文档追加章节 CJK 字符数 0。

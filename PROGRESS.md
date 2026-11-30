@@ -31633,3 +31633,14 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **当前位置与剩余步骤**：五道门运行时可达且串联，乘法 MGS 与逐维消融首次进入产品。最优剩余路径：P0 其余 18 判据注入运行时（¥0）；P1 GateMem 排行榜接入（¥0）；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
 
 ![R271 multi-principal governance](figures/r271-multi-principal-governance.png)
+
+## R272（实现 30 Nov，¥0）—— 反事实效用门运行时接线 + MemCredit/STALE 一手论文
+
+- **结论**：把 arXiv 2611.15600（MemCredit）的反事实边际决策效用实现为纯函数 `counterfactualUtility` 并以 host 注入回调 `cuGate` 接入 `recall→buildPack`，成为第六道串联门。U_pi(m_i)=E[Q|S+{m_i}]−E[Q|S]，符号 delta 分 beneficial/neutral/detrimental/unresolved，只隔离 detrimental、保留 neutral，两道消融量化每道门净贡献。缺省 absent 零字节回归，静默优先级 `utility-unresolved > governance-unresolved > ...`。
+- **联网一手证据（30 Nov）**：① MemCredit（2611.15600）——1,041 干预 86.9% 无变化、失败上下文 +0.176 vs 正常 +0.029、ρ=−0.011；500-tok 86.57 vs BM25 65.67、750-tok 90.30 vs 81.34、WebShop 0.612@152tok。② STALE（2605.06527）——隐式冲突，最佳模型 55.2%。③ MemHarness（2607.28272）——逐字回放 76.4→70.1，重构 85.2%。所有 published 比率只作 reader 绑定常量，从不计分。
+- **实现**：`apply/counterfactual-utility.ts`（整数 permille delta、两道三值门、fail-closed、两道消融、全 guard 拒绝）；`eval/tools/counterfactual_utility.py` 独立 reader（50 断言 self-test + build/check/verify，覆盖 97.3%）；fixture 12 例覆盖全部 verdict/reason/status/ablation；`kernel/types.ts` 新增 `CuGate` 类型族 + `utility-unresolved` suppressed + `pack.cuGate` observer；`apply/pack.ts` 在 ggGate 之后调用，全链透传。
+- **测试（RED-first，真实无 mock）**：纯函数 31 测试（RED→GREEN）；三读者绑定 3 测试逐字段一致；接线 7 测试（RED：6 失败/1 通过→GREEN 7 全过，真实 EmbeddedMemory）。自查修复 `.filter().map()` 索引 bug；reader self-test 修复 reading/input 混淆 bug。
+- **门禁与纠错**：bundle core raw 57,300→57,900、gzip 19,800→19,900（实测 57,607/19,730）；coupling 292→293 模块（11 checks 全过）；README core 75/19,649、测试 7,291→7,332、覆盖率 99.96/99.79/100/99.96；CI expect-files 58→59 并挂载三条 counterfactual reader coverage 命令；`pnpm check EXIT=0`（365 文件、7,332 测试）。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r272-counterfactual-utility.png`（MemCredit 准确率×成本前沿 + 六道门串联 + 签名效用公式 + 两篇文献量化对照）。
+- **当前位置与剩余步骤**：六道门运行时可达且串联。最优剩余路径：P0 其余 17 判据注入运行时（¥0）；P1 MemCredit/GateMem 排行榜回放（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。

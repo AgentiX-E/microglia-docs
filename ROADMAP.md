@@ -11965,3 +11965,27 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 | P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
 
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 ggGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
+
+## R272（实现 30 Nov，¥0）—— 反事实效用门到达运行时：只隔离真正有害的记忆
+
+> **状态，30 Nov：反事实边际效用门实现 + 三读者逐字段绑定 + 运行时第六门接线 + 门禁全绿 + 双仓同步，¥0，未调用模型、未开付费臂。** 第 8 问反复追问「记忆的东西与使用方式导致负效果」。前五道门回答「记忆能否准入 / 是否被治理」，但没一道回答「用了到底有没有帮助」。本轮把 MemCredit 的反事实边际决策效用做成第六道 host 注入门 `cuGate`，第一次让「负迁移」在运行时被量化并隔离。
+
+**联网一手证据（30 Nov）。** ① **MemCredit**（arXiv 2611.15600，2026-11-11）—— 把记忆选择从语义相关转向决策效用，定义 `U_pi(m_i; s_t, S) = E[Q | s_t, S∪{m_i}, pi] − E[Q | s_t, S, pi]`，用同快照配对回放测边际贡献；1,041 次干预中 86.9% 无可测量行为变化（效用稀疏），失败上下文效用 +0.176 而正常 +0.029，与语义相关 Spearman ρ=−0.011；ALFWorld 500-tok 预算 SR@50 86.57% vs BM25 65.67%，750-tok 90.30% vs 81.34%，WebShop 0.612 仅用 152.1 token/decision。② **STALE**（arXiv 2605.06527）—— 隐式冲突：新观察无显式否定地使旧记忆失效，最佳模型仅 55.2%，三维 SR/PR/IPA。③ **MemHarness**（arXiv 2607.28272）—— 逐字回放 ALFWorld 76.4%→70.1%（比无记忆还差），重构后 85.2%。三者共同指向：记忆值不在「存了没 / 相关否」，而在「此刻有没有正效用」。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** `apply/counterfactual-utility.ts` 纯函数：每条记忆带 released-metadata 反事实信用 `{withQuality, withoutQuality}`（整数千分位 0..1000）与两道验证门 `paired`（同快照配对回放）/`state`（记录状态仍匹配当前）。符号 delta 分 beneficial/neutral/detrimental/unresolved；**只隔离 detrimental（负迁移），保留 neutral（效用稀疏，避免丢弃少数有用记忆）**；门失败或未定 → unresolved fail-closed。整集 verdict：任一 detrimental→quarantine，否则任一 unresolved→unresolved，否则 admit。两道消融（移除 paired/state）报告新暴露的 detrimental id，量化每道门净贡献。text 仅 echo 不参与判定（产品化 ρ=−0.011）。运行时 `CuGate` 与其他五门同构，在 ggGate 之后对幸存者调用，unresolved 产生具名静默 `utility-unresolved`（严格度最高），`MicrogliaOptions.cuGate → Microglia.recall → buildPack` 全链透传，缺省 absent 零字节回归。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：纯函数 31 测试（RED：模块不存在→GREEN 31 全过）；三读者绑定（TS 产品 / 独立 Python reader / fixture-manifest）逐字段一致（3 测试，12 例）；接线测试实现前 6 失败/1 通过（RED），实现后 7 全过（真实 EmbeddedMemory）。自我审查发现并修复一处真实 bug：`unmaskedDetrimentalIds` 曾用 `.filter().map()`，map 索引相对过滤后数组会取错 id——改为先 map 后 filter。**发现并修复真实 bug**：reader self-test 曾把 reading 结果当输入传入（改存 `detr_input`）。Python reader self-test 50 断言、覆盖 97.3%（355/365）。bundle core raw 57,300→57,900、gzip 19,800→19,900（实测 57,607/19,730，机制理由入脚本注释）。coupling 292→**293 模块**（core 74→75、19,214→19,649 行，11 checks 全过）。README 层表 core 75/19,649、测试 7,291→**7,332**、覆盖率 99.96/99.79/100/99.96。CI expect-files 58→59 并挂载三条 counterfactual reader coverage 命令；`pnpm check EXIT=0`（365 测试文件、7,332 测试）。
+
+**当前位置与剩余步骤。** 六道门（组合腐蚀/采纳仲裁/适用范围/检索可采纳性/多主体治理/反事实效用）现已运行时可达且串联；差别化判定从「能否准入」扩展到「是否真的有帮助」。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 17 个纯函数判据按需注入运行时（复用 cc/ad/sb/ra/gg/cuGate 模式） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | MemCredit/GateMem 排行榜 ¥0 离线回放（paired/state/with-without） | 1 迭代 | ¥0 | 研究储备已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消：题库 115、MDE 11.09pp | — | ¥0（不花） | — |
+| P2 | 若要判 5pp，换任务池 ≥566 的 benchmark（ALFWorld/MemCredit/GateMem，指标不同、不可替代 τ²） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 cuGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
+
+![R272 counterfactual utility](figures/r272-counterfactual-utility.png)

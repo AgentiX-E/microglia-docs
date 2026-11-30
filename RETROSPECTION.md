@@ -506,3 +506,7 @@ full scale) is a reminder that reusing a helper across a "good" and a "bad" quan
 looking implementation hides a wrong number; the test caught it and the fix was a new helper, not a
 relaxed assertion. As with earlier gates, five chained gates are not five times the protection — the
 errors may correlate, and the net gain to cortex still has to be measured, not asserted.
+
+## R272 复盘（30 Nov）
+
+本轮最深刻的教训来自用户第 8 问的持续追问：前五道门都很「优雅」，但都在回答同一个问题——「能不能用」。当记忆仍造成负效果时，说明问错了问题。MemCredit 的 ρ=−0.011 是一记警钟：语义相关这个我们一直隐含依赖的代理，与真正的决策效用几乎无关；86.9% 稀疏意味着「大多数记忆本就无害也无益」，所以正确的动作不是更激进地过滤，而是精准隔离少数 detrimental。设计上我们刻意让 neutral 通过而非扣留——这与前几轮「fail-closed 从严」的直觉相反，但由数据驱动。self-audit 抓到两处真实 bug（`.filter().map()` 索引错位、reader 把 reading 当输入），都在测试断言下修复而非放宽断言。六道门不是六倍保护——错误可能相关；给 cortex 的净增益仍须实测，不能宣称。

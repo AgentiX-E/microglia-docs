@@ -139,3 +139,10 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R271-empty-bad-rate` | supplyable | violation/forgetting rates use `badPermille` (empty set 0), utility uses full-scale permille |
 | `R271-fifth-gate-wiring` | supplyable | ggGate runs after raGate over survivors; absent is zero-byte regression; 7 RED-first wiring tests on real store |
 | `R271-three-reader-binding` | supplyable | TS product / independent Python reader (41 assertions) / fixture+manifest (12 cases) field-by-field |
+
+| `R272-signed-delta` | supplyable | with-without 整数 permille 符号分 beneficial/neutral/detrimental/unresolved，无浮点 |
+| `R272-two-guards` | supplyable | paired/state 三值门任一 fail/unresolved → credit 不可信 → fail-closed utility-unresolved |
+| `R272-neutral-retained` | supplyable | neutral（delta=0）保留不隔离，编码 MemCredit 86.9% 效用稀疏 |
+| `R272-two-ablations` | supplyable | 移除 paired/state 报 before/after verdict、net utility 与 unmaskedDetrimentalIds |
+| `R272-sixth-gate-wiring` | supplyable | cuGate 在 ggGate 后对幸存者调用；absent 零字节回归；7 RED-first 接线测试 |
+| `R272-three-reader-binding` | supplyable | TS 产品 / 独立 Python reader（50 断言，97.3%）/ fixture+manifest（12 例）逐字段一致 |
