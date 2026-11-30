@@ -12207,3 +12207,33 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
 
 ![R280 temporal-validity gate](figures/r280-temporal-validity-gate.png)
+
+
+## R281（实现 30 Nov，¥0）—— 修订完整性门 riGate：第十三门运行时接线
+
+> R280 把十二门串起来，但没有一门处理「撤回/纠正只在 source 生效、派生副本仍携带旧值」。第 8 问「记忆的东西和使用方式不正确」还有一种形态：**修订没做完**。Bemula 量化到「删 7 份里的 1 份，4 份仍回答」。P0「其余判据注入」的下一个零成本项就是把已认证、已有三读者 manifest 测试的 `revisionIntegrity` 纯函数接进 buildPack。
+
+**联网一手证据（30 Nov）。** ① Bemula（arXiv 2610.18052，《Can Agents Forget When Asked?》）：50 段多会话对话 / 746 会话 / 135 删除请求（F1–F6 六型）/ 1,742 探针 / 最长 3,500 轮 ≈379K tokens；删除请求本身被当普通消息存进记忆，删 1/7 副本仍有 4 份回答；配对控制版（删除请求换成中性寒暄）堵住「全库清空拿满分」漏洞。② Supersede（arXiv 2606.27472）：LongMemEval 知识更新子集，full context 92%→bounded memory 77%（gpt-5.4，配对 McNemar p<0.005），对话增长 24× 时 68%→28%、按比例给更多内存仍 28%；发布 Supersede RL 环境，Qwen2.5-3B GRPO 9.0%→16.7%。③ StateMemBench（arXiv 2608.19652）：234 多会话场景，最强同骨干 baseline 仅 20.5%/14.9% current-state，显式 supersession+dependency 追踪 ×1.8/×1.6。④ MINTEval（arXiv 2605.18565）：~86 更新/实例、1.8M tokens，full context 最差 21.0% vs RAG 29.5%、current fact 47.5%、lookback 21.0%。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** kernel/types.ts 定义 RiGate 类型族（三态 admit/reweight/reject，无 unresolved），pack.ts 串联第十三门（tvGate 之后），capture/options.ts 与 capture/microglia.ts 全链透传。host 闭包调用确定性纯函数 `revisionIntegrity`，三态忠实映射：complete（派生站点全覆盖）→ admit；residual（仍有 live 站点载旧值）→ reject 撤回 flaggedIds；method-violation（correct 丢 source provenance）→ reweight 保留、记 reweightedIds 供 host 降权。census 与渲染统一读 post-ri 集合（R277 教训），无 unresolved、不新增命名静默，与前十二门正交。
+
+**产品/测评一致性（第 6 问，本轮的关键判断）。** `revision-integrity` 自带独立的三读者 manifest 测试（R249）：certified manifest / Python `revision_integrity.audit` / shipped TS product 三路独立推导，11 例逐字段全等（接线前实测 drift=0），这条路径比回放更强（逐字段、全 11 例）。但它**不纳入九门负效果回放**：回放 H3 要求「每门至少一个消融 flip」，而该门 certified manifest 无消融维度（`has_ablations_field=0`、flips=0）。拒绝两条捷径——不编造消融数据、不放宽 H3；本轮回放在九门 120 例保持诚实，「补真实消融后再入回放」列为下一轮 P0。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：先写 `revision-integrity-wiring.test.ts`（11 测试），接线前 10 失败 1 通过；接线后 GREEN（途中修一处测试输入：`source=live` 先命中 live-site，改为 `source=purged+summary=tombstoned` 才命中 replace-drops-provenance）。`pnpm check` EXIT=0：7,535 测试（378 文件）@ 99.95/99.72/100/99.95；bundle raw ceiling 59,950→60,300、gzip 20,450→20,600（实测 60,241/20,487，两维越界故两维都调）；README 层表 core 21,300→21,396；CI expect-files 63 不变（无新文件）。
+
+**成本。** ¥0，0 次模型调用，无付费 dispatch。
+
+**当前位置与剩余步骤。** 十三门运行时可达且串联，九门入三读者回放。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 为 revision-integrity 补真实消融维度（纯函数+reader+manifest 三读者重算）后纳入回放 | 1 迭代 | ¥0 | 无 |
+| P0 | 其余 10 判据注入运行时（stale-revocation/schema-drift/consistency-admission 等） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | 回放扩到更大 certified 样本（现 9 门 120 例） | 1 迭代 | ¥0 | 已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换任务池 ≥566 的 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+![R281 revision-integrity gate](figures/r281-revision-integrity-gate.png)

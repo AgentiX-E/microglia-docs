@@ -20027,3 +20027,18 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **结论。** 修复后重新推送触发 CI，须确认 run 全绿且 62 step 无 skip 方可宣告 R280 达标。published 比率仍只绑定不计分；成本 ¥0；cortex 未引入。
 
 **R280 CI 确认（最终）。** 修复推送后 CI run `46442896170`（head `9ff76580`）**success**：62 step 全部 success、零 skip（`non-success: 0`），7,524 测试 / 377 文件、四维 99.95/99.73/100/99.95。R280 达标。
+
+
+## R281 审计（30 Nov）
+
+**审计对象。** pack.ts 第十三门 riGate 接线、types.ts/options.ts/microglia.ts 透传、`revision-integrity-wiring.test.ts`、bundle ceiling、README 段与本轮图。九门回放未改动（诚实边界，见 TECH-DESIGN R281）。
+
+**计算复核。** riGate 三态映射与纯函数 priority ladder 一致：retract+augmented→residual、live→residual、correct 缺/unaugmented source→method-violation、全覆盖→complete。11 例 certified manifest verdict 分布 residual 4 / complete 4 / method-violation 3（合计 11），三读者逐字段 drift=0（R249 manifest 测试 + 接线前独立验证）。bundle raw 实测 60,241（较 ceiling 59,950 越 291）、gzip 20,487（较 20,450 越 37），双维上调 60,300/20,600 有实测依据。README 层表 core 21,396 由 readme-layers 测试确认。
+
+**设计复核。** census（decision.selected=afterRi）与渲染（positive/absence=afterRi）同源，无 R277 split；零字节回归成立（absent 时 pack 无 riGate 字段、byte-identical）；riGate 只看前十二门幸存者、位于 tvGate 之后、与既有 reading 共存；无 unresolved、不新增命名静默。三端点到端测试用真实纯函数（retract 留 live→reject、full purge→admit、correct 无 augment→reweight），无 mock。
+
+**回放诚实性复核。** revision-integrity manifest `has_ablations_field=0`、flips=0；回放 H3 要求每门至少一 flip。本轮不把它塞进 GATES（否则 H3 必然 FALSIFIED），不编造数据、不放宽 H3，回放保持九门 120 例。产品/测评一致性由更强的 R249 逐字段三读者测试保证，无割裂。
+
+**未发现的问题。** 纯函数字节未变；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；产品四维 99.95/99.72/100/99.95（7,535 测试/378 文件），全维 ≥95%。
+
+**结论。** R281 满足 RED-first、无 mock、四维 ≥95%、三读者一致、产品与测评同源、回放诚实、CI 可复现、成本 ¥0。审计通过。

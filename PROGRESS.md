@@ -31750,3 +31750,16 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **根因**：worker 进度汇报 RPC 在 8 worker / 四核 CI 上争用超时（AUDIT 34.344 / PROGRESS 214 已两次记录；two-core 不复现），非断言失败、非可重试偶发。
 - **修复**：`vitest.config.ts` `maxWorkers` 8→2（历史不复现的并发度），不减测试、不跳门禁、无 `|| true`。本地 `maxWorkers=2` 复跑 7,524/377 全过 EXIT=0。
 - **动作**：追加本修复后重新推送 microglia master，等待 CI 全绿 confirm。
+
+
+## R281（实现 30 Nov，¥0）—— 修订完整性门 riGate，第 8 问的第九次正面回答
+
+- **结论**：把 `revisionIntegrity` 纯函数接入 buildPack 成为第十三门 riGate（tvGate 之后），填补「撤回/纠正只在 source 生效、派生副本仍载旧值」的形态空白；三态忠实映射，无 unresolved、不新增命名静默。
+- **联网一手证据（30 Nov）**：① Bemula（2610.18052）——删 1/7 副本 4 份仍回答，删除请求被当普通消息存储，配对控制版堵作弊；② Supersede（2606.27472）——full context 92%→bounded 77%（p<0.005），24× 对话 68%→28%；③ StateMemBench（2608.19652）——最强 baseline 20.5%/14.9% current-state，显式追踪 ×1.8/×1.6；④ MINTEval（2605.18565）——full context 21.0% vs RAG 29.5%。比率只绑定不计分。
+- **实现**：kernel/types.ts 新增 RiGate 类型族；pack.ts 串联第十三门，post-ri 集合驱动 decision/positive/absence 与 observer reading；options.ts/microglia.ts 全链透传。complete→admit、residual→reject、method-violation→reweight。
+- **测试（RED-first，真实无 mock）**：revision-integrity-wiring.test.ts 11 测试（零字节回归、absent 不调用、三态效果、census/渲染同源、只看前门幸存者、tvGate 后接线、3 端到端），接线前 10 失败 1 通过、接线后全过；修一处测试输入（live 先命中 residual）。
+- **产品/测评一致性（第 6 问）**：riGate 由独立三读者 manifest 测试（R249）逐字段比对 11 例保证一致（drift=0），这条路径比回放更强；**不纳入九门回放**——回放 H3 要求每门有消融 flip，而该门 manifest 无消融维度；拒绝编造数据与放宽 H3，回放保持 9 门 120 例诚实，补消融后入回放列下一轮 P0。
+- **门禁与纠错**：bundle raw 59,950→60,300、gzip 20,450→20,600（实测 60,241/20,487）；README 层表 core 21,300→21,396；CI expect-files 63 不变。`pnpm check` EXIT=0：7,535 测试/378 文件/99.95/99.72/100/99.95。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：figures/r281-revision-integrity-gate.png（顶：13 门链、riGate 高亮；左下：三读者 + 11 例 verdict 分布；右下：Bemula/Supersede/StateMemBench/MINTEval 一手证据，标注不计分）。
+- **当前位置与剩余步骤**：十三门运行时可达，九门入回放。P0 补 riGate 真实消融后入回放（¥0）；P0 其余 10 判据注入（¥0）；P1 回放扩样（¥0）；P2 ≥566 benchmark（须出价）；P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。

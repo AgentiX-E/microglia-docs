@@ -234,3 +234,24 @@ Three-reader agreement: certified manifest / independent Python reader / shipped
 | temporal-validity (R280 NEW) | admit/reweight/reject | audit / temporalValidity | none (no_silence) | 16 | 11 | 0 | 4 | 1 | 4 |
 
 Three-reader agreement: certified manifest / independent Python reader / shipped TS product, 120 cases, 0 field drift. H1 three-reader / H2 reachability / H3 ablation / H4 strictest-label order (six labeled gates) / H5 no-new-silence (three filter gates oc/fmr/tv): all HELD with tamper assertions; self-test 45 assertions; branch-aware coverage 98%. Published rates are reader-binding constants only, never a microglia score. CNY 0, zero model calls, no leaderboard submission.
+
+
+## R281 运行时门链（十三门）与回放边界（九门 / 120 cases，schema @3）
+
+| # | runtime gate | verdict vocab | silence | in replay | note |
+|---|---|---|---|---|---|
+| 1 | retrieval-admissibility (ccGate 前置链) | admit/quarantine/unresolved | admissibility-unresolved | yes | Q8 六静默门之一 |
+| 2 | adoption-arbitration (adGate) | — | governance-unresolved | yes | R273 |
+| 3 | scope-boundary (sbGate) | — | — | no | R275 |
+| 4 | retrieval-admissibility (raGate) | admit/quarantine/unresolved | admissibility-unresolved | yes | — |
+| 5 | governance (ggGate) | admit/quarantine/unresolved | governance-unresolved | yes | — |
+| 6 | counterfactual-utility (cuGate) | admit/withdraw/unresolved | utility-unresolved | yes | — |
+| 7 | budgeted-selection (bsGate) | admit/withdraw/unresolved | budget-unresolved | yes | — |
+| 8 | evidence-provenance (evGate) | admit/withdraw/unresolved | evidence-unresolved | yes | R274 |
+| 9 | applicability (apGate) | admit/withdraw/unresolved | applicability-unresolved | yes | R275 |
+| 10 | obsolete-competition (ocGate) | retain/retire | none | yes | R277 |
+| 11 | false-memory-resistance (fmrGate) | admit/reweight/reject | none | yes | R278 |
+| 12 | temporal-validity (tvGate) | admit/reweight/reject | none | yes | R280 |
+| 13 | **revision-integrity (riGate, R281 NEW)** | admit/reweight/reject | none | **no** | 三读者 manifest 测试(R249)保证一致；无消融维度，不塞入回放 |
+
+riGate: certified manifest / independent Python `revision_integrity.audit` / shipped TS product, 11 cases, 0 field drift; verdicts residual 4 / complete 4 / method-violation 3. Runtime mapping: complete→admit, residual→reject, method-violation→reweight. Wiring: 11 tests (RED-first) + 3 end-to-end host-closure, real pure function, no mocks. Replay stays honest at nine gates / 120 cases (H3 requires every replayed gate to expose a measurable ablation; riGate has none — no fabricated data, no relaxed gate). Published rates are reader-binding constants only, never a microglia score. CNY 0, zero model calls, no leaderboard submission.

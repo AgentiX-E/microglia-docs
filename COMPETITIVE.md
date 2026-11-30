@@ -12061,3 +12061,22 @@ is made.
 **当前 SOTA（第 10 问）。** 各维度榜首不变：**记忆准确率** Synap（LongMemEval 95.6%）；**记忆幻觉** HaluMem（FMR 28.85%）；**证据链** WikiTrace；**依赖撤回** Tether；**适用性** MemTrapBench/AdaptiveMem；**效用/预算** MemCredit；**治理** GateMem；**过时竞争** Obsolete Facts；**虚假记忆** HaluMem；**时间有效性** STALE 基准本身（最强 55.2%，CUPMem 68% 为其中最好基线；无公认防御 SOTA）。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮把该前沿从八门 104 例推进到九门 120 例。
 
 ![R280 temporal-validity gate](figures/r280-temporal-validity-gate.png)
+
+
+## R281 竞品对比与 SOTA 排名（30 Nov）—— 修订完整性门，新增 Bemula / Supersede / StateMemBench
+
+| 基准 / 竞品 | 来源 | 关键 published 指标 | 用 LLM | 技术栈 | microglia 的借鉴 / 位置 |
+|---|---|---|---|---|---|
+| Bemula（记忆遗忘 SOTA） | arXiv 2610.18052, 2026 | 50 对话/746 会话/135 删除请求/1742 探针；删 1/7 副本 4 份仍回答；删除请求被当消息存储；配对控制版 | 是 | Python | 本轮新基准；riGate 第十三门，覆盖 source/summary/fact-key/embedding/citation 五类站点 |
+| Supersede（取代差距） | arXiv 2606.27472, 2026 | LongMemEval 知识更新：full context 92%→bounded 77%（gpt-5.4, p<0.005）；24× 对话 68%→28%；Qwen2.5-3B GRPO 9%→16.7% | 是 | Python | 新证据；证实「维护而非理解」是瓶颈，riGate 在注入前门控残留 |
+| StateMemBench | arXiv 2608.19652, 2026 | 234 场景；最强 same-backbone baseline 20.5%/14.9% current-state；显式 supersession +1.8×/+1.6× | 是 | Python | 新证据；依赖追踪的价值佐证 riGate 的多站点覆盖 |
+| MINTEval | arXiv 2605.18565, 2026 | ~86 更新/实例、1.8M tokens；full context 21.0% vs RAG 29.5%；current 47.5%、lookback 21.0% | 是 | Python | 新证据；小历史才「全塞上下文」，密度上来后全失效 |
+| STALE / TRACE（时间有效性） | arXiv 2605.06527 / 2609.33517 | 最强 55.2%；前提抵抗 92%→30%；TRACE 无效拒绝 98.4–99.5% | 是 | Python | R280 tvGate；与 riGate 正交（有效期 vs 修订传播） |
+| HaluMem / Obsolete Facts | arXiv 2511.03506 / 2610.36308 | FMR 28.85%；Qwen2.5 100%→44.6% | 是 | Python | fmrGate/ocGate；与 riGate 正交（真伪/版本 vs 站点覆盖） |
+| microglia riGate 三读者测试 | 本仓 R281（R249 manifest 测试） | 11 例逐字段 0 drift；residual 4 / complete 4 / method-violation 3；¥0 | 否（纯函数） | TypeScript/NodeJS + Python reader | 无榜位、无提交；不纳入九门回放（H3 无消融维度，保持诚实） |
+
+**九问回答（第 1–11 条约束）。** ① 领域定位正确：「通过提取总结记忆/经验提高任务成功率」，Bemula/Supersede/StateMemBench 属「记忆的东西不正确（修订未传播）」子问题，已登记入权威测评集。② 上表穷举相关测评集与竞品、标注 LLM/技术栈/成本；token 用量（Supersede 全上下文、MINTEval 1.8M tokens）以 published 值标注，microglia 门控 0 模型调用。③ 同图双维：`figures/r281-revision-integrity-gate.png` 顶部 13 门链、riGate 高亮，产品类型区分（microglia 开源自托管纯函数注入 vs 竞品 Python 研究实现/闭源服务）；链接 [R281 图](https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r281-revision-integrity-gate.png)。④ 领军竞品可借鉴判据已复刻并三读者一致；模型内部机制（RL 训练/前向仲裁）不在通用门层复刻范围。⑤ 仍非准确率榜首，P0 补 riGate 真实消融后入回放 + 其余 10 判据（均 ¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex）。⑥ 自查计算/设计/方向/实现一致，见 AUDIT R281；产品/测评由更强的逐字段三读者测试保证，不割裂。⑦ nl2sql 等垂域属 nl2charts。⑧ microglia 不耦合垂域。⑨ 评估对象是给 cortex 的净增益（R253，UNRESOLVED），未引入 cortex、未就 Agent 记忆打榜。
+
+**当前 SOTA（第 10 问）。** 各维度榜首：**记忆准确率** Synap（LongMemEval 95.6%）；**记忆幻觉** HaluMem（FMR 28.85%）；**记忆遗忘/修订传播** Bemula 基准本身（最强系统删 1/7 后仍有 4 份回答，无公认防御 SOTA）；**取代差距** Supersede（Qwen2.5-3B 训练后 16.7%）；**证据链** WikiTrace；**依赖撤回** Tether；**适用性** MemTrapBench；**效用/预算** MemCredit；**治理** GateMem；**过时竞争** Obsolete Facts；**虚假记忆** HaluMem；**时间有效性** STALE（最强 55.2%）。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮把运行时门链从十二门推进到十三门，回放诚实停在九门 120 例。
+
+![R281 revision-integrity gate](figures/r281-revision-integrity-gate.png)

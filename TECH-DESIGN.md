@@ -14341,3 +14341,16 @@ withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优
 **产品/测评一致性（第 6 问）。** 新增第十二门若不进回放，产品（12 门）与回放（8 门）就会割裂。R280 把 tvGate 纳入 `negative_effect_replay.py`（GATES 8→9、cases 104→120、schema @3），接线前验证 certified manifest / Python `audit` / TS product 逐字段 drift=0；回放只读 `audit`，不重复实现判定。实测 59 neutralised / 12 fail-closed / 43 clean / 6 reweighted / 20 flips，H1–H5 全 HELD。
 
 **质量与成本。** 11 接线测试（含 3 端到端，真实 EmbeddedMemory 无 mock）+ 45 回放断言；`pnpm check` 7,524 测试 @ 99.95/99.73/100/99.95；回放 branch 98%；bundle raw/gzip ceiling 双维上调（59,950/20,450，实测 59,892/20,386）；README 层表 core 21,205→21,300。零模型调用、CNY 0。
+
+
+## R281 技术设计 —— 修订完整性的站点覆盖阶梯与「诚实回放边界」
+
+**问题。** 一次撤回或纠正可以在 source 上干净完成，却仍从记忆层为检索而建的派生副本（summary / fact-key / embedding / citation）继续浮现。Bemula 2610.18052 把它量化为「删 7 份里的 1 份，4 份仍回答」；更糟的是删除请求本身常被存成一条普通记忆。前十二门没有任何一门问「这次修订覆盖了所有派生站点吗」。
+
+**站点覆盖阶梯（priority ladder）。** `revisionIntegrity` 的 verdict 按严格度排序：residual > method-violation > complete。retract 要求每个站点 tombstone/purge——`augmented` 站点保留原 claim，算 residual（`augment-retains-claim`），任何 `live` 站点也算 residual（`live-site`）；correct 必须 augment source 以保 provenance——缺 source（`no-source-to-augment`）或 source 未 augmented（`replace-drops-provenance`）是 method-violation；全覆盖且方法正确才 complete（full-purge / tombstone-coverage / augmented-and-covered）。覆盖优先于方法：把仍在 summary 里 live 的纠正报成 complete，会重建这门要阻止的不对称。
+
+**运行时三态映射。** riGate 与 fmr/tv 同构：runtime 只把 `{id, text}` 交给 host 回调，host 闭包用 id 查自己的修订台账（intent/site states）并调用确定性纯函数。complete → admit（逐字节通过）、residual → reject（撤回 flaggedIds）、method-violation → reweight（保留、记 reweightedIds 供 host 降权）。无 unresolved；census 与渲染统一读 post-ri 集合（R277 last-centimetre bug 的预防）。
+
+**诚实回放边界（本轮的关键设计判断）。** 第 6 问要求产品与测评不割裂。riGate 的测评由独立三读者 manifest 测试（R249）提供：manifest / Python audit / TS product 三路独立推导、11 例逐字段全等——这条路径比九门回放更强（逐字段、每例），已满足一致性。九门负效果回放的 H3 额外要求「每门至少一个消融 flip」以便量化净贡献，而 revision-integrity 的 certified manifest 没有消融维度（flips=0）。正确的做法不是伪造消融输入、也不是把 H3 放宽成「可选」，而是让回放保持九门的诚实状态，并把「补真实消融（纯函数+reader+manifest 三读者重算）后纳入」登记为下一轮 P0。一个测量工具的可信度，取决于它拒绝报告它测不了的东西。
+
+**质量与成本。** 11 接线测试 + 3 端到端（真实 EmbeddedMemory，无 mock）+ R249 三读者 manifest 测试；`pnpm check` 7,535 测试 @ 99.95/99.72/100/99.95；bundle raw/gzip ceiling 双维上调（60,300/20,600，实测 60,241/20,487）；README 层表 core 21,300→21,396。零模型调用、CNY 0。
