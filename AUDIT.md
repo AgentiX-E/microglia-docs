@@ -19958,3 +19958,18 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **未发现的问题。** 产品字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入。
 
 **结论。** R276 满足 RED-first、无 mock、四维/分支 ≥95%、三读者绑定、CI 可复现、成本 ¥0。审计通过。
+
+
+## R277 审计（30 Nov）—— 过时竞争门 ocGate 接线
+
+**审计对象。** 改 `packages/core/src/kernel/types.ts`（OcGate 类型族 + pack.ocGate）、`kernel/index.ts`（导出）、`apply/pack.ts`（第十门接线 + post-oc 集合 + observer）、`capture/options.ts` 与 `capture/microglia.ts`（全链透传）；新增 `apply/__tests__/obsolete-competition-wiring.test.ts`（10 测试）；改 `scripts/bundle-size.mjs`（gzip ceiling）、`README.md`（层表 + R277 章节）。未改纯函数 `obsolete-competition.ts` 本身（R262 已验证）。
+
+**抽查项（全部实跑）。** ① RED-first：接线前 7/8 测试失败，接线后 10/10 通过。② 零字节回归：无 gate 时 pack 无 ocGate 字段、byte-identical；absent gate 不被调用。③ verdict 映射：admit 不改 ids、retire 撤回 flaggedIds 且 ocGate.withheld 正确、retire 清空 pack 时不产生命名静默。④ 门序：ocGate 只看前门幸存者，在 apGate 之后，与 apGate reading 共存。⑤ 端到端：真实纯函数经 host 闭包进真实 pack，旧 same-factKey 竞争者被撤回、干净库 byte-identical——证明产品与测评用同一函数（第 6 问）。⑥ 全量 `pnpm check` EXIT=0，7,502 测试/375 文件/99.95/99.74/100/99.95；`bundle:size` 全 PASS；`readme-layers.test.ts` 全 PASS。
+
+**发现并修复的真实 bug。** 初版接线把 `decision.selected` 改为 afterOc.length，却遗漏 positive/absence 分割仍读 afterAp——wiring test 的「retire withholds the flagged superseded ids」直接失败（pack.ids 仍含被撤回 id）。这是 census 与渲染割裂的真实缺陷，非测试噪音。两处统一为 afterOc 后修复。非放宽断言。
+
+**门禁变更的正当性。** bundle gzip 实测 20,184，超 20,100 共 84 字节，按「只抬实测越过的维度」原则抬到 20,300（116 headroom）；raw 59,184 仍在 59,400 内不动。README core 行数 21,023→21,109 是 walker 实测（新增接线源码），模块数 78 不变（新增的是测试文件）。
+
+**未发现的问题。** 纯函数字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；四维持平 99.95/99.74/100/99.95。
+
+**结论。** R277 满足 RED-first、无 mock、四维 ≥95%、三读者一致（复用 R262）、CI 可复现、成本 ¥0。审计通过。

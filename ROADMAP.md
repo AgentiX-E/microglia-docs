@@ -12093,3 +12093,30 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
 
 ![R276 negative effect replay](figures/r276-negative-effect-replay.png)
+
+
+## R277（实现 30 Nov，¥0）—— 过时竞争门 ocGate：第十门运行时接线
+
+> R276 把六门 Q8 机制串成一次回放，但十门链里没有任何一门专门处理「同一事实的旧版本竞争者」。Obsolete Facts（2610.36308）证明这是「记忆的东西不正确」最纯粹的形态。P0「其余判据注入运行时」的下一个零成本项就是把 R262 已验证的 obsolete-competition 纯函数接进 buildPack。
+
+**联网一手证据（30 Nov）。** arXiv 2610.36308（Poikarayil et al., NeurIPS 2026 PALM workshop）：冻结提示词与四条证据规模，把一条无关陈述换成同事实的过时版本，Qwen2.5-7B 100%→44.6%、Qwen3-14B 100%→87.8%，50 次有害成对翻转全部选中旧值；6K 历史 BM25 随证据预算 64→512 tokens 从 45% 单调降到 32%，gold 审计确认每个检索集都含最新陈述；32K 复现 BM25-64（69%）优于 BM25-512（58%）。竞品侧 Hermes Agent 已在 issue #3539/PR #3550 实现 `_drop_superseded_claims`（同主题不同值、按 ISO 日期丢旧的）佐证这是真实工程缺口。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** 在 `packages/core/src/kernel/types.ts` 定义 `OcGate` 类型族（二态 `admit | retire`，无 unresolved），`pack.ts` 串联第十门（apGate 之后），`capture/options.ts` 与 `capture/microglia.ts` 全链透传。host 闭包调用确定性纯函数 `obsoleteCompetition`，映射 `retain→admit`、`retire→retire` 且 `flaggedIds = retiredIds`；纯函数只读版本元数据（factKey/serial/tokens），不读语句正文，畸形输入在门被调用前即拒绝。ocGate 是纯过滤门：不新增命名静默，不改静默优先级链，与 evGate/cuGate/apGate 严格正交。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：先写 `obsolete-competition-wiring.test.ts`（10 测试），接线前 7 失败 1 通过。测试抓出一处真实 bug：`decision.selected` 已切到 ocGate 后的集合，而 positive/absence 分割仍读 ocGate 前集合——census 会报告撤回、渲染出的 pack 却仍带过时 id；两处改为同一 post-oc 集合后修复。含两条端到端测试：真实纯函数经 host 闭包进真实 pack，旧竞争者被撤回、干净库 byte-identical。`pnpm check` EXIT=0：7,502 测试（375 文件）@ 99.95/99.74/100/99.95；bundle gzip ceiling 20,100→20,300（实测 20,184，raw 59,184 仍在 59,400 内）；README 层表 core 21,023→21,109。图 `figures/r277-obsolete-competition-gate.png` 视觉检查无重叠。
+
+**成本。** ¥0，0 次模型调用，无付费 dispatch。
+
+**当前位置与剩余步骤。** 十门运行时可达且串联，ocGate 把「过时事实竞争」从纸面纯函数变成产品决策。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 13 判据注入运行时（复用十门模式；如 stale-revocation/temporal-validity/false-memory-resistance） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | 把 ocGate/evGate/apGate 纳入 R276 式三读者回放样本 | 1 迭代 | ¥0 | 已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换任务池 ≥566 的 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+![R277 obsolete-competition gate](figures/r277-obsolete-competition-gate.png)

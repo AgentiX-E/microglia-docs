@@ -173,3 +173,18 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R276-q8-readout` | supplyable | 33 neutralised / 12 fail-closed / 27 passed-clean / 9 ablation flips over 72 cases, all four hypotheses HELD |
 | `R276-zero-cost` | supplyable | 0 model calls, CNY 0, published rates reader-binding constants only, never scored |
 | `R276-python-coverage` | supplyable | new tool branch-aware 98% under the CI instrumented command; expect-files 62->63; product code unchanged |
+
+
+## R277 additions
+
+| criterion | status | evidence |
+|---|---|---|
+| `R277-oc-gate-reaches-runtime` | supplyable | host-injected ocGate called in buildPack after apGate over the survivor set |
+| `R277-zero-byte-regression` | supplyable | no gate injected: no ocGate field, pack byte-identical; absent gate never called |
+| `R277-binary-no-unresolved` | supplyable | OcGateVerdict = admit/retire; no unresolved rung; malformed input refused by pure function before gate call |
+| `R277-retire-withholds` | supplyable | retire -> flaggedIds=retiredIds withheld, ocGate.withheld recorded, no new named silence |
+| `R277-orthogonal-to-ap-ev-cu` | supplyable | ocGate reads factKey/serial/tokens; evGate evidence chain, cuGate utility, apGate trap — distinct metadata |
+| `R277-host-closure-end-to-end` | supplyable | real obsoleteCompetition through host closure into real pack: stale competitor retired, clean store byte-identical |
+| `R277-census-render-same-source` | supplyable | decision.selected and positive/absence split both read the post-oc set (RED test caught the split reading post-ap) |
+| `R277-coverage-and-budget` | supplyable | 7,502 tests / 375 files @ 99.95/99.74/100/99.95; bundle gzip 20,100->20,300 (measured 20,184); README core 21,023->21,109 |
+| `R277-zero-cost` | supplyable | 0 model calls, CNY 0, published rates reader-binding constants only, never scored |

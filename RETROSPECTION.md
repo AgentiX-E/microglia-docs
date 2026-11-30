@@ -538,3 +538,14 @@ errors may correlate, and the net gain to cortex still has to be measured, not a
 第三个教训关于第 8 问的答案形态。用户反复说「记忆的东西和使用方式不正确导致负效果，需要深入量化研究」。前九门是逐门的定性拦截；这次把六门 72 例聚合成 33 neutralised / 12 fail-closed / 27 clean / 9 flips，并证明四假设成立——负效果不再是论文里的孤立数字，而是产品运行时可测、可消融、可证伪的量。DiscernMem 的 CONTENT-vs-SCOPE 尤其说明：同一种有害信号有相反的正确处理，所以答案是「六门分工」而非「统一更严过滤」。
 
 必须保持诚实的地方：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；九门不是九倍保护，错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。九道门不是九倍保护——错误可能相关；给 cortex 的净增益仍须实测。
+
+
+## R277 复盘（30 Nov）—— 门序接线的最后一厘米：census 与渲染必须同源
+
+本轮最深刻的教训来自一个「几乎正确」的接线。我先把 `decision.selected` 从 `afterAp.length` 改成了 `afterOc.length`——census 现在正确报告「ocGate 撤回了一条」。但 wiring test 立刻红了：`retire withholds the flagged superseded ids` 里 pack.ids 仍含被撤回的旧 id。原因是 positive/absence 分割还读着 `afterAp`：census 说撤回了，渲染却保留了旧版本。这是最危险的一类 bug——数字看起来对、行为却错，且只有「观测与实物同源」的测试才抓得到。修复不是放宽断言，而是让 decision 与渲染都读同一个 post-oc 集合。这与 R271 的 empty-set bug（复用 helper 于「好/坏」两个量导致错数）是同一族教训：一个量在两个地方各算一次，就埋下了不一致的种子。
+
+第二个教训关于「忠实」与「造作」的界限。evGate/apGate 有 `unresolved` fail-closed，因为它们真的可能「无法判定」。但 obsolete-competition 是纯版本比较，对任何合法输入都确定判定，畸形输入在门被调用前就被纯函数拒绝。如果为了「和前九门一致」硬给它加一个 unresolved 第三态，就是造作——它会要求 host 提供一个永远不会出现的分支。选择二态（admit/retire）并明确说明为什么不 fail-closed，比机械统一更诚实。优雅不是形式一致，是语义贴合。
+
+第三个教训关于第 8 问的答案在收敛。R272 答「效用是否为正」、R273 答「预算内选哪几条」、R274 答「教训/依赖是否仍可信」、R275 答「正确记忆用错场合」、R276 把六门串成一次量化回放、R277 答「记忆是否是当前版本」。用户反复说的「记忆的东西和使用方式不正确」，现在有了门链层面的分工：东西不正确（版本/证据）由 ocGate/evGate 管，使用不正确（效用/预算/适用性/治理）由 cuGate/bsGate/apGate/ggGate 管。Obsolete Facts 的 50/50 有害翻转与 DiscernMem 的 CONTENT-vs-SCOPE 共同说明：答案是分工，不是统一更严过滤。
+
+必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十门不是十倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。

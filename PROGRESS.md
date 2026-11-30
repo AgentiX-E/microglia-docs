@@ -31692,3 +31692,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：`figures/r276-negative-effect-replay.png`（左：六门 verdict 聚合堆叠；右上：九门串联六门高亮；右下：2026 负效果一手证据，标注不计分）。
 - **当前位置与剩余步骤**：九门运行时可达且串联，六门 Q8 机制已在 72 published 案例上量过。最优剩余路径：P0 其余 14 判据注入运行时（¥0）；P1 回放扩展到全部门与更大样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## R277（实现 30 Nov，¥0）—— 过时竞争门 ocGate：第十门，第 8 问的第五次正面回答
+
+- **结论**：把 R262 已验证的 `obsoleteCompetition` 纯函数接入 `buildPack` 成为第十门 `ocGate`（apGate 之后），填补十门链中「同一事实旧版本竞争者」的结构空白。二态纯过滤门（retain→admit、retire→撤回 retiredIds），无 unresolved、不新增命名静默，与 evGate/cuGate/apGate 正交。
+- **联网一手证据（30 Nov）**：arXiv 2610.36308（NeurIPS 2026 PALM）——Qwen2.5 100%→44.6%、Qwen3-14B 100%→87.8%，50/50 有害翻转选中旧值；6K BM25 45%→32%（64→512 tokens）；32K 69%→58%。竞品 Hermes Agent issue #3539/PR #3550 已实现 `_drop_superseded_claims`，佐证真实工程缺口。比率只绑定不计分。
+- **实现**：kernel/types.ts 新增 `OcGate/OcGateInput/OcGateItem/OcGateVerdict/OcGateResult/OcGateReading` 与 `pack.ocGate`；pack.ts 串联第十门，post-oc 集合驱动 decision/positive/absence 与 observer reading；options.ts/microglia.ts 全链透传；纯函数早已从 apply/index.ts 导出，无需改。
+- **测试（RED-first，真实无 mock）**：`obsolete-competition-wiring.test.ts` 10 测试——零字节回归、absent gate 不调用、admit byte-identical、retire 撤回 flagged、retire 纯撤回不产生命名静默、只看前门幸存者、apGate 后接线、与 apGate reading 共存、两条端到端（真实纯函数经 host 闭包进真实 pack）。接线前 7 失败 1 通过。
+- **门禁与纠错**：修一处真实 bug——`decision.selected` 已切 post-oc 集合而 positive/absence 仍读 post-ap，census 报撤回但渲染保留旧 id，统一为 post-oc 后修复。`pnpm check` EXIT=0：7,502 测试、375 文件、99.95/99.74/100/99.95；bundle gzip 20,100→20,300（实测 20,184），README 层表 core 21,023→21,109。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r277-obsolete-competition-gate.png`（顶：十门链 ocGate 高亮；左下：retain→admit / retire→retire 映射；右下：一手证据与正交性，标注不计分）。
+- **当前位置与剩余步骤**：十门运行时可达且串联。P0 其余 13 判据注入（¥0）；P1 ocGate/evGate/apGate 纳入回放样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。

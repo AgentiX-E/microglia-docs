@@ -11977,3 +11977,26 @@ is made.
 **当前 SOTA（第 10 问）。** 各维度榜首未变：证据链 WikiTrace、依赖撤回 Tether、检索后适用性 MemTrapBench/AdaptiveMem、效用与预算 MemCredit、多主体治理 GateMem、检索可采纳性 The Right Memory in the Wrong Context（均为 published 分数）；2026 新增 Obsolete Facts / FGSE / DiscernMem / AdMem 进一步量化负效果。microglia 仍在成本 × 一致性前沿、不在准确率榜——没有榜位可排名，它的贡献是把六个机制的 published 案例变成三读者一致、可证伪的运行时读回。
 
 ![R276 negative effect replay](figures/r276-negative-effect-replay.png)
+
+
+## R277 —— 过时竞争门赛道竞品对照与 SOTA 排名（更正一处旧表述）
+
+**更正。** 本文件 R276 段曾写「Obsolete Facts 未单独建门；由 evGate 版本撤回 + apGate 条件转移覆盖机制」。R277 已建第十门 `ocGate` 并接入运行时，该表述作废：evGate 处理的是证据链下钻与依赖版本撤回（WikiTrace/Tether），apGate 处理的是检索后条件转移（MemTrapBench），都不判「同一 factKey 的旧 serial 竞争者」。ocGate 与之严格正交。
+
+| 系统 / 测评集 | 来源 | 关键指标（published，仅绑定常量） | 用 LLM | 栈 | microglia 位置 |
+|---|---|---|---|---|---|
+| Obsolete Facts（过时事实竞争） | arXiv 2610.36308, NeurIPS 2026 PALM | Qwen2.5 100%→44.6%、Qwen3-14B 100%→87.8%、50/50 翻转 stale、6K BM25 45%→32% | 是 | Python | `ocGate` 已接线（第十门），R277 端到端撤回旧竞争者 |
+| Hermes Agent（supersession filter，开源实现） | GitHub issue #3539 / PR #3550 | `_drop_superseded_claims`：同主题不同值按 ISO 日期丢旧的 | 否（规则） | Python | 竞品已实现；microglia 以版本元数据 serial 判、不读 prose |
+| WikiTrace（证据链） | arXiv 2611.14320 | 退化 6.5%→4.5%、+3.2pp | 是 | Python | `evGate` 已接线；与 ocGate 正交 |
+| Tether（依赖撤回） | arXiv 2610.25123 | 不安全发布 62%→0.3% | 是 | Python | evGate 依赖撤回已复刻 |
+| MemTrapBench / AdaptiveMem（适用性 SOTA） | arXiv 2608.20202 | Task Boundary 92.29→31.05 | 是 | Python | `apGate` 已接线 |
+| MemCredit（效用/预算 SOTA） | arXiv 2611.15600 | 500-tok +20.90pp vs 750-tok +8.96pp | 是 | Python | `cuGate`/`bsGate` 已接线 |
+| microglia 第十门 | 本仓 R277 | 10 接线测试（含 2 端到端）；7,502 全绿；¥0 | 否（纯函数） | TypeScript/NodeJS + Python reader | 无榜位、无提交 |
+
+**领域定位（第 1/7/8 问）。** 比较领域仍是「通过提取总结记忆/经验提高任务成功率」的数据飞轮；过时竞争属于其中「记忆的东西不正确导致负效果」子问题。nl2sql/text2charts/data2charts 属 AgentiX-E/nl2charts，不在 microglia 赛道；microglia 不耦合任何垂域。评估对象是给 cortex 的净增益（R253，待 cortex 发布），当前无榜上提交、UNRESOLVED。
+
+**同图双维（第 3 问）。** 图 `figures/r277-obsolete-competition-gate.png`：顶部十门链（ocGate 第十门高亮，产品类型区分——microglia 开源自托管纯函数注入 vs 竞品多为 Python 研究实现/闭源服务）；左下二态 verdict 映射；右下 published 一手证据并标注「不计分」。准确率×成本视角下，microglia 成本恒 ¥0、位于成本×一致性前沿，不在准确率榜。链接：[R277 图](https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r277-obsolete-competition-gate.png)。多图对照见 r267–r276 各图。
+
+**当前 SOTA（第 10 问）。** 各维度榜首不变，均为 published 分数：**记忆准确率** Synap（LongMemEval 95.6% / LoCoMo 93.2%）；**证据链** WikiTrace；**依赖撤回** Tether；**检索后适用性** MemTrapBench/AdaptiveMem；**效用/预算** MemCredit；**多主体治理** GateMem；**过时事实竞争** Obsolete Facts 论文本身（无公认防御 SOTA，Hermes 有开源 supersession filter）。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮贡献是把过时竞争机制运行时化为第十门，没有榜位可排名。
+
+![R277 obsolete-competition gate](figures/r277-obsolete-competition-gate.png)

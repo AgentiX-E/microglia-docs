@@ -14285,3 +14285,18 @@ withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优
 **Q8 读回。** 每门统计 neutralised（quarantine/withdraw）/ fail-closed（unresolved）/ passed clean（admit 对照）/ ablation flips。实测 72 例：33/12/27/9，四假设全 HELD。published 比率只作 reader 绑定元数据，从不计为 microglia 分数。
 
 **质量与成本。** RED-first：self-test 29 条可证伪断言，Python branch-aware 98%（≥95%）；产品代码未变，全仓 7,492 测试、99.95/99.74/100/99.95 不变；`pnpm check` 全绿。零模型调用、¥0。真实 bug：H4 初版 tamper 用 reversed(PRIORITY) 恰等于正确链序而未触发拒绝，改为断言链序并重设两个 tamper 后才可证伪——这是 self-test 自己抓出来的，不是放宽断言掩盖。
+
+
+## R277 —— 过时竞争门 ocGate 的设计（二态纯过滤 + host 闭包映射）
+
+**要解决的问题。** 前九门判断单条记忆能否准入/是否有用/证据是否成立/是否适用，但都默认检索到的陈述是「当前版本」。Obsolete Facts（2610.36308）证明：同一 factKey 的过时竞争者即使与最新陈述同时出现在窗口里，也会被模型选中（50/50 有害翻转）。R262 已实现确定性纯函数 `obsoleteCompetition`（读 factKey/serial/tokens，建预算窗口，severity ladder 判 retain/retire，三读者已验证），但它是纸面函数、不在运行时。R277 把它接成第十门。
+
+**为什么是二态而非三态。** evGate/apGate 有 `unresolved`，因为证据链/适用性确实可能「无法判定」，必须 fail-closed。而 obsolete-competition 是纯版本比较：给定 statements 与 budget，retain/retire 总是确定；畸形输入由纯函数在 `checkInput/checkAblations` 阶段 `MG_E_CONFIG` 拒绝，根本不会返回一个「不确定」的门结果。因此 ocGate 的 verdict 是 `admit | retire`，没有 unresolved，也不新增命名静默。这既忠实于纯函数，也避免制造无法落地的第三态。
+
+**host 闭包映射。** 门链接口统一 `{ items: [{id,text}], context }`，领域数据由 host 闭包捕获（evGate 同构）——ocGate 的输入不需要 KnowledgeItem 携带 serial/factKey。闭包调用 `obsoleteCompetition`，把 `retain→admit`、`retire→retire`，并把 `retiredIds` 作为 `flaggedIds` 返回。runtime 只按 flaggedIds 过滤，不导入门模块（字节不入 core bundle）。这保证测评侧 reader 绑定的纯函数与产品侧实际调用是同一个函数，不存在割裂（第 6 问）。
+
+**接线细节与一处真实 bug。** pack.ts 在 apGate 之后调用 ocGate，得 afterOc；ocReading 记录 candidates/withheld。RED-first 测试抓到：`decision.selected` 已改用 afterOc.length，但 positive/absence 分割仍读 afterAp——census 会报告撤回而渲染仍含过时 id。两处统一为 afterOc 后修复。这正是「观测与实物必须同源」的纪律：任何一处漏改都会让产品与测评数字分家。
+
+**正交性。** ocGate 与 evGate（证据下钻/依赖撤回）、cuGate（边际效用）、apGate（条件转移/认知陷阱）读不同元数据、判不同失效；十门是分工不是十倍保护（错误可能相关），给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
+
+**质量与成本。** 10 接线测试（含 2 端到端），无 mock；`pnpm check` 全绿 7,502 测试；bundle gzip ceiling 20,100→20,300（实测 20,184）；README 层表 core 21,023→21,109。零模型调用、¥0。
