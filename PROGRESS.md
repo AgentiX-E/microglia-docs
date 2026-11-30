@@ -31833,4 +31833,5 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **图**：`figures/r283-consolidation-fidelity-replay.png`（顶：十一门 verdict 堆叠、CF 虚线高亮；左下：双轴 5 翻+4 hold；右下：一手证据 + 竞品差异化）。
 
 
-- **当前位置与剩余步骤**：十四门运行时可达、十一门回放、141 例。`pnpm check` EXIT=0；CI 待推送确认。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未打 Agent 记忆榜。
+- **当前位置与剩余步骤**：十四门运行时可达、十一门回放、141 例。`pnpm check` EXIT=0；CI 全绿。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未打 Agent 记忆榜。
+- **CI 确认**：microglia master `6b7d452` run `46509646998` success（62/62 step 全绿零 skip）、README 增量 `e97790f` success；docs main `f484aa2` 文档自洽 success。

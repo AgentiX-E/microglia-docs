@@ -20118,4 +20118,6 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **图**：`figures/r283-consolidation-fidelity-replay.png`（顶：十一门 verdict 堆叠、CF 虚线高亮；左下：双轴 5 翻+4 hold；右下：一手证据 + 竞品差异化）。
 
 
-**审计结论。** ① RED 证据完整（6 产物缺失、与 abstraction-lifecycle 只读 flips 正交）；② 两处语义 bug 由自测暴露并修正，均补了回归断言；③ 三读者在 10 例上 verdict/reason/8 计数/rates/5 flips+4 holds 逐字段零 drift，H1 覆盖 141 例零 drift；④ 五假设全 HELD，H5 现守五个过滤门；⑤ 28 项 falsifiable 单元断言 + 34 项 reader 自测断言 + 60 项回放自测断言全过，branch coverage reader 98%/replay 97%/TS 四维 ≥95%；⑥ bundle ceiling 上调有实测依据（raw 越界 292，gzip 余 14）并记录在案；⑦ 无凭据泄漏。审计通过。CI 待推送后确认。
+**审计结论。** ① RED 证据完整（6 产物缺失、与 abstraction-lifecycle 只读 flips 正交）；② 两处语义 bug 由自测暴露并修正，均补了回归断言；③ 三读者在 10 例上 verdict/reason/8 计数/rates/5 flips+4 holds 逐字段零 drift，H1 覆盖 141 例零 drift；④ 五假设全 HELD，H5 现守五个过滤门；⑤ 28 项 falsifiable 单元断言 + 34 项 reader 自测断言 + 60 项回放自测断言全过，branch coverage reader 98%/replay 97%/TS 四维 ≥95%；⑥ bundle ceiling 上调有实测依据（raw 越界 292，gzip 余 14）并记录在案；⑦ 无凭据泄漏。审计通过。
+
+**CI 确认（1 Dec 2026）**：microglia master `6b7d452` run `46509646998` success（62 step 全 success、零 skip），README 图链接增量 `e97790f` run `46510934629` success；docs main `f484aa2` 文档自洽 success。`pnpm check` EXIT=0（7,575 测试 / 381 文件 / 99.91/99.67/100/99.91）。
