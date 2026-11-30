@@ -31775,3 +31775,5 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **门禁与纠错**：修一处测试自身缺陷——双轴独立性断言初版把 method 消融误判为 flip（实为 coverage 决定、method 应 hold），用 Python reader 独立重算后改断言并确认 product/reader 一致；不修改实现去迁就错误断言。README core 层表 21,396→21,479；bundle 60,241/20,487 未越 60,300/20,600，ceiling 不动。`pnpm check` EXIT=0，7,542 测试 / 378 文件 / 99.95/99.72/100/99.95。
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **当前位置与剩余步骤**：十三门运行时可达、十门入回放、131 例三读者一致。P0 其余 10 判据注入（¥0）；P1 回放扩样（¥0）；P2 ≥566 benchmark（须出价）；P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+- **CI 确认**：microglia master `87a6809` run `46467121883` success（62 step 全 success、零 skip，7,542 测试 / 378 文件 / 99.94/99.71/100/99.94）；docs main `4b5715a` 文档自洽 success。`pnpm check` EXIT=0。
+

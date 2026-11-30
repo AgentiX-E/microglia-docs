@@ -20060,4 +20060,6 @@ or PAT appears in any committed file; both repositories were checked for secrets
 
 **纠错记录。** 一处测试自身缺陷：双轴独立性断言初版把 method 消融错标为 flip，与 Python reader 独立重算结果冲突（reader 判 hold）。按「实现迁就证据、断言迁就事实」原则，用 reader 的权威结果修正测试断言（coverage flip→method-violation、method hold→residual），不修改实现。README core 层表同步 21,396→21,479（共享 reader 代码 83 行）；bundle 实测 60,241/20,487 未越界，ceiling 依纪律不动。
 
-**结论。** R282 满足 RED-first、无 mock、四维 ≥95%、三读者一致、产品与测评同源、回放诚实可证伪、成本 ¥0。审计通过。CI 待推送后确认。
+**结论。** R282 满足 RED-first、无 mock、四维 ≥95%、三读者一致、产品与测评同源、回放诚实可证伪、成本 ¥0。审计通过。
+
+**R282 CI 确认（最终）。** 推送后 microglia master head `87a6809` 的 CI run `46467121883` **success**：1 job / 62 step 全部 success、零 skip，7,542 测试 / 378 文件、四维 99.94/99.71/100/99.94；microglia-docs main head `4b5715a` 的文档自洽检查 run `142019885448` **success**。`pnpm check` 全门禁 EXIT=0（含 eval:verifiers 全部 Python 自测、bundle:size 双维、bench）。R282 达标。
