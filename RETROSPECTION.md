@@ -492,3 +492,17 @@ safety and that explicit memory systems do not automatically govern — a warnin
 is necessary but not sufficient, and that the net gain to cortex still has to be measured, not
 asserted. The paper's disclosure result rests on only one of four confidence intervals excluding zero;
 the figure says so, and no general disclosure-reduction claim is made.
+
+
+## R271 reflection (English)
+
+The lesson of this round is that a verdict and a score answer different questions. R270's symmetric
+AND tells you whether a memory is admissible; GateMem's multiplicative MGS (arXiv 2606.18829) tells
+you whether a governance policy is *good* — and a policy that admits everything useful but leaks
+unauthorized or deleted information scores poorly. R271 adds the score as a first-class, integer-exact
+reading with per-dimension ablations, so the product can see what each governance dimension actually
+buys rather than assuming all three are equally important. The empty-set bug (a "bad" rate reported as
+full scale) is a reminder that reusing a helper across a "good" and a "bad" quantity is how a clean
+looking implementation hides a wrong number; the test caught it and the fix was a new helper, not a
+relaxed assertion. As with earlier gates, five chained gates are not five times the protection — the
+errors may correlate, and the net gain to cortex still has to be measured, not asserted.

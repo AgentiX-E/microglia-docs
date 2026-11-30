@@ -125,4 +125,17 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R270-integer-bounds` | supplyable | lower floor(1000A/N), upper ceil(1000(A+U)/N), empty set 1000/1000, no floating point |
 | `R270-dimension-ablation` | supplyable | removing one dimension (treat as pass) names the verdict change per dimension |
 | `R270-fourth-gate-wiring` | supplyable | raGate runs after sbGate over survivors; absent is zero-byte regression; 7 RED-first wiring tests on real store |
-| `R270-gatemem-benchmark-blank` | future | multi-principal governance benchmark (arXiv 2606.18829) logged as candidate R271, not claimed as covered |
+| `R270-gatemem-benchmark-blank` | realized in R271 | multi-principal governance mechanism (arXiv 2606.18829) now implemented as `ggGate`; the GateMem *board* itself remains a future benchmark, no score claimed |
+
+
+## R271 gate-coverage rows (English)
+
+| criterion | status | evidence |
+|---|---|---|
+| `R271-three-dimension-and` | supplyable | `access/policy/retention` Kleene strong AND, fail dominates, unresolved fails closed |
+| `R271-mgs-integer` | supplyable | `scoreMicro = floor(utilityMilli*accessSafetyMilli*forgettingSafetyMilli/1000)`, no float, empty set 1,000,000 |
+| `R271-text-and-requester-echo-only` | supplyable | text and requester label echoed into reading, never consulted by a decision |
+| `R271-dimension-ablation` | supplyable | removing one dimension reports before/after verdict and before/after score per dimension |
+| `R271-empty-bad-rate` | supplyable | violation/forgetting rates use `badPermille` (empty set 0), utility uses full-scale permille |
+| `R271-fifth-gate-wiring` | supplyable | ggGate runs after raGate over survivors; absent is zero-byte regression; 7 RED-first wiring tests on real store |
+| `R271-three-reader-binding` | supplyable | TS product / independent Python reader (41 assertions) / fixture+manifest (12 cases) field-by-field |

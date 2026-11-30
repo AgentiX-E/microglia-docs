@@ -5976,3 +5976,19 @@ gates ask different questions over a shrinking set, and independence remains an 
 question (see the earlier Evaluate the Stack result, arXiv 2610.07359). The evaluation object stays
 the net gain microglia adds to cortex (R253), currently unresolved — a direction with a positive
 point estimate but a confidence interval crossing zero.
+
+
+## R271 — From admissible to governed (English)
+
+R270 asked whether a relevant memory may be used at all: `admissible = scope ∧ policy ∧ lifecycle`.
+R271 asks a further question that matters once an assistant's memory is a **shared pool** written by
+several principals: may this memory be used **by this requester**? arXiv 2606.18829 (GateMem) evaluates
+utility, access control and active forgetting jointly and shows that no current method achieves all
+three; high utility with heavy leakage is still a poor outcome. Its multiplicative governance score
+`MGS = U*(1-A)*(1-F)` captures what a symmetric AND cannot — a leaky-but-useful set scores low. R271
+productizes this as a fifth host-injected gate with three released-metadata dimensions (`access`,
+`policy`, `retention`), an integer-exact MGS and per-dimension ablations that measure each factor's net
+contribution. The gates ask distinct questions over a shrinking set; independence is not assumed and
+stacking is not claimed as multiplied protection (arXiv 2610.07359). The evaluation object stays the
+net gain microglia adds to cortex (R253), currently unresolved — a direction with a positive point
+estimate but a confidence interval crossing zero.

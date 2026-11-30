@@ -19884,3 +19884,18 @@ raw input. The `audit.mjs` forbidden-pattern rule `:\s*any\b` matched the Englis
 dominates: any dimension" — the comment was reworded with a dash rather than granting an exemption,
 keeping the gate's discriminating power. Coupling snapshot legitimately grew 290→291 modules for the
 new apply module and was refreshed; the bundle ceiling rose by a stated mechanism, not padding.
+
+
+## R271 audit note (English)
+
+R271 adds the fifth recall gate (`ggGate`, arXiv 2606.18829 GateMem) with a multiplicative governance
+score. The discipline was to keep every arithmetic step integer-exact and every guard refusing. A real
+defect surfaced in the first GREEN run: the empty-set rates for violation and forgetting were computed
+with the same helper as utility, which returns full scale (1000) on the empty set; the correct value for
+a "bad" rate is zero (no candidates, no breaches). The test asserted zero and failed; the fix introduced
+a separate `badPermille` helper rather than weakening the assertion. The Python reader independently
+re-derives all fields from fixture bytes and its 41-assertion self-test exercises each refusal branch
+with a real temporary file. The coupling snapshot legitimately grew 291→292 modules for the new apply
+module and was refreshed; the bundle ceiling rose by a stated mechanism (the host-injected gate hook,
+its flagged-id filter, the named fail-closed silence and the observer reading), not padding. No API key
+or PAT appears in any committed file; both repositories were checked for secrets before push.

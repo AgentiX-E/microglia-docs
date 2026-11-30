@@ -14178,3 +14178,29 @@ With no gate injected, no call is made, no field is written and the pack is byte
 RED-first wiring tests. Bundle ceiling raised 56,600→56,900 raw / 19,500→19,600 gzip (measured
 56,739 / 19,464) as one mechanism. Full gate: `pnpm check EXIT=0` (359 files, 7,255 tests, coverage
 99.97/99.83/100/99.97).
+
+
+## R271 — Multi-principal governance gate (English design note)
+
+`ggGate` (R271, arXiv 2606.18829) is the fifth host-injected callback in the recall seam, after
+`ccGate`, `adGate`, `sbGate` and `raGate`. GateMem jointly evaluates utility (U), access-control
+violation (A) and active-forgetting failure (F) and combines them multiplicatively:
+`MGS = U*(1-A)*(1-F)` (Eq. 13). A method strong on utility but leaking unauthorized or deleted
+information scores low — a symmetric AND (R270) cannot express this asymmetry, so R271 productizes the
+three factors. `governanceGate` is pure and domain-free: each candidate carries three released-metadata
+states (`access`, `policy`, `retention`) combined by a Kleene strong AND with fail dominance into
+`granted / denied / unresolved` (unresolved fails closed). Item text and the requester label are echoed
+but never consulted. Utility is the granted share; A is the access-or-policy fail share; F is the
+retention-fail share; all rates are integer permille and the score is integer millionths computed as
+`utilityMilli * accessSafetyMilli * forgettingSafetyMilli / 1000` — no floating point crosses the
+product/reader boundary. Per-dimension ablations re-run the AND and the score with one dimension treated
+as pass, reporting before/after verdict and score. The runtime imports no gate module (bytes do not fit
+the core bundle): the host closes over the pure function and passes only the callback. `buildPack`
+invokes it after the admissibility gate over survivors, withholds `flaggedIds` on quarantine and turns
+`unresolved` into a named `governance-unresolved` silence. The reading is an observer on `pack.ggGate`.
+RED-first: pure tests 26, wiring 7 (6 failed/1 pass before), three-reader binding 3; Python reader 41
+assertions and 97% coverage. A real bug — the empty-set "bad" rate reusing the full-scale permille —
+was caught by a test and fixed with a dedicated `badPermille` (no assertion relaxed). Bundle ceiling
+raised 56,900→57,300 raw / 19,600→19,800 gzip (measured 57,184 / 19,605) as one mechanism. Coupling
+291→292 modules. Full gate: `pnpm check EXIT=0` (362 files, 7,291 tests, coverage
+99.97/99.82/100/99.97).

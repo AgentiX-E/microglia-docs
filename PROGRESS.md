@@ -31619,3 +31619,17 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：`figures/r270-retrieval-admissibility.png`（准确率×成本前沿 + 四道门串联 + 三值 AND 真值表 + 两篇文献量化对照）。
 - **当前位置与剩余步骤**：四道门运行时可达且串联，三态与 fail-closed 首次进入产品。最优剩余路径：P0 其余 19 判据注入运行时（¥0）；P1 R271 GateMem 式多-principal 治理门（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## R271（实现 30 Nov，¥0）—— 多主体治理门运行时接线 + GateMem 一手论文
+
+- **结论**：把 arXiv 2606.18829 GateMem 的乘法治理评分 `MGS=U·(1−A)·(1−F)` 实现为纯函数 `governanceGate` 并以 host 注入回调 `ggGate` 接入 `recall→buildPack`，成为第五道串联门。`access/policy/retention` 三值 AND（fail 主导、unresolved fail-closed），text 与 requester 仅 echo 不参与判定；MGS 整数 millionths 精确计算，逐维消融量化贡献。缺省 absent 零字节回归，静默优先级 `governance-unresolved > admissibility-unresolved > scope-withheld > adoption-rejected > compositional-block`。
+- **联网一手证据（30 Nov）**：GateMem（2606.18829）——91 episodes、2,218 hidden checkpoints、四域、7×7 方法；MGS 式 13；GPT-5.4 医疗 RAG-Naive 64.8/25.0/7.9→44.7 vs Long-Context 91.4/10.4/2.3→80.1；RAG-POLICY 附 requester+policy metadata、metadata-filtered retrieval。所有 published 比率只作 reader 绑定常量，从不计分为 microglia 分数。
+- **实现**：`apply/governance-gate.ts` 纯函数（三值 AND、三态 verdict、flagged=denied∪unresolved、整数 permille rates、整数 millionths MGS、逐维消融、全 guard 拒绝）；`eval/tools/governance.py` 独立 reader（41 断言 self-test + build/check/verify）；fixture 12 例覆盖全部 verdict/reason/status/dimension；`kernel/types.ts` 新增 `GgGate` 类型族 + `governance-unresolved` suppressed + `pack.ggGate` observer；`apply/pack.ts` 在 raGate 之后调用，全链 `capture/options.ts`/`microglia.ts` 透传。
+- **测试（RED-first，真实无 mock）**：纯函数 26 测试（RED：模块不存在→GREEN 26 全过）；三读者绑定 3 测试逐字段一致；接线 7 测试（RED：6 失败/1 通过→GREEN 7 全过，真实 EmbeddedMemory）。Python reader CI 三命令模拟覆盖率 97%。
+- **门禁与纠错**：bundle core raw 56,900→57,300、gzip 19,600→19,800（实测 57,184/19,605）；coupling 291→292 模块（11 checks 全过）；README core 73/18,789→74/19,214、测试 7,255→7,291、覆盖率 99.97/99.82/100/99.97；CI expect-files 57→58 并挂载三条 governance reader coverage 命令；`pnpm check EXIT=0`（362 文件、7,291 测试）。真实 bug：空集 violation/forgetting 误用满值 permille（改 `badPermille` 空集返 0）；绘图五轮修正文重叠。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r271-multi-principal-governance.png`（GateMem MGS 各域/方法 + 五道门串联 + 乘法 MGS 公式 + 两篇文献量化对照）。
+- **当前位置与剩余步骤**：五道门运行时可达且串联，乘法 MGS 与逐维消融首次进入产品。最优剩余路径：P0 其余 18 判据注入运行时（¥0）；P1 GateMem 排行榜接入（¥0）；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+![R271 multi-principal governance](figures/r271-multi-principal-governance.png)

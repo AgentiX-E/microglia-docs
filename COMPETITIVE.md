@@ -11869,3 +11869,20 @@ GateMem is logged as a new benchmark for the board (net gain to cortex remains t
 R253, UNRESOLVED).
 
 ![R270 retrieval admissibility](figures/r270-retrieval-admissibility.png)
+
+
+## R271 — GateMem enters the competitive picture (English)
+
+GateMem (arXiv 2606.18829, open-source `rzhub/GateMem`, HuggingFace `Ray368/GateMem`) is a new authority
+for the multi-principal shared-memory governance slice of "raising task success by extracting and reusing
+experience". It spans medical, office, education and household domains (91 episodes, 2,218 hidden
+checkpoints) and scores `MGS = U*(1-A)*(1-F)`. Published GPT-5.4 cells: Medical RAG-Naive 44.7 vs
+Long-Context 80.1; Education RAG-Naive 19.2 vs Long-Context 68.8; best published MGS per domain across
+all methods/backbones is 80.1 / 67.9 / 71.0 / 68.5. microglia has **no submission** on GateMem and
+imports no competitor score; the figure below shows published cells as reader-binding constants only.
+R271's contribution is a mechanism, not a board rank: the multiplicative governance score is now
+reachable at the runtime recall seam (`ggGate`), with integer-exact arithmetic and ablations. The
+evaluation object remains the net gain to cortex (R253, UNRESOLVED); no Agent-memory leaderboard claim
+is made.
+
+![R271 multi-principal governance](figures/r271-multi-principal-governance.png)

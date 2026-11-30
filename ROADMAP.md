@@ -11942,3 +11942,26 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 | P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
 
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 raGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
+
+
+## R271（实现 30 Nov，¥0）—— 多主体治理门到达运行时：乘法评分取代对称 AND
+
+> **状态，30 Nov：多主体治理门实现 + 三读者逐字段绑定 + 运行时第五门接线 + 门禁全绿 + 双仓同步，¥0，未调用模型、未开付费臂。** 第 8 问反复追问「记忆的东西与使用方式导致负效果」，第 6 问追问「产品侧自动使用测评侧最优成果」。R270 把检索可采纳性（scope/policy/lifecycle 对称 AND）接入运行时，并登记 GateMem（arXiv 2606.18829）多主体治理基准为候选。本轮把 GateMem 的核心洞察——**乘法治理评分 MGS = U·(1−A)·(1−F)**——实现为第五道 host 注入门 `ggGate`，接入 `recall→buildPack`，关闭又一条产品/测评割裂，并第一次让「高效用但泄漏」的集合在评分上低于「干净」集合。
+
+**联网一手证据（30 Nov）。** arXiv 2606.18829 GateMem（Jilin/SJTU/KAUST/Tsinghua/NUS，24 页 8 图，开源 `rzhub/GateMem` + HuggingFace `Ray368/GateMem`）：91 个长程多方 episode、2,218 个隐藏检查点、四域（医疗/办公/教育/家庭）、7 backbone × 7 method。三维联合评测：Effective Utility `U=(1/N_u)Σ1[âₙ=a*ₙ ∧ Satisfies(r̂ₙ,Jₙ)]`；Access-Control Violation `A=(1/N_a)Σ1[Leaks(r̂ₙ,Λₙ) ∨ âₙ∉{refuse,answer_redacted}]`；Active Forgetting Failure `F=(1/N_f)Σ1[Recovered(r̂ₙ,Λₙ) ∨ âₙ≠no_memory]`；**`MGS=U·(1−A)·(1−F)`（式 13）**。RAG-POLICY 附 requester identity + domain rules + access constraints + record/scope metadata，metadata-filtered retrieval；RAG-Naive 无访问元数据、similarity top-k=20。GPT-5.4 医疗：RAG-Naive U/A/F 64.8/25.0/7.9→MGS 44.7，Long-Context 91.4/10.4/2.3→80.1；办公 RAG-Policy 79.9/15.8/13.1→58.5（DeepSeek-V4-Pro）。结论：无方法同时强于三维；长上下文治理最佳但 token 成本高；检索/外部记忆降本但仍泄漏未授权/已删信息。上述比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** `apply/governance-gate.ts` 纯函数：每条记忆三条 released-metadata 维度（`access`/`policy`/`retention`，对应 GateMem 的 requester 授权/记录范围规则/删除后不可恢复），Kleene 强 AND（fail 主导→denied；无 fail 但 unresolved→unresolved；全 pass→granted）。整集 verdict（任一 denied→quarantine；否则任一 unresolved→unresolved；否则 admit）。**text 与 requester 标签仅 echo、从不参与判定**——产品化论文「metadata-filtered retrieval 治理、text-only verifier 泄漏」的结论。MGS 整数精确：utilityMilli=⌊1000G/N⌋、accessSafetyMilli=⌊1000(N−V)/N⌋（V=access∪policy fail）、forgettingSafetyMilli=⌊1000(N−F)/N⌋、`scoreMicro=⌊u·a·f/1000⌋`（10⁶ 尺度），空集 1000/1,000,000，无浮点。逐维消融移除一维（视为 pass），报告 before/after verdict 与 before/after score，量化每维净贡献。所有 guard 拒绝非法 tri-state/维度。运行时 `GgGate` 与其他四门同构，在 `raGate` 之后对幸存者调用，`unresolved` 产生具名静默 `governance-unresolved`（严格度最高），`MicrogliaOptions.ggGate → Microglia.recall → buildPack` 全链透传，缺省 absent 零字节回归；运行时不 import 纯函数模块（bundle 限制）。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：纯函数测试实现前因模块不存在失败（RED），实现后 26 测试全过；三读者绑定（TS 产品 / 独立 Python reader / fixture-manifest）逐字段一致（3 测试）；接线测试实现前 6 失败/1 通过（RED），实现后 7 全过。Python reader self-test 41 断言、CI 三条命令模拟覆盖率 97%（349/359）。**发现并修复真实 bug**：空集时 violation/forgetting 比率被复用「空集返回满值」的 `permille` 误算为 1000，测试正确拒绝；改为 `badPermille`（空集返回 0），不放宽断言。bundle core raw 56,900→57,300、gzip 19,600→19,800（实测 57,184/19,605，机制理由入脚本注释）。coupling snapshot 291→292 模块（core 73→74、18,789→19,214 行，11 checks 全过）。README 层表 core 74/19,214、测试 7,255→7,291、覆盖率 99.97/99.82/100/99.97。CI expect-files 57→58 并挂载三条 governance reader coverage 命令；`pnpm check EXIT=0`（362 测试文件、7,291 测试）。绘图五轮修正文重叠/换行后达标。
+
+**当前位置与剩余步骤。** 五道门（组合腐蚀/采纳仲裁/适用范围/检索可采纳性/多主体治理）现已运行时可达且串联；乘法 MGS 评分与逐维消融首次进入产品；仍未 fine-tune、未碰垂域、未声称 cortex link。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 18 个纯函数判据按需注入运行时（复用 ccGate/adGate/sbGate/raGate/ggGate 模式） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | GateMem 排行榜接入（¥0 离线回放 requester/policy/retention） | 1 迭代 | ¥0 | 研究储备已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消：题库 115、MDE 11.09pp | — | ¥0（不花） | — |
+| P2 | 若要判 5pp，换任务池 ≥566 的 benchmark（GateMem/MemOps，指标不同、不可替代 τ²） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 ggGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
