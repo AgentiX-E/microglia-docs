@@ -261,3 +261,45 @@ riGate: certified manifest / independent Python `revision_integrity.audit` / shi
 R282 gives riGate the ablation dimension R281 refused to fabricate. Two real axes of the decision tree are declared ablatable and bound across all three readers (manifest / Python `revision_integrity.audit` / shipped TS product) field by field: **coverage** (neutralise the derived-site residual check) and **method** (neutralise the correct-source provenance check). Over 11 certified cases: **7 flips** (4 coverage, 3 method) + **2 negative-control holds** (full-purge under coverage, tombstone retract under method), 0 field drift. The holds keep H3 falsifiable — a gate that flipped every case would be unfalsifiable.
 
 riGate now satisfies H3 and enters the negative-effect replay: **nine gates / 120 cases → ten gates / 131 cases**, schema `@4`. Its native verdict vocabulary is not flattened: an explicit disposition map binds `residual`→neutralised, `method-violation`→reweighted, `complete`→clean, and a native verdict missing from the map is refused. All five hypotheses hold: H1 three-reader agreement (131 cases, 0 drift), H2 reachability (63 neutralised / 12 fail-closed), H3 (27 flips over ten gates), H4 strictest silence order, H5 no new silence (now guarding four deterministic filter gates — oc/fmr/tv/ri). Reader branch coverage 97%, replay tool 97%, both ≥95%. Published rates are reader-binding constants only, never a microglia score. CNY 0, zero model calls, no leaderboard submission.
+
+
+## R282b — 边界声明（非门变更）
+
+门链仍为十三门运行时 / 十门回放 / 131 例（schema @4），本轮无门增减。新增职责边界声明：门只做 pack 注入决策（L2），不覆盖记忆层数据模型（L1）。四维归属：准确性/幻觉/时间有效性的模型归 cortex（microglia 仅有 raGate/fmrGate/tvGate 注入门 + 净增益）；证据链/适用性/治理归 microglia（自建 evidence DAG + apGate/ggGate）。四项均为给 cortex 的净增益测量维度，不计为 microglia 自榜分数。
+
+### 四层归属判定（source-verified，1 Dec 2026）
+
+边界**不按主题切，而按职责层切**——这是对本轮四问的诚实回答，也是防止 microglia 把 cortex 的职责揽入自榜的纪律：
+
+| 层 | 归属 | 职责 |
+|---|---|---|
+| L1 记忆层 | cortex | 存储、检索、confidence/sourceTrust 模型、bitemporal Fact、FSRS 调度、consolidation |
+| L2 注入决策/维护层 | microglia | pack 时刻 admit/reweight/retire/retract；evidence DAG、credit assignment、feedback ledger |
+| L3 测评层 | 外部 benchmark | accuracy / hallucination / currency 分数 |
+
+逐项判定：① **记忆准确性**——confidence/value 模型归 cortex（decideWrite/decideRetrieval），microglia 只贡献 retrieval-admissibility 注入门与**净增益**，不拥有准确性数字；② **记忆幻觉**——trust 信号归记忆层，microglia 的 fmrGate 是注入防护，分数归 HaluMem，不归 microglia；③ **时间有效性**——底层模型**明确归 cortex**（bitemporal Fact: valid time + system time，cortex-core/src/domain/fact.ts，source-verified），microglia 仅用 tvGate 在注入时消费它；④ **证据链/适用性/治理**——这是 microglia 真正独占区：记忆层无 derivation edge，故 microglia 自建 evidence DAG；applicability（MemTrapBench）与 governance（GateMem）是注入门 apGate/ggGate。
+
+结论：四项都不是任一方私有资产，而是**衡量 microglia 给记忆层带来净增益的维度**——正是第 9 问的评估口径。按主题圈成 microglia 的自榜领域会同时违反架构边界与第 9 问。
+
+### 上游 cortex issue #1（1 Dec 2026，Lambertyan 署名）
+
+尽调发现文档白皮书 §8 证据采集于 10-20，而 cortex 已演进至 11-30，故对当前 master 逐项复核。剔除已否决/已实现项：derivedFrom on Fact（ARCHITECTURE 行302 明确否决，KnowledgeFact.references 已是 derivation edge）、erasure 级联（行294 已实现、八面残差 0）、bitemporal Fact 构造器（已按 route B 接线）。只保留三项**源码可证伪**的真实缺口，合并为单一英文 issue（cortex 此前 0 open issue）：
+
+| 优先级 | 缺口 | 源码证据 |
+|---|---|---|
+| P0 | 无下游 feedback ingestion | triage 只做写入时人工裁决；全仓 0 个 FeedbackEvent/Correction/CreditEvent/Edit 类型 |
+| P1 | 无 credit assignment（TD λ） | ARCHITECTURE 行300「Not implemented — no eligibility traces」；value 函数仍是 confidence×trust×recency 固定先验 |
+| P1 | abstention 阈值固定 | 行303「Not implemented — Thresholds are fixed constants」；value.ts 注释声称 calibrated threshold 但实现是调用方传入固定 number |
+
+依赖链 feedback → credit → calibration：缺口①供给信号、②把延迟结果归因到读过的条目、③把归因值变成 host 自适应决策边界。
+
+issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文（数字均已核实）：2605.12978（真值巩固 10 轮后 GPT-5.4 在已解题失败 54%，episodic-only 对照仍具竞争力）；2609.05441 MERIT（23,440 剧集/$42.57，正确检索仅 55% 被采纳，换抽取实现差 60 点）；2611.19752 StaleBench（892 事实，rank1 相同但读者准确率差 29.5/65.6 点，current@k 排序失效）；2611.14326 FGSE（写入作为假设+验证器+提交门，有害提交 3.6%/回归损伤 1.3%/证伪失败 5.0%）；2609.04875（指令遗忘 Leak@probes=1.00，脱敏后 80% 情节仍按撤销偏好行动，erasure 触达不了的消费者执行态）。全文零 microglia 字样、零凭据泄漏，守边界纪律。链接：https://github.com/AgentiX-E/cortex/issues/1
+
+
+## R283 运行时门链（十四门）与回放（十一门 / 141 certified cases，schema @5）
+
+| 14 | **consolidation-fidelity (cfGate, R283 NEW)** | admit/reweight/reject | none | **yes (R283)** | 三读者 manifest 测试 + 双轴 claim-drift/precondition 消融逐字段一致 |
+
+cfGate: certified manifest / independent Python `consolidation_fidelity.audit` / shipped TS product, 10 cases, 0 field drift; verdicts reject 5 / faithful(admit) 4 / reweight 1. Runtime mapping: admit→admit, reject→reject, reweight→reweight (native vocabulary, no disposition map needed). Wiring: 7 tests (zero-byte regression + real filter + census/render agreement + ordering), real pure function, no mocks. Replay grows ten gates / 131 cases → **eleven gates / 141 cases**: cfGate 5 neutralised + 4 clean + 1 reweighted + 5 ablation flips. Five hypotheses HELD: H1 (141 cases, 0 drift), H2 (68 neutralised / 12 fail-closed), H3 (32 flips over eleven gates), H4 strictest silence order, H5 no-new-silence (now guarding five deterministic filter gates — oc/fmr/tv/ri/cf). Reader branch coverage 98%, replay tool 97%. Published rates are reader-binding constants only, never a microglia score. CNY 0, zero model calls, no leaderboard submission.
+
+cfGate's two real axes, verified by the certified fixture: **claim-drift** (an assertion licensed by no source episode → reject; 3 flips when neutralised) and **precondition** (a source applicability condition not carried forward → reweight; 2 flips when neutralised), with 4 negative-control holds that keep H3 falsifiable. Support is a union over all source episodes, and a source licenses its carried preconditions too, so carrying a condition forward as an assertion key is faithful rather than drift.

@@ -20063,3 +20063,59 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **结论。** R282 满足 RED-first、无 mock、四维 ≥95%、三读者一致、产品与测评同源、回放诚实可证伪、成本 ¥0。审计通过。
 
 **R282 CI 确认（最终）。** 推送后 microglia master head `87a6809` 的 CI run `46467121883` **success**：1 job / 62 step 全部 success、零 skip，7,542 测试 / 378 文件、四维 99.94/99.71/100/99.94；microglia-docs main head `4b5715a` 的文档自洽检查 run `142019885448` **success**。`pnpm check` 全门禁 EXIT=0（含 eval:verifiers 全部 Python 自测、bundle:size 双维、bench）。R282 达标。
+
+
+## R282b 审计（1 Dec 2026）
+
+**审计对象**：本轮四维归属判定与 cortex issue #1 的证据链，非代码。
+
+### 四层归属判定（source-verified，1 Dec 2026）
+
+边界**不按主题切，而按职责层切**——这是对本轮四问的诚实回答，也是防止 microglia 把 cortex 的职责揽入自榜的纪律：
+
+| 层 | 归属 | 职责 |
+|---|---|---|
+| L1 记忆层 | cortex | 存储、检索、confidence/sourceTrust 模型、bitemporal Fact、FSRS 调度、consolidation |
+| L2 注入决策/维护层 | microglia | pack 时刻 admit/reweight/retire/retract；evidence DAG、credit assignment、feedback ledger |
+| L3 测评层 | 外部 benchmark | accuracy / hallucination / currency 分数 |
+
+逐项判定：① **记忆准确性**——confidence/value 模型归 cortex（decideWrite/decideRetrieval），microglia 只贡献 retrieval-admissibility 注入门与**净增益**，不拥有准确性数字；② **记忆幻觉**——trust 信号归记忆层，microglia 的 fmrGate 是注入防护，分数归 HaluMem，不归 microglia；③ **时间有效性**——底层模型**明确归 cortex**（bitemporal Fact: valid time + system time，cortex-core/src/domain/fact.ts，source-verified），microglia 仅用 tvGate 在注入时消费它；④ **证据链/适用性/治理**——这是 microglia 真正独占区：记忆层无 derivation edge，故 microglia 自建 evidence DAG；applicability（MemTrapBench）与 governance（GateMem）是注入门 apGate/ggGate。
+
+结论：四项都不是任一方私有资产，而是**衡量 microglia 给记忆层带来净增益的维度**——正是第 9 问的评估口径。按主题圈成 microglia 的自榜领域会同时违反架构边界与第 9 问。
+
+### 上游 cortex issue #1（1 Dec 2026，Lambertyan 署名）
+
+尽调发现文档白皮书 §8 证据采集于 10-20，而 cortex 已演进至 11-30，故对当前 master 逐项复核。剔除已否决/已实现项：derivedFrom on Fact（ARCHITECTURE 行302 明确否决，KnowledgeFact.references 已是 derivation edge）、erasure 级联（行294 已实现、八面残差 0）、bitemporal Fact 构造器（已按 route B 接线）。只保留三项**源码可证伪**的真实缺口，合并为单一英文 issue（cortex 此前 0 open issue）：
+
+| 优先级 | 缺口 | 源码证据 |
+|---|---|---|
+| P0 | 无下游 feedback ingestion | triage 只做写入时人工裁决；全仓 0 个 FeedbackEvent/Correction/CreditEvent/Edit 类型 |
+| P1 | 无 credit assignment（TD λ） | ARCHITECTURE 行300「Not implemented — no eligibility traces」；value 函数仍是 confidence×trust×recency 固定先验 |
+| P1 | abstention 阈值固定 | 行303「Not implemented — Thresholds are fixed constants」；value.ts 注释声称 calibrated threshold 但实现是调用方传入固定 number |
+
+依赖链 feedback → credit → calibration：缺口①供给信号、②把延迟结果归因到读过的条目、③把归因值变成 host 自适应决策边界。
+
+issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文（数字均已核实）：2605.12978（真值巩固 10 轮后 GPT-5.4 在已解题失败 54%，episodic-only 对照仍具竞争力）；2609.05441 MERIT（23,440 剧集/$42.57，正确检索仅 55% 被采纳，换抽取实现差 60 点）；2611.19752 StaleBench（892 事实，rank1 相同但读者准确率差 29.5/65.6 点，current@k 排序失效）；2611.14326 FGSE（写入作为假设+验证器+提交门，有害提交 3.6%/回归损伤 1.3%/证伪失败 5.0%）；2609.04875（指令遗忘 Leak@probes=1.00，脱敏后 80% 情节仍按撤销偏好行动，erasure 触达不了的消费者执行态）。全文零 microglia 字样、零凭据泄漏，守边界纪律。链接：https://github.com/AgentiX-E/cortex/issues/1
+
+
+**审计结论。** ① 每项判定均有 source-verified 依据（cortex ARCHITECTURE 行300/302/303、fact.ts、value.ts、当前 master 全仓类型扫描）；② 剔除项（derivedFrom/erasure/bitemporal 构造器）均有明确否决或已实现证据，无过时 issue；③ 五篇论文均逐字核对 arXiv 摘要标题、日期、数字；④ issue 正文零 microglia 字样、零 PAT/API Key。审计通过。成本 ¥0，0 模型调用。
+
+
+## R283 审计（1 Dec 2026）
+
+**审计对象**：consolidation-fidelity 判据的设计、三读者绑定、运行时接线、回放纳入与门禁。
+
+### R283 关键事实（1 Dec 2026，¥0）
+
+- **结构性空白**：R247 abstraction-lifecycle 只读 net flip 决定抽象是否持久化，R281 revision-integrity 只查修订是否覆盖派生站点——**没有一门检查「抽象化后的规则是否仍忠实于产生它的原始轨迹」**。这是"记忆的东西和使用方式不正确导致负效果"的又一真实形态。
+- **一手证据（均逐字核对 arXiv 摘要）**：2605.12978《Useful Memories Become Faulty When Continuously Updated by LLMs》——真值解巩固 10 轮后 GPT-5.4 在已解 ARC-AGI 上失败 **54%**，效用先升后降到无记忆基线以下，保留原始轨迹的 episodic-only 对照仍有竞争力；2609.05441 MERIT——23,440 剧集/$42.57，更新事实上 embedding 检索 0.30–0.95，正确检索仅 **55%** 被采纳，换抽取实现成功率差 60 点；2609.33013——整合 +22.7% 成功/7× 压缩，但质量分与真实迁移 Spearman ρ=**−0.24**（看似合理的抽象不等于忠实）；2609.27334 Just-in-Time Memory——保留原始轨迹、读时整合，ALFWorld/WebShop/τ² 各 +16.2/+16.3/+3.9 点。
+- **判据**：`consolidationFidelity` 是确定性纯函数，只读 canonical 字符串键、不读正文、不调模型。四级严格阶梯（按严重度而非检查序）：无源许可的断言 → `claim-drift`/reject；源适用条件丢失 → `precondition-lost`/reweight；全支持全携带 → `faithful`/admit；空断言 → `no-claim`/admit（vacuous）。支持是对所有源 episode 的并集，且源携带的 precondition 也算被许可，故把条件作为断言键前传视为 faithful 而非 drift。
+- **双轴消融（真实可证伪）**：中性化 `claim-drift` 假装所有断言都被许可；中性化 `precondition` 假装所有源条件都被携带。10 认证例 → **5 真翻转（drift 3 + precondition 2）+ 4 阴性对照不翻**。hold 是 H3 诚信装置：门若例例皆翻即不可证伪。manifest / Python reader / TS product 三读者逐字段重算、零 drift；verdict/count/rate/flip 任一被篡改即拒绝。
+- **运行时**：`cfGate` 是 `buildPack` 第 **十四** 门（riGate 之后），与其他过滤门一样无 unresolved、不引入命名静默：admit/reweight 保留 id（reweight 记录供 host 收窄），reject 撤回 drifted id，空 pack 交 `decideSpeak`。runtime 不 import 门模块——host 闭包持有逐项 source ledger 并调用纯函数，未注入的 host 渲染逐字节一致。
+- **回放**：十门 131 例 → **十一门 141 例**，schema @5；cfGate 原生词表（admit/reweight/reject）即回放词表，无需 disposition map。五假设全 HELD：H1（141 例零 drift）、H2（68 neutralised / 12 fail-closed）、H3（32 flips）、H4 静默全序、H5 守五个过滤门（oc/fmr/tv/ri/cf）。
+- **质量门禁**：`pnpm check` 全绿，7,575 测试 / 381 文件；reader 98%、回放工具 97% 分支覆盖（≥95%）；README 层表 core 78→79 模块、21,479→21,880 行；bundle 实测 raw 60,592 / gzip 20,586，raw 越 60,300 ceiling 292，据实把 raw 提到 60,750、gzip 因仅余 14 B 一并提到 20,750（注释记录实测）。0 模型调用、CNY 0、无付费 dispatch。
+- **竞品差异化**：Hindsight（64k★/Python/11-30）已在固化记忆上保留 `source_memory_ids`/`proof_count`/`history` 并用 LLM dedup prompt + validator 校验保真——但那是 LLM 驱动、非确定性；Graphiti 在 edge 上留 episode id 但节点摘要无 provenance/verifier；Mem0 仅抽取+去重写库无保真校验。cfGate 是确定性、无模型、三读者钉死的同题答案：CNY 0 且可与独立测评逐字段绑定。published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜位、未引入 cortex、未打 Agent 记忆榜。
+- **图**：`figures/r283-consolidation-fidelity-replay.png`（顶：十一门 verdict 堆叠、CF 虚线高亮；左下：双轴 5 翻+4 hold；右下：一手证据 + 竞品差异化）。
+
+
+**审计结论。** ① RED 证据完整（6 产物缺失、与 abstraction-lifecycle 只读 flips 正交）；② 两处语义 bug 由自测暴露并修正，均补了回归断言；③ 三读者在 10 例上 verdict/reason/8 计数/rates/5 flips+4 holds 逐字段零 drift，H1 覆盖 141 例零 drift；④ 五假设全 HELD，H5 现守五个过滤门；⑤ 28 项 falsifiable 单元断言 + 34 项 reader 自测断言 + 60 项回放自测断言全过，branch coverage reader 98%/replay 97%/TS 四维 ≥95%；⑥ bundle ceiling 上调有实测依据（raw 越界 292，gzip 余 14）并记录在案；⑦ 无凭据泄漏。审计通过。CI 待推送后确认。
