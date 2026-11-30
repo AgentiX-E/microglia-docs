@@ -20014,3 +20014,14 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **未发现的问题。** 纯函数字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；产品四维 99.95/99.73/100/99.95（7,524 测试/377 文件）+ 回放 branch 98%，全维 ≥95%。bundle ceiling 双维上调有实测依据（raw 越 242B、gzip 越 86B）。
 
 **结论。** R280 满足 RED-first、无 mock、四维 ≥95%、三读者一致、产品与测评同源、CI 可复现、成本 ¥0。审计通过。
+
+
+### R280 补救审计 —— 一次 local-pass/CI-fail 的 heartbeat 超时与根因修复
+
+**现象。** R280 首次推送触发 CI run `46440331391`，step 8「Tests with coverage gates」失败：7,524 测试全部通过、四维覆盖 99.95/99.73/100/99.95，但 `pnpm test` 退出 1，报 `[vitest-worker]: Timeout calling "onTaskUpdate"` 一个 unhandled error，其后 49 个 step 被 skip。本地 `pnpm check` 与 `pnpm test`（maxWorkers=8）均 EXIT=0——正是 standing instruction 禁止的 local-pass/CI-fail 漂移。
+
+**根因（非 flaky 借口）。** 这不是测试断言失败，也不是可重试的偶发：vitest worker 的 `onTaskUpdate` 进度汇报是带超时的 RPC，`onTimeoutError` 会把它升级成 unhandled error，使整轮退出 1。AUDIT 34.344 与 PROGRESS 214 已两次记录同一失败模式——5,830 测试在 32 核机上由 `maxWorkers: 8` 缓解，且明确记载「two-core runners 不复现」。R280 测试增至 7,524，8 worker 在四核 CI runner 上产生足够的 RPC 争用再次触发。把它当「重跑即绿」处理，等于让门禁变成没人读的门禁。
+
+**修复（确定性，非放宽测试）。** `vitest.config.ts` 的 `maxWorkers` 从 8 降到 2——历史记录中该问题不复现的并发度。这是可调度的根因修复：两个 worker 仍跑完整 7,524 测试与全部四维门禁，只换取更长的墙钟时间，从不减少覆盖、不跳过测试、不加 `continue-on-error` 或 `|| true`。本地以 `maxWorkers=2` 完整复跑 `pnpm test`：7,524 测试 / 377 文件全过、EXIT=0、无 unhandled error。
+
+**结论。** 修复后重新推送触发 CI，须确认 run 全绿且 62 step 无 skip 方可宣告 R280 达标。published 比率仍只绑定不计分；成本 ¥0；cortex 未引入。

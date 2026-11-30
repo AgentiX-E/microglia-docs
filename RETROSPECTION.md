@@ -586,3 +586,12 @@ errors may correlate, and the net gain to cortex still has to be measured, not a
 第四个教训关于可证伪断言的强度。H5 的 tamper 现在覆盖三个门中的每一个——任一门泄露 fail-closed 都被拒绝；回放 self-test 45 断言含 tvGate 逐类计数（11 reject / 1 reweight / 4 admit），任一分类被压平都会变红。这与 R276 假可证伪（reversed(PRIORITY) 恰等于正确序）、R279 reweight 分类陷阱是同一条纪律：断言的价值在于实现错了它真的会红。
 
 必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十二门不是十二倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
+
+
+### R280 补救复盘 —— 「全绿」不是测试通过，是门禁没有 unhandled error
+
+本轮第一次 CI 给了我一次代价很低的教训。`pnpm test` 报 7,524 passed、四维覆盖全达标，我的本地 `pnpm check` 也 EXIT=0，但 CI 退出 1——因为 vitest 把 worker 心跳超时 `Timeout calling "onTaskUpdate"` 计为 unhandled error，只要有一条就整体失败。如果只看「测试全过」就宣告成功，就会把一次真实的 local-pass/CI-fail 漂移放过去。
+
+第二个教训是「flaky」这个词的危险。它既可以 descriptive 地指 scheduler 争用，也可以被当作 escape hatch——「重跑一次就绿了」。历史文档两次记录同一模式，并明确说 two-core 不复现、maxWorkers 是「a cap, not a tuning knob」。因此正确处理不是重跑，而是把并发降到已知不复现的值（2），并本地复跑证明。代价是墙钟时间变长，收益是门禁重新可信——这正是「质量零妥协」在基础设施层的含义。
+
+第三个教训关于收尾纪律：修复配置后不能只靠本地绿就宣告胜利，必须重新推送、等 CI run 全绿、确认 62 step 无 skip。R280 是否达标，以那次 CI 为准，不以本地为准。

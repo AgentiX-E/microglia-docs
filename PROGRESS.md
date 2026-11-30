@@ -31742,3 +31742,11 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：figures/r280-temporal-validity-gate.png（顶：九门 verdict 堆叠、三新门虚线高亮；左下：三读者 + 五假设；右下：STALE/TRACE 一手证据，标注不计分）。
 - **当前位置与剩余步骤**：十二门运行时可达，九门入回放。P0 其余 11 判据注入（¥0）；P1 回放扩更大样本（¥0）；P2 ≥566 benchmark（须出价）；P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
+
+### R280 补救（local-pass/CI-fail）—— `onTaskUpdate` worker 心跳超时
+
+- **现象**：CI run `46440331391` step 8 失败——7,524 测试全过、四维覆盖达标，但 `[vitest-worker]: Timeout calling "onTaskUpdate"` unhandled error 使退出码为 1，49 个后续 step 被 skip；本地 `pnpm check`/`pnpm test` 全绿。
+- **根因**：worker 进度汇报 RPC 在 8 worker / 四核 CI 上争用超时（AUDIT 34.344 / PROGRESS 214 已两次记录；two-core 不复现），非断言失败、非可重试偶发。
+- **修复**：`vitest.config.ts` `maxWorkers` 8→2（历史不复现的并发度），不减测试、不跳门禁、无 `|| true`。本地 `maxWorkers=2` 复跑 7,524/377 全过 EXIT=0。
+- **动作**：追加本修复后重新推送 microglia master，等待 CI 全绿 confirm。
