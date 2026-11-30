@@ -188,3 +188,18 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R277-census-render-same-source` | supplyable | decision.selected and positive/absence split both read the post-oc set (RED test caught the split reading post-ap) |
 | `R277-coverage-and-budget` | supplyable | 7,502 tests / 375 files @ 99.95/99.74/100/99.95; bundle gzip 20,100->20,300 (measured 20,184); README core 21,023->21,109 |
 | `R277-zero-cost` | supplyable | 0 model calls, CNY 0, published rates reader-binding constants only, never scored |
+
+
+## R278 additions
+
+| criterion | status | evidence |
+|---|---|---|
+| `R278-fmr-gate-reaches-runtime` | supplyable | host-injected fmrGate called in buildPack after ocGate over the survivor set |
+| `R278-zero-byte-regression` | supplyable | no gate injected: no fmrGate field, pack byte-identical; absent gate never called |
+| `R278-three-verdicts-faithful` | supplyable | admit/reweight keep ids (reweight records reweightedIds for host down-weight), reject withholds flaggedIds=rejectedIds |
+| `R278-no-unresolved-no-silence` | supplyable | FmrGateVerdict = admit/reweight/reject; no unresolved; malformed input refused by pure function before gate call; reject that empties pack decided by decideSpeak |
+| `R278-orthogonal-to-oc-ev-ap` | supplyable | fmrGate reads origin/confirmation/corroboration; ocGate version serial, evGate evidence chain, apGate trap — distinct metadata |
+| `R278-host-closure-end-to-end` | supplyable | real falseMemoryResistance through host closure into real pack: assistant-only false memory rejected, user-stated fact byte-identical, corroborated mention reweighted and kept |
+| `R278-census-render-same-source` | supplyable | decision.selected and positive/absence split both read the post-fmr set; reject-to-empty shows spoke=false, overLimit=1, ids=[] (test asserts real decision fields) |
+| `R278-coverage-and-budget` | supplyable | 7,513 tests / 376 files @ 99.95/99.73/100/99.95; bundle raw 59,400->59,650 (measured 59,543, gzip 20,275 inside 20,300); README core 21,109->21,205, share 2.3%->2.2% |
+| `R278-zero-cost` | supplyable | 0 model calls, CNY 0, published rates reader-binding constants only, never scored |

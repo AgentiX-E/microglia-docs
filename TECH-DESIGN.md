@@ -14300,3 +14300,18 @@ withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优
 **正交性。** ocGate 与 evGate（证据下钻/依赖撤回）、cuGate（边际效用）、apGate（条件转移/认知陷阱）读不同元数据、判不同失效；十门是分工不是十倍保护（错误可能相关），给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
 
 **质量与成本。** 10 接线测试（含 2 端到端），无 mock；`pnpm check` 全绿 7,502 测试；bundle gzip ceiling 20,100→20,300（实测 20,184）；README 层表 core 21,023→21,109。零模型调用、¥0。
+
+
+## R278 —— 虚假记忆抵抗门 fmrGate 的设计（三态忠实映射 + host 闭包）
+
+**要解决的问题。** 前十门判断单条记忆能否准入/是否有用/证据是否成立/是否适用/是否是当前版本，但共享一个未被言明的假设：被检索到的陈述是用户真的说过的。HaluMem（2511.03506）推翻了这个假设——首个操作级记忆幻觉基准证明系统在抽取与更新阶段凭空捏造并累积幻觉，再传播到问答；睡眠巩固实验进一步显示模型会把看似合理的错误细节当事实存（污染 QA 40% vs 干净 75%），却认得出明显噪音。R263 已实现确定性纯函数 falseMemoryResistance（读 origin/userConfirmed/corroborations，severity ladder 判 admit/reweight/reject，三读者已验证），R278 把它接成第十一门。
+
+**为什么是三态忠实映射。** 与 ocGate（二态）不同，纯函数有三个 verdict：admit（用户陈述/确认的事实）、reweight（assistant 提及、用户未确认但有旁证——保留但标记）、reject（无旁证的 assistant 编造——拒绝写入）。门层不做语义压缩：`admit→admit`、`reweight→reweight`（ids 不动，observer 记 reweightedIds 供 host 降权）、`reject→reject`（撤回 flaggedIds=rejectedIds）。纯函数对任何合法输入确定判定，畸形输入在门被调用前由 checkInput/checkAblations 拒绝，因此没有 unresolved 第三态、不新增命名静默——这与 evGate/apGate 的 fail-closed silence 是刻意不同的设计选择。
+
+**host 闭包映射。** 门链接口统一 `{ items: [{id,text}], context }`，领域元数据由 host 闭包捕获（ocGate 同构）——KnowledgeItem 无需携带 origin/userConfirmed/corroborations。闭包调用 falseMemoryResistance，把 rejectedIds 作为 flaggedIds、reweightedIds 透传给 observer。runtime 只按 flaggedIds 过滤，不导入门模块（字节不入 core bundle）。这保证测评侧 reader 绑定的纯函数与产品侧实际调用是同一个函数（第 6 问）。
+
+**census 与渲染同源。** pack.ts 在 ocGate 之后调用 fmrGate，得 afterFmr；decision.selected 与 positive/absence 分割都读 afterFmr（R277 教训：任一处漏改都会让 census 报告撤回而渲染保留旧 id）。11 接线测试含一条专门断言 reject 清空 pack 时 spoke=false、overLimit=1、ids=[] 三者一致。
+
+**正交性。** fmrGate 与 ocGate（版本竞争）、evGate（证据链/依赖撤回）、apGate（条件转移/认知陷阱）读不同元数据、判不同失效。十一门是分工不是十一倍保护（错误可能相关），给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
+
+**质量与成本。** 11 接线测试（含 3 端到端），无 mock；`pnpm check` 全绿 7,513 测试；bundle raw ceiling 59,400→59,650（实测 59,543）；README 层表 core 21,109→21,205。零模型调用、¥0。测试自身曾断言不存在的 decision.selected，调试后改为真实字段 overLimit/spoke——非放宽断言，而是让断言对准真实接口。

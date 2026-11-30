@@ -12000,3 +12000,27 @@ is made.
 **当前 SOTA（第 10 问）。** 各维度榜首不变，均为 published 分数：**记忆准确率** Synap（LongMemEval 95.6% / LoCoMo 93.2%）；**证据链** WikiTrace；**依赖撤回** Tether；**检索后适用性** MemTrapBench/AdaptiveMem；**效用/预算** MemCredit；**多主体治理** GateMem；**过时事实竞争** Obsolete Facts 论文本身（无公认防御 SOTA，Hermes 有开源 supersession filter）。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮贡献是把过时竞争机制运行时化为第十门，没有榜位可排名。
 
 ![R277 obsolete-competition gate](figures/r277-obsolete-competition-gate.png)
+
+
+## R278 —— 虚假记忆抵抗赛道竞品对照与 SOTA 排名
+
+本轮不打新榜、不新增门类别，而是把 R263 已验证的 false-memory-resistance 纯函数接成第十一门 fmrGate，把「这条记忆是不是用户说的」运行时化。下表按第 2 问列出触及的权威测评集、各自竞品表现、是否用 LLM、技术栈、关键指标与成本；所有 published 比率只作 reader 绑定常量，microglia 无提交、不计分。
+
+| 系统 / 测评集 | 来源 | 关键指标（published，仅绑定常量） | 用 LLM | 栈 | microglia 位置 |
+|---|---|---|---|---|---|
+| HaluMem（记忆幻觉 SOTA，操作级） | arXiv 2511.03506, Chen et al., EMNLP 2026 | HaluMem-Long MemOS 抽取召回 81.90% 却仅 28.85% FMR；Supermemory 53.02%/36.86%；约 15K 记忆点/3.5K 问题 | 是 | Python | `fmrGate` 已接线（第十一门），R278 端到端拒绝假记忆 |
+| 睡眠巩固 / 错误信息效应 | 2026 sleep-consolidation study, Claude Opus 5.5 + LongMemEval | 干净重写 76% vs 不重写 14%；细节替换 40% 掉到 60%；污染 QA 40% vs 干净 75%；随机文字仅 0±2pp | 是 | Python | fmrGate 判 origin/confirmation，拒绝被当事实存的 assistant 编造细节 |
+| MemOS（记忆系统） | arXiv 2511.03506 | 高召回低 FMR：召回 81.90% / FMR 28.85% | 是 | Python | 竞品；microglia 以写入元数据判，不读 prose |
+| Supermemory | arXiv 2511.03506 | Long 召回 53.02% / FMR 36.86% | 是 | Python | 竞品 |
+| Obsolete Facts（版本竞争） | arXiv 2610.36308 | Qwen2.5 100%→44.6%；50/50 翻转 stale | 是 | Python | `ocGate` 已接线；与 fmrGate 正交 |
+| WikiTrace / Tether（证据链） | arXiv 2611.14320 / 2610.25123 | 退化 6.5%→4.5%；不安全发布 62%→0.3% | 是 | Python | `evGate` 已接线；与 fmrGate 正交 |
+| MemTrapBench / AdaptiveMem（适用性 SOTA） | arXiv 2608.20202 | Task Boundary 92.29→31.05 | 是 | Python | `apGate` 已接线；与 fmrGate 正交 |
+| microglia 第十一门 | 本仓 R278 | 11 接线测试（含 3 端到端）；7,513 全绿；¥0 | 否（纯函数） | TypeScript/NodeJS + Python reader | 无榜位、无提交 |
+
+**领域定位（第 1/7/8 问）。** 比较领域仍是「通过提取总结记忆/经验提高任务成功率」的数据飞轮；虚假记忆抵抗属于其中「记忆的东西不正确导致负效果」子问题。nl2sql/text2charts/data2charts 属 AgentiX-E/nl2charts，不在 microglia 赛道；microglia 不耦合任何垂域。评估对象是给 cortex 的净增益（R253，待 cortex 发布），当前无榜上提交、UNRESOLVED。
+
+**同图双维（第 3 问）。** 图 `figures/r278-false-memory-resistance-gate.png`：顶部十一门链（fmrGate 第十一门高亮，产品类型区分——microglia 开源自托管纯函数注入 vs 竞品多为 Python 研究实现/闭源服务）；左下三态 verdict 映射；右下 published 一手证据并标注「不计分」。准确率×成本视角下，microglia 成本恒 ¥0、位于成本×一致性前沿，不在准确率榜。链接：[R278 图](https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r278-false-memory-resistance-gate.png)。多图对照见 r267–r277 各图。
+
+**当前 SOTA（第 10 问）。** 各维度榜首不变，均为 published 分数：**记忆准确率** Synap（LongMemEval 95.6% / LoCoMo 93.2%）；**记忆幻觉** HaluMem 基准本身（MemOS Long FMR 28.85%、Supermemory 36.86%，无公认「最高 FMR 且高召回」防御 SOTA）；**证据链** WikiTrace；**依赖撤回** Tether；**检索后适用性** MemTrapBench/AdaptiveMem；**效用/预算** MemCredit；**治理** GateMem；**过时事实竞争** Obsolete Facts 论文（Hermes 有开源 supersession filter）；**虚假记忆抵抗** HaluMem 论文本身。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮贡献是把虚假记忆抵抗机制运行时化为第十一门，没有榜位可排名。
+
+![R278 false-memory-resistance gate](figures/r278-false-memory-resistance-gate.png)

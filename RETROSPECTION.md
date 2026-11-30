@@ -549,3 +549,14 @@ errors may correlate, and the net gain to cortex still has to be measured, not a
 第三个教训关于第 8 问的答案在收敛。R272 答「效用是否为正」、R273 答「预算内选哪几条」、R274 答「教训/依赖是否仍可信」、R275 答「正确记忆用错场合」、R276 把六门串成一次量化回放、R277 答「记忆是否是当前版本」。用户反复说的「记忆的东西和使用方式不正确」，现在有了门链层面的分工：东西不正确（版本/证据）由 ocGate/evGate 管，使用不正确（效用/预算/适用性/治理）由 cuGate/bsGate/apGate/ggGate 管。Obsolete Facts 的 50/50 有害翻转与 DiscernMem 的 CONTENT-vs-SCOPE 共同说明：答案是分工，不是统一更严过滤。
 
 必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十门不是十倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
+
+
+## R278 复盘（30 Nov）—— 断言要指向真实接口，而不是你以为的接口
+
+本轮接线实现一次通过（GREEN 前 10/11 失败是预期的 RED），唯一的失败却来自测试自身：我断言 `pack.decision.selected`，而 decideSpeak 返回的 decision 对象根本没有 selected 字段。这不是实现 bug，也不是放宽断言能解决的——测试引用了一个不存在的接口。用调试脚本打印真实 pack 后看到 decision 暴露的是 candidates/afterCoverage/afterEvidence/overLimit/spoke/silentBecause，而 census（spoke=false、overLimit=1、silentBecause=nothing-selected）与渲染（ids=[]）本来就一致。教训是：断言「属性 A 等于值 B」之前，先确认 A 真的存在于被测对象上；否则一个永远 undefined 的断言要么假绿（期望 undefined）要么假红（期望具体值），两种都不是在证伪。
+
+第二个教训关于「忠实」的粒度。ocGate 是二态，我一度想把 fmrGate 也压成二态以「和前门形式一致」。但纯函数本身有三态，reweight（保留但标记）有独立语义——它是「有旁证的 assistant 提及」，不该被当成 admit 抹掉，也不该被当成 reject 撤回。忠实不是形式统一，而是让门层的 verdict 与纯函数的 verdict 一一对应，把 reweightedIds 透传给 host 降权。这与 R277「二态就不造 unresolved」是同一枚硬币的两面：该有的态不能压，不该有的态不能造。
+
+第三个教训关于第 8 问的答案继续收敛。R272 效用、R273 预算、R274 证据、R275 适用性、R276 六门回放、R277 过时版本、R278 虚假记忆。用户反复说的「记忆的东西和使用方式不正确」，现在有了完整的门链分工：东西不正确——版本由 ocGate、证据由 evGate、真伪由 fmrGate；使用不正确——效用由 cuGate、预算由 bsGate、场合适用由 apGate、多主体由 ggGate。HaluMem 的高召回低 FMR（81.90% vs 28.85%）与睡眠巩固实验的「认得出噪音却把错误细节当事实」共同说明：答案是分工，不是统一更严过滤，更不是「召回够高就够」。
+
+必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十一门不是十一倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。

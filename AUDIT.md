@@ -19973,3 +19973,18 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **未发现的问题。** 纯函数字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；四维持平 99.95/99.74/100/99.95。
 
 **结论。** R277 满足 RED-first、无 mock、四维 ≥95%、三读者一致（复用 R262）、CI 可复现、成本 ¥0。审计通过。
+
+
+## R278 审计（30 Nov）—— 虚假记忆抵抗门 fmrGate 接线
+
+**审计对象。** 改 kernel/types.ts（FmrGate 类型族 + pack.fmrGate + KnowledgePack observer）、kernel/index.ts（导出）、apply/pack.ts（第十一门接线 + post-fmr 集合 + observer）、capture/options.ts 与 capture/microglia.ts（全链透传）；新增 apply/__tests__/false-memory-resistance-wiring.test.ts（11 测试）；改 scripts/bundle-size.mjs（raw ceiling）、README.md（层表 + 占比 + R278 章节）。未改纯函数 false-memory-resistance.ts 本身（R263 已验证）。
+
+**抽查项（全部实跑）。** ① RED-first：接线前 10/11 失败，接线后 11/11 通过。② 零字节回归：无 gate 时无 fmrGate 字段、byte-identical；absent gate 不被调用。③ 三态映射：admit 不改 ids、reweight 保留并记 reweightedIds、reject 撤回 flaggedIds 且 withheld 正确、reject 清空 pack 不产生命名静默。④ census/渲染同源：调试脚本确认 reject 后 decision.spoke=false、overLimit=1、silentBecause=nothing-selected、ids=[] 四者一致。⑤ 门序：fmrGate 只看前门幸存者、在 ocGate 之后、与 ocGate reading 共存。⑥ 端到端：真实纯函数经 host 闭包进真实 pack——假记忆撤回、用户陈述 byte-identical、有旁证 reweight 保留。⑦ 全量 pnpm check EXIT=0，7,513 测试/376 文件/99.95/99.73/100/99.95；bundle:size 全 PASS；readme-layers.test.ts 全 PASS。
+
+**发现并修复的真实 bug（在测试侧）。** 初版测试断言 `pack.decision.selected`，但 decideSpeak 返回的 decision 对象没有 selected 字段（实测字段为 candidates/afterCoverage/afterEvidence/overLimit/spoke/silentBecause 等）——这是测试引用了不存在的接口，而非实现错误。用调试脚本打印真实 pack 后，改为断言 `decision.spoke===false && decision.overLimit===1` 并保留 ids=[] 断言，使 census/渲染同源属性对准真实接口。非放宽断言。
+
+**门禁变更的正当性。** bundle raw 实测 59,543，超 59,400 共 143 字节，按「只抬实测越过的维度」原则抬到 59,650（107 headroom）；gzip 20,275 仍在 20,300 内不动。README core 行数 21,109→21,205 是 walker 实测（新增 96 行接线源码与注释），模块数 78 不变；占比 2.3%→2.2% 因生产树总行数增大。
+
+**未发现的问题。** 纯函数字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；四维持平远超 95%。
+
+**结论。** R278 满足 RED-first、无 mock、四维 ≥95%、三读者一致（复用 R263）、CI 可复现、成本 ¥0。审计通过。

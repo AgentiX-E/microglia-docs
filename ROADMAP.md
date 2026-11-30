@@ -12120,3 +12120,30 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
 
 ![R277 obsolete-competition gate](figures/r277-obsolete-competition-gate.png)
+
+
+## R278（实现 30 Nov，¥0）—— 虚假记忆抵抗门 fmrGate：第十一门运行时接线
+
+> R277 填了「过时事实竞争」，但十一门链里没有任何一门问「这条记忆到底是不是用户说的」。HaluMem（2511.03506）证明记忆系统会在抽取/更新阶段凭空捏造并累积幻觉，再传播到问答。P0「其余判据注入运行时」的下一个零成本项就是把 R263 已验证的 false-memory-resistance 纯函数接进 buildPack。
+
+**联网一手证据（30 Nov）。** ① HaluMem（arXiv 2511.03506，Chen et al., EMNLP 2026 main，中国电信研究院/MemTensor/哈工程）：首个操作级记忆幻觉基准，三任务（抽取/更新/问答），HaluMem-Medium/Long 各约 15K 记忆点、3.5K 多类型问题，人均 1.5K/2.6K 轮、上下文超 1M tokens；系统在抽取与更新阶段生成并累积幻觉再传播到 QA；HaluMem-Long MemOS 抽取召回 81.90% 却仅 28.85% FMR，Supermemory 53.02%/36.86%。② 睡眠巩固实验（Claude Opus 5.5 + LongMemEval）：干净重写回忆率 76%、不重写 14%；细节替换 40% 破坏率掉到 60%（−17pp），错误细节污染的问题答对率 40% vs 干净 75%；随机文字（Moby Dick）40% 破坏率仅 0±2pp——模型认得出噪音却把看似合理的错误细节当事实存。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** kernel/types.ts 定义 FmrGate 类型族（三态 admit/reweight/reject，无 unresolved），pack.ts 串联第十一门（ocGate 之后），capture/options.ts 与 capture/microglia.ts 全链透传。host 闭包调用确定性纯函数 falseMemoryResistance，三态忠实映射：admit/reweight 保留 ids（reweight 由 observer 记 reweightedIds 供 host 降权）、reject 撤回 flaggedIds=rejectedIds。纯函数只读 origin/userConfirmed/corroborations，不读语句正文，畸形输入在门被调用前拒绝。fmrGate 不新增命名静默、不改静默优先级链，与 ocGate/evGate/apGate 严格正交。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：先写 false-memory-resistance-wiring.test.ts（11 测试），接线前 10 失败 1 通过。测试抓出一处测试自身缺陷：断言 `pack.decision.selected` 但 decideSpeak 实际暴露的是 overLimit/spoke/silentBecause——调试确认 census（spoke=false、overLimit=1）与渲染（ids=[]）本就一致，改为断言真实字段而非放宽。`pnpm check` EXIT=0：7,513 测试（376 文件）@ 99.95/99.73/100/99.95；bundle raw ceiling 59,400→59,650（实测 59,543，gzip 20,275 仍在 20,300 内不动）；README 层表 core 21,109→21,205、占比 2.3%→2.2%。图 figures/r278-false-memory-resistance-gate.png 视觉检查无重叠。
+
+**成本。** ¥0，0 次模型调用，无付费 dispatch。
+
+**当前位置与剩余步骤。** 十一门运行时可达且串联，fmrGate 把「虚假记忆抵抗」从纸面纯函数变成产品决策。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 12 判据注入运行时（stale-revocation/temporal-validity/revision-integrity 等） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | 把 fmrGate/ocGate/evGate/apGate 纳入 R276 式三读者回放样本 | 1 迭代 | ¥0 | 已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换任务池 ≥566 的 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+![R278 false-memory-resistance gate](figures/r278-false-memory-resistance-gate.png)

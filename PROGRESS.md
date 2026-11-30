@@ -31704,3 +31704,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：`figures/r277-obsolete-competition-gate.png`（顶：十门链 ocGate 高亮；左下：retain→admit / retire→retire 映射；右下：一手证据与正交性，标注不计分）。
 - **当前位置与剩余步骤**：十门运行时可达且串联。P0 其余 13 判据注入（¥0）；P1 ocGate/evGate/apGate 纳入回放样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
+
+## R278（实现 30 Nov，¥0）—— 虚假记忆抵抗门 fmrGate：第十一门，第 8 问的第六次正面回答
+
+- **结论**：把 R263 已验证的 falseMemoryResistance 纯函数接入 buildPack 成为第十一门 fmrGate（ocGate 之后），填补十一门链中「这条记忆是不是用户说的」的结构空白。三态忠实映射（admit/reweight 保留、reject 撤回 flaggedIds），无 unresolved、不新增命名静默，与 ocGate/evGate/apGate 正交。
+- **联网一手证据（30 Nov）**：① HaluMem（arXiv 2511.03506，EMNLP 2026）——首个操作级记忆幻觉基准，抽取/更新阶段捏造并累积幻觉再传播到 QA，HaluMem-Long MemOS 81.90% 抽取召回却仅 28.85% FMR、Supermemory 53.02%/36.86%。② 睡眠巩固实验（Claude Opus 5.5+LongMemEval）——干净重写 76%、不重写 14%，细节替换 40% 破坏率掉到 60%、污染问题答对率 40% vs 干净 75%，随机文字仅 0±2pp（模型认得出噪音却把错误细节当事实存）。比率只绑定不计分。
+- **实现**：kernel/types.ts 新增 FmrGate 类型族与 pack.fmrGate；pack.ts 串联第十一门，post-fmr 集合驱动 decision/positive/absence 与 observer reading（含 reweightedIds）；options.ts/microglia.ts 全链透传；纯函数早已从 apply/index.ts 导出。
+- **测试（RED-first，真实无 mock）**：false-memory-resistance-wiring.test.ts 11 测试——零字节回归、absent gate 不调用、admit byte-identical、reweight 保留并记 reweightedIds、reject 撤回 flagged、reject 纯撤回不产生命名静默且 census/渲染同源、只看前门幸存者、ocGate 后接线、三条端到端（真实纯函数经 host 闭包：假记忆撤回/用户陈述 byte-identical/有旁证 reweight 保留）。接线前 10 失败 1 通过。
+- **门禁与纠错**：修一处测试自身缺陷——断言 pack.decision.selected 但 decideSpeak 暴露的是 overLimit/spoke/silentBecause，调试确认 census 与渲染本就一致后改断言真实字段。`pnpm check` EXIT=0：7,513 测试/376 文件/99.95/99.73/100/99.95；bundle raw 59,400→59,650（实测 59,543，gzip 20,275 在 20,300 内）；README 层表 core 21,109→21,205、占比 2.3%→2.2%。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：figures/r278-false-memory-resistance-gate.png（顶：十一门链 fmrGate 高亮；左下：三态 verdict 映射；右下：HaluMem/睡眠巩固一手证据与正交性，标注不计分）。
+- **当前位置与剩余步骤**：十一门运行时可达且串联。P0 其余 12 判据注入（¥0）；P1 fmrGate/ocGate/evGate/apGate 纳入回放（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
