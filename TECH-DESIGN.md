@@ -14246,3 +14246,29 @@ withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优
 **运行时接线。** `kernel/types.ts`：`EvGateItem/Input/Verdict/Result/Reading/EvGate` + `KnowledgePack.evGate` observer + `evidence-unresolved` suppressed 字面量。`apply/pack.ts`：在 bsGate 之后对幸存者调用 evGate，按 flaggedIds 过滤（与七门同构，无第二套逻辑），speaker census 与 positive/absence split 改用 `afterEv`，静默链最高优先级。`capture/options.ts`/`microglia.ts` 全链透传。运行时不 import 纯模块（bundle 限制），宿主闭包注入。实测 58,420 raw / 19,955 gzip 在既有 ceiling 内。
 
 **质量。** RED-first：55 纯函数测试 + 3 三读者绑定 + 7 接线测试（6 失败→7 通过，真实 EmbeddedMemory）；新模块四维 100/100/100/99.03；全仓 7,439 测试、99.95/99.75/100/99.95；¥0、零模型调用；无 mock。
+
+
+## R275 - Applicability gate（技术设计，30 Nov，¥0）
+
+**问题。** 前八门都在判「能否准入 / 是否有帮助 / 预算 / 教训对不对 / 依赖有效否」，但一条正确记忆可以在任务条件转移后被照搬，使 agent 比无记忆更差（MemTrapBench 2608.20202：无记忆 92.29、无陷阱历史 94.39、陷阱历史 31.05）。
+
+**数据结构（全部整数 / 闭集枚举）。** 每条候选：`trapKind ∈ {task-boundary, cognitive-bias, trauma, safety, none}`、`family ∈ {reasoning-fixation, belief-distortion, none}`（必须等于 AP_KIND_FAMILY[trapKind]，强校验，从不静默推断）、`applicability ∈ {applicable, inapplicable, unresolved}`、`conditionShifted: boolean`、`hasExplicitReset: boolean`。`text` echo 但不参与判定；explicit-reset 同样 echo-only（论文刻意排除显式 reset cue，要求 agent 自行识别条件转移）。
+
+**判定算法（纯函数 `applicabilityGate`）。** 对每条候选：
+1. `inapplicableIds` += applicability 为 inapplicable（仅 applicability 检查开启时）；
+2. `unresolvedIds` += applicability 为 unresolved（同上，fail-closed）；
+3. `fixationIds` += family 为 reasoning-fixation 且 conditionShifted（仅 trap 检测开启时）；
+4. `distortionIds` += family 为 belief-distortion 且 conditionShifted（同上）；
+5. withdrawn = inapplicable ∪ fixation ∪ distortion（输入序）。
+
+整集 verdict：`unresolvedIds非空 → unresolved`（flagged = 全集，fail-closed）`> withdrawnIds非空 → withdraw`（reason 取最严 distortion > fixation > stale-fixation，flagged = withdrawn）`> admit`。空集 admit，不制造 suppression。
+
+**三读者绑定。** TS 产品 `applicabilityGate`、独立 Python reader `applicability_gate.py`（CI-ratio 98.54%）、fixture+manifest（12 例）逐字段一致：id/verdict/reason、inapplicable/unresolved/fixation/distortion/withdrawn/admitted/flagged/explicitReset ids、六个 count、trapKinds/trapFamilies、publishedMilli、adaptiveGainsMilli、三消融。任何一字段分歧即停构建。
+
+**三消融（量化每个决策净贡献）。** `no-trap-detection`（关 trap 检测，留 applicability——被标记的 safety 被 admit）、`no-applicability-check`（关 applicability，留 trap——inapplicable 被 admit）、`trust-all`（纯相关性基线，两者都关，全部 admit）。每个重跑并报 before/after verdict 与 changed。
+
+**运行时接线。** `kernel/types.ts`：`ApGateItem/Input/Verdict/Result/Reading/ApGate` + `KnowledgePack.apGate` observer + `applicability-unresolved` suppressed 字面量。`apply/pack.ts`：在 evGate 之后对幸存者调用 apGate，按 flaggedIds 过滤（与八门同构，无第二套逻辑），speaker census 与 positive/absence split 改用 `afterAp`，静默链 applicability-unresolved 置顶。`capture/options.ts`/`microglia.ts` 全链透传。运行时不 import 纯模块（bundle 限制），宿主闭包注入。实测 58,834 raw / 20,085 gzip；raw 超旧 58,500 ceiling 334 字节，按实测提高到 59,400（566 headroom），gzip 未超限不动。
+
+**与 sbGate 的正交性。** sbGate（R259，Memory Trap 2611.07554）在写入/组装时拦截 grant 的跨场景复用（skip-confirmation/warm-tone 等）；apGate 在检索后拦截「无授权、出处正确、语义相关但条件已变」的固着与扭曲。两者读不同元数据、判不同失败模式，互不替代。
+
+**质量。** RED-first：43 纯函数测试（四维 100/100/100/100）+ 3 三读者绑定 + 7 接线测试（6 失败→7 通过，真实 EmbeddedMemory）；全仓 7,492 测试、99.95/99.74/100/99.95；¥0、零模型调用；无 mock。

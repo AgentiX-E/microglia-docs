@@ -12037,3 +12037,30 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 evGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
 
 ![R274 evidence provenance](figures/r274-evidence-provenance.png)
+
+
+## R275（实现 30 Nov，¥0）—— 适用性门到达运行时：第九道门、挡住"正确但用错场合"的记忆
+
+> 第 8 问持续追问「记忆的东西与使用方式导致负效果」。前八门回答「能否准入 / 是否有帮助 / 预算 / 教训对不对 / 依赖还有效否」，但都默认一条记忆只要正确就能用。R275 第一次回答「这条记忆在当前任务条件下还适用吗」——复刻 MemTrapBench 的认知陷阱，全程 ¥0、零模型调用。
+
+**联网一手证据（30 Nov）。** MemTrapBench（arXiv 2608.20202，Mengru Wang 等，浙江大学 / zjunlp）：即使被忠实记录、语义相关的记忆也会扭曲当前任务推理。两类陷阱：**Reasoning Fixation**（旧推理模式锚定模型——Task Boundary 任务变了仍用旧规则 / Cognitive Bias 成功策略过度泛化 / Trauma 负面反馈导致回避本应正确的策略）与 **Belief Distortion**（反事实或沙盒前提改变模型认为的真相——Safety）。四类 350/350/150/200 = **1050** 例。两个模型家族上所有记忆策略都不如无记忆：Gemini 85.16→71.17（EverMemOS），Qwen 81.83→70.99/70.13（FullText/LightMem）。匹配对照隔离陷阱语义：Task Boundary 92.29/94.39/31.05、Trauma 86.73/84.33/69.43（无记忆/无陷阱历史/陷阱）。AdaptiveMem 推理时适用性检查（不改存储、检索、权重）回升 +11.8/+14.9/+11.3（Gemini）与 +4.2/+2.5/+2.6（Qwen）；LongMemEval 6 设置改善 4 个、最高 +4.0/+3.0。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** `apply/applicability-gate.ts` 纯函数：每条候选带 trapKind（task-boundary/cognitive-bias/trauma/safety/none）、family（必须与 kind 一致，强校验）、applicability（applicable/inapplicable/unresolved）、conditionShifted、hasExplicitReset。撤回条件 = applicability 为 inapplicable ∨（带 trap family 且 conditionShifted）；unresolved 整集 fail-closed 给 `applicability-unresolved`；explicit-reset 与 text 仅 echo 不参与判定；reason 严格度 distortion > fixation > stale-fixation > clean。三消融（no-trap-detection / no-applicability-check / trust-all 纯相关性基线）各重跑并报 verdict 是否翻转。这是 sbGate（写时授权越界）看不到的检索后判据：没有授权、出处正确的记忆仍可能在条件转移后成为固着或扭曲。运行时 `ApGate` 与其他八门同构，在 evGate 后对幸存者调用，`MicrogliaOptions.apGate → Microglia.recall → buildPack` 全链透传，缺省 absent 零字节回归；静默优先级 applicability-unresolved 置顶。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：纯函数 43 测试（RED：模块不存在→GREEN 43 全过，四维 100/100/100/100）；三读者绑定 3 测试逐字段一致（12 例，覆盖全部 verdict/reason/trap-kind/ablation）；接线测试实现前 6 失败/1 通过（RED），实现后 7 全过（真实 EmbeddedMemory）。独立 Python reader self-test 分支感知 CI-ratio 98.54%（初版 93.4%，补 16 条 reader guard 拒绝断言后达标，不放宽任何断言）。bundle 实测 58,834 raw / 20,085 gzip，raw 超旧 58,500 ceiling 334 字节，按实测提高到 59,400（566 headroom），gzip 未超限不动。coupling 294→**296 模块**（core 77/20,568→78/21,023，11 checks 全过）。README 层表同步；CI expect-files 61→62 并挂载三条 applicability reader coverage 命令；`pnpm check` 全绿（374 测试文件、**7,492 测试**、覆盖率 99.95/99.74/100/99.95）。
+
+**为什么值得做。** 第 8 问说「记忆的东西和使用方式不正确导致负效果」。R274 回答了「教训本身对不对、依赖还有效否」，但一条正确记忆在任务条件转移后被照搬，正是 MemTrapBench 的 Task Boundary——无记忆 92.29、无陷阱历史 94.39、陷阱历史 31.05，因果隔离得极干净。apGate 把「适用性」变成第九道可测量、可消融、零模型调用的产品决策，与 sbGate 的写时授权判据正交互补。
+
+**当前位置与剩余步骤。** 九道门（组合腐蚀/采纳仲裁/适用范围/检索可采纳性/多主体治理/反事实效用/预算选择/证据链/适用性）现已运行时可达且串联；判定从「集合级选择 / 教训正确性」扩展到「检索后适用性」。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 14 个纯函数判据按需注入运行时（复用 cc/ad/sb/ra/gg/cu/bs/ev/apGate 模式） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | MemTrapBench / WikiTrace / Tether / MemCredit / GateMem / BudgetMem ¥0 离线回放 | 1 迭代 | ¥0 | 研究储备已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换任务池 ≥566 的 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 apGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
+
+![R275 applicability gate](figures/r275-applicability-gate.png)

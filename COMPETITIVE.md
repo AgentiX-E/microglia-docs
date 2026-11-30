@@ -11931,3 +11931,22 @@ is made.
 当前 SOTA：证据链核对维度 WikiTrace、依赖失效撤回维度 Tether（均为 published 分数）；microglia 贡献是把两个机制做成运行时可达的第八道门，非榜位。所有 published 比率只作 reader 绑定常量。
 
 ![R274 evidence provenance](figures/r274-evidence-provenance.png)
+
+
+## R275 —— 检索后适用性 / 认知陷阱赛道竞品对照
+
+| 系统 | 来源 | 关键指标（published，仅绑定常量） | 是否用 LLM | 栈 | microglia 位置 |
+|---|---|---|---|---|---|
+| MemTrapBench / AdaptiveMem（检索后适用性 SOTA） | arXiv 2608.20202, 浙江大学 zjunlp | 无记忆 85.16 vs 最佳记忆 71.17（Gemini）、81.83 vs 70.13（Qwen）；Task Boundary 92.29/94.39/31.05；AdaptiveMem +11.8/+14.9/+11.3、+4.2/+2.5/+2.6 | 是（推理时适用性提示，不改存储/检索/权重） | Python（开源基准） | `apGate` 检索后适用性判据入运行时，无榜位 |
+| Memory Trap / Scope Boundary（写时授权越界，R259 已登记） | arXiv 2611.07554, Princeton/Anthropic | 低风险跳过确认迁移到高风险 35–81% 不安全动作；谄媚 21%→55%；过度批评 1%→60% | 是 | Python 研究 | `sbGate` 已接线（写时判据，与 apGate 正交） |
+| WikiTrace（证据链核对，R274） | arXiv 2611.14320, KAIST AI | 退化 6.5%→4.5%；52% 找回被遵循却错误的教训 | 是 | Python（开源） | `evGate` 已接线，无榜位 |
+| Tether（依赖失效撤回，R274） | arXiv 2610.25123 | 不安全发布 62%→0.3%，少 37% checks | 是 | Python | 依赖撤回已复刻为纯函数 |
+| microglia `apGate` | 本仓 R275 | 四类陷阱 + 适用性三态 + conditionShifted + 三消融；整数精确；不 claim 榜位 | 否（纯函数，宿主注入） | TypeScript/NodeJS | ¥0、0 模型调用 |
+
+**领域定位（第 1/7/8 问）。** 竞品领域仍是「通过提取总结记忆/经验提高任务成功率」的数据飞轮；检索后适用性是其中「记忆使用方式导致负效果」的子问题。nl2sql/text2charts/data2charts 属 AgentiX-E/nl2charts，不在 microglia 赛道；microglia 不耦合任何垂域。评估对象是给 cortex 的净增益（R253，待 cortex 发布），当前无榜上提交。
+
+**同图双维（第 3 问）。** 图 `figures/r275-applicability-gate.png` 左侧以 published 分数对照无记忆与最佳记忆策略、matched-control 陷阱隔离，microglia 明确标注「无榜上提交、不 import 竞品分数」；右侧展示九门串联与适用性判定。产品类型区分：MemTrapBench/Memory Trap/WikiTrace/Tether = 开源研究（Python）；microglia = 开源自托管（TypeScript/NodeJS，纯函数门，零 LLM）。
+
+当前 SOTA：检索后适用性维度 MemTrapBench/AdaptiveMem，写时授权越界维度 Memory Trap，证据链维度 WikiTrace，依赖失效撤回维度 Tether（均为 published 分数）；microglia 贡献是把这些机制做成运行时可达的通用门，非榜位。所有 published 比率只作 reader 绑定常量。
+
+![R275 applicability gate](figures/r275-applicability-gate.png)

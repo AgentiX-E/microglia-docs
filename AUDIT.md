@@ -19928,3 +19928,18 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **未发现的问题。** 纯函数与独立 reader 逐字段一致（12 例）；absent evGate 零字节回归（接线测试验证不调用、不写字段）；bundle 58,420/19,955 在 ceiling 内（不提高，符合「只按实测提高」规则）；coupling core coupled=0；无 API key / PAT 入库；无付费 dispatch。
 
 **结论。** R274 满足：RED-first、无 mock、四维 ≥95%、三读者绑定、CI 可复现、成本 ¥0。审计通过。
+
+
+## R275 audit（30 Nov，¥0）
+
+**审计对象。** 适用性门 `apGate` 的新增字节、接线、覆盖率、成本主张与语义正交性。
+
+**发现并修复的真实问题。**
+1. 独立 Python reader 初版 CI-ratio 93.4%，低于 95% 门禁。根因：reader 级 guard（_validate_input 非对象、_mode_of 未知目标、build 的 schema/cases/case-id 拒绝、_check 的四类拒绝、_load JSON 解析失败、CLI 无参数 print_help）未被 self-test 触发。修复：补 16 条可证伪拒绝断言，CI-ratio 升至 98.54%，未放宽任何断言、未加 ignore 注释。
+2. bundle raw 实测 58,834 超旧 ceiling 58,500（334 字节）。这是第九门 observer hook 的真实字节（注入调用 + flagged 过滤 + 具名静默 + observer reading，纯门留在宿主）。按本仓「只按实测提高、且只提高被跨越的维度」规则，raw 提高到 59,400（566 headroom），gzip 20,085 未超 20,100 故不动。
+3. README 层表与 walker 漂移：coupling 重算后 core 由 77/20,568 变为 78/21,023，`readme-layers.test.ts` 两条断言失败。修复：按 walker 真实值同步 README（非放宽测试），全量测试恢复全绿。
+4. 绘图首版：matched-control 图标题压住上图 X 轴标签、microglia 说明压住文献块标题。修复：重排左侧三块垂直布局，把 microglia 说明并入文献文字块，复检无重叠/裁切。
+
+**未发现的问题。** 纯函数与独立 reader 逐字段一致（12 例）；absent apGate 零字节回归（接线测试验证不调用、不写字段）；applicability-unresolved 静默优先级置顶（接线测试验证压过 evidence-unresolved）；coupling core coupled=0；无 API key / PAT 入库；无付费 dispatch。apGate 与 sbGate 语义正交（前者检索后条件转移，后者写时授权越界），非重复造轮子。
+
+**结论。** R275 满足：RED-first、无 mock、四维 ≥95%、三读者绑定、CI 可复现、成本 ¥0。审计通过。

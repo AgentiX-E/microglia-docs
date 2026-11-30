@@ -155,3 +155,7 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R274-eighth-gate-wiring` | supplyable | evGate 在 bsGate 后对幸存者调用；absent 零字节回归；7 RED-first 接线测试；evidence-unresolved 静默优先级最高 |
 | `R274-three-reader-binding` | supplyable | TS 产品 / 独立 Python reader（57 断言，98% 分支覆盖）/ fixture+manifest（12 例）逐字段一致 |
 | `R274-bundle-no-raise` | supplyable | 第八 observer hook 实测 58,420 raw / 19,955 gzip，在既有 58,500 / 20,100 ceiling 内，按实测规则不提高 |
+| `R275-applicability-pure` | supplyable | 43 测试：四类陷阱（task-boundary/cognitive-bias/trauma/safety）两类家族、applicability 三态、conditionShifted、inapplicable/fixation/distortion withdraw、unresolved fail-closed、explicit-reset echo-only、三消融、全 guard 拒绝；四维 100/100/100/100 |
+| `R275-ninth-gate-wiring` | supplyable | apGate 在 evGate 后对幸存者调用；absent 零字节回归；7 RED-first 接线测试；applicability-unresolved 静默优先级最高 |
+| `R275-three-reader-binding` | supplyable | TS 产品 / 独立 Python reader（98.54% 分支感知 CI-ratio）/ fixture+manifest（12 例）逐字段一致 |
+| `R275-bundle-raise` | supplyable | 第九 observer hook 实测 58,834 raw / 20,085 gzip；raw 超旧 ceiling 334 字节，按实测提高到 59,400（566 headroom），gzip 未超限不动 |

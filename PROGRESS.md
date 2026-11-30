@@ -31668,3 +31668,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：`figures/r274-evidence-provenance.png`（退化率×两门对照 + 八道门串联 + 三触发/依赖撤回决策表 + 两篇文献量化）。
 - **当前位置与剩余步骤**：八道门运行时可达且串联。最优剩余路径：P0 其余 15 判据注入运行时（¥0）；P1 WikiTrace/Tether/MemCredit/GateMem/BudgetMem ¥0 离线回放；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## R275（实现 30 Nov，¥0）—— 适用性门运行时接线 + MemTrapBench 一手论文
+
+- **结论**：把 arXiv 2608.20202（MemTrapBench）的认知陷阱机制实现为纯函数 `applicabilityGate`，以 host 注入回调 `apGate` 接入 `recall→buildPack`，成为第九道串联门。撤回条件 = applicability inapplicable ∨（trap family + conditionShifted）；unresolved 整集 fail-closed `applicability-unresolved`；explicit-reset 与 text echo-only；三消融（no-trap-detection/no-applicability-check/trust-all）。缺省 absent 零字节回归，静默优先级 applicability-unresolved 置顶。它是 sbGate（写时授权越界）看不到的检索后判据。
+- **联网一手证据（30 Nov）**：MemTrapBench（2608.20202，浙江大学/zjunlp）：两类陷阱 Reasoning Fixation（task-boundary/cognitive-bias/trauma）与 Belief Distortion（safety），四类 350/350/150/200=1050；所有记忆策略不如无记忆（Gemini 85.16→71.17 EverMemOS，Qwen 81.83→70.99/70.13）；匹配对照 Task Boundary 92.29/94.39/31.05、Trauma 86.73/84.33/69.43；AdaptiveMem +11.8/+14.9/+11.3（Gemini）、+4.2/+2.5/+2.6（Qwen），LongMemEval 改善 4/6、最高 +4.0/+3.0。所有 published 比率只作 reader 绑定常量。
+- **实现**：`apply/applicability-gate.ts` 纯函数（trapKind 五类、family 强一致校验、applicability 三态、conditionShifted、撤回阶梯、unresolved fail-closed、三消融、全 guard 拒绝、text/reset echo-only）；`eval/tools/applicability_gate.py` 独立 reader（self-test + build/check/verify，CI-ratio 98.54%）；fixture 12 例覆盖全部 verdict/reason/trap-kind/ablation；`kernel/types.ts` 新增 `ApGate` 类型族 + `applicability-unresolved` suppressed + `pack.apGate` observer；`apply/pack.ts` 在 evGate 后调用，speaker 决策与 positive/absence 改用第九门幸存者；`capture/options.ts`/`microglia.ts` 全链透传。
+- **测试（RED-first，真实无 mock）**：纯函数 43 测试（RED：模块不存在→GREEN 43 全过，四维 100/100/100/100）；三读者绑定 3 测试逐字段一致；接线 7 测试（RED：6 失败/1 通过→GREEN 7 全过，真实 EmbeddedMemory）。自查修复：reader 初版 CI-ratio 93.4% 未达 95% —— 补 16 条 reader guard 拒绝断言（_validate_input/_mode_of/build/_check/_load/CLI）后 98.54%，不放宽任何断言。
+- **门禁与纠错**：bundle 实测 58,834/20,085，raw 超旧 ceiling（58,500）334 字节，按实测提高到 59,400（566 headroom），gzip 未超限不动；coupling 294→296 模块（core 77/20,568→78/21,023，11 checks 全过）；README 层表 core 78/21,023、测试→7,492、覆盖率 99.95/99.74/100/99.95；CI expect-files 61→62 并挂载三条 applicability reader coverage 命令；`pnpm check EXIT=0`（374 文件、7,492 测试）。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r275-applicability-gate.png`（无记忆 vs 记忆对照 + matched-control 陷阱隔离 + 九门串联 + 适用性判定/消融 + 文献量化）。
+- **当前位置与剩余步骤**：九道门运行时可达且串联。最优剩余路径：P0 其余 14 判据注入运行时（¥0）；P1 MemTrapBench/WikiTrace/Tether/MemCredit/GateMem/BudgetMem ¥0 离线回放；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
