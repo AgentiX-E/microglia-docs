@@ -11989,3 +11989,26 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 cuGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
 
 ![R272 counterfactual utility](figures/r272-counterfactual-utility.png)
+
+
+## R273（实现 30 Nov，¥0）—— 预算选择门到达运行时：第七道门、集合级白名单
+
+> 第 8 问持续追问「记忆的东西与使用方式导致负效果」。前六门回答「能否准入 / 是否真的有帮助」，但都是逐条判定。R273 第一次做集合级选择：在 token 预算下按 credit-per-token 贪心选出一个子集，直接产品化 MemCredit（arXiv 2611.15600）的运行时算法。全程 ¥0、零模型调用。
+
+**联网一手证据（30 Nov）。** ① MemCredit（2611.15600）运行时：贪心从空集开始，选 credit 除以边际 token 最大的候选，每插入一次重打分（同组已选则信用下降），budget 是 ceiling 不是 quota；相关性只做候选召回，不插值进效用分（relevance-only Spearman −0.031 / AUROC 0.483，全特征 +0.220 / 0.744）；50/50 混入相关性 84.33%→78.36%；推理时冻结估计器、无反事实 rollout（distil, do not replay）；ALFWorld 领先 BM25 从 500-tok 的 +20.90pp 收窄到 750-tok 的 +8.96pp——预算越紧选择越重要。② ALTK-Evolve（八模型）：精选检索 +5% token 拿 +16.1pp vs 完整注入 +51%。③ BudgetMem（ICML 2026）：BudgetMem-Cap 59.99 分 @1.38 成本 vs LightMem 49.21 @5.63。④ Seven Memories / Liu et al. lost-in-the-middle：约七条治理记忆后质量饱和，progressive delivery 省 50% token。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** `apply/budgeted-selection.ts` 纯函数：每条候选带整数反事实信用（permille）、边际 token 成本、仅 echo 的相关度、同组重叠折减、组 id、信用有效性。贪心按 credit-per-token 用整数交叉相乘比较（无浮点），严格阈值、id 字典序 tie-break，绝不超预算；插入后对同组候选折减信用。`fail` 信用隔离单项，`unresolved` 整集 fail-closed 给具名静默 `budget-unresolved`。整集 verdict admit/quarantine/unresolved；空集 admit（不制造 suppression，保持字节恒等）。三项消融（移除重打分 / 混入相关性 / 把 ceiling 当 quota）各自重跑选择并报告 delta，量化每个 MemCredit 决策的净贡献。运行时 `BsGate` 与其他六门同构，在 cuGate 之后对幸存者调用；纯门把白名单表达为 `flaggedIds = 全集 − selectedIds`，运行时只用 flaggedIds 过滤（与其他门一致，无第二套选择逻辑）；`MicrogliaOptions.bsGate → Microglia.recall → buildPack` 全链透传，缺省 absent 零字节回归。
+
+**当前位置与剩余步骤。** 七道门（组合腐蚀/采纳仲裁/适用范围/检索可采纳性/多主体治理/反事实效用/预算选择）现已运行时可达且串联；判定从「逐条准入」扩展到「集合级预算选择」。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 16 个纯函数判据按需注入运行时 | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | MemCredit/GateMem/BudgetMem 排行榜 ¥0 离线回放 | 1 迭代 | ¥0 | 已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换 ≥566 任务池 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 bsGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
+
+![R273 budgeted selection](figures/r273-budgeted-selection.png)

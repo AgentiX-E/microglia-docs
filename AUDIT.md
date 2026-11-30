@@ -19906,3 +19906,11 @@ or PAT appears in any committed file; both repositories were checked for secrets
 - **接线审计**：六门串行，后门只看前门 survivors；静默优先级 utility > governance > admissibility > scope > adoption > compositional；缺省 absent 时零调用零字段、包字节恒等（RED-first 接线测试验证）。
 - **自查发现并修复的真实 bug**：① `unmaskedDetrimentalIds` 用 `.filter().map()`，map 索引相对过滤后数组会取错 id，改为先 map 携带 id 再 filter；② reader self-test 把 reading 结果当 fixture input 传入导致 `items must be an array`，改为保留 `detr_input` 原始输入。两者均未放宽任何断言。
 - **门禁审计**：所有 ceiling 上调均附机制理由（第六门 hook + 过滤 + 命名静默 + observer），非 padding；coupling 新模块为合法新增（293）；无 API key / PAT 入仓；外部仓四文档追加章节 CJK 字符数 0。
+
+
+## R273 审计
+
+- **计算正确性**：credit-per-token 全用整数交叉相乘，无浮点跨界；阈值严格 `>`；tie-break 按 id 确定性；预算从不超支。三读者（TS 产品 / 独立 Python reader / fixture-manifest）逐字段一致（12 例），交叉相乘 700/7 vs 690/6 的整数判定由双方断言锁定。
+- **自查发现并修复的真实问题**：① 纯函数空集 verdict 初版返回 quarantine，测试正确拒绝——改为 admit（空集无可扣留，制造 suppression 会破坏字节恒等契约，遵守 R270/R271 先例），不放宽断言。② 两个测试断言写错：blank id 测试多传了合法输入却期望抛错（删除该行）、relevance 测试把 selectedIds 顺序写反（B credit 800 > A 应先选，改断言顺序但保留「relevance 不参与排序」核心）。③ reader 初版 `_load` 直接抛 FileNotFoundError 而非 Refusal，self-test 的 missing-file 拒绝分支失败——改为先检查 is_file。④ reader 覆盖 89%（guard/空集/fixture 校验分支未覆盖），补 19 个可证伪拒绝断言 + 空集用例后达 99%。
+- **门禁审计**：所有 ceiling 上调均附机制理由（第七门 hook + flagged 过滤 + 命名静默 + observer），非 padding；coupling 新模块为合法新增（294）；无 API key / PAT 入仓；外部仓四文档追加章节 CJK 字符数 0。
+- **方向审计**：守「通过提取总结记忆和经验提高任务成功率」通用目标；bsGate 领域无关，不耦合 nl2sql/text2charts/data2charts；未引入 cortex、未就 Agent 记忆打榜；评估对象仍是给 cortex 的净增益（R253，UNRESOLVED）。七门非七倍保护——错误可能相关（arXiv 2610.07359）。

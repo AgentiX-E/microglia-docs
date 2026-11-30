@@ -146,3 +146,8 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R272-two-ablations` | supplyable | 移除 paired/state 报 before/after verdict、net utility 与 unmaskedDetrimentalIds |
 | `R272-sixth-gate-wiring` | supplyable | cuGate 在 ggGate 后对幸存者调用；absent 零字节回归；7 RED-first 接线测试 |
 | `R272-three-reader-binding` | supplyable | TS 产品 / 独立 Python reader（50 断言，97.3%）/ fixture+manifest（12 例）逐字段一致 |
+
+
+| `R273-budgeted-selection-pure` | supplyable | 32 测试：整数交叉相乘 credit-per-token、同组重打分、budget ceiling、严格阈值、三态、三消融、全 guard 拒绝 |
+| `R273-seventh-gate-wiring` | supplyable | bsGate 在 cuGate 后对幸存者调用；absent 零字节回归；8 RED-first 接线测试 |
+| `R273-three-reader-binding` | supplyable | TS 产品 / 独立 Python reader（44 断言，99% 分支覆盖）/ fixture+manifest（12 例）逐字段一致 |

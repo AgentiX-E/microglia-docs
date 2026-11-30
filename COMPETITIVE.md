@@ -11899,3 +11899,17 @@ is made.
 当前 SOTA = MemCredit（决策效用维度，ALFWorld/WebShop）；microglia 明确「无榜上提交」，贡献的是把决策效用门做成运行时可达的通用机制，而非榜位。所有 published 比率只作 reader 绑定常量。
 
 ![R272 counterfactual utility](figures/r272-counterfactual-utility.png)
+
+
+## R273 —— 预算选择 / 记忆剂量赛道竞品对照
+
+| 系统 | 来源 | 关键指标（published，仅绑定常量） | 是否用 LLM | 栈 | microglia 位置 |
+|---|---|---|---|---|---|
+| MemCredit（决策效用选择，SOTA） | arXiv 2611.15600 | ALFWorld 500-tok 86.57%（+20.90pp vs BM25）、750-tok 90.30%、WebShop 0.612@152tok | 是（冻结 ExtraTrees 估计器 + Qwen3.6） | Python | `bsGate` 机制入运行时，无榜位 |
+| BudgetMem（预算分层路由） | ICML 2026 | BudgetMem-Cap 59.99 分@1.38 成本 vs LightMem 49.21@5.63 | 是（LLaMA-3.3-70B 路由器） | Python | 预算 ceiling 已复刻 |
+| ALTK-Evolve（记忆剂量） | 2026 八模型评测 | 精选检索 +16.1pp@+5% token vs 完整 +51% | 是 | Python | 剂量匹配由宿主注入 |
+| Seven Memories / progressive delivery | 2026 | 约 7 条治理记忆饱和，−50% token 无损 | 视配置 | — | credit-per-token 选择对齐信号密度 |
+
+当前 SOTA：决策效用 / 预算选择维度为 MemCredit（榜上分数）；microglia 贡献的是把该机制做成运行时可达的第七道门，非榜位。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。microglia 为 TypeScript/NodeJS 纯函数门、零 LLM 调用；LLM 经 provider-agnostic 抽象。
+
+![R273 budgeted selection](figures/r273-budgeted-selection.png)

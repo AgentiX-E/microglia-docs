@@ -14213,3 +14213,13 @@ raised 56,900→57,300 raw / 19,600→19,800 gzip (measured 57,184 / 19,605) as 
 - **消融**：移除 `paired` 或 `state`（视为 pass）重算，报告 before/after verdict、before/after net utility、unmaskedDetrimentalIds（原非 detrimental 而消融后 detrimental 的 id），量化每道门净贡献——移除 state 门会暴露「曾有效但已过期且有害」的记忆（STALE），移除 paired 门会暴露混淆的 delta。
 - **运行时接线**：`CuGate`/`CuGateInput`/`CuGateResult`/`CuGateReading`/`CuGateVerdict` 类型族（kernel/types.ts），`KnowledgePack.cuGate` observer + `suppressed` 字面量 `utility-unresolved`；pack.ts 在 ggGate 后对幸存者调用，最严格静默标签；决策/positive/absence 全改用第六门幸存集合；capture/options.ts 与 microglia.ts 全链透传。运行时不 import 纯函数（bundle 限制）。
 - **门禁实测**：bundle core raw 57,607/gzip 19,730 → ceiling 57,900/19,900（余量 293/170）；coupling 293 模块（core 75/19,649 行）；`pnpm check EXIT=0`（365 文件/7,332 测试，覆盖 99.96/99.79/100/99.96）；Python reader 97.3%；CI expect-files 59。
+
+
+## R273 技术设计 —— 预算选择门（credit-per-token 贪心 + 重打分）
+
+- **纯函数契约**：`budgetedSelection(input)` 输入 `{id, budgetTokens, minCreditPermille, items, ablations?}`。每个 item：`{id, text(echo), tokenCost(正整数), creditMilli(0..1000), relevanceMilli(0..1000, 主判定不读), overlapMilli(0..1000), group, creditValid(pass/fail/unresolved)}`。输出：`verdict(admit/quarantine/unresolved)`、`reason(clean/no-eligible/unresolved)`、`selectedIds(插入顺序白名单)`、`flaggedIds(全集−selected)`、`unresolvedIds`、`selections(每轮 id/有效信用/token 成本/累计花费)`、`spentTokens`、三项 `ablations`。
+- **贪心算法**：候选池只含 `pass` 信用；每轮对每个候选算有效信用 = 主信用（或 blend 消融的 (credit+relevance)/2 下取整），若同组已在选中集则减去 overlapMilli 并 clamp 到 0；跳过 `eff ≤ threshold` 或 `spent + cost > budget` 者；按 credit-per-token 用整数交叉相乘比较（`a.eff·b.cost > b.eff·a.cost`），相等按 id 字典序；无合格者停止。budget 是 ceiling。
+- **fail-closed**：任一 `creditValid=unresolved` →整集 unresolved、selected 空、flagged 全集、静默 `budget-unresolved`；`fail` 只隔离单项。空输入集 → admit（不制造 suppression，字节恒等）。
+- **消融**：`no-rescore`（不折减）、`blend-relevance`（50/50 混入相关性，复现 84.33→78.36）、`fill-budget`（threshold→0，把 ceiling 当 quota）；各自重跑并报告 before/after selectedIds 与 spentTokens。
+- **运行时接线**：`BsGate`/`BsGateInput`/`BsGateResult`/`BsGateReading`/`BsGateVerdict` 类型族（kernel/types.ts），`KnowledgePack.bsGate` observer + `suppressed` 字面量 `budget-unresolved`；pack.ts 在 cuGate 后对幸存者调用，最严格静默标签；决策/positive/absence 全改用第七门幸存集合；`capture/options.ts`/`microglia.ts` 全链透传。运行时不 import 纯函数（bundle 限制）；纯门以 `flaggedIds = 全集 − selectedIds` 表达白名单，运行时只按 flaggedIds 过滤，无第二套选择逻辑。
+- **门禁实测**：bundle core raw 58,014/gzip 19,849 → ceiling 58,500/20,100（余量 486/251）；coupling 294 模块（core 76/20,078 行）；`pnpm check EXIT=0`（368 文件/7,375 测试，覆盖 99.95/99.76/100/99.95）；Python reader 99%（382/387）；CI expect-files 60。

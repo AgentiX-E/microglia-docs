@@ -31644,3 +31644,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：`figures/r272-counterfactual-utility.png`（MemCredit 准确率×成本前沿 + 六道门串联 + 签名效用公式 + 两篇文献量化对照）。
 - **当前位置与剩余步骤**：六道门运行时可达且串联。最优剩余路径：P0 其余 17 判据注入运行时（¥0）；P1 MemCredit/GateMem 排行榜回放（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## R273（实现 30 Nov，¥0）—— 预算选择门运行时接线 + MemCredit/ALTK-Evolve/BudgetMem 一手论文
+
+- **结论**：把 arXiv 2611.15600（MemCredit）的运行时贪心选择实现为纯函数 `budgetedSelection` 并以 host 注入回调 `bsGate` 接入 `recall→buildPack`，成为第七道串联门。U/delta per marginal token 贪心 + 插入后重打分 + budget-as-ceiling + relevance 不评分；三项消融量化每个决策净贡献。缺省 absent 零字节回归，静默优先级 `budget-unresolved > utility-unresolved > ...`。
+- **联网一手证据（30 Nov）**：① MemCredit（2611.15600）—— 贪心 credit-per-token、每插入重打分、budget ceiling、distil-don't-replay；relevance ρ=−0.031/AUROC 0.483 vs full +0.220/0.744；50/50 blend 84.33→78.36；500-tok +20.90pp vs 750-tok +8.96pp。② ALTK-Evolve——精选检索 +5% token +16.1pp vs 完整 +51%。③ BudgetMem（ICML 2026）——59.99@1.38 vs LightMem 49.21@5.63。④ Seven Memories / lost-in-the-middle——约七条饱和、progressive −50% token。所有 published 比率只作 reader 绑定常量，从不计分。
+- **实现**：`apply/budgeted-selection.ts`（整数交叉相乘比 credit-per-token、creditLadder 式同组重叠重打分、严格阈值、budget ceiling、三态、三消融、全 guard 拒绝、重复 id 拒绝）；`eval/tools/budgeted_selection.py` 独立 reader（44 断言 self-test + build/check/verify，分支感知覆盖 99%）；fixture 12 例覆盖全部 verdict/reason/status/ablation；`kernel/types.ts` 新增 `BsGate` 类型族 + `budget-unresolved` suppressed + `pack.bsGate` observer；`apply/pack.ts` 在 cuGate 后对幸存者调用，全链透传。
+- **测试（RED-first，真实无 mock）**：纯函数 32 测试（RED：模块不存在→GREEN 32 全过）；三读者绑定 3 测试逐字段一致；接线 8 测试（RED：7 失败/1 通过→GREEN 8 全过，真实 EmbeddedMemory）。自查修复：空集 verdict 从 quarantine 改 admit（遵守先例，不制造 suppression）；测试断言顺序修正（B credit 800 > A credit 100，B 应先选，保留 relevance 不参与排序的核心断言）。
+- **门禁与纠错**：bundle core raw 57,900→58,500、gzip 19,900→20,100（实测 58,014/19,849）；coupling 293→294 模块（core 75/19,649→76/20,078，11 checks 全过）；README core 76/20,078、测试 7,332→7,375、覆盖率 99.95/99.76/100/99.95；CI expect-files 59→60 并挂载三条 budgeted reader coverage 命令；`pnpm check EXIT=0`（368 文件、7,375 测试）。Reader 初版覆盖 89%（guard/空集/fixture 分支未覆盖），补 19 个可证伪拒绝断言 + 空集用例后达 99%。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r273-budgeted-selection.png`（MemCredit 预算-增益/成本前沿 + 七道门串联 + credit-per-token 公式 + 文献量化对照）。
+- **当前位置与剩余步骤**：七道门运行时可达且串联。最优剩余路径：P0 其余 16 判据注入运行时（¥0）；P1 MemCredit/GateMem/BudgetMem 排行榜回放（¥0）；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
