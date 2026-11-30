@@ -19988,3 +19988,16 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **未发现的问题。** 纯函数字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；四维持平远超 95%。
 
 **结论。** R278 满足 RED-first、无 mock、四维 ≥95%、三读者一致（复用 R263）、CI 可复现、成本 ¥0。审计通过。
+
+
+## R279 审计（30 Nov）
+
+**审计对象。** `eval/tools/negative_effect_replay.py` 的 6→8 门扩展（104 例、H1–H5）、`eval/results/negative-effect-replay.json`、CI 注释、README R279 段、本轮图。
+
+**计算复核。** 逐门四类计数由 certified manifest 的 `verdict` 字段独立聚合：neutralised 48（7+8+4+1+5+8+8+7）、fail-closed 12（2+1+6+1+1+1+0+0）、clean 39（3+3+2+10+6+3+8+4）、reweighted 5（仅 fmrGate）、flips 16（2+2+2+1+1+1+3+4）；104 = 48+12+39+5 逐类相加一致，无重复计数。fmrGate 的 `reweight` 未混入 clean（否则 clean 会是 44）也未混入 neutralised（否则会是 53）——这是本轮最易错的一处，已由 self-test 逐类断言钉死。
+
+**设计复核。** 三读者仍逐字段比较（manifest / Python `audit` / TS 产品），104 例 0 drift；H4 排除无静默门、H5 禁止过滤门泄露 fail-closed，两者正交且各有 tamper；`retire`/`reject` 入 neutralised 与运行时语义一致（有害条目停止注入）；`retain`/`admit` 为 clean 与运行时一致。`audit` 而非 `reading_of` 作 reader 避免第二套判定逻辑。
+
+**未发现的问题。** 产品 TypeScript 代码字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；八门回放在四维覆盖下仍 ≥95%（产品四维 R278 基线 99.95/99.73/100/99.95，新工具 branch 98%）。
+
+**结论。** R279 满足 RED-first、无 mock、四维 ≥95%、三读者一致、CI 可复现、成本 ¥0。审计通过。

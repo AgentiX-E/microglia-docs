@@ -560,3 +560,16 @@ errors may correlate, and the net gain to cortex still has to be measured, not a
 第三个教训关于第 8 问的答案继续收敛。R272 效用、R273 预算、R274 证据、R275 适用性、R276 六门回放、R277 过时版本、R278 虚假记忆。用户反复说的「记忆的东西和使用方式不正确」，现在有了完整的门链分工：东西不正确——版本由 ocGate、证据由 evGate、真伪由 fmrGate；使用不正确——效用由 cuGate、预算由 bsGate、场合适用由 apGate、多主体由 ggGate。HaluMem 的高召回低 FMR（81.90% vs 28.85%）与睡眠巩固实验的「认得出噪音却把错误细节当事实」共同说明：答案是分工，不是统一更严过滤，更不是「召回够高就够」。
 
 必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十一门不是十一倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
+
+
+## R279 复盘（30 Nov）—— 新门入回放，最难的不是接线而是分类语义
+
+本轮最深刻的教训来自「压平词表」的诱惑。六门回放的 verdict 是 `admit/withdraw/quarantine/unresolved`，新接线的 ocGate/fmrGate 带来 `retain/retire/reweight/reject`。最省事的做法是把它们塞进四个旧桶——但那样 `reweight`（有旁证但未确认，保留并降权）会被当成 clean 或 neutralised，两者都错：它不是「记忆没问题」，也不是「记忆已清除」，而是「信息有来源但不充分，降低影响力」。Writer 的 Mem0/Zep 谄媚研究恰好说明这一类正是负效果的高发区。修复不是放宽分类，而是给 `reweight` 单列，并让 self-test 逐类断言（clean 必须 39 而非 44、neutralised 必须 48 而非 53）。忠实不是形式统一，是语义保真——这与 R277「二态就不造 unresolved」、R278「三态就不压成二态」是同一枚硬币的第三面。
+
+第二个教训关于 reader 的选择。新门的 Python `reading_of(inp, neutral)` 第二参数是消融开关、返回不含 verdict 的基础 reading；若直接拿它当 reader，会与 manifest/TS 的字段集不一致而误报 drift。认证的完整读取器是 `audit(inp)`，它与 TS 产品逐字段全等（接线前实测 drift=0）。回放只读 `audit`，不重复实现判定——「不造第二套逻辑」是三读者一致性的前提，否则两个 reader 各自实现就会各自漂移。
+
+第三个教训关于可证伪性本身。H4 原本读全部门 label，新门没有 label 会 KeyError；H5「无新静默」是把 R277/R278 的口头约定（过滤门无 unresolved）升级为断言。最有价值的是它的 tamper：若有人为「形式一致」给新门硬加一个 fail-closed verdict，H5 会拒绝、H4 的优先级集也会拒绝。一条不变量的价值在于它真的会被违反时变红——这和 R276 抓到的假可证伪（reversed(PRIORITY) 恰等于正确序）是一脉相承的纪律。
+
+第四个教训关于第 8 问的答案继续收敛。R272 效用、R273 预算、R274 证据、R275 适用性、R276 六门回放、R277 过时版本、R278 虚假记忆、R279 八门回放。用户反复说的「记忆的东西和使用方式不正确」，现在有 104 个认证案例上的量化处置分布支撑：48 neutralised / 12 fail-closed / 39 clean / 5 reweighted / 16 flips，五假设全 HELD。arXiv 2611.34762「存对检索对仍读错」进一步说明本轮把 ocGate（旧值竞争）与 fmrGate（真伪）纳入回放是对的——负效果确实在「用」的环节。
+
+必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十一门不是十一倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。

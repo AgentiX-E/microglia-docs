@@ -203,3 +203,18 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R278-census-render-same-source` | supplyable | decision.selected and positive/absence split both read the post-fmr set; reject-to-empty shows spoke=false, overLimit=1, ids=[] (test asserts real decision fields) |
 | `R278-coverage-and-budget` | supplyable | 7,513 tests / 376 files @ 99.95/99.73/100/99.95; bundle raw 59,400->59,650 (measured 59,543, gzip 20,275 inside 20,300); README core 21,109->21,205, share 2.3%->2.2% |
 | `R278-zero-cost` | supplyable | 0 model calls, CNY 0, published rates reader-binding constants only, never scored |
+
+## R279 回放门（八门 / 104 certified cases，schema @2）
+
+| gate | verdict vocab | reader (Python / TS) | silence | cases | neutralised | fail-closed | clean | reweighted | flips |
+|---|---|---|---|---|---|---|---|---|---|
+| retrieval-admissibility | admit/quarantine/unresolved | reading_of / retrievalAdmissibility | admissibility-unresolved | 12 | 7 | 2 | 3 | 0 | 2 |
+| governance | admit/quarantine/unresolved | reading_of / governanceGate | governance-unresolved | 12 | 8 | 1 | 3 | 0 | 2 |
+| counterfactual-utility | admit/withdraw/unresolved | reading_of / counterfactualUtility | utility-unresolved | 12 | 4 | 6 | 2 | 0 | 2 |
+| budgeted-selection | admit/withdraw/unresolved | read / budgetedSelection | budget-unresolved | 12 | 1 | 1 | 10 | 0 | 1 |
+| evidence-provenance | admit/withdraw/unresolved | read / evidenceProvenance | evidence-unresolved | 12 | 5 | 1 | 6 | 0 | 1 |
+| applicability-gate | admit/withdraw/unresolved | read / applicabilityGate | applicability-unresolved | 12 | 8 | 1 | 3 | 0 | 1 |
+| obsolete-competition (R279 NEW) | retain/retire | audit / obsoleteCompetition | none (no_silence) | 16 | 8 | 0 | 8 | 0 | 3 |
+| false-memory-resistance (R279 NEW) | admit/reweight/reject | audit / falseMemoryResistance | none (no_silence) | 16 | 7 | 0 | 4 | 5 | 4 |
+
+Three-reader agreement: certified manifest / independent Python reader / shipped TS product, 104 cases, 0 field drift. H1 three-reader / H2 reachability / H3 ablation / H4 strictest-label order (six labeled gates) / H5 no-new-silence (two filter gates): all HELD with tamper assertions; self-test 40 assertions; branch-aware coverage 98%. Published rates are reader-binding constants only, never a microglia score. CNY 0, zero model calls, no leaderboard submission.

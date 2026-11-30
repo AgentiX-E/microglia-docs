@@ -14315,3 +14315,16 @@ withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优
 **正交性。** fmrGate 与 ocGate（版本竞争）、evGate（证据链/依赖撤回）、apGate（条件转移/认知陷阱）读不同元数据、判不同失效。十一门是分工不是十一倍保护（错误可能相关），给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
 
 **质量与成本。** 11 接线测试（含 3 端到端），无 mock；`pnpm check` 全绿 7,513 测试；bundle raw ceiling 59,400→59,650（实测 59,543）；README 层表 core 21,109→21,205。零模型调用、¥0。测试自身曾断言不存在的 decision.selected，调试后改为真实字段 overLimit/spoke——非放宽断言，而是让断言对准真实接口。
+
+
+## R279 技术设计 —— 八门回放的 verdict 词表保真与「无新静默」不变量
+
+**问题。** 六门回放的 verdict 词表是 `admit / quarantine / withdraw / unresolved`；新接线的 ocGate 是 `retain / retire`，fmrGate 是 `admit / reweight / reject`。若把它们压进六门分类，会丢掉两类语义：`reweight` 是「保留但降权」（既非干净通过也非撤回），`retain` 是 ocGate 的「无过时竞争者」（等同干净通过）。忠实做法是按语义映射而非按形式统一。
+
+**词表映射（逐类保真）。** neutralised = `{quarantine, withdraw, retire, reject}`（有害条目停止注入）；fail-closed = `{unresolved}`；passed_clean = `{admit, retain}`；reweighted = `{reweight}`（单列，observer 记 `reweightedIds` 供 host 降权，不可混入 clean 或 neutralised）。每门统计四分类 + ablation flips，聚合后 104 = 48 + 12 + 39 + 5。
+
+**H5 不变量。** R277/R278 明确 ocGate/fmrGate 是确定性全函数、无 unresolved。H5 断言：fail-closed 的门集合必须恰等于六个有 silence label 的门；任一过滤门泄露 `unresolved` 即 `Refusal`。这把「门链静默语义」从口头约定升级为可证伪断言——若后来有人为「与前门形式一致」给新门硬加第三态，H4 的优先级集与 H5 会同时拒绝。H4 只读有 label 的门，H5 读全部门的 fail_closed 计数，两者正交。
+
+**三读者一致性的 reader 选择。** 新门 Python 侧 `reading_of(inp, neutral)` 是内部原语（第二参数是消融开关，返回不含 verdict 的基础 reading）；认证的完整读取器是 `audit(inp)`，它与 certified manifest 及 shipped TS 产品逐字段全等（接线前实测 drift=0）。回放只读 `audit`，不重复实现判定，避免第二套逻辑带来的漂移。
+
+**质量与成本。** 40 条 self-test 可证伪断言、branch-aware 覆盖 98%（≥95%）；无 mock；schema 升 @2；CI expect-files 63 不变（无新文件），CI 注释同步；零模型调用、CNY 0。

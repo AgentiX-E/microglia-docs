@@ -31716,3 +31716,16 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：figures/r278-false-memory-resistance-gate.png（顶：十一门链 fmrGate 高亮；左下：三态 verdict 映射；右下：HaluMem/睡眠巩固一手证据与正交性，标注不计分）。
 - **当前位置与剩余步骤**：十一门运行时可达且串联。P0 其余 12 判据注入（¥0）；P1 fmrGate/ocGate/evGate/apGate 纳入回放（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
+
+## R279（实现 30 Nov，¥0）—— 八门负效果回放，第 8 问的第七次正面回答
+
+- **结论**：把 ocGate/fmrGate 纳入 `negative_effect_replay.py`，回放从六门 72 例扩到八门 104 例；三读者一致性覆盖最近两门，五假设 H1–H5 全 HELD。
+- **联网一手证据（30 Nov）**：arXiv 2611.34762（北航，25 Nov）使用时记忆幻觉——存对检索对仍错，无视 4.9%–46.3%、张冠李戴 5.3%–24.3%（叠加权重编辑 49%）、旧值 53%（Qwen3-8B BM25）；2610.20067 证明仲裁是残差流可操纵线性方向；Writer Mem0/Zep 积累性谄媚与错误信念采纳；PersistBench 2026 跨领域干预中位 53%、诱导迎合 ~97.8%。比率只绑定不计分。
+- **实现**：GATES 6→8（oc/fmr 均 `no_silence`，Python 用 `audit`，TS 用对应导出）；`retire`/`reject` 入 neutralised，`reweight` 单列，`retain`/`admit` 为 clean；新增 H5 no-new-silence（过滤门泄露 fail-closed 即拒绝）；schema @2。
+- **测试（RED-first，真实无 mock）**：先改 self-test 断言 cases=104 与各门计数、H5 tamper，确认在旧实现上失败后改实现；self-test 40 条可证伪断言；新工具 branch-aware 覆盖 98%（≥95%）；两 TS 产品接线前与 manifest drift=0。
+- **门禁与纠错**：修三处真实接线——`reading_of` 第二参数改用 `audit`、`_summarise` 的 `label` KeyError 改 `.get()`、H4 排除无静默门；CI expect-files 63 不变，CI 注释同步 8 门/104 例/H1-H5。
+- **实测读回**：48 neutralised / 12 fail-closed / 39 clean / 5 reweighted / 16 flips；逐门见 ROADMAP R279 表。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：figures/r279-eight-gate-replay.png（顶：八门 verdict 堆叠，新门虚线高亮；左下：三读者 + 五假设；右下：2026 一手证据，标注不计分）。
+- **当前位置与剩余步骤**：十一门运行时可达，八门入回放。P0 其余 12 判据注入（¥0）；P1 回放扩更大样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。

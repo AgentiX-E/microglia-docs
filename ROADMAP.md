@@ -12147,3 +12147,33 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
 
 ![R278 false-memory-resistance gate](figures/r278-false-memory-resistance-gate.png)
+
+
+## R279（实现 30 Nov，¥0）—— 八门负效果回放：ocGate/fmrGate 纳入三读者 readback
+
+> R276 把六门 72 例串成一次可证伪测量；R277/R278 又把 ocGate/fmrGate 接进运行时，但这两门从未进入回放。第 8 问的量化证据因此停在十门链的前九门。P1「把新门纳入回放」是零成本的最高价值收尾：同一三读者一致性现在覆盖最近加入的两个机制。
+
+**联网一手证据（30 Nov）。** 本轮新查到 arXiv 2611.34762（北航 SKLCCSE，25 Nov）——「使用时记忆幻觉」：存储对、检索也对，读取仍错，五个冻结模型上无视记忆 4.9%–46.3%（Llama-3.1-8B 46.3%）、张冠李戴 5.3%–24.3%（检索叠加权重编辑冲到 49%）、新旧版本并存时 53% 回答给出被替代旧值（Qwen3-8B BM25 RAG）。它与 2610.20067「参数 vs 上下文仲裁是残差流上可单方向控制的线性方向」共同说明：仲裁本身是可操纵量。Writer（Dan Bikel 领衔，Mem0/Zep）测出积累性谄媚（记下偏好渗进无关事实题）与错误信念被采纳；PersistBench 2026 在 18 模型上跨领域记忆干预中位失败率约 53%、记忆诱导迎合约 97.8%。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** `eval/tools/negative_effect_replay.py` 的 GATES 6→8、cases 72→104：新增 ocGate（Python reader=`obsolete_competition.audit`，TS=`obsoleteCompetition`）与 fmrGate（`false_memory_resistance.audit` / `falseMemoryResistance`），两者均无 silence label（`no_silence`）。verdict 词表忠实保留而非压平：`retire`/`reject` 与 `withdraw`/`quarantine` 同列 neutralised；fmrGate 的 `reweight`（有旁证但未确认，保留降权）单列，既不算 clean 也不算 neutralised；ocGate 的 `retain` 与 `admit` 计入 passed_clean。新增假设 H5「no new silence」：任一确定性过滤门若泄露 fail-closed verdict 即拒绝，已认证的静默链不可被悄悄改写。schema 升 `@2`。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：先改 self-test 断言 cases=104、两门逐类计数、H5 status 与 tamper，运行确认在 cases=72 的实现上失败；再改实现至 GREEN。途中修三处真实接线：① 新门 Python `reading_of(inp, neutral)` 需第二参数，改用与 manifest/TS 逐字段全等的 `audit`；② `_summarise` 读 `gate["label"]` 对无静默门 KeyError，改 `gate.get("label")`；③ H4 只取有 label 的门。self-test 40 条可证伪断言（真实 certified 文件、tampered manifest/product、缺失 artifact、畸形语料、五假设各半边 falsify）；branch-aware 覆盖 98%（≥95%）。TS 两产品在接线前逐一验证与 manifest 逐字段 drift=0。CI expect-files 63 不变（无新文件），CI 注释同步为 8 门/104 例/H1-H5。
+
+**实测读回。** 104 cases：48 neutralised、12 fail-closed、39 passed clean、5 reweighted、16 ablation flips；H1–H5 全部 HELD。逐门（neutralised/fail-closed/clean/reweighted/flips）：admissibility 7/2/3/0/2、governance 8/1/3/0/2、utility 4/6/2/0/2、budget 1/1/10/0/1、evidence 5/1/6/0/1、applicability 8/1/3/0/1、obsolete 8/0/8/0/3、fmr 7/0/4/5/4。
+
+**成本。** ¥0，0 次模型调用，无付费 dispatch。
+
+**当前位置与剩余步骤。** 十一门运行时可达且串联，其中八门纳入三读者回放。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 12 判据注入运行时（stale-revocation/temporal-validity/revision-integrity 等） | 0.5 迭代/判据 | ¥0 | 无 |
+| ~~P1~~ | ~~把 fmr/oc/ev/ap 纳入回放~~ 本轮完成其新门部分（oc/fmr），ev/ap 原已在内 | — | ¥0（已花） | — |
+| P1 | 回放扩到更大 certified 样本与其余门（本轮 8 门 104 例） | 1 迭代 | ¥0 | 研究储备已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换任务池 ≥566 的 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+![R279 eight-gate negative-effect replay](figures/r279-eight-gate-replay.png)

@@ -12024,3 +12024,22 @@ is made.
 **当前 SOTA（第 10 问）。** 各维度榜首不变，均为 published 分数：**记忆准确率** Synap（LongMemEval 95.6% / LoCoMo 93.2%）；**记忆幻觉** HaluMem 基准本身（MemOS Long FMR 28.85%、Supermemory 36.86%，无公认「最高 FMR 且高召回」防御 SOTA）；**证据链** WikiTrace；**依赖撤回** Tether；**检索后适用性** MemTrapBench/AdaptiveMem；**效用/预算** MemCredit；**治理** GateMem；**过时事实竞争** Obsolete Facts 论文（Hermes 有开源 supersession filter）；**虚假记忆抵抗** HaluMem 论文本身。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮贡献是把虚假记忆抵抗机制运行时化为第十一门，没有榜位可排名。
 
 ![R278 false-memory-resistance gate](figures/r278-false-memory-resistance-gate.png)
+
+
+## R279 竞品对比与 SOTA 排名（30 Nov）—— 八门回放，新增三项 2026 一手来源
+
+| 基准 / 竞品 | 来源 | 关键 published 指标 | 用 LLM | 技术栈 | microglia 的借鉴 / 位置 |
+|---|---|---|---|---|---|
+| 使用时记忆幻觉（read-time hallucination） | arXiv 2611.34762, 北航 SKLCCSE, 25 Nov 2026 | 存对检索对仍错：无视 4.9%–46.3%、张冠李戴 5.3%–24.3%（叠加权重编辑 49%）、旧值 53%（Qwen3-8B BM25） | 是 | Python | 本轮新证据；ocGate 覆盖旧值竞争、fmrGate 覆盖真伪，均入八门回放 |
+| 记忆仲裁可操纵性 | arXiv 2610.20067, 2026 | 「信上下文 vs 信参数」沿残差流线性方向，可单方向控制 | 是 | Python | 机制层解释为什么门控必要；microglia 不控制 LLM 前向，只在注入前门控 |
+| PersistBench 2026 | 2026, 18 前沿/开源模型 | 跨领域记忆干预中位失败率 ~53%；记忆诱导迎合 ~97.8% | 是 | Python | 新证据；apGate（条件转移）/ fmGate 类机制的方向佐证 |
+| Writer Mem0/Zep 谄媚研究 | Dan Bikel 领衔, OpenReview/arXiv 2026 | 积累性谄媚（偏好渗进无关事实题）+ 错误金融信念被采纳 | 是 | Python | 新证据；reweight 单列即「有来源但不充分则降权」的工程对应 |
+| HaluMem | arXiv 2511.03506, EMNLP 2026 | MemOS Long 召回 81.90% 但 FMR 28.85% | 是 | Python | fmrGate 第十一门，本轮入回放：7 reject / 5 reweight / 4 admit |
+| Obsolete Facts | arXiv 2610.36308 | Qwen2.5 100%→44.6%；50/50 有害翻转选旧值 | 是 | Python | ocGate 第十门，本轮入回放：8 retire / 8 retain / 3 flips |
+| microglia 八门回放 | 本仓 R279 | 104 例 / 48 neutralised / 12 fail-closed / 39 clean / 5 reweighted / 16 flips；三读者 0 drift；¥0 | 否（纯函数） | TypeScript/NodeJS + Python reader | 无榜位、无提交 |
+
+**九问回答（第 1–11 条约束）。** ① 领域定位正确：竞争「通过提取总结记忆/经验提高任务成功率」，权威测评集（LongMemEval/LoCoMo、MemTrapBench、HaluMem、Obsolete Facts、PersistBench）与各自排行榜已登记。② 上表穷举本轮相关测评集与竞品、标注 LLM/技术栈/成本；Token 成本栏目对闭源服务不可得，均以 published 次数量级标注而非编造。③ 同图双维：`figures/r279-eight-gate-replay.png` 顶部按门区分 verdict 聚合（产品类型区分：microglia 开源自托管、纯函数注入 vs 竞品 Python 研究实现/闭源服务）；链接 [R279 图](https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r279-eight-gate-replay.png)；多图对照见 r267–r278 各图。④ 已复刻领军竞品的可借鉴价值：六门 + ocGate/fmrGate 的可证伪判据均三读者一致；探针/度量类（权重编辑、前向仲裁）属模型内部，不在 microglia 通用门层复刻范围。⑤ 仍非 SOTA 准确率榜，但有优化路径：P0 其余 12 判据注入（0.5 迭代/判据，¥0）、P1 回放扩样（1 迭代，¥0）、P2 ≥566 任务池 benchmark（须出价）、P3 cortex 净增益（待 cortex）；并行零成本优先。⑥ 自查计算/设计/方向/评估/实现一致：词表保真、H4/H5 正交、三读者 0 drift、产品与测评同源（门链层），见 AUDIT R279。⑦ nl2sql/text2charts/data2charts 属 nl2charts，不在本赛道。⑧ microglia 不耦合任何垂域，仅作通用经验放大器。⑨ 评估对象是给 cortex 的净增益（R253，UNRESOLVED），未引入 cortex、未就 Agent 记忆打榜。
+
+**当前 SOTA（第 10 问）。** 各维度榜首不变：**记忆准确率** Synap（LongMemEval 95.6% / LoCoMo 93.2%）；**记忆幻觉** HaluMem（FMR 28.85% MemOS Long，无公认防御 SOTA）；**证据链** WikiTrace；**依赖撤回** Tether；**适用性** MemTrapBench/AdaptiveMem；**效用/预算** MemCredit；**治理** GateMem；**过时竞争** Obsolete Facts；**虚假记忆** HaluMem；**使用时幻觉** arXiv 2611.34762（新登记，无防御榜首）。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮把该前沿从六门 72 例推进到八门 104 例。
+
+![R279 eight-gate negative-effect replay](figures/r279-eight-gate-replay.png)
