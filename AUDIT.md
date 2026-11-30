@@ -20025,3 +20025,5 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **修复（确定性，非放宽测试）。** `vitest.config.ts` 的 `maxWorkers` 从 8 降到 2——历史记录中该问题不复现的并发度。这是可调度的根因修复：两个 worker 仍跑完整 7,524 测试与全部四维门禁，只换取更长的墙钟时间，从不减少覆盖、不跳过测试、不加 `continue-on-error` 或 `|| true`。本地以 `maxWorkers=2` 完整复跑 `pnpm test`：7,524 测试 / 377 文件全过、EXIT=0、无 unhandled error。
 
 **结论。** 修复后重新推送触发 CI，须确认 run 全绿且 62 step 无 skip 方可宣告 R280 达标。published 比率仍只绑定不计分；成本 ¥0；cortex 未引入。
+
+**R280 CI 确认（最终）。** 修复推送后 CI run `46442896170`（head `9ff76580`）**success**：62 step 全部 success、零 skip（`non-success: 0`），7,524 测试 / 377 文件、四维 99.95/99.73/100/99.95。R280 达标。
