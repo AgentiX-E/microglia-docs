@@ -31835,3 +31835,17 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 - **当前位置与剩余步骤**：十四门运行时可达、十一门回放、141 例。`pnpm check` EXIT=0；CI 全绿。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未打 Agent 记忆榜。
 - **CI 确认**：microglia master `6b7d452` run `46509646998` success（62/62 step 全绿零 skip）、README 增量 `e97790f` success；docs main `f484aa2` 文档自洽 success。
+
+## R284 进度条目（1 Dec 2026，¥0）
+
+- **完成**：dependency-tether 第十五门 dtGate 接线（cfGate 之后）+ 第十一门回放扩容至第十二门；10 wiring 测试 RED→GREEN（接线前 8 失败 2 通过）；回放 schema @5→@6、cases 141→157；README 英文章节 + docs 八文档同步；R284 图生成。
+- **RED→GREEN**：先确认 8 个产物缺失证明结构空白；自测阶段修一处测试输入缺陷（空账本=未捕获 provenance 应判 recheck，trust 用例补 current 版本），不动实现迁就错误断言。
+- **结构性空白**：`dependencyTether` 纯函数早在 R261 已 certified（16 例三读者零 drift）却从未被产品 recall 路径调用——与 R254 experience-gate 同类"产品在测评之外"；与 evGate 正交（后者只查窗口内局部版本对，dtGate 走 store 传递闭包抓窗口外失效）。
+- **一手证据**：Tether（arXiv 2610.25123）——事实记忆 62% 不安全、Mem0 42%、A-Mem 8.9%、Graphiti 8.7%，tethering 降到 0.3% 且少 37% 验证调用；split 场景回升 9.4%–22.1%。比率只绑定不计分。
+- **判据**：严格阶梯 failed→withdraw / superseded→withdraw / provenance-missing→recheck / all-current→trust / no-candidates→trust；检索窗口 inert。三轴 transitive/superseded/provenance 消融逐字段三读者一致。
+- **运行时**：dtGate 是 buildPack 第十五门，三态无 unresolved、不引入命名静默：trust/recheck 保留 id（recheck 记 reweightedIds 供 host 收窄），withdraw 撤回 flagged id，空 pack 交 decideSpeak。host 闭包持有 derivation ledger，运行时不 import 门模块，未注入逐字节一致。
+- **回放**：十一门 141 例 → **十二门 157 例**，schema @6；原生词表通过 disposition map 绑定（withdraw→neutralised、recheck→reweighted、trust→clean），缺映射即拒绝。实测 DT 16 例 10 neutralised / 4 clean / 2 reweighted / 3 flips；总计 78 neutralised / 12 fail-closed / 55 clean / 12 reweighted / 35 flips；H1–H5 全 HELD，H5 现守六门（oc/fmr/tv/ri/cf/dt）。
+- **质量门禁**：`pnpm check` EXIT=0，7,585 测试 / 382 文件，四维 99.91/99.67/100/99.91；README core 层表 21,880→21,969 行；bundle 实测 raw 60,942（越旧 ceiling 192，提到 61,250）/ gzip 20,691（未越，不动）。0 模型调用、CNY 0。
+
+- **当前位置**：十五门运行时可达、十二门回放、157 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
+- **CI 确认**：待双仓推送后回填（遵循"CI 确认后再声明"纪律）。

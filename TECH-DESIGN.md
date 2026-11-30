@@ -14421,3 +14421,15 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 
 **设计决策 / trade-off。** ① 只读 canonical 键、不读正文、不调模型——换取三读者可逐字段绑定与 ¥0 成本，代价是依赖 host 提供断言/前提键而非自动抽取；这与"runtime 不 import 门模块、host 闭包持有 ledger"的接缝纪律一致。② 支持取源并集且把 precondition 计入许可集——避免"忠实前传条件"被误判 drift（TDD 实测发现的 bug）。③ 空断言短路 no-claim——空规则不声称任何东西，无过度泛化风险。④ 门链位置放在 riGate 之后——修订传播先于整合保真，二者正交。⑤ 原生词表即回放词表，不引入 disposition map——少一层映射即少一处割裂风险（对比 riGate 需要显式 map）。
+
+## R284 — 依赖束链的判据设计（1 Dec 2026）
+
+### R284 关键事实（1 Dec 2026，¥0）
+
+- **问题形态**：失效是非局部的。Tether（arXiv 2610.25123）证明一条缓存结论依赖上游对象版本；撤销通告只点名对象，结论与撤销永不共现于检索窗口。事实记忆 agent 发布 62% 上游已失效对象，Mem0 42%、A-Mem 8.9%、Graphiti 8.7%；写时记录推导版本、读时传递闭包失效即撤回，降到 0.3% 且少 37% 验证调用。
+- **判据结构**：`dependencyTether(input)` 只读对象/版本整数键，不读正文、不调模型。对每条候选，沿 derivations 边把 derived-from 键展开为传递闭包，按严重度取最严者：failed→withdraw、superseded→withdraw、provenance-missing→recheck、all-current→trust、no-candidates→trust（vacuous）。所有 rung 先收集再选，与检查顺序无关。retrievalWindow 是 inert：记录回显但不参与判定——因为失效本就非局部。
+- **三轴消融**：transitive（闭包收窄为直接边）、superseded（忽略更高版本）、provenance（假装已捕获）——各中性化一信号重跑阶梯。16 认证例 → 3 真翻转（每轴 1）+ 13 阴性对照不翻，hold 保住可证伪。manifest / Python `dependency_tether.audit` / shipped TS product 三读者逐字段重算零 drift。
+- **整数纪律**：版本、计数、checksSavedMilli 全为整数，published 比率（620/420/89/87/3/370…）是 reader 绑定常量、不是 microglia 分数。畸形输入（负版本、非整数）在门被调用前拒绝，不默认信任。
+- **正交性**：evGate 只核对调用方为窗口内条目传入的局部版本对；dtGate 走 store 的 derivation edges 传递闭包，抓窗口外的失效。二者不重叠，串联不重复计分。
+
+**设计决策 / trade-off。** ① 走 store 的 derivation edges 传递闭包而非只看调用方传入的版本对——换取非局部失效可检出，代价是 host 必须持有完整 derivation ledger。② withdraw 撤回、recheck 保留但记 reweightedIds——不把"provenance 未捕获"当硬性拒绝（Tether split 场景教训：缺关系时全撤会误伤），留给 host 收窄。③ 门链位置放在 cfGate 之后——整合保真先于依赖束链，二者正交（前者查抽象是否忠实于源轨迹，后者查缓存结论前提是否仍有效）。④ 原生词表 trust/recheck/withdraw 与回放词表不同，引入显式 disposition map（withdraw→neutralised、recheck→reweighted、trust→clean）——比 cfGate 多一层映射，但换来"绝不静默压平"的可证伪纪律：缺映射的 verdict 直接拒绝。⑤ runtime 不 import 门模块、host 闭包持有 ledger——换取 core bundle 不承载纯函数字节，未注入逐字节一致。

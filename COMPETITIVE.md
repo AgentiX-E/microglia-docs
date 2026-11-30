@@ -12144,3 +12144,17 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 
 **第 1–5 问更新**：① 领域定位正确（经验记忆放大器），整合保真属"记忆使用方式不正确"子机制；② 权威测评集/排行榜不变（LongMemEval-S / LoCoMo / HaluMem / MemTrapBench / MERIT / StaleBench），本轮新增 MERIT（23,440 剧集/$42.57、55% 采纳率）与 StaleBench（892 事实、29.5/65.6 点）作 reader 绑定常量；③ 同图双维见 `figures/r283-consolidation-fidelity-replay.png`，顶部十一门分布、CF 高亮，右下明确区分开源自托管（Hindsight/Graphiti/Mem0，Python）与 microglia 确定性纯函数注入（TS）；④ 竞品可借鉴的"整质保真"价值已复刻为确定性判据，LLM 式 validator 的模型内部机制不在门层复刻；⑤ microglia 仍非准确率榜首，位于成本×一致性前沿。SOTA 现状：准确率 Synap；证据 WikiTrace；适用性 MemTrapBench；预算 MemCredit；治理 GateMem；过时 Obsolete Facts；虚假 HaluMem；时间 STALE；修订 Bemula；整合保真本轮无公开榜位（microglia 不计分）。
+
+## R284 竞品/榜单对比补记（1 Dec 2026）
+
+**领域与榜单（第 1–2 问）。** 领域定位不变：竞争"通过提取总结记忆和经验提高任务成功率"的经验记忆放大器，评估对象是给 cortex 的净增益，不计为 microglia 自榜准确率。权威测评集与榜单完备：LongMemEval-S（Mnemon 91.7%）、LoCoMo（Zep 94.7%）、HaluMem（Memory QA 最佳 85.15%，操作级幻觉）、MemTrapBench（无记忆 85.16% 胜全部框架，适用性陷阱）、MERIT（23,440 剧集/\$42.57，55% 采纳率）、StaleBench（892 事实，rank1 相同但读者准确率差 29.5/65.6 点）、PersistBench（未找到公开权威榜）。本轮新增 **Tether / Fallout**（arXiv 2610.25123，非局部失效：事实记忆 62% / Mem0 42% / A-Mem 8.9% / Graphiti 8.7% 不安全发布，tethering 0.3%），仅作 reader 绑定常量。
+
+**竞品技术栈与成本（第 2 问）。** Mnemon（LongMemEval-S 91.7%，闭源/LLM）、Zep/Graphiti（LoCoMo 94.7%，双时态知识图谱，Python+TS，写入侧 LLM 抽取、检索侧默认零调用）、Hindsight（64k★，Python，四网络记忆+LLM dedup validator）、Mem0（69.6k★，TS，抽取去重+图向量混合，每次检索约 7,000 tokens）、HaluMem 最佳（85.15%，LLM）、Synap（准确率 SOTA）。microglia（TS，master，确定性纯函数注入门，0 模型调用 / CNY 0）不争准确率榜位，位于成本×三读者一致性前沿。
+
+**同图双维（第 3 问）。** `figures/r284-dependency-tether-replay.png`：顶部十二门 verdict 堆叠、DT 虚线高亮，横轴为门、纵轴为认证例数；右下明确区分开源自托管（Hindsight/Graphiti/Mem0，Python）与 microglia 确定性纯函数注入（TS），并标注 Tether、非局部失效、正交性。准确率/成本散点见 `figures/accuracy-cost.png`（按既有口径，microglia 位于 CNY 0 侧）。
+
+**学习复刻度（第 4 问）。** Tether 的可借鉴价值——"写时记录推导版本、读时传递闭包失效即撤回"——已复刻为 dtGate 确定性判据（含 transitive/superseded/provenance 三轴消融）。其 LLM 关系抽取/验证部分不在门层复刻（模型内部机制归 cortex/外部 benchmark）。至此领军竞品在"非局部失效"维度的可借鉴机制已穷尽到判据层。
+
+**SOTA 可达性（第 5 问）。** microglia 仍非准确率榜首，但夺 SOTA 的目标口径是成本×一致性前沿与"给 cortex 的净增益"，不靠准确率榜位。最优并行剩余路径：P0 其余判据注入（¥0/0.5 迭代/项）、P1 回放扩样（¥0/1 迭代）、P2 ≥566 任务池 benchmark（须出价确认，¥50+ 拒绝）、P3 cortex 净增益复评（待 cortex，已上报 issue #1）。
+
+**第 6–9 问。** ⑥ 产品/测评一致：DT 三读者零 drift、回放 schema @6 显式 disposition map、缺映射即拒绝，产品门与测评门同源；⑦ nl2sql/text2charts/data2charts 属 nl2charts，非 microglia；⑧ microglia 为 nl2charts 的通用经验记忆放大器，绝不耦合垂域；⑨ 评估对象是给 cortex 的净增益，未引入 cortex、未就 Agent 记忆打榜。

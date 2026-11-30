@@ -12307,3 +12307,27 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **当前位置与剩余步骤。** 十四门运行时可达、十一门入回放、141 例三读者一致。最优剩余路径：P0 其余判据注入（¥0）；P1 回放扩更大样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex，已就三缺口上报 cortex issue #1）。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
 
 ![R283 consolidation-fidelity gate](figures/r283-consolidation-fidelity-replay.png)
+
+## R284 —— 依赖束链门：第十五门接线 + 第十二门入回放（实现 1 Dec，¥0）
+
+> R283 串起十四门，但没有一门处理"缓存结论比支撑它的理由活得更久"。第 8 问"记忆的东西与使用方式不正确"还有一种形态：**失效是非局部的**——上游对象版本被撤销时，通告只点名那个对象，缓存结论与撤销永远不会出现在同一个检索窗口里。Tether（arXiv 2610.25123）把这一形态量化到可证伪。P0「其余判据注入」的下一个零成本项，就是把已通过三读者认证、却从未被产品 recall 路径调用的 `dependencyTether` 纯函数接进 buildPack，并同步纳入回放保持产品与测评一致。
+
+**联网一手证据（1 Dec 2026）。** Tether《Memories That Outlive Their Reasons》（arXiv 2610.25123，Wang et al.）——事实记忆 agent 把 **62%** 上游已失效的对象照样发布，Mem0 42%、A-Mem 8.9%、Graphiti 8.7%；写入时记录结论所依赖的精确对象版本、读取时任一依赖（含传递闭包）失效或出现更高版本即撤回，把不安全发布降到 **0.3%**，验证调用少 **37%**。短板：关系与结论分批到达时，不安全率回升到 9.4%–22.1%（split-low/high）。比率只绑定不计分。
+
+**结构性空白与正交性。** `dependencyTether`（R261）早已是 certified 纯函数（manifest / 独立 Python reader / shipped TS product 三读者逐字段一致，16 例零 drift），并已导出 `apply/index.ts`，却没有任何运行时调用——这是与 R254 首次发现 experience-gate 同类的"产品在测评之外"。它与已接线的 evGate **正交**：evGate 只核对调用方为窗口内条目传入的局部版本对；dtGate 走 store 的 derivation edges 传递闭包，专抓窗口外失效（non-locality）。检索窗口在 dtGate 里是 inert：记录并回显，从不参与判定。
+
+**判据。** 严格阶梯按严重度：`dependency-failed`（闭包中某键已失败→withdraw）、`dependency-superseded`（闭包中某键有更高版本→withdraw）、`provenance-missing`（未捕获 derived-from 边→recheck）、`all-current`（全部为最新且无失败→trust）、`no-candidates`（空集 vacuous→trust）。所有 firing rung 先收集再按严重程度选，与检查顺序无关。三轴消融 transitive / superseded / provenance 各自中性化一信号后重跑。
+
+**实现。** kernel/types.ts 新增 DtGate 类型族（DtItem/DtGateInput/DtGateVerdict/DtGateResult/DtGateReading/DtGate）；pack.ts 串联第十五门（cfGate 之后），post-dt 集合驱动 decision/positive/absence 与 observer reading，census 与渲染同源（R277 教训）；kernel/index.ts 导出、capture/options.ts 与 capture/microglia.ts 全链透传。host 闭包持有逐项 derivation ledger 并调用纯函数，未注入的 host 渲染逐字节一致。
+
+**测试（RED-first，真实无 mock）。** `dependency-tether-wiring.test.ts` 10 测试——零字节回归、absent gate 不调用、trust byte-identical、withdraw 撤回上游失效项、两跳传递失效撤回（非局部）、recheck 保留并记 reweightedIds、census/渲染同源、只看前门幸存者、cfGate 后接线、端到端真实纯函数经 host 闭包。接线前 8 失败 2 通过（两个零字节回归天然通过），接线后 GREEN。途中修一处测试自身缺陷：空账本意味着"未捕获 provenance"应判 recheck，给 trust 用例补 current 版本，不动实现迁就错误断言。
+
+**回放同步（第 6 问产品/测评一致）。** 回放器 GATES 11→12，新增 dependency-tether（Python `DT.audit`、TS `dependencyTether`、no_silence），schema @5→@6，cases 141→157。原生词表 trust/recheck/withdraw 通过显式 disposition map 绑定（withdraw→neutralised、recheck→reweighted、trust→clean），缺映射的原生 verdict 直接拒绝而非静默丢弃，绝不压平。实测：DT 16 例 → 10 neutralised / 4 clean / 2 reweighted / 0 fail-closed / 3 flips；十二门总计 78 neutralised / 12 fail-closed / 55 clean / 12 reweighted / 35 flips；H1–H5 全 HELD，H5 现守六个过滤门（oc/fmr/tv/ri/cf/dt）。
+
+**质量门禁。** `pnpm check` EXIT=0：7,585 测试 / 382 文件；四维 99.91/99.67/100/99.91；reader 与回放工具分支覆盖均 ≥95%。README 层表 core 21,880→21,969 行（无新增运行时模块，仅透传字节）；bundle 实测 raw 60,942（越旧 ceiling 192）、gzip 20,691（未越），只把 raw 提到 61,250，gzip 不动。0 模型调用、CNY 0、无付费 dispatch。
+
+**竞品差异化。** Hindsight（64k★/Python）在固化记忆上保留 source ids + LLM validator 校验保真，但是 LLM 驱动、非确定性；Graphiti 在 edge 留 episode id、节点摘要无 provenance verifier；Mem0 抽取去重即写库、无保真校验。dtGate 是确定性、无模型、三读者钉死的同题答案：CNY 0 且可逐字段绑定独立测评。published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜位、未引入 cortex、未打 Agent 记忆榜。
+
+**当前位置与剩余步骤。** 十五门运行时可达、十二门入回放、157 例三读者一致。最优剩余路径：P0 其余判据注入（¥0）；P1 回放扩更大样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex，已就三缺口上报 cortex issue #1）。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
+
+![R284 dependency-tether replay](figures/r284-dependency-tether-replay.png)

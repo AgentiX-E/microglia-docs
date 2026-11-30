@@ -679,3 +679,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 
 **教训。** ① 案例 note 必须与实现语义一致——`faithful-multi-source` 声称前提被携带却没写进断言，是 note 与实现漂移，已修正；② guard 的 refusal 分支必须逐一覆盖（reader 首轮仅 89%，补系统 tamper 后 98%）；③ filter 门拒绝导致空 pack 不是命名静默，测试不应期待 `nothing-selected`（riGate 已有先例，本轮仍踩了一次）。
+
+## R284 复盘（1 Dec 2026）
+
+**本轮做了什么。** 把 `dependencyTether`（R261 certified 纯函数，16 例三读者零 drift）从"只在测评里"接成 buildPack 第十五门 dtGate，并纳入回放扩到十二门 / 157 例（schema @6）。Tether（arXiv 2610.25123）给出可证伪的一手证据：非局部失效——缓存结论的上游版本被撤销，通告只点名对象、结论与撤销永不共现于检索窗口，事实记忆 62% 不安全发布，tethering 降到 0.3% 且少 37% 验证调用。
+
+**做对了什么。** ① 先确认 structural blank（纯函数已导出但 product 零调用），不是捏造门；② 复用三读者契约而非重建——16 例 manifest/reader/product 独立重算零 drift，省一轮门禁；③ 正交性审辨：明确 dtGate 走 store 传递闭包、evGate 只查局部版本对，避免重复计分；④ disposition map 而非压平词表，缺映射即拒绝，延续 riGate 的可证伪纪律；⑤ H5 falsify 循环纳入 dtGate，新门若泄露 fail-closed 会被拒。
+
+**踩过的坑与修正。** ① trust 用例用空账本，而空账本语义是"未捕获 provenance"→recheck，非 trust——测试输入自身缺陷，补 current 版本后 correct，不动实现迁就错误断言（延续 R278/R282 纪律）。② bundle raw 越界 192 B、gzip 未越——只调 raw ceiling（61,250），不把未越界的 gzip 一起调，避免"ceiling 只朝一个方向漂移"。③ README/core 层表数字来自 coupling ledger，增 89 行需重算后据实更新，不能手填。
+
+**遗留与下一步。** P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex、已上报 issue #1）。第 9 问口径不变：评估对象是给 cortex 的净增益，未引入 cortex、未打 Agent 记忆榜。
