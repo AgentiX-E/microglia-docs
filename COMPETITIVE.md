@@ -12151,7 +12151,7 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **竞品技术栈与成本（第 2 问）。** Mnemon（LongMemEval-S 91.7%，闭源/LLM）、Zep/Graphiti（LoCoMo 94.7%，双时态知识图谱，Python+TS，写入侧 LLM 抽取、检索侧默认零调用）、Hindsight（64k★，Python，四网络记忆+LLM dedup validator）、Mem0（69.6k★，TS，抽取去重+图向量混合，每次检索约 7,000 tokens）、HaluMem 最佳（85.15%，LLM）、Synap（准确率 SOTA）。microglia（TS，master，确定性纯函数注入门，0 模型调用 / CNY 0）不争准确率榜位，位于成本×三读者一致性前沿。
 
-**同图双维（第 3 问）。** `figures/r284-dependency-tether-replay.png`：顶部十二门 verdict 堆叠、DT 虚线高亮，横轴为门、纵轴为认证例数；右下明确区分开源自托管（Hindsight/Graphiti/Mem0，Python）与 microglia 确定性纯函数注入（TS），并标注 Tether、非局部失效、正交性。准确率/成本散点见 `figures/accuracy-cost.png`（按既有口径，microglia 位于 CNY 0 侧）。
+**同图双维（第 3 问）。** ① 门层回放图 `figures/r284-dependency-tether-replay.png`：顶部十二门 verdict 堆叠、DT 虚线高亮，横轴为门、纵轴为认证例数；右下明确区分开源自托管（Hindsight/Graphiti/Mem0，Python）与 microglia 确定性纯函数注入（TS），并标注 Tether、非局部失效、正交性。② 准确率×成本双维图 `figures/r284-accuracy-cost-frontier.png`：三榜（LongMemEval-S / LoCoMo / HaluMem）同图，横轴 token/task 成本（未发布成本单列 lane、不臆造坐标），纵轴准确率；方块=开源自托管、三角=闭源云服务、星=microglia（CNY 0 注入门、无榜位、评估口径是给 cortex 的净增益）。链接：[R284 门回放图](https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r284-dependency-tether-replay.png) · [R284 准确率成本双维图](https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r284-accuracy-cost-frontier.png)。
 
 **学习复刻度（第 4 问）。** Tether 的可借鉴价值——"写时记录推导版本、读时传递闭包失效即撤回"——已复刻为 dtGate 确定性判据（含 transitive/superseded/provenance 三轴消融）。其 LLM 关系抽取/验证部分不在门层复刻（模型内部机制归 cortex/外部 benchmark）。至此领军竞品在"非局部失效"维度的可借鉴机制已穷尽到判据层。
 

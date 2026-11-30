@@ -20126,4 +20126,4 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **审计结论。** ① RED 证据完整：10 个 wiring 测试在接线前 8 失败 2 通过（两个零字节回归天然通过），接线后 GREEN；确为"纯函数 certified 但产品从未调用"的结构空白，非捏造门。② 修一处测试自身缺陷而非迁就实现：trust 用例用空账本，而空账本语义是"未捕获 provenance"应判 recheck，补 current 版本输入后 correct；实现未动。③ 产品/测评一致（第 6 问）：三读者独立确认 16 例零 drift（manifest / Python `DT.audit` / shipped TS product），回放 schema @5→@6、141→157 例，DT 通过显式 disposition map 绑定，缺映射即拒绝而非静默压平。④ 五假设全 HELD 且 tamper 可证伪：H1 三读者、H2 可达（78 neutralised / 12 fail-closed）、H3 消融（35 flips，DT 3 轴各 1）、H4 静默全序、H5 无新静默（现守六个过滤门 oc/fmr/tv/ri/cf/dt，H5 falsify 循环纳入 dtGate）。⑤ 覆盖率：reader 与回放工具分支覆盖均 ≥95%，四维 99.91/99.67/100/99.91。⑥ bundle 实测据实调整：raw 60,942 越旧 ceiling 192 → 61,250，gzip 20,691 未越不动；README core 层表 21,880→21,969（无新增运行时模块，仅透传字节，coupling ledger 重算确认）。⑦ 零凭据：PAT 仅作一次性环境变量用于 Git Data API，绝不入文件/提交/CI；消息中暴露的 PAT 已提示用户轮换。⑧ 范围纪律：未引入 cortex、未打 Agent 记忆榜、未碰 nl2sql/text2charts/data2charts。
 
-**CI 确认（R284）**：待双仓推送后回填，遵循"CI 确认后再声明"纪律。
+**CI 确认（R284，2 Dec 2026）**：microglia master `2bb8acb` check-run success、docs main `6b67829` 文档自洽 success，零 skip、零 continue-on-error。`pnpm check` EXIT=0（7,585 测试 / 382 文件 / 99.91/99.67/100/99.91）。增量同步双维图与回填后再确认一次。

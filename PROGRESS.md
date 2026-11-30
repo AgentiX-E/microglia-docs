@@ -31848,4 +31848,4 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **质量门禁**：`pnpm check` EXIT=0，7,585 测试 / 382 文件，四维 99.91/99.67/100/99.91；README core 层表 21,880→21,969 行；bundle 实测 raw 60,942（越旧 ceiling 192，提到 61,250）/ gzip 20,691（未越，不动）。0 模型调用、CNY 0。
 
 - **当前位置**：十五门运行时可达、十二门回放、157 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
-- **CI 确认**：待双仓推送后回填（遵循"CI 确认后再声明"纪律）。
+- **CI 确认（2 Dec 2026）**：microglia master `2bb8acb` run check-run success（build, test, audit, study=completed/success）、docs main `6b67829` 文档自洽 success；双仓零 skip、零 continue-on-error。增量同步双维图与 CI 回填后再确认一次。
