@@ -12080,3 +12080,15 @@ is made.
 **当前 SOTA（第 10 问）。** 各维度榜首：**记忆准确率** Synap（LongMemEval 95.6%）；**记忆幻觉** HaluMem（FMR 28.85%）；**记忆遗忘/修订传播** Bemula 基准本身（最强系统删 1/7 后仍有 4 份回答，无公认防御 SOTA）；**取代差距** Supersede（Qwen2.5-3B 训练后 16.7%）；**证据链** WikiTrace；**依赖撤回** Tether；**适用性** MemTrapBench；**效用/预算** MemCredit；**治理** GateMem；**过时竞争** Obsolete Facts；**虚假记忆** HaluMem；**时间有效性** STALE（最强 55.2%）。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮把运行时门链从十二门推进到十三门，回放诚实停在九门 120 例。
 
 ![R281 revision-integrity gate](figures/r281-revision-integrity-gate.png)
+
+
+## R282 竞品与 SOTA 对比更新（双轴消融入回放）
+
+- **领域定位（第 1 问）**：仍是「通过提取总结记忆/经验提高任务成功率」的数据飞轮。R282 的 coverage/method 双轴对应其中「记忆的东西与使用方式不正确」的修订传播与经验固化子问题，已登记入权威测评集合负面机制清单。
+- **新增一手证据（第 2 问）**：2609.04875（执行态遗忘，删记录后 80% 情节仍按撤销偏好行动）、2611.19752 StaleBench（892 更新，读者准确率差 29.5/65.6 点）、2605.12978（经验巩固 10 轮 54% 退化）、2609.05441 MERIT（23,440 剧集，正确检索仅 55% 采纳、抽取实现差 60 点）、2607.05189 WhisperBench（单封投毒 87.5%）。竞品侧：mem0 69.3k★（Python/TS，ADD-only，UPDATE/DELETE 成死代码，无级联）、graphiti 33.0k★（Python，双时态 invalid_at，issue #2165 删错 episode 后旧失效章不撤）、letta 25.5k★（archival 有 is_deleted 但无 embedding/tag 级联）、cognee 33.4k★（图+向量双索引无撤回级联）——领军竞品均未做级联失效，正是 riGate 的差异化价值。
+- **榜单现状（第 2 问）**：LongMemEval-S Mnemon 91.7%（gpt-4.1-mini，<4k token/题，14 系统公开重评最高）、推理模型 94.4%，厂方自报 OMEGA 95.4 / Hindsight 94.6 / Mem0 94.4(GPT-5)；LoCoMo Mnemon 91.7% / Zep 94.7%(GPT-5.4)；HaluMem-medium 阿里云 Memory QA 85.15% / F1 88.85%、Zep 81.71%（厂方自评未复现）；MemTrapBench 无记忆 85.16% 胜全部框架、最佳 71.17% / 最差 54.69%(Gemini-3-Flash)。PersistBench 未找到公开权威榜。所有分数只作背景，microglia 无提交。
+- **双维图（第 3 问）**：`figures/r282-ri-ablation-replay.png` 顶部十门 verdict 堆叠（riGate 虚线高亮）、左下 coverage/method 双轴 7 翻+2 hold、右下论文证据，标注产品类型与「不计分」。链接 [R282 图](https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r282-ri-ablation-replay.png)。
+- **复刻价值（第 4 问）**：领军竞品的级联撤回缺口已由 riGate coverage 轴复刻并三读者绑定；经验固化退化由 method 轴对应；模型内部机制（RL 训练/前向仲裁）不在通用门层复刻范围。
+- **SOTA 路径（第 5 问）**：仍非准确率榜首。P0 其余 10 判据注入（¥0，约 1–2 迭代）；P1 回放扩样（¥0）；P2 ≥566 任务池 benchmark（须先出价、用户确认后才花）；P3 cortex 净增益（待 cortex）。并行最优路径每次迭代 CI 全绿、成本 ¥0（付费臂除外）。
+- **自查（第 6 问）**：计算/设计/方向/实现一致，见 AUDIT R282；产品门映射与测评 disposition map 同源，逐字段三读者测试保证不割裂。
+- **垂域与 cortex（第 7–9 问）**：nl2sql/text2charts/data2charts 属 nl2charts；microglia 不耦合垂域；评估对象是给 cortex 的净增益（R253，UNRESOLVED），未引入 cortex、未就 Agent 记忆打榜。

@@ -20044,3 +20044,20 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **结论。** R281 满足 RED-first、无 mock、四维 ≥95%、三读者一致、产品与测评同源、回放诚实、CI 可复现、成本 ¥0。审计通过。
 
 **R281 CI 确认（最终）。** 推送后 CI run `46453868400`（head `fdccdea3`）**success**：62 step 全部 success、零 skip，7,535 测试 / 378 文件、四维 99.95/99.72/100/99.95。R281 达标。
+
+
+## R282 审计 —— 双轴消融的真实性与回放诚实性
+
+**审计范围。** fixture / Python reader / TS product / manifest 的消融绑定，回放器 disposition map 的完备性，五假设可证伪性，三读者一致性，覆盖率与 bundle 门禁。
+
+**RED-first 证据。** 在 reader 已加消融逻辑、manifest 未重建时，`revision_integrity.py --verify` 因 schema 漂移（inputs@1→@2 / @1→@2）被 REFUSED，exit 1；`--build` 预览显示首例已派生出 coverage 消融 residual→complete。这是真实 RED：新逻辑与旧认证产物不一致即拒绝，不静默通过。
+
+**消融真实性。** 两轴都来自判定树的真实分支，有 2026 一手负效果证据：2609.04875（撤销偏好 80% 仍生效）/2611.19752（陈旧版本读者准确率差 29.5/65.6 点）支撑 coverage；2605.12978（ground-truth 经验巩固 10 轮 54% 退化）/2609.05441（正确检索仅 55% 采纳、抽取实现差 60 点）支撑 method。7 翻 + 2 hold 的分布与「哪条轴决定 verdict」逐一对应，非随机扰动。
+
+**三读者一致。** 11 例的基线字段 + 每条声明的消融 before/after/changed，manifest / Python `audit` / TS product 三者逐字段比对，0 drift。manifest test 14 测试、product 单测 32 测试（含双轴独立、阴性对照、畸形消融拒绝）、reader self-test 82 断言、回放 self-test 54 断言全过。reader 97%、回放 97% 分支覆盖，均 ≥95%。
+
+**disposition 完备性。** riGate 原生词表经显式 map 绑定，回放器对不在 map 中的 verdict 直接 REFUSED；self-test 断言该 map 的键集恰好等于认证 fixture 实际产出的 verdict 集，防止未来新增 verdict 被静默漏算。H5 的 non_silent_gates 从三门扩到四门，任一过滤门泄露 fail-closed 即被证伪。
+
+**纠错记录。** 一处测试自身缺陷：双轴独立性断言初版把 method 消融错标为 flip，与 Python reader 独立重算结果冲突（reader 判 hold）。按「实现迁就证据、断言迁就事实」原则，用 reader 的权威结果修正测试断言（coverage flip→method-violation、method hold→residual），不修改实现。README core 层表同步 21,396→21,479（共享 reader 代码 83 行）；bundle 实测 60,241/20,487 未越界，ceiling 依纪律不动。
+
+**结论。** R282 满足 RED-first、无 mock、四维 ≥95%、三读者一致、产品与测评同源、回放诚实可证伪、成本 ¥0。审计通过。CI 待推送后确认。

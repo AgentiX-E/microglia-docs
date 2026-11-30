@@ -608,3 +608,18 @@ errors may correlate, and the net gain to cortex still has to be measured, not a
 第四个教训依旧关于可证伪性。接线测试 11 条，接线前 10 条红；端到端 3 条用真实纯函数。中途一条测试失败暴露的不是 bug 而是我把测试输入写错了——`source=live` 会先命中 live-site（residual），到不了我想测的 replace-drops-provenance；改成 `source=purged+summary=tombstoned` 才命中。这恰恰证明判定阶梯的优先级是真实生效的：覆盖检查确实先于方法检查。
 
 必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十三门不是十三倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
+
+
+## R282 复盘（30 Nov）—— 把「测不了」变成「测得出」，而不是绕过去
+
+R281 留下一个诚实但悬空的位置：riGate 比九门回放测得更细（11 例逐字段全等），却因为回放 H3 要消融 flip 而进不去。摆在面前有三条路——编造消融数据、放宽 H3 让无消融的门混入、或者补真实消融。前两条都是让测量迁就结论，只有第三条守住科学性。R282 选了第三条，这个过程本身比结果更值得记。
+
+第一个教训：消融必须是判定树的真实维度。coverage 和 method 不是拍脑袋的扰动，而是 revision-integrity 判定阶梯里真实存在的两条分支——覆盖决定「旧值是否还在冒」，方法决定「证据链是否还在」。把它们拿掉，verdict 只在该轴真正决定结果时才翻。这就是为什么 11 例里是 7 翻 2 hold，而不是全翻。全翻反而可疑：一个消融什么都改变的模型，说明它没抓住真正的因果轴。
+
+第二个教训：阴性对照是诚信装置。我特意保留了两例「消融也不翻」的 certified 案例（full-purge 遇 coverage、tombstone-covered 遇 method），让 H3 的「可测」不等于「必翻」。如果为了凑 H3 而让每例都翻，回放就退化成一个恒真命题。保留 hold 让 H3 保持可证伪。
+
+第三个教训：测试错了要改断言，不是改实现。双轴独立性那条单测，我初版把 method 消融错标为 flip。用 Python reader 独立重算后，真相是 coverage 决定 verdict、method 消融应 hold。当下第一反应是「让实现翻过来迎合断言」，但那是颠倒的——reader 与 product 已经一致地判 hold，是测试对级联阶梯的理解错了。按事实改断言，不碰实现。这和 R280 的 worker 心跳修复是同一种纪律：根因在哪就修哪，不用补丁掩盖。
+
+第四个教训：词表保真优先于省事。riGate 的 complete/residual/method-violation 不是回放器的 admit/reject/reweight。最省事的做法是偷偷把它改写成后三者，但那会让门的输出和它的语义脱节。R282 用显式 disposition map 绑定，并对「不在 map 里的 verdict」直接拒绝。多写几行，换来的是未来任何新 verdict 都不会被静默吞掉。
+
+成本仍是 ¥0、零模型调用。十三门运行时可达、十门入回放、131 例三读者一致。下一步仍是 P0 其余判据、P1 扩样、P2 付费臂（须出价）、P3 cortex 净增益——不引入 cortex、不就 Agent 记忆打榜、不耦合垂域。

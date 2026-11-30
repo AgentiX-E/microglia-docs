@@ -14354,3 +14354,18 @@ withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优
 **诚实回放边界（本轮的关键设计判断）。** 第 6 问要求产品与测评不割裂。riGate 的测评由独立三读者 manifest 测试（R249）提供：manifest / Python audit / TS product 三路独立推导、11 例逐字段全等——这条路径比九门回放更强（逐字段、每例），已满足一致性。九门负效果回放的 H3 额外要求「每门至少一个消融 flip」以便量化净贡献，而 revision-integrity 的 certified manifest 没有消融维度（flips=0）。正确的做法不是伪造消融输入、也不是把 H3 放宽成「可选」，而是让回放保持九门的诚实状态，并把「补真实消融（纯函数+reader+manifest 三读者重算）后纳入」登记为下一轮 P0。一个测量工具的可信度，取决于它拒绝报告它测不了的东西。
 
 **质量与成本。** 11 接线测试 + 3 端到端（真实 EmbeddedMemory，无 mock）+ R249 三读者 manifest 测试；`pnpm check` 7,535 测试 @ 99.95/99.72/100/99.95；bundle raw/gzip ceiling 双维上调（60,300/20,600，实测 60,241/20,487）；README 层表 core 21,300→21,396。零模型调用、CNY 0。
+
+
+## R282 技术设计 —— 消融作为门的净贡献度量，而非装饰字段
+
+**问题。** R281 的 riGate 已有比回放更强的三读者逐字段测试（11 例全等），但回放 H3 要求每门有可量化消融 flip，而该门认证数据无消融维度。microglia 的原则是「测不了就别硬测」（RETROSPECTION R281）：要么给门补真实可证伪消融，要么不进回放——不能编造 flip，也不能放宽 H3 让门混入。R282 选前者。
+
+**消融是判定树的真实维度，不是随机扰动。** revision-integrity 的判定是覆盖优先、方法其次的阶梯：retract/augment 残留与任何 live 站点先判 residual（coverage 轴），correct 缺 source 或非 augmented 才判 method-violation（method 轴）。消融一轴 = 在 `reading_of(inp, neutral)` 里跳过该轴的判定分支，其余计数、id、reason 逻辑完全不变。coverage neutralised → 所有派生站点视作已回收；method neutralised → 假设 provenance 已保住。因为两轴独立，一个 case 的两次消融可能一次翻一次不翻（如 correct + purged source + live summary：coverage 消融翻到 method-violation，method 消融仍 residual）——这正是可证伪性的来源。
+
+**三读者一致的三层绑定。** ① fixture 的 input 声明 `ablations: [{id, removedSignal}]`；② Python `revision_integrity.audit` 对每条声明调 `reading_of(inp, signal)` 产出 before/after/changed；③ TS `revisionIntegrity` 用共享 `readingOf` 做同样的事；④ manifest 由 `--build` 从 reader 派生。`check()` 校验 removedSignal ∈ {coverage,method}、changed 与 verdict 对一致、id 唯一。manifest test 逐字段比 product vs manifest；回放 H1 再比 product vs Python reader vs manifest。任一层漂移即 REFUSED，绝不平均掉。
+
+**阴性对照是 H3 的诚实性装置。** 11 例里 2 例故意不翻（full-purge 遇 coverage、tombstone-covered 遇 method），因为它们的 verdict 不由被消融的轴决定。若 11 例全翻，H3 反而不可信——一个「消融什么都变」的门说明消融维度与判定无关或实现有假。7 翻 + 2 hold 证明：翻转集中在真正的决定轴上。
+
+**原生词表保真，不扁平化。** riGate 的 verdict 是 complete/residual/method-violation，不是回放器的 admit/reject/reweight。R282 给它一个显式 `disposition` map（residual→neutralised、method-violation→reweighted、complete→clean）而非改门的输出。`_summarise` 遇到 disposition 门时，任何不在 map 里的原生 verdict 直接 REFUSED——防止新 verdict 被静默丢弃。这比 R279 处理 reweight 更严格：那是分类逻辑内置，这是门级声明 + 完备性校验。
+
+**实测与设计闭环。** 十门 131 例：63 neutralised / 12 fail-closed / 47 clean / 9 reweighted / 27 flips；H1–H5 全 HELD，H5 现守四门。reader 97%、回放 97% 分支覆盖。0 模型调用、CNY 0，published 比率只作 reader 绑定常量，microglia 无榜单提交。产品侧门映射与测评侧 disposition map 同源，不存在割裂（第 6 问）。

@@ -12237,3 +12237,15 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
 
 ![R281 revision-integrity gate](figures/r281-revision-integrity-gate.png)
+
+
+## R282 —— 修订完整性门入回放：双轴真实消融，十门 131 例（实现 30 Nov，¥0）
+
+- **上一步遗留**：R281 把 riGate 接成第十三门，但明确不进回放——回放 H3 要求每门至少有一个消融 flip，而 revision-integrity 的认证 manifest 没有消融维度。R281 拒绝编造消融、拒绝放宽 H3，把「补真实消融后再入回放」记为下一零成本项。R282 兑现这一步。
+- **双轴设计（真实、可证伪）**：revision-integrity 判定树有两条真实轴。① coverage（派生站点覆盖）：撤回/纠正的 claim 仍从 live/augmented 派生站点冒出即残留；消融 coverage = 假装所有派生站点已回收。② method（provenance 保留）：纠正若 purge/tombstone 其 source 即丢证据链；消融 method = 假设 provenance 已保住。两轴均有 2026 一手负效果证据支撑。
+- **三读者逐字段绑定**：fixture 为相关 case 声明消融；TS product / 独立 Python reader / 认证 manifest 各自在移除一轴后重算 before/after verdict 与 flip 标志，逐字段比对，零 drift。计数始终是真实观测值，只跳过判定轴。
+- **实测**：11 例 → 7 真翻转（coverage 4：frs-summary-residual / augment-retains-claim / augment-live-double / correct-live-summary；method 3：correct-no-source / correct-replace-drops-provenance / correct-tombstone-source）+ 2 阴性对照不翻（full-purge 遇 coverage、tombstone-covered 遇 method）。两个 hold 是关键：门若例例皆翻就不可证伪，守住 H3 意味着既要有可测贡献又不许制造敏感度。
+- **回放扩容**：riGate 满足 H3 入回放，九门 120 例 → **十门 131 例**，schema @4。原生 verdict 不平铺：显式 disposition map 把 residual→neutralised、method-violation→reweighted、complete→clean，缺映射的原生 verdict 直接拒绝而非静默丢弃。五假设全 HELD：H1（131 例零 drift）、H2（63 neutralised / 12 fail-closed）、H3（十门 27 flips）、H4 静默全序、H5 无新静默（现守四个过滤门 oc/fmr/tv/ri）。
+- **门禁**：`pnpm check` 全绿，四维 99.95/99.72/100/99.95；回放工具 97% 分支覆盖、revision_integrity reader 97%，均 ≥95%；README core 层表 21,396→21,479（共享 reader 代码）；bundle 未越界故 ceiling 不动。0 模型调用，CNY 0。
+- **图**：`figures/r282-ri-ablation-replay.png`（顶：十门 verdict 堆叠、riGate 虚线高亮；左下：coverage/method 双轴 7 翻+2 hold；右下：一手证据，标注不计分）。
+- **当前位置与剩余步骤**：十三门运行时可达、十门入回放、131 例三读者一致。最优剩余路径：P0 其余 10 判据注入（¥0）；P1 回放扩更大样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。

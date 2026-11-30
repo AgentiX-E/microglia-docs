@@ -6075,3 +6075,14 @@ R280 同时把 tvGate 纳入负效果回放，使其从九门 120 例的认证�
 microglia 的回应是第十三门 riGate。它读的不是 claim 正文，而是这次修订的意图（撤回/纠正）与每个派生站点的状态。撤回要求所有站点 tombstone/purge——augmented 站点因保留原 claim 而算残留；纠正必须 augment source 以保 provenance——替换或移除 source 会丢掉让事实可信的来源。残留的 claim 被撤回（reject），丢了 provenance 的纠正被保留但降权（reweight），全覆盖且方法正确的修订逐字节通过（admit）。这是 DiscernMem CONTENT-vs-SCOPE 与 R280 时间有效性的又一次具体化：同一个「旧值」，过时竞争是版本问题、时间失效是有效期问题、修订残留是传播覆盖问题，三者需要三道不同的门，而非一个更严的统一过滤。
 
 R281 同时展示了一个测量工具该如何对待自己测不了的东西。riGate 已有比九门回放更强的三读者逐字段测试（11 例全等），但回放的 H3 要求每门有可量化的消融 flip，而该门的认证数据没有消融维度。microglia 选择不编造消融、不放宽门禁——让回放停在诚实的九门，把「补真实消融后再入回放」写进下一步。所有 published 比率仍只作 reader 绑定常量；microglia 未提交任何榜单、零模型调用、成本 ¥0，评估对象是它给 cortex 带来的净增益（R253，UNRESOLVED）。
+
+
+## R282 —— 门的净贡献必须可测，测量必须诚实于自己的边界
+
+数据飞轮的难点不只是「记住什么」，而是「每一条门控规则究竟贡献了什么」。R281 展示了一次克制：riGate 已有比回放更强的三读者逐字段测试，但因认证数据没有消融维度，microglia 拒绝把它塞进要求「每门至少一个可测 flip」的回放，也拒绝编造数据或放宽门禁。R282 是这份克制的兑现——给 riGate 补上两条真实的消融轴，让它凭证据入队。
+
+两条轴对应修订完整性的两种真实负效果。coverage 轴回答「这次撤回/纠正是否传播到每一个派生副本」：2609.04875 测到删除源记录后 80% 的情节仍按已撤销偏好行动，2611.19752（StaleBench）测到保留陈旧版本让读者准确率差 29.5/65.6 点。method 轴回答「这次纠正是否保住了到原始证据的可解析链」：2605.12978 测到把 ground-truth 经验巩固 10 轮反而让 GPT-5.4 在已解任务上失败 54%，2609.05441（MERIT）测到即便正确检索也只有 55% 被采纳、换抽取实现成功率差 60 点。消融一轴不是随机扰动，而是把这条判定分支从阶梯里拿掉，看 verdict 会不会翻；只有真正决定 verdict 的轴被拿掉时才翻。
+
+诚实性由阴性对照保证：11 个 certified 案例里 7 个翻、2 个不翻（full-purge 遇 coverage、tombstone-covered 遇 method——它们的 verdict 不由被消融的轴决定）。一个「消融什么都变」的门是不可证伪的，因此 7+2 的分布本身就是 H3 可信的前提。所有推理都由三个读者独立重算并逐字段比对——认证 manifest、独立 Python reader、出厂 TypeScript product，零 drift 才报数。
+
+于是回放从九门 120 例扩为十门 131 例（schema @4），五假设全 HELD。riGate 的原生词表不被扁平化，而是用显式 disposition map 绑定（residual→neutralised、method-violation→reweighted、complete→clean），缺映射即拒绝。这与 microglia 一贯的立场一致：产品侧的门映射与测评侧的读回同源，published 比率只作 reader 绑定常量、从不计分，microglia 在任何榜单上都没有提交，零模型调用、成本 ¥0。评估对象始终是它给 cortex 带来的净增益，而不是 Agent 记忆的自榜。

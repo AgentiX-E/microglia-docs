@@ -31763,3 +31763,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：figures/r281-revision-integrity-gate.png（顶：13 门链、riGate 高亮；左下：三读者 + 11 例 verdict 分布；右下：Bemula/Supersede/StateMemBench/MINTEval 一手证据，标注不计分）。
 - **当前位置与剩余步骤**：十三门运行时可达，九门入回放。P0 补 riGate 真实消融后入回放（¥0）；P0 其余 10 判据注入（¥0）；P1 回放扩样（¥0）；P2 ≥566 benchmark（须出价）；P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
+
+## R282（实现 30 Nov，¥0）—— 修订完整性门入回放：双轴消融，九门→十门
+
+- **结论**：补上 R281 拒绝编造的消融维度，riGate 入负效果回放，九门 120 例扩到十门 131 例（schema @4），五假设全 HELD。
+- **联网一手证据（30 Nov）**：① 2609.04875 执行态遗忘——删记录后行为仍泄漏，源脱敏后 80% 情节仍按已撤销偏好行动，选择性重放省 9× token。② 2611.19752 StaleBench（892 真实更新）——保留 vs 全留 rank1 相同但读者准确率差 29.5/65.6 点。③ 2605.12978 经验巩固——喂入 ground-truth 经验 10 轮后 GPT-5.4 在已解 ARC-AGI 上失败 54%，保留原始轨迹组准确率 2×。④ 2609.05441 MERIT（23,440 剧集/$42.57）——正确检索仅 55% 被采纳，换抽取实现成功率差 60 点。⑤ 2607.05189 WhisperBench（108 例）——单封邮件投毒端到端 87.5%（GPT-5.4），迁移至 Mem0 向量后端。比率只绑定不计分。
+- **实现**：fixture 为 9 个 case 声明 coverage/method 消融；Python `revision_integrity.py` 加 `check_ablations`/`reading_of(inp, neutral)`；TS `revision-integrity.ts` 加 `REVISION_ABLATABLE`/`checkAblations`/共享 `readingOf`；manifest 由 reader 重新 build；manifest test 逐字段绑消融；回放器加 riGate 门 + disposition map，schema @3→@4。
+- **测试（RED-first，真实无 mock）**：旧 manifest 对新 reader 的 `--verify` 因 schema/字段漂移失败（RED）；writer 后 verify ok、self-test 82/82；TS 清单测试 14 测试、product 单测 32 测试；回放 self-test 54 断言、五假设全 HELD。分支覆盖：reader 97%、回放工具 97%，均 ≥95%。
+- **实测读回**：riGate 11 例 → 4 neutralised / 4 clean / 3 reweighted / 7 ablation flips；十门总计 131 例：63 neutralised / 12 fail-closed / 47 clean / 9 reweighted / 27 flips；H5 的 non_silent_gates 现含四门。
+- **门禁与纠错**：修一处测试自身缺陷——双轴独立性断言初版把 method 消融误判为 flip（实为 coverage 决定、method 应 hold），用 Python reader 独立重算后改断言并确认 product/reader 一致；不修改实现去迁就错误断言。README core 层表 21,396→21,479；bundle 60,241/20,487 未越 60,300/20,600，ceiling 不动。`pnpm check` EXIT=0，7,542 测试 / 378 文件 / 99.95/99.72/100/99.95。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **当前位置与剩余步骤**：十三门运行时可达、十门入回放、131 例三读者一致。P0 其余 10 判据注入（¥0）；P1 回放扩样（¥0）；P2 ≥566 benchmark（须出价）；P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
