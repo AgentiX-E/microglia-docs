@@ -14433,3 +14433,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **正交性**：evGate 只核对调用方为窗口内条目传入的局部版本对；dtGate 走 store 的 derivation edges 传递闭包，抓窗口外的失效。二者不重叠，串联不重复计分。
 
 **设计决策 / trade-off。** ① 走 store 的 derivation edges 传递闭包而非只看调用方传入的版本对——换取非局部失效可检出，代价是 host 必须持有完整 derivation ledger。② withdraw 撤回、recheck 保留但记 reweightedIds——不把"provenance 未捕获"当硬性拒绝（Tether split 场景教训：缺关系时全撤会误伤），留给 host 收窄。③ 门链位置放在 cfGate 之后——整合保真先于依赖束链，二者正交（前者查抽象是否忠实于源轨迹，后者查缓存结论前提是否仍有效）。④ 原生词表 trust/recheck/withdraw 与回放词表不同，引入显式 disposition map（withdraw→neutralised、recheck→reweighted、trust→clean）——比 cfGate 多一层映射，但换来"绝不静默压平"的可证伪纪律：缺映射的 verdict 直接拒绝。⑤ runtime 不 import 门模块、host 闭包持有 ledger——换取 core bundle 不承载纯函数字节，未注入逐字节一致。
+
+## R285 判据设计（schema-drift）
+
+**要关闭的负效果。** Experience Rot（arXiv 2611.20922）证明经验在写入时正确、工具静默变更后失效，复用旧调用比无经验更差（23% vs 63%），且 99.7% 失败仍自报成功——因为服务端静默忽略未知字段。这不是检索问题而是接口时效问题，与 dtGate（推导前提失效）正交。
+
+**判据阶梯（按严重度，非检查顺序）。** 接口指纹不再匹配且无 read-back、docs 不在任务消息 → `silent-rot`（withhold）；docs 仅在 system prompt → `system-prompt-rot`（withhold）；漂移但有 read-back 或 docs-in-task → `drift-reweighted`（reweight）；无漂移但载体易腐（conversation 47% / skill 61% / memory-file 72% / retrieval 76% 陈旧成功率）→ `stale-carrier`（reweight）；指纹匹配且载体抗腐 → `current`（admit）。remedies 是 run 级（host 闭包持有），announcedUpdate 记录但不判（50%≈基线）。
+
+**三读者接线。** 判据早在三读者契约下认证（13 例零 drift）却从未被产品调用——本轮接为 `buildPack` 第 16 门 `sgGate`（`dtGate` 之后）。host 闭包持有 live schema + 逐项 fields/values 指纹 + run remedies；运行时只见 id/text，不 import 门模块。映射：withhold 撤回全部（陈旧经验比无经验更糟，set-level 判定——一项 rotted 无恢复即全撤）、reweight 仅保留 read-back 验证的存活项并记 reweightedIds、admit 全保留。
+
+**设计决策 / trade-off。** ① withhold 是 set-level 全撤而非逐项撤回——Experience Rot 的 23%<63% 是集合级结论，逐项保留漂移项会把失败重新引入；代价是保守（一项漂移撤全组），由 read-back/docs-in-task 的 reweight 路径提供精细化出口。② 显式 disposition map（withhold→neutralised、reweight→reweighted、admit→clean）——sgGate 原生词表非回放词表，隔绝"静默压平"；缺映射即拒绝。③ 门位在 dtGate 之后——依赖束链先于接口时效，二者正交（前者查前提是否仍有效，后者查接口是否还存在）。④ 双轴消融 drift/verification（2 flips + 11 holds）——hold 保证 H3 可证伪，非"全翻"门。⑤ runtime 不 import 门模块、未注入逐字节一致。

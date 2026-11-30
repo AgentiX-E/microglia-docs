@@ -31849,3 +31849,11 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 - **当前位置**：十五门运行时可达、十二门回放、157 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
 - **CI 确认（2 Dec 2026）**：microglia master `2bb8acb` run check-run success（build, test, audit, study=completed/success）、docs main `6b67829` 文档自洽 success；双仓零 skip、零 continue-on-error。增量同步双维图与 CI 回填后再确认一次。
+
+## R285 — schema-drift gate（第 16 门）
+
+- **证据**：Experience Rot（arXiv 2611.20922，12,624 episodes / 7 静默工具变更）陈旧经验 23% vs 无经验 63%、99.7% 失败仍报成功；read-back 91%、docs-in-task 99%、docs-in-system 29%（withhold）、bare announcement 50%（记录不判）。
+- **交付**：`schemaDrift` 三读者认证 13 例零 drift，从未被产品调用 → 接为 `buildPack` 第 16 门 `sgGate`（`dtGate` 之后）。host 闭包持有 live schema + 逐项指纹 + run remedies，运行时只见 id/text。disposition map：withhold→neutralised、reweight→reweighted、admit→clean。双轴消融 drift/verification，2 flips + 11 holds。
+- **回放**：12 门/157 例 → **13 门/170 例**（schema `@7`）；H1–H5 全 HELD，83 neutralised / 12 fail-closed / 37 flips；H5 现守七个过滤门（oc/fmr/tv/ri/cf/dt/sg）。
+- **门禁**：`pnpm check` EXIT=0（7,595 测试 / 383 文件 / 四维 99.91/99.66/100/99.91）；bundle raw 61,289 / gzip 20,782 双维越界后据实上调至 61,400 / 20,900；README core 行数 21,969 → 22,060；零模型调用、CNY 0。
+- **CI 确认**：待双仓推送后回填（遵循"CI 确认后再声明"纪律）。

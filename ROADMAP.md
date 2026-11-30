@@ -12331,3 +12331,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **当前位置与剩余步骤。** 十五门运行时可达、十二门入回放、157 例三读者一致。最优剩余路径：P0 其余判据注入（¥0）；P1 回放扩更大样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex，已就三缺口上报 cortex issue #1）。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
 
 ![R284 dependency-tether replay](figures/r284-dependency-tether-replay.png)
+
+## R285 — schema-drift gate at injection time (16th gate, ¥0)
+
+**Evidence.** Experience Rot (Xu et al., U Chicago / eBay, arXiv 2611.20922) runs 12,624 episodes over six models and seven silent tool changes: stale experience 23% vs no experience 63%, 99.7% of failed runs self-report success. Read-back 91%, docs-in-task 99%; docs-in-system 29% (withhold), bare announcement 50% (recorded, inert). This is directly Q8's "what is remembered / how it is used is wrong": the experience was right when written, the interface silently changed, and the agent copies the old call.
+
+**Delivered.** `schemaDrift` certified (13 cases, three-reader zero drift) but never called — wired as `sgGate`, the **16th** host-injected gate in `buildPack`, after `dtGate`. Ladder by severity: silent-rot/system-prompt-rot → withhold, drift-reweighted/stale-carrier → reweight, current → admit. Host closes over live schema + per-item fingerprints + run remedies; runtime sees only ids/text. Disposition map: withhold→neutralised, reweight→reweighted, admit→clean. Two real ablation axes (drift/verification, 2 flips + 11 holds). Replay: 12 gates/157 cases → **13 gates/170 cases** (schema `@7`); H1–H5 all HELD, 83 neutralised / 12 fail-closed / 37 flips. `pnpm check` green (7,595 tests / 383 files / 99.91/99.66/100/99.91). Zero model calls, CNY 0.
+
+**Next on the optimal path.** P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed).
+
+![R285 schema-drift replay](figures/r285-schema-drift-replay.png)

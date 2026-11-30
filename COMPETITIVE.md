@@ -12158,3 +12158,17 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **SOTA 可达性（第 5 问）。** microglia 仍非准确率榜首，但夺 SOTA 的目标口径是成本×一致性前沿与"给 cortex 的净增益"，不靠准确率榜位。最优并行剩余路径：P0 其余判据注入（¥0/0.5 迭代/项）、P1 回放扩样（¥0/1 迭代）、P2 ≥566 任务池 benchmark（须出价确认，¥50+ 拒绝）、P3 cortex 净增益复评（待 cortex，已上报 issue #1）。
 
 **第 6–9 问。** ⑥ 产品/测评一致：DT 三读者零 drift、回放 schema @6 显式 disposition map、缺映射即拒绝，产品门与测评门同源；⑦ nl2sql/text2charts/data2charts 属 nl2charts，非 microglia；⑧ microglia 为 nl2charts 的通用经验记忆放大器，绝不耦合垂域；⑨ 评估对象是给 cortex 的净增益，未引入 cortex、未就 Agent 记忆打榜。
+
+## R285 竞品对比与九问更新（schema-drift）
+
+**第 1–2 问（领域 + 榜单）。** 定位不变：竞争"通过提取总结记忆和经验提高任务成功率"的经验记忆放大器，评估口径是给 cortex 的净增益。本轮新增一手榜单/证据 **Experience Rot（arXiv 2611.20922，12,624 episodes / 6 模型 / 7 静默工具变更）**：陈旧经验 23% vs 无经验 63%、99.7% 失败自报成功、read-back 91% / docs-in-task 99% / docs-in-system 29% / 公告 50%、载体 conversation 47% / skill 61% / memory-file 72% / retrieval 76%。此前榜单（LongMemEval-S / LoCoMo / HaluMem / MemTrapBench / MERIT / StaleBench / Tether / AfterDeleteBench / 治理态污染 / MemoryDojo）不变。多数竞品不公开 token 成本，口径不可比——延续"可核成本 / 不公开成本"双栏，不臆造坐标。
+
+**第 3 问（同图双维）。** [R285 门回放图](figures/r285-schema-drift-replay.png)：十三门 verdict 堆叠、SG 虚线高亮，右下面板区分开源自托管（Graphiti/Mem0，Python）与 microglia 确定性纯函数注入（TS），标注 Experience Rot 数字与正交性。准确率×成本双维延续 [R284 双维图](figures/r284-accuracy-cost-frontier.png)（三榜同图、未发布成本单列 lane、方块=开源自托管/三角=闭源云/星=microglia CNY 0 注入门）；microglia 无准确率榜位，不计分。
+
+**第 4 问（竞品复刻价值）。** Experience Rot 的"接口指纹 + read-back/docs 补救 + 载体分层"可借鉴机制已复刻为 `sgGate` 确定性判据（drift/verification 双轴消融）。Graphiti/Mem0 在注入时不复核 live 接口指纹，其 LLM 式抽取/验证不在门层复刻（模型层归 cortex）。领军竞品在"接口时效"维度的可借鉴机制已穷尽到判据层。
+
+**第 5 问（SOTA 可达性 + 剩余路径）。** microglia 仍非准确率榜首；夺 SOTA 的口径是成本×三读者一致性前沿 + 给 cortex 净增益，不靠准确率榜位。最优并行剩余路径：P0 其余已认证未接线判据注入（0.5 迭代/项，¥0）、P1 回放扩更大 certified 样本（1 迭代，¥0）、P2 ≥566 任务池 benchmark（须重新出价，¥50+ 拒绝）、P3 cortex 净增益复评（待 cortex 发布）。
+
+**第 6–9 问。** ⑥ 产品/测评一致：SG 三读者零 drift、回放 schema @7 显式 disposition map、缺映射即拒绝，产品门与测评门同源；⑦ nl2sql/text2charts/data2charts 属 nl2charts，非 microglia；⑧ microglia 为 nl2charts 的通用经验记忆放大器，绝不耦合垂域；⑨ 评估对象是给 cortex 的净增益，未引入 cortex、未就 Agent 记忆打榜，三缺口已上报 cortex issue #1。
+
+**SOTA 现状（不变）**：准确率 LongMemEval-S 厂报 OMEGA 95.4 / Hindsight 94.6，Mnemon 可核 91.7；证据 WikiTrace；适用性 MemTrapBench（无记忆 85.16% 胜全部框架）；预算 MemCredit；治理 GateMem；过时 Obsolete Facts；虚假 HaluMem；时间 STALE；修订 Bemula；整合保真/CF 无公开榜位（microglia 不计分）；接口时效/Experience Rot 本轮无公开榜位（microglia 不计分）。

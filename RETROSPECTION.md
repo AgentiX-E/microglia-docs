@@ -689,3 +689,11 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **踩过的坑与修正。** ① trust 用例用空账本，而空账本语义是"未捕获 provenance"→recheck，非 trust——测试输入自身缺陷，补 current 版本后 correct，不动实现迁就错误断言（延续 R278/R282 纪律）。② bundle raw 越界 192 B、gzip 未越——只调 raw ceiling（61,250），不把未越界的 gzip 一起调，避免"ceiling 只朝一个方向漂移"。③ README/core 层表数字来自 coupling ledger，增 89 行需重算后据实更新，不能手填。
 
 **遗留与下一步。** P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex、已上报 issue #1）。第 9 问口径不变：评估对象是给 cortex 的净增益，未引入 cortex、未打 Agent 记忆榜。
+
+## R285 复盘（schema-drift）
+
+**做对的。** ① 选门用证据而非便利——先联网确认 Experience Rot 是 Q8 的直接新证据（23%<63%、99.7% 自报成功），再核验四候选的消融 flip 分布，排除了 stale-revocation（11 例零消融，无法过 H3）与 critical-fact-routing（写/路由时门，接成 pack 装配撤回门属语义错配），最终选三态装配门 schema-drift。② RED-first 纪律完整：10 条 wiring 测试接线前 8 failed，接线后 10/10 GREEN。③ 三读者基线先行：接线前独立验证 13 例零 drift，避免把 drift 带进 H1。④ 测试输入按真实 API 修正两次（LiveSchema 是 fields/values、remedies 是 set-level、reweight 的 keptIds 语义），始终改测试不改实现。
+
+**踩的坑与修正。** ① 初版测试假设 `LiveSchema={fingerprint}`、per-item remedies——与真实 `{fields,values}` + set-level remedies 不符，纯函数用真实输入跑一遍才发现，避免把错误断言固化。② reweight 场景断言写反：全 rotted + verified → kept=[]（不是保留 2 个），end-to-end withhold 是全撤（k1 也撤）——用 node 跑纯函数实测各场景真相后修正。③ 首轮全量 check 1 failed：README core 行数 21,969 未同步到 coupling 实测的 22,060；readme-layers 测试如实报错，修正行数后重跑全绿，未用任何 skip 掩盖。④ bundle 双维这次真越界（raw +39B、gzip +32B），据实两维都上调并记录，不像 R284 只在临界内调单维。
+
+**教训。** ① "已认证未接线"的门要先判语义适配（装配时撤回 vs 写/路由时决策）再接，否则门链语义漂移；② set-level verdict 的 withhold 是全撤不是逐项撤，测试必须 pin 这个边界；③ manifest 无消融的门（如 stale-revocation）不能进回放，否则 H3 不可证伪——宁可先补消融再接。
