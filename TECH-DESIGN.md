@@ -14328,3 +14328,16 @@ withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优
 **三读者一致性的 reader 选择。** 新门 Python 侧 `reading_of(inp, neutral)` 是内部原语（第二参数是消融开关，返回不含 verdict 的基础 reading）；认证的完整读取器是 `audit(inp)`，它与 certified manifest 及 shipped TS 产品逐字段全等（接线前实测 drift=0）。回放只读 `audit`，不重复实现判定，避免第二套逻辑带来的漂移。
 
 **质量与成本。** 40 条 self-test 可证伪断言、branch-aware 覆盖 98%（≥95%）；无 mock；schema 升 @2；CI expect-files 63 不变（无新文件），CI 注释同步；零模型调用、CNY 0。
+
+
+## R280 技术设计 —— 时间有效性门的元数据边界与三过滤门的静默不变量
+
+**问题。** 一条记忆可以是正确的、相关的、被忠实检索的，却仍不适合用于行动——因为它是临时指令，有效期已过，还被当成了常驻决策依据（STALE 2605.06527 的 premise resistance 从 92% 掉到 30%；TRACE 2609.33517 把重新加入视为资格判定而非存储/检索）。前十一门没有一个读「这条指令是临时的吗、窗口过了吗、被采纳了吗」。
+
+**元数据边界。** tvGate 与 fmrGate 同构：runtime 只把 `{id, text}` 交给 host 回调，host 闭包用 id 查自己的时态台账（intent/hasExpiry/expired/adopted）并调用确定性纯函数 `temporalValidity`。纯函数不读语句正文，畸形输入在门被调用前被纯函数拒绝。三态忠实映射：expired+adopted → reject（撤回 flaggedIds）、expired+recalled → reweight（保留、记 reweightedIds 供 host 降权）、standing clean → admit（byte-identical）。与 fmrGate 的 verify/reweight 语义正交：fmrGate 问「是不是用户说的」，tvGate 问「是否仍在有效期内」。
+
+**静默不变量。** tvGate 是确定性全函数，无 unresolved。H5 从 R279 的两个过滤门扩到三个（oc/fmr/tv）：fail-closed 的门集合必须恰等于六个有 silence label 的门，任一过滤门泄露 unresolved 即 Refusal；H4 仍只读六门静默标签。census 与渲染统一读 post-tv 集合（R277 last-centimetre bug 的预防）。
+
+**产品/测评一致性（第 6 问）。** 新增第十二门若不进回放，产品（12 门）与回放（8 门）就会割裂。R280 把 tvGate 纳入 `negative_effect_replay.py`（GATES 8→9、cases 104→120、schema @3），接线前验证 certified manifest / Python `audit` / TS product 逐字段 drift=0；回放只读 `audit`，不重复实现判定。实测 59 neutralised / 12 fail-closed / 43 clean / 6 reweighted / 20 flips，H1–H5 全 HELD。
+
+**质量与成本。** 11 接线测试（含 3 端到端，真实 EmbeddedMemory 无 mock）+ 45 回放断言；`pnpm check` 7,524 测试 @ 99.95/99.73/100/99.95；回放 branch 98%；bundle raw/gzip ceiling 双维上调（59,950/20,450，实测 59,892/20,386）；README 层表 core 21,205→21,300。零模型调用、CNY 0。

@@ -31729,3 +31729,16 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：figures/r279-eight-gate-replay.png（顶：八门 verdict 堆叠，新门虚线高亮；左下：三读者 + 五假设；右下：2026 一手证据，标注不计分）。
 - **当前位置与剩余步骤**：十一门运行时可达，八门入回放。P0 其余 12 判据注入（¥0）；P1 回放扩更大样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
+
+## R280（实现 30 Nov，¥0）—— 时间有效性门 tvGate，第 8 问的第八次正面回答
+
+- **结论**：把 `temporalValidity` 纯函数接入 buildPack 成为第十二门 tvGate（fmrGate 之后），填补「临时指令过期被当常驻使用」的形态空白；同步纳入回放（九门 120 例）。三态忠实映射，无 unresolved、不新增命名静默。
+- **联网一手证据（30 Nov）**：① STALE（2605.06527，400 场景/1,200 查询）——最强 55.2%，前提抵抗 92%→30%（Gemini）/76%→4%（Qwen3.5-27B），current-state adjudication gap，CUPMem 68%。② TRACE（2609.33517）——时间性记忆准入，有效可用 92.6–98.3%、无效拒绝 98.4–99.5%，STALE Type II +22.3pp @2.3× tokens。比率只绑定不计分。
+- **实现**：kernel/types.ts 新增 TvGate 类型族；pack.ts 串联第十二门，post-tv 集合驱动 decision/positive/absence 与 observer reading；options.ts/microglia.ts 全链透传；纯函数早已从 apply/index.ts 导出。
+- **测试（RED-first，真实无 mock）**：temporal-validity-wiring.test.ts 11 测试（零字节回归、absent 不调用、三态效果、census/渲染同源、只看前门幸存者、fmrGate 后接线、3 端到端），接线前 10 失败 1 通过；回放 self-test 45 断言、三读者 drift=0、98% branch 覆盖。
+- **门禁与纠错**：bundle raw 59,650→59,950、gzip 20,300→20,450（实测 59,892/20,386，两维越界故两维调）；README 层表 core 21,205→21,300；CI expect-files 63 不变。`pnpm check` EXIT=0：7,524 测试/377 文件/99.95/99.73/100/99.95。
+- **实测读回**：九门 120 cases：59 neutralised / 12 fail-closed / 43 clean / 6 reweighted / 20 flips；H1–H5 全 HELD，schema @3。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：figures/r280-temporal-validity-gate.png（顶：九门 verdict 堆叠、三新门虚线高亮；左下：三读者 + 五假设；右下：STALE/TRACE 一手证据，标注不计分）。
+- **当前位置与剩余步骤**：十二门运行时可达，九门入回放。P0 其余 11 判据注入（¥0）；P1 回放扩更大样本（¥0）；P2 ≥566 benchmark（须出价）；P3 cortex 净增益（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜。

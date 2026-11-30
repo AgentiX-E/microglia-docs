@@ -20001,3 +20001,16 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **未发现的问题。** 产品 TypeScript 代码字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；八门回放在四维覆盖下仍 ≥95%（产品四维 R278 基线 99.95/99.73/100/99.95，新工具 branch 98%）。
 
 **结论。** R279 满足 RED-first、无 mock、四维 ≥95%、三读者一致、CI 可复现、成本 ¥0。审计通过。
+
+
+## R280 审计（30 Nov）
+
+**审计对象。** pack.ts 第十二门 tvGate 接线、types.ts/options.ts/microglia.ts 透传、`temporal-validity-wiring.test.ts`、回放 9 门/120 例扩展（schema @3）、README 段与本轮图。
+
+**计算复核。** 回放 120 = 59 neutralised + 12 fail-closed + 43 clean + 6 reweighted，逐门：admissibility 7/2/3/0、governance 8/1/3/0、utility 4/6/2/0、budget 1/1/10/0、evidence 5/1/6/0、applicability 8/1/3/0、obsolete 8/0/8/0、fmr 7/0/4/5、tv 11/0/4/1；flips 20（2+2+2+1+1+1+3+4+4）。tvGate 的 reweight=1（expired-recalled）未混入 clean（否则 44）也未混入 neutralised（否则 60），self-test 逐类断言钉死。三读者 drift=0（接线前独立验证 manifest/Python audit/TS product）。
+
+**设计复核。** 三态映射与纯函数一致；census（decision.selected=afterTv）与渲染（positive/absence=afterTv）同源，无 R277 split；H4 排除三个无静默门、H5 禁止三过滤门泄露 fail-closed，tamper 各覆盖；零字节回归成立（absent 时 pack 无 tvGate 字段、byte-identical）。
+
+**未发现的问题。** 纯函数字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入；产品四维 99.95/99.73/100/99.95（7,524 测试/377 文件）+ 回放 branch 98%，全维 ≥95%。bundle ceiling 双维上调有实测依据（raw 越 242B、gzip 越 86B）。
+
+**结论。** R280 满足 RED-first、无 mock、四维 ≥95%、三读者一致、产品与测评同源、CI 可复现、成本 ¥0。审计通过。

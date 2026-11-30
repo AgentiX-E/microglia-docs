@@ -12177,3 +12177,33 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
 
 ![R279 eight-gate negative-effect replay](figures/r279-eight-gate-replay.png)
+
+
+## R280（实现 30 Nov，¥0）—— 时间有效性门 tvGate：第十二门运行时接线 + 九门回放
+
+> R279 把回放扩到八门，但十二门链里没有一门处理「临时指令过期后被当常驻使用」。第 8 问「记忆的东西不正确」有多种形态：过时版本（ocGate）、虚假记忆（fmrGate），以及本轮的**时间有效性失效**。STALE/TRACE 两篇 2026 一手工作把这一形态量化到可证伪的程度。P0「其余判据注入」的下一个零成本项就是把已验证的 `temporalValidity` 纯函数接进 buildPack，并同步纳入回放以保持产品与测评一致。
+
+**联网一手证据（30 Nov）。** ① STALE（arXiv 2605.06527，武汉大学等）：400 个专家验证冲突场景 / 1,200 查询，100+ 日常话题、上下文至 150K tokens，三维探查（状态解析 / 前提抵抗 / 隐式策略适应）。最强 Gemini-3.1-pro 总体仅 55.2%；前提抵抗从直接追问的 92% 骤降到 30%，Qwen3.5-27B 从 76% 跌到 4%。current-state adjudication gap：记忆框架不是没检索到新证据，而是检索到也不会让新证据成为当前状态的权威。CUPMem 写入侧状态裁决达 68%。② TRACE（arXiv 2609.33517）：时间性记忆准入，把重新加入视为资格判定；有效信息可用率 92.6–98.3%、无效信息拒绝率 98.4–99.5%；STALE Type II 上比最强策略 +22.3/+18.5/+27.5pp，词元约 2.3×（写入侧整合 3.99×）。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** kernel/types.ts 定义 TvGate 类型族（三态 admit/reweight/reject，无 unresolved），pack.ts 串联第十二门（fmrGate 之后），capture/options.ts 与 capture/microglia.ts 全链透传。host 闭包调用确定性纯函数 `temporalValidity`，三态忠实映射：admit/reweight 保留 ids（reweight 记 reweightedIds 供 host 降权）、reject 撤回 flaggedIds=rejectedIds。纯函数只读 intent/hasExpiry/expired/adopted 元数据，不读语句正文，畸形输入在门被调用前拒绝。census 与渲染统一读 post-tv 集合（R277 教训），无 unresolved、不新增命名静默，与前十一门正交。
+
+**回放同步（第 6 问产品/测评一致）。** `negative_effect_replay.py` 的 GATES 8→9、cases 104→120，新增 tvGate（Python reader=`temporal_validity.audit`，TS=`temporalValidity`，`no_silence`），schema @2→@3；H5 覆盖三个过滤门（oc/fmr/tv 任一泄露 fail-closed 即拒绝）。接线前验证 tvGate 的 certified manifest / Python audit / TS product 逐字段 drift=0。实测：120 cases、59 neutralised、12 fail-closed、43 clean、6 reweighted、20 ablation flips；H1–H5 全 HELD。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：先写 `temporal-validity-wiring.test.ts`（11 测试），接线前 10 失败 1 通过；接线后 GREEN。回放 self-test 45 条可证伪断言（含 tvGate 逐类计数与三过滤门 H5 tamper），branch-aware 覆盖 98%（≥95%）。`pnpm check` EXIT=0：7,524 测试（377 文件）@ 99.95/99.73/100/99.95；bundle raw ceiling 59,650→59,950、gzip 20,300→20,450（实测 59,892/20,386，两维均越界故两维都调）；README 层表 core 21,205→21,300；README 段 R280 已同步。CI expect-files 63 不变（无新文件）。
+
+**成本。** ¥0，0 次模型调用，无付费 dispatch。
+
+**当前位置与剩余步骤。** 十二门运行时可达且串联，九门纳入三读者回放。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 11 判据注入运行时（stale-revocation/revision-integrity/schema-drift 等） | 0.5 迭代/判据 | ¥0 | 无 |
+| ~~P1~~ | ~~新门纳入回放~~ 本轮 tvGate 已入（oc/fmr/tv 三个新门全部覆盖） | — | ¥0（已花） | — |
+| P1 | 回放扩到更大 certified 样本（本轮 9 门 120 例） | 1 迭代 | ¥0 | 已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换任务池 ≥566 的 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+![R280 temporal-validity gate](figures/r280-temporal-validity-gate.png)

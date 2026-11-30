@@ -573,3 +573,16 @@ errors may correlate, and the net gain to cortex still has to be measured, not a
 第四个教训关于第 8 问的答案继续收敛。R272 效用、R273 预算、R274 证据、R275 适用性、R276 六门回放、R277 过时版本、R278 虚假记忆、R279 八门回放。用户反复说的「记忆的东西和使用方式不正确」，现在有 104 个认证案例上的量化处置分布支撑：48 neutralised / 12 fail-closed / 39 clean / 5 reweighted / 16 flips，五假设全 HELD。arXiv 2611.34762「存对检索对仍读错」进一步说明本轮把 ocGate（旧值竞争）与 fmrGate（真伪）纳入回放是对的——负效果确实在「用」的环节。
 
 必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十一门不是十一倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。
+
+
+## R280 复盘（30 Nov）—— 第十二门、第三次三态同构，以及「正确」的时间维度
+
+本轮最深刻的教训来自对「同构」的重新理解。ocGate 二态、fmrGate 三态、tvGate 又是三态——若机械追求「与前门形式一致」，就会把 tvGate 压成二态，丢掉 `reweight`（过期但只是被回忆，不是被采纳）这一独立语义。R277 教我们「二态就不造 unresolved」，R278 教我们「三态就不压成二态」，R280 第三次确认同一原则：该有的态不能压，不该有的态不能造。忠实不是形式统一，是让门层 verdict 与纯函数 verdict 一一对应。
+
+第二个教训关于「正确」的完整含义。前十一门把「记忆正确」拆成版本正确（ocGate）、真伪正确（fmrGate）、证据正确（evGate）、场合适用（apGate）等，但都默认「一条正确记忆永远有效」。STALE 的 premise resistance 92%→30% 击碎了这个默认：记忆可以一切正确却已过期，而且用户的问题还会把旧状态当既成事实塞进来。TRACE 的命名最准——这是「准入」问题，不是存储或检索问题。tvGate 读时态元数据而非正文，正是对这一失败的门层回应。
+
+第三个教训关于产品与测评的一致性（第 6 问）。R279 刚把回放扩到八门，本轮若只接线不更新回放，产品就会是十二门、回放停在八门，测出的数字不再描述发布的产品。把 tvGate 纳入回放（9 门 120 例）不是额外工作，而是维护「产品侧使用测评侧最优配置」这一不变量的必要一步。H5 从两个过滤门扩到三个，正是这条不变量的可证伪形式。
+
+第四个教训关于可证伪断言的强度。H5 的 tamper 现在覆盖三个门中的每一个——任一门泄露 fail-closed 都被拒绝；回放 self-test 45 断言含 tvGate 逐类计数（11 reject / 1 reweight / 4 admit），任一分类被压平都会变红。这与 R276 假可证伪（reversed(PRIORITY) 恰等于正确序）、R279 reweight 分类陷阱是同一条纪律：断言的价值在于实现错了它真的会红。
+
+必须保持诚实：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；十二门不是十二倍保护——错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。

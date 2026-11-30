@@ -218,3 +218,19 @@ do run, and the count of gates that actually decide something is smaller than ei
 | false-memory-resistance (R279 NEW) | admit/reweight/reject | audit / falseMemoryResistance | none (no_silence) | 16 | 7 | 0 | 4 | 5 | 4 |
 
 Three-reader agreement: certified manifest / independent Python reader / shipped TS product, 104 cases, 0 field drift. H1 three-reader / H2 reachability / H3 ablation / H4 strictest-label order (six labeled gates) / H5 no-new-silence (two filter gates): all HELD with tamper assertions; self-test 40 assertions; branch-aware coverage 98%. Published rates are reader-binding constants only, never a microglia score. CNY 0, zero model calls, no leaderboard submission.
+
+## R280 回放门（九门 / 120 certified cases，schema @3）
+
+| gate | verdict vocab | reader (Python / TS) | silence | cases | neutralised | fail-closed | clean | reweighted | flips |
+|---|---|---|---|---|---|---|---|---|---|
+| retrieval-admissibility | admit/quarantine/unresolved | reading_of / retrievalAdmissibility | admissibility-unresolved | 12 | 7 | 2 | 3 | 0 | 2 |
+| governance | admit/quarantine/unresolved | reading_of / governanceGate | governance-unresolved | 12 | 8 | 1 | 3 | 0 | 2 |
+| counterfactual-utility | admit/withdraw/unresolved | reading_of / counterfactualUtility | utility-unresolved | 12 | 4 | 6 | 2 | 0 | 2 |
+| budgeted-selection | admit/withdraw/unresolved | read / budgetedSelection | budget-unresolved | 12 | 1 | 1 | 10 | 0 | 1 |
+| evidence-provenance | admit/withdraw/unresolved | read / evidenceProvenance | evidence-unresolved | 12 | 5 | 1 | 6 | 0 | 1 |
+| applicability-gate | admit/withdraw/unresolved | read / applicabilityGate | applicability-unresolved | 12 | 8 | 1 | 3 | 0 | 1 |
+| obsolete-competition | retain/retire | audit / obsoleteCompetition | none (no_silence) | 16 | 8 | 0 | 8 | 0 | 3 |
+| false-memory-resistance | admit/reweight/reject | audit / falseMemoryResistance | none (no_silence) | 16 | 7 | 0 | 4 | 5 | 4 |
+| temporal-validity (R280 NEW) | admit/reweight/reject | audit / temporalValidity | none (no_silence) | 16 | 11 | 0 | 4 | 1 | 4 |
+
+Three-reader agreement: certified manifest / independent Python reader / shipped TS product, 120 cases, 0 field drift. H1 three-reader / H2 reachability / H3 ablation / H4 strictest-label order (six labeled gates) / H5 no-new-silence (three filter gates oc/fmr/tv): all HELD with tamper assertions; self-test 45 assertions; branch-aware coverage 98%. Published rates are reader-binding constants only, never a microglia score. CNY 0, zero model calls, no leaderboard submission.

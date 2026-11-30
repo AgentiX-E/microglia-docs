@@ -12043,3 +12043,21 @@ is made.
 **当前 SOTA（第 10 问）。** 各维度榜首不变：**记忆准确率** Synap（LongMemEval 95.6% / LoCoMo 93.2%）；**记忆幻觉** HaluMem（FMR 28.85% MemOS Long，无公认防御 SOTA）；**证据链** WikiTrace；**依赖撤回** Tether；**适用性** MemTrapBench/AdaptiveMem；**效用/预算** MemCredit；**治理** GateMem；**过时竞争** Obsolete Facts；**虚假记忆** HaluMem；**使用时幻觉** arXiv 2611.34762（新登记，无防御榜首）。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮把该前沿从六门 72 例推进到八门 104 例。
 
 ![R279 eight-gate negative-effect replay](figures/r279-eight-gate-replay.png)
+
+
+## R280 竞品对比与 SOTA 排名（30 Nov）—— 时间有效性门，新增 STALE / TRACE
+
+| 基准 / 竞品 | 来源 | 关键 published 指标 | 用 LLM | 技术栈 | microglia 的借鉴 / 位置 |
+|---|---|---|---|---|---|
+| STALE（时间有效性 SOTA） | arXiv 2605.06527, 武汉大学等, 2026 | 400 场景/1,200 查询；最强 Gemini-3.1-pro 55.2%；前提抵抗 92%→30% / 76%→4%；mem-0 8.3%、Zep 6.0%、LightMem 17.8% | 是 | Python | 本轮新基准；tvGate 第十二门，回放 11 reject/1 reweight/4 admit |
+| CUPMem（STALE 基线） | arXiv 2605.06527 | 写入侧状态裁决 68.0% overall（vs 最强 plain 55.2%） | 是 | Python | 佐证「显式状态裁决 > 多检索」；microglia 在注入前门控 |
+| TRACE（时间性记忆准入） | arXiv 2609.33517, 2026 | 有效可用 92.6–98.3%、无效拒绝 98.4–99.5%；STALE Type II +22.3/+18.5/+27.5pp @2.3× tokens | 是 | Python | 佐证「准入而非存储/检索」；与 tvGate 语义一致 |
+| Obsolete Facts（版本竞争） | arXiv 2610.36308 | Qwen2.5 100%→44.6% | 是 | Python | ocGate 第十门；与 tvGate 正交（版本 vs 有效期） |
+| HaluMem（虚假记忆） | arXiv 2511.03506 | MemOS Long FMR 28.85% | 是 | Python | fmrGate 第十一门；与 tvGate 正交（真伪 vs 有效期） |
+| microglia 九门回放 | 本仓 R280 | 120 例 / 59 neutralised / 12 fail-closed / 43 clean / 6 reweighted / 20 flips；三读者 0 drift；¥0 | 否（纯函数） | TypeScript/NodeJS + Python reader | 无榜位、无提交 |
+
+**九问回答（第 1–11 条约束）。** ① 领域定位正确：「通过提取总结记忆/经验提高任务成功率」，STALE/TRACE 属「记忆的东西不正确（时间失效）」子问题，已登记入权威测评集。② 上表穷举相关测评集与竞品、标注 LLM/技术栈/成本；token 用量（TRACE 2.3×、CUPMem 写入侧更贵）均以 published 值标注，microglia 门控 0 模型调用。③ 同图双维：`figures/r280-temporal-validity-gate.png` 顶部按门 verdict 聚合、两新增门虚线高亮，产品类型区分（microglia 开源自托管纯函数注入 vs 竞品 Python 研究实现/闭源服务）；链接 [R280 图](https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r280-temporal-validity-gate.png)。④ 领军竞品可借鉴判据已复刻并三读者一致；模型内部机制（权重编辑/前向仲裁）不在通用门层复刻范围。⑤ 仍非准确率榜首，P0 其余 11 判据（0.5 迭代/判据 ¥0）、P1 回放扩样（1 迭代 ¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex）。⑥ 自查计算/设计/方向/实现一致，见 AUDIT R280。⑦ nl2sql 等垂域属 nl2charts。⑧ microglia 不耦合垂域。⑨ 评估对象是给 cortex 的净增益（R253，UNRESOLVED），未引入 cortex、未就 Agent 记忆打榜。
+
+**当前 SOTA（第 10 问）。** 各维度榜首不变：**记忆准确率** Synap（LongMemEval 95.6%）；**记忆幻觉** HaluMem（FMR 28.85%）；**证据链** WikiTrace；**依赖撤回** Tether；**适用性** MemTrapBench/AdaptiveMem；**效用/预算** MemCredit；**治理** GateMem；**过时竞争** Obsolete Facts；**虚假记忆** HaluMem；**时间有效性** STALE 基准本身（最强 55.2%，CUPMem 68% 为其中最好基线；无公认防御 SOTA）。**microglia 不在任何准确率榜**，位于成本(¥0)×三读者一致性前沿；本轮把该前沿从八门 104 例推进到九门 120 例。
+
+![R280 temporal-validity gate](figures/r280-temporal-validity-gate.png)
