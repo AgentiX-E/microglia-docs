@@ -11950,3 +11950,30 @@ is made.
 当前 SOTA：检索后适用性维度 MemTrapBench/AdaptiveMem，写时授权越界维度 Memory Trap，证据链维度 WikiTrace，依赖失效撤回维度 Tether（均为 published 分数）；microglia 贡献是把这些机制做成运行时可达的通用门，非榜位。所有 published 比率只作 reader 绑定常量。
 
 ![R275 applicability gate](figures/r275-applicability-gate.png)
+
+
+## R276 —— 负效果回放赛道竞品对照（六门 72 例三读者绑定）
+
+本轮不打新榜、不新增门，而是把六道 Q8 门的 published 案例串成一次 ¥0 离线回放，第一次给出「这些门合起来拦住多少负效果」的可复现数字。下表按第 2 问列出本回放触及的权威测评集、各自竞品榜首、是否用 LLM、技术栈、关键指标与成本；所有 published 比率只作 reader 绑定常量，microglia 无提交、不计分。
+
+| 系统 / 测评集 | 来源 | 关键指标（published，仅绑定常量） | 是否用 LLM | 栈 | microglia 位置 |
+|---|---|---|---|---|---|
+| WikiTrace（证据链 + 退化） | arXiv 2611.14320, KAIST AI, ACL RR 2026 | 退化 6.5%→4.5%、+3.2pp；52% 找回被遵循却错误的教训；开源 | 是 | Python（开源 yukyeongleee/wikitrace） | `evGate` 已接线，回放中 neutralised 5/12 |
+| Tether（依赖失效撤回） | arXiv 2610.25123 | 不安全发布 62%→0.3%，少 37% checks | 是 | Python | 依赖撤回已复刻，回放随 evGate |
+| MemTrapBench / AdaptiveMem（检索后适用性 SOTA） | arXiv 2608.20202, 浙大 zjunlp | 无记忆 85.16 vs 71.17（Gemini）、81.83 vs 70.13（Qwen）；Task Boundary 92.29/94.39/31.05 | 是 | Python | `apGate` 已接线，回放中 neutralised 8/12 |
+| MemCredit（效用 / 预算 SOTA） | arXiv 2611.15600 | 500-tok +20.90pp vs 750-tok +8.96pp；relevance ρ=−0.031 | 是 | Python | `cuGate`/`bsGate` 已接线，回放 4/12 与 1/12 |
+| GateMem（多主体治理） | arXiv 2606.18829 | MGS = U·(1−A)·(1−F)；披露结果仅 1/4 CI 排除 0 | 是 | Python | `ggGate` 已接线，回放 neutralised 8/12 |
+| The Right Memory in the Wrong Context（检索可采纳性） | arXiv 2610.07309, NeurIPS 2026 WS | Top-20 召回 0.432→0.533；16 情境仅 1 个 CI 排除泄漏 | 是 | Python | `raGate` 已接线，回放 neutralised 7/12 |
+| Obsolete Facts（过时事实，2026 新） | arXiv 2610.36308 | 100%→44.6%（Qwen2.5-7B）/87.8%（Qwen3-14B）；50 次有害翻转全选旧值 | 是 | Python | 未单独建门；由 evGate 版本撤回 + apGate 条件转移覆盖机制 |
+| FGSE（写入端证伪门，2026 新） | arXiv 2611.14326 | 证伪失败 5.0%、回归损伤 1.3%、有害提交 3.6%；WebArena 39.8 | 是 | Python | 未单独建门；写时证伪属 P0 候选判据 |
+| DiscernMem（CONTENT vs SCOPE，2026 新） | arXiv 2610.36652 | AutoGen/CAMEL/MacNet +0.51–4.32；PDDL 37.71 vs 28.48 | 是 | Python | `apGate`（SCOPE 限适用）+ 写时正确性门（CONTENT）分工覆盖 |
+| AdMem（per-action credit + 生命周期，2026 新） | AgentBoard 8 域 707 任务 | 441 vs ReAct 388 vs workflow 312，Fisher 显著 | 是 | Python | `cuGate`/`bsGate` 覆盖 credit，生命周期属 P0 候选 |
+| microglia 回放器 | 本仓 R276 | 72 例：33 neutralised / 12 fail-closed / 27 clean / 9 flips；四假设 HELD；三读者逐字段一致 | 否（纯函数读回） | TypeScript/NodeJS + Python reader | ¥0、0 模型调用、无榜位 |
+
+**领域定位（第 1/7/8 问）。** 比较领域仍是「通过提取总结记忆/经验提高任务成功率」的数据飞轮；负效果回放属于其中「记忆的东西与使用方式导致负效果」这一子问题的量化度量。nl2sql/text2charts/data2charts 属 AgentiX-E/nl2charts，不在 microglia 赛道；microglia 不耦合任何垂域。评估对象是给 cortex 的净增益（R253，待 cortex 发布），当前无榜上提交、UNRESOLVED。
+
+**同图双维（第 3 问）。** 图 `figures/r276-negative-effect-replay.png` 左侧以 stacked bar 展示六门在 published 案例上的 neutralised / fail-closed / clean 三维构成（红色 neutralised、琥珀 fail-closed、绿色 clean），并标注 72/33/12/27/9 总量；右上为九门串联（六门高亮，产品类型区分：microglia 开源自托管、纯函数宿主注入；竞品多为闭源/开源研究 Python），右下为 2026 一手负效果证据并明确「不计分」。这是「准确率 × 成本」之外的第三视角：本轮回放成本恒为 ¥0，microglia 位于成本—可证伪一致性的前沿，不在准确率榜。多图对照见 r267/r268/r271–r275 各图。
+
+**当前 SOTA（第 10 问）。** 各维度榜首未变：证据链 WikiTrace、依赖撤回 Tether、检索后适用性 MemTrapBench/AdaptiveMem、效用与预算 MemCredit、多主体治理 GateMem、检索可采纳性 The Right Memory in the Wrong Context（均为 published 分数）；2026 新增 Obsolete Facts / FGSE / DiscernMem / AdMem 进一步量化负效果。microglia 仍在成本 × 一致性前沿、不在准确率榜——没有榜位可排名，它的贡献是把六个机制的 published 案例变成三读者一致、可证伪的运行时读回。
+
+![R276 negative effect replay](figures/r276-negative-effect-replay.png)

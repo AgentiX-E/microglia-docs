@@ -12064,3 +12064,32 @@ dispatch（付费臂先出价）；④ 生成器/候选池改造（付费/训练
 **第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。本轮 apGate 是通用注入判据，cortex 就绪后由宿主决定是否注入。
 
 ![R275 applicability gate](figures/r275-applicability-gate.png)
+
+
+## R276（实现 30 Nov，¥0）—— 负效果离线回放：第 8 问用数字回答，六门三读者一致
+
+> 前九门各自在 published fixture 上验证，但「记忆的东西与使用方式导致负效果」这个起点问题一直只被逐门回答、published 比率只作 reader 绑定常量。两轮 retro 一致点名的下一步是把六道 Q8 门的 published 数据串成一次测量。R276 就是这个 readback，全程 ¥0、零模型调用。
+
+**联网一手证据（30 Nov）。** 除已复刻六篇外，本轮新查到了一批 2026 一手来源，共同确认负效果真实存在且集中在「用」而非「存」：WikiTrace（2611.14320）证据下钻把退化 6.5%→4.5%；MemTrapBench（2608.20202）Task Boundary 匹配对照 92.29→31.05；Obsolete Facts（2610.36308）把相关陈述换成过时版本后 100%→44.6%，50 次有害翻转全部选了旧值；FGSE（2611.14326）证伪门把有害提交压到 3.6%、回归损伤 1.3%；DiscernMem（2610.36652）证明同一种有害信号有 CONTENT（修规则）与 SCOPE（限适用）两种相反的正确处理；AdMem 在 AgentBoard 8 域 707 任务 441 vs ReAct 388。所有 published 比率只作 reader 绑定常量，从不计为 microglia 分数。
+
+**实现。** 新增 `eval/tools/negative_effect_replay.py`：把 retrieval-admissibility / governance / counterfactual-utility / budgeted-selection / evidence-provenance / applicability-gate 六门的 72 个 certified published 案例串成一次回放。对每个案例做三读者绑定——certified manifest 期望值、从 fixture 字节独立重算的 Python reader、同一字节上调用的 shipped TS product——逐字段比较，任一漂移即拒绝，绝不求平均。聚合 Q8 读回：每门 neutralised（有害/不适用被撤回）/ fail-closed（unresolved）/ passed clean（对照无误报）/ ablation flips（判定翻转数）。四条可证伪假设 H1 三读者一致、H2 可达性（每门至少撤回一例且全链至少一次 fail-closed）、H3 消融可测（每门至少一个翻转）、H4 静默全序（六个标签互异、按链 weakest→strictest 声明），每条在 self-test 中都有 tamper 断言。结果写 `eval/results/negative-effect-replay.json`。
+
+**质量门禁（全部实跑、无跳过）。** RED-first：self-test 29 条可证伪断言（真实临时文件与 tamper，无 mock）；新 Python 工具在 CI 同一 instrumented 命令下 branch-aware 覆盖 98%（≥95% 门槛）；`pnpm check` 全绿，产品代码未变故 7,492 测试与 99.95/99.74/100/99.95 覆盖不变。CI `eval:verifiers` 追加回放 self-test；coverage 步骤追加 `--include negative_effect_replay.py`；expect-files 62→63。修过一处真实 bug：H4 初版用 reversed(PRIORITY) 作 tamper，恰好等于正确 weakest→strictest 链序而未触发拒绝——改为断言链序 == reversed(PRIORITY) 并补 strictest-first 与 alien-label 两个 tamper 后才可证伪。图 legend 首版压住 X 轴标签，改为三列下移后清晰。
+
+**实测读回。** 72 案例：33 neutralised、12 fail-closed、27 passed clean、9 ablation flips；H1/H2/H3/H4 全部 HELD。逐门：admissibility 7/2/3、governance 8/1/3、utility 4/6/2、budget 1/1/10、evidence 5/1/6、applicability 8/1/3（neutralised/fail-closed/clean）。
+
+**成本。** ¥0，0 次模型调用，无付费 dispatch。
+
+**当前位置与剩余步骤。** 九门运行时可达且串联，六门 Q8 机制已在 72 个 published 案例上三读者一致地量过。最优剩余路径（并行、零成本优先）：
+
+| 优先级 | 步骤 | 时间 | 成本 | 前置 |
+|---|---|---|---|---|
+| P0 | 其余 14 个纯函数判据按需注入运行时（复用 cc/ad/sb/ra/gg/cu/bs/ev/apGate 模式） | 0.5 迭代/判据 | ¥0 | 无 |
+| P1 | 把回放扩展到全部门与更大 certified 样本（本轮六门 72 例） | 1 迭代 | ¥0 | 研究储备已登记 |
+| ~~P1~~ | ~~判显著 5pp~~ 永久取消（题库 115、MDE 11.09pp） | — | ¥0（不花） | — |
+| P2 | 换任务池 ≥566 的 benchmark（须出价） | 重新出价 | 待定 | 用户出价确认 |
+| P3 | cortex 就绪后净增益复评（R253） | 待 cortex link | 待定 | cortex 发布 |
+
+**第 9 问（cortex）状态。** 评估对象仍是给 cortex 的净增益（R253），当前 UNRESOLVED；守通用放大器目标，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+![R276 negative effect replay](figures/r276-negative-effect-replay.png)

@@ -14272,3 +14272,16 @@ withdraw 的 reason：`dependency-revoked` 优先于 `contradiction`。静默优
 **与 sbGate 的正交性。** sbGate（R259，Memory Trap 2611.07554）在写入/组装时拦截 grant 的跨场景复用（skip-confirmation/warm-tone 等）；apGate 在检索后拦截「无授权、出处正确、语义相关但条件已变」的固着与扭曲。两者读不同元数据、判不同失败模式，互不替代。
 
 **质量。** RED-first：43 纯函数测试（四维 100/100/100/100）+ 3 三读者绑定 + 7 接线测试（6 失败→7 通过，真实 EmbeddedMemory）；全仓 7,492 测试、99.95/99.74/100/99.95；¥0、零模型调用；无 mock。
+
+
+## R276 —— 负效果回放器的设计（三读者绑定 + 可证伪假设）
+
+**要解决的问题。** 九道门各自有 published fixture 与独立 reader，但「记忆导致负效果」这一起点此前只被逐门、以 reader 绑定常量的形式间接回答。R276 把六道 Q8 门（ra/gg/cu/bs/ev/ap）的 certified 案例串成一次可复现测量，不引入产品代码、不调用模型。
+
+**三读者绑定。** 回放器对每门 12 例、共 72 例逐一比较三个独立来源：`eval/manifests/*.json` 的 certified 期望值、从 `eval/fixtures/*.json` 字节用独立 Python reader（`reading_of`/`read`）重算的读数、以及用 `node` 在 `packages/core/dist/apply/*.js` 同字节上调用的 shipped TS product 输出。三者逐字段一致才继续，任何漂移 `Refusal`，不求平均、不默认放行。这是比单门 verify 更强的集成级不变量：它证明 shipped 产品与两个独立实现在真实 published 数据上完全一致。
+
+**四条可证伪假设。** H1 三读者一致（tamper manifest 或 product 即拒绝）；H2 可达性（每门至少 neutralise 一例且全链至少一次 fail-closed，always-admit 与 always-withhold 各被一半证伪）；H3 消融可测（每门至少一个 ablation 翻转，否则该判定贡献不可测）；H4 静默全序（六个 unresolved 标签互异、属于 PRIORITY 集合、且按链 ra→gg→cu→bs→ev→ap 声明为 weakest→strictest，即 reversed(PRIORITY)）。运行时沉默决策本身的排序由 wiring 测试持有，回放只校验声明的链序。
+
+**Q8 读回。** 每门统计 neutralised（quarantine/withdraw）/ fail-closed（unresolved）/ passed clean（admit 对照）/ ablation flips。实测 72 例：33/12/27/9，四假设全 HELD。published 比率只作 reader 绑定元数据，从不计为 microglia 分数。
+
+**质量与成本。** RED-first：self-test 29 条可证伪断言，Python branch-aware 98%（≥95%）；产品代码未变，全仓 7,492 测试、99.95/99.74/100/99.95 不变；`pnpm check` 全绿。零模型调用、¥0。真实 bug：H4 初版 tamper 用 reversed(PRIORITY) 恰等于正确链序而未触发拒绝，改为断言链序并重设两个 tamper 后才可证伪——这是 self-test 自己抓出来的，不是放宽断言掩盖。

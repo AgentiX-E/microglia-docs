@@ -159,3 +159,17 @@ do run, and the count of gates that actually decide something is smaller than ei
 | `R275-ninth-gate-wiring` | supplyable | apGate 在 evGate 后对幸存者调用；absent 零字节回归；7 RED-first 接线测试；applicability-unresolved 静默优先级最高 |
 | `R275-three-reader-binding` | supplyable | TS 产品 / 独立 Python reader（98.54% 分支感知 CI-ratio）/ fixture+manifest（12 例）逐字段一致 |
 | `R275-bundle-raise` | supplyable | 第九 observer hook 实测 58,834 raw / 20,085 gzip；raw 超旧 ceiling 334 字节，按实测提高到 59,400（566 headroom），gzip 未超限不动 |
+
+
+## R276 additions
+
+| criterion | status | evidence |
+|---|---|---|
+| `R276-three-reader-replay` | supplyable | 72 certified published cases; TS product = independent Python reader = manifest, field by field; any drift refused |
+| `R276-h1-agreement-falsifiable` | supplyable | tamper manifest verdict, tamper product verdict and missing product row each refused by H1 |
+| `R276-h2-reachability` | supplyable | every gate neutralises >=1 published case and chain fail-closes >=1; always-admit and no-fail-closed each refused |
+| `R276-h3-ablation-measurable` | supplyable | every gate has >=1 ablation verdict flip; all-flips-zero refused |
+| `R276-h4-strictest-order` | supplyable | six silence labels distinct, in PRIORITY set, chain declared weakest-to-strictest == reversed(PRIORITY); duplicate/strictest-first/alien each refused |
+| `R276-q8-readout` | supplyable | 33 neutralised / 12 fail-closed / 27 passed-clean / 9 ablation flips over 72 cases, all four hypotheses HELD |
+| `R276-zero-cost` | supplyable | 0 model calls, CNY 0, published rates reader-binding constants only, never scored |
+| `R276-python-coverage` | supplyable | new tool branch-aware 98% under the CI instrumented command; expect-files 62->63; product code unchanged |

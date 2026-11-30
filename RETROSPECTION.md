@@ -527,3 +527,14 @@ errors may correlate, and the net gain to cortex still has to be measured, not a
 第 8 问说「记忆的东西和使用方式不正确导致负效果」。R274 回答了「教训本身对不对、依赖还成不成立」，但都还默认：一条正确的记忆只要检索命中就该用。MemTrapBench 把这个默认假设砸碎了——它用匹配对照证明，一段语义相关、忠实记录的历史，只要任务条件变了还被照搬，就能让得分从 92.29 塌到 31.05；而无记忆或一段无陷阱的相关历史都在 92 分以上。这说明「记忆使用方式」的错误，不是效用算错、预算选错、教训写错，而是**把一条在原上下文成立的经验，用在了条件已经转移的新上下文**——正是 Task Boundary 的定义。
 
 设计上坚持三点。第一，与 sbGate 严格正交：sbGate 拦写时授权越界，apGate 拦检索后条件转移，读不同元数据、判不同失效，不重复造轮子。第二，explicit-reset 与 text 都 echo-only：论文刻意排除显式 reset cue，要求 agent 自己识别条件转移；一次正确回答不能洗白用错场合的记忆。第三，运行时不引入第二套判定：与前八门同构，纯门把 flaggedIds 交给 runtime 统一过滤。自查抓到四个真实问题：reader 初版 CI-ratio 只有 93.4%（补 16 条 guard 拒绝断言而非降低门槛）、bundle raw 超旧 ceiling 334 字节（按实测只提高 raw 维度）、README 层表与 walker 漂移（按真实值同步）、绘图文字重叠（重排布局）。九道门不是九倍保护——错误可能相关；给 cortex 的净增益仍须实测。下一阶段最有价值的是把 MemTrapBench/WikiTrace/Tether/MemCredit 的 published 数据做 ¥0 离线回放，让机制在真实数据上说话，而不是停留在 reader 绑定常量。
+
+
+## R276 复盘（30 Nov）—— 从「逐门常量」到「一次可证伪的测量」
+
+本轮最深刻的教训来自 self-test 自己抓到的一个假可证伪。H4 初版把 `list(reversed(PRIORITY))` 当成「错序」tamper，但它恰好等于正确的 weakest→strictest 链序，于是那个 tamper 根本不会触发拒绝——测试在「验证」，却没在证伪。修复不是放宽断言，而是让 H4 明确断言链序 == reversed(PRIORITY)，并把 tamper 换成 strictest-first 与集合外星标签两个真正违反的样本。这提醒我们：一条断言的价值不在于它常绿，而在于当实现错了它真的会红；可证伪性本身也需要被测试。
+
+第二个教训关于「一致」的强度。单门 verify 证明 reader 与 manifest 一致；这次回放要求 shipped TS 产品、独立 Python reader、certified manifest 三者在 72 个真实 published 案例上逐字段全等。任一 tamper（改 manifest、改 product、缺 product 行）都被 H1 拒绝。这比任何单一 reader 都更接近「产品与测评一致」——第 6 问要的「100% 稳妥机制确保产品侧使用测评侧最优配置」，在门链这一层第一次有了跨三个实现的证据。
+
+第三个教训关于第 8 问的答案形态。用户反复说「记忆的东西和使用方式不正确导致负效果，需要深入量化研究」。前九门是逐门的定性拦截；这次把六门 72 例聚合成 33 neutralised / 12 fail-closed / 27 clean / 9 flips，并证明四假设成立——负效果不再是论文里的孤立数字，而是产品运行时可测、可消融、可证伪的量。DiscernMem 的 CONTENT-vs-SCOPE 尤其说明：同一种有害信号有相反的正确处理，所以答案是「六门分工」而非「统一更严过滤」。
+
+必须保持诚实的地方：published 比率只作 reader 绑定常量，从不计为 microglia 分数；microglia 无榜上提交，不就 Agent 记忆打榜；九门不是九倍保护，错误可能相关；给 cortex 的净增益仍须实测（R253，UNRESOLVED）。九道门不是九倍保护——错误可能相关；给 cortex 的净增益仍须实测。

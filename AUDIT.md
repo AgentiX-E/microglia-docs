@@ -19943,3 +19943,18 @@ or PAT appears in any committed file; both repositories were checked for secrets
 **未发现的问题。** 纯函数与独立 reader 逐字段一致（12 例）；absent apGate 零字节回归（接线测试验证不调用、不写字段）；applicability-unresolved 静默优先级置顶（接线测试验证压过 evidence-unresolved）；coupling core coupled=0；无 API key / PAT 入库；无付费 dispatch。apGate 与 sbGate 语义正交（前者检索后条件转移，后者写时授权越界），非重复造轮子。
 
 **结论。** R275 满足：RED-first、无 mock、四维 ≥95%、三读者绑定、CI 可复现、成本 ¥0。审计通过。
+
+
+## R276 审计（30 Nov）—— 负效果回放器
+
+**审计对象。** 新增 `eval/tools/negative_effect_replay.py`、`eval/results/negative-effect-replay.json`；改 `package.json`（eval:verifiers）、`.github/workflows/ci.yml`（coverage 命令 + expect-files 62→63）。产品代码零改动。
+
+**抽查项（全部实跑）。** ① 三读者绑定：六门 72 例逐字段比对，TS product、独立 Python reader、manifest 三者全等（首版已逐一验证 field_diffs=0）；任一 tamper（改 manifest verdict、改 product verdict、缺 product 行）均被 H1 拒绝。② H2 两半各自可证伪：把某门 neutralised 置 0、把全链 fail_closed 置 0，各被拒绝。③ H3：全链 ablation_flips 置 0 被拒绝。④ H4：重复标签、strictest-first 错序、集合外星标签均被拒绝。⑤ 拒绝路径：缺 artifact、空案例、manifest 数量不符、坏 case id、坏 expected、坏 JSON 全部 `Refusal`，无默认放行。⑥ 全报告成本 0、模型调用 0、案例数 72、四假设 HELD。
+
+**发现并修复的真实 bug。** H4 初版以 `list(reversed(PRIORITY))` 作「错序」tamper，但它恰好等于正确的 weakest→strictest 链序，导致该 tamper 未触发拒绝——假的可证伪。修复：H4 明确断言链序 == reversed(PRIORITY)，并把 tamper 改成 strictest-first（`list(PRIORITY)`）与 alien-label（`scope-withheld` 替换）两个真正违反的样本。self-test 断言数随之 24→29。非放宽断言，而是让断言真正可证伪。
+
+**覆盖率与门禁。** 新 Python 工具 branch-aware 98%（首版 94% 未达 95%，补 5 条真实 guard/畸形语料断言后达标，非降门槛）；`pnpm check` EXIT=0；expect-files 62→63 反映新增一个被 instrumented 的模块；CI 在 build 之后跑回放，TS product 存在。
+
+**未发现的问题。** 产品字节未变；无 mock；published 比率只绑定不计分；microglia 无榜上提交；cortex 未引入。
+
+**结论。** R276 满足 RED-first、无 mock、四维/分支 ≥95%、三读者绑定、CI 可复现、成本 ¥0。审计通过。

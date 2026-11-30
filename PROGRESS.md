@@ -31680,3 +31680,15 @@ disposition + reason + 整数 scoreMilli；advisory source 的 reject 降为 rew
 - **成本**：¥0，0 次模型调用，无付费 dispatch。
 - **图**：`figures/r275-applicability-gate.png`（无记忆 vs 记忆对照 + matched-control 陷阱隔离 + 九门串联 + 适用性判定/消融 + 文献量化）。
 - **当前位置与剩余步骤**：九道门运行时可达且串联。最优剩余路径：P0 其余 14 判据注入运行时（¥0）；P1 MemTrapBench/WikiTrace/Tether/MemCredit/GateMem/BudgetMem ¥0 离线回放；5pp 判显著永久取消；P2 换 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
+
+
+## R276（实现 30 Nov，¥0）—— 负效果离线回放：第 8 问的第四次正面回答
+
+- **结论**：把六道 Q8 门的 published 案例串成一次 ¥0 离线回放，第一次用数字而非逐门 reader 常量回答「记忆的东西与使用方式导致负效果」。新增 `eval/tools/negative_effect_replay.py`，对 72 个 certified 案例做三读者逐字段绑定（TS product / 独立 Python reader / manifest），聚合 33 neutralised、12 fail-closed、27 passed clean、9 ablation flips，四条可证伪假设全 HELD。
+- **联网一手证据（30 Nov）**：新查到 six 之外的一批 2026 一手来源。① WikiTrace（2611.14320）证据下钻退化 6.5%→4.5%。② MemTrapBench（2608.20202）Task Boundary 92.29→31.05。③ Obsolete Facts（2610.36308）100%→44.6%（Qwen2.5-7B）/87.8%（Qwen3-14B），50 次有害翻转全部选旧版本。④ FGSE（2611.14326）证伪失败 5.0%、回归损伤 1.3%、有害提交 3.6%。⑤ DiscernMem（2610.36652）同一有害信号 CONTENT 修 vs SCOPE 限适用两种相反处理，AutoGen/CAMEL/MacNet +0.51–4.32。⑥ AdMem AgentBoard 8 域 707 任务 441 vs ReAct 388 vs 312。所有 published 比率只作 reader 绑定常量，从不计分。
+- **实现**：回放器对六门（retrieval-admissibility/governance/counterfactual-utility/budgeted-selection/evidence-provenance/applicability-gate）各 12 例，逐字段比较 manifest 期望、Python reader 独立重算、TS product 同字节输出；H1 三读者一致、H2 可达性、H3 消融可测、H4 静默全序，每条带 tamper 断言。结果写 `eval/results/negative-effect-replay.json`。
+- **测试（RED-first，真实无 mock）**：self-test 29 条可证伪断言，覆盖真实 certified 文件、tamper 的 manifest/product、缺失 artifact、畸形语料（空案例/数量不符/坏 id/坏 expected/坏 JSON）、H2/H3/H4 各半边 falsify。新 Python 工具 branch-aware 覆盖 98%（≥95%）。
+- **门禁与纠错**：修一处真实 bug——H4 初版 reversed(PRIORITY) tamper 恰等于正确链序未触发拒绝，改为断言链序 == reversed(PRIORITY) 并补 strictest-first 与 alien-label tamper 后可证伪；图 legend 压 X 轴标签，改三列下移修复。`eval:verifiers` 追加回放 self-test；CI coverage 追加 `--include negative_effect_replay.py`；expect-files 62→63。产品代码未变，`pnpm check` EXIT=0（7,492 测试、99.95/99.74/100/99.95）。
+- **成本**：¥0，0 次模型调用，无付费 dispatch。
+- **图**：`figures/r276-negative-effect-replay.png`（左：六门 verdict 聚合堆叠；右上：九门串联六门高亮；右下：2026 负效果一手证据，标注不计分）。
+- **当前位置与剩余步骤**：九门运行时可达且串联，六门 Q8 机制已在 72 published 案例上量过。最优剩余路径：P0 其余 14 判据注入运行时（¥0）；P1 回放扩展到全部门与更大样本（¥0）；P2 ≥566 任务池 benchmark（须出价）；P3 cortex 净增益复评（待 cortex）。第 9 问：未引入 cortex、未就 Agent 记忆打榜，守通用放大器目标。
