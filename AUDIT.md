@@ -20137,4 +20137,4 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **数字自洽**：bundle 双维实测越界（raw 61,289>61,250、gzip 20,782>20,750）后据实上调至 61,400/20,900，只记录越界维；README core 行数 21,969→22,060 经 coupling ledger 与 readme-layers 测试双向确认；首轮 check 因行数未同步而 1 failed，修正后重跑全绿（未用 skip/continue-on-error 掩盖）。
 - **零成本纪律**：全程零模型调用、零 API key、零 PAT 入库；PAT 仅一次性环境变量用于 API 认证。
 
-**CI 确认（R285）**：待双仓推送后回填，遵循"CI 确认后再声明"纪律。
+**CI 确认（R285，2 Dec 2026）**：microglia master `3e87cb9` run `46537711797` 62/62 steps success、0 skipped，docs main `3f7417b` 文档自洽 success，零 continue-on-error。`pnpm check` EXIT=0（7,595 测试 / 383 文件 / 99.91/99.66/100/99.91）。回填后 docs 需再增量推送一次并确认自洽 CI。

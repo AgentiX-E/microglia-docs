@@ -31856,4 +31856,4 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **交付**：`schemaDrift` 三读者认证 13 例零 drift，从未被产品调用 → 接为 `buildPack` 第 16 门 `sgGate`（`dtGate` 之后）。host 闭包持有 live schema + 逐项指纹 + run remedies，运行时只见 id/text。disposition map：withhold→neutralised、reweight→reweighted、admit→clean。双轴消融 drift/verification，2 flips + 11 holds。
 - **回放**：12 门/157 例 → **13 门/170 例**（schema `@7`）；H1–H5 全 HELD，83 neutralised / 12 fail-closed / 37 flips；H5 现守七个过滤门（oc/fmr/tv/ri/cf/dt/sg）。
 - **门禁**：`pnpm check` EXIT=0（7,595 测试 / 383 文件 / 四维 99.91/99.66/100/99.91）；bundle raw 61,289 / gzip 20,782 双维越界后据实上调至 61,400 / 20,900；README core 行数 21,969 → 22,060；零模型调用、CNY 0。
-- **CI 确认**：待双仓推送后回填（遵循"CI 确认后再声明"纪律）。
+- **CI 确认（2 Dec 2026）**：microglia master `3e87cb9` run `46537711797` **62/62 steps success、0 skipped**（build/test/audit/study），docs main `3f7417b` 文档自洽 success；双仓零 continue-on-error。全部门禁通过。
