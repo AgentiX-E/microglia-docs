@@ -20138,3 +20138,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **零成本纪律**：全程零模型调用、零 API key、零 PAT 入库；PAT 仅一次性环境变量用于 API 认证。
 
 **CI 确认（R285，2 Dec 2026）**：microglia master `3e87cb9` run `46537711797` 62/62 steps success、0 skipped，docs main `3f7417b` 文档自洽 success，零 continue-on-error。`pnpm check` EXIT=0（7,595 测试 / 383 文件 / 99.91/99.66/100/99.91）。回填后 docs 需再增量推送一次并确认自洽 CI。
+
+
+## R286 审计（stability-plasticity，第 17 门）
+
+- **接线审计**：`stabilityPlasticity` 自 R266 认证后从未被产品调用，本轮补 `spGate` 第十七门（`sgGate` 之后）。host 闭包持有挑战账本，运行时不 import 门模块；未注入逐字节一致。
+- **判据审计**：四态严格阶梯（uncertain > overwrite > reweight > preserve）按严重度选胜者，与检查序无关；下游准确率 inert 已逐字段确认仅 echo；三可证伪边界（一佐证/窗口必要/consolidation 压过）由认证 fixture 钉死。
+- **一致性审计**：16 例 manifest / Python `stability_plasticity.audit` / TS product 逐字段零 drift；回放 disposition map 覆盖全部四个原生 verdict，缺映射即拒绝，无静默压平。
+- **回放审计**：十四门 186 例 schema `@8`，H1 186 例零 drift、H2 93 neutralised/12 fail-closed、H3 42 flips（spGate 5 flips+3 holds）、H4 静默全序、H5 八过滤门无新静默；回放自测 78 断言。
+- **门禁审计**：`pnpm check` EXIT=0；reader 与回放工具分支覆盖 ≥95%；README core 22,060→22,155；bundle raw 61,640→61,800 / gzip 20,879→20,950（均据实测上调并附测量记录）。
+- **零成本纪律**：全程零模型调用、零 API key、零 PAT 入库；PAT 仅一次性环境变量用于 API 认证。

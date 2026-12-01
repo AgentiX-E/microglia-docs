@@ -697,3 +697,12 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **踩的坑与修正。** ① 初版测试假设 `LiveSchema={fingerprint}`、per-item remedies——与真实 `{fields,values}` + set-level remedies 不符，纯函数用真实输入跑一遍才发现，避免把错误断言固化。② reweight 场景断言写反：全 rotted + verified → kept=[]（不是保留 2 个），end-to-end withhold 是全撤（k1 也撤）——用 node 跑纯函数实测各场景真相后修正。③ 首轮全量 check 1 failed：README core 行数 21,969 未同步到 coupling 实测的 22,060；readme-layers 测试如实报错，修正行数后重跑全绿，未用任何 skip 掩盖。④ bundle 双维这次真越界（raw +39B、gzip +32B），据实两维都上调并记录，不像 R284 只在临界内调单维。
 
 **教训。** ① "已认证未接线"的门要先判语义适配（装配时撤回 vs 写/路由时决策）再接，否则门链语义漂移；② set-level verdict 的 withhold 是全撤不是逐项撤，测试必须 pin 这个边界；③ manifest 无消融的门（如 stale-revocation）不能进回放，否则 H3 不可证伪——宁可先补消融再接。
+
+
+## R286 复盘（stability-plasticity）
+
+**本轮。** 把 "已认证未接线" 的 `stabilityPlasticity`（R266 起三读者认证）接为第 17 门 `spGate`，回放扩到十四门 186 例。
+
+**踩的坑与修正。** ① README 初稿把 spGate 的 hold 写成 11（沿用 sgGate 数字），从 manifest 独立重算确认为 5 flips + 3 holds，据实改正——公开数字必须回源，不能沿用上轮印象；② bundle 实测 raw 61,640 越 61,400 达 240、gzip 20,879 距 20,900 仅 21 B（knife edge），据 R283 先例两维都上调并附测量记录；③ 测试接线前 8 失败 2 通过（两个零字节回归天然通过），与 R284 同型，确认是接真门而非造测试。
+
+**教训。** ① "已认证未接线" 的门语义适配要先判清（装配时撤回 vs 写/路由时决策），spGate 四态中 overwrite/uncertain 是撤回、reweight 只降权，不可一律 treat as filter；② 公开图与文档里的 flip/hold 计数必须从 manifest 派生，不能手写；③ 门链每多一门，bundle 与 README 行数门禁都可能越界，据实测调整而非预调。

@@ -12341,3 +12341,20 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **Next on the optimal path.** P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed).
 
 ![R285 schema-drift replay](figures/r285-schema-drift-replay.png)
+
+
+## R286 — stability-plasticity gate at injection time (17th gate, ¥0)
+
+> P0 "remaining certified-but-unwired criteria" continues. `stabilityPlasticity` has been a certified pure function since R266 (manifest / independent Python reader / shipped TS product, 16 cases field by field) but, like R254's experience-gate, was never called by the product. R286 wires it as `spGate`, the seventeenth host-injected gate in `buildPack`, after `sgGate`.
+
+**Evidence.** "Probing Stability-Plasticity Tradeoffs in Agent Memory through Cognitive Experimental Paradigms" (Ding & Wu, EMNLP 2026 Main, arXiv 2609.30558) shows memory is reconstructive: a single QA score hides wrong updates, confusions and failures to forget. Four paradigms — interference, misinformation, consolidation strength, reconsolidation window — decide when a memory should be overwritten, preserved, reweighted or left uncertain. Published scores (full-context 88.8, A-MEM 88.4, LangMem 65.2, Graphiti 62.5, MemoryOS 60.3, Mem0 41.5) are reader-binding constants only, never a microglia score.
+
+**Ladder.** Strictest firing rung wins, independent of check order: unreliable source with no corroboration → `uncertain` (withhold); corroborated strong interference inside the reconsolidation window → `overwrite` (withhold); strong interference outside the window → `reweight` (keep, down-weight); otherwise → `preserve`. Downstream accuracy is inert — echoed, never consulted. host closes over the per-item challenge ledger; runtime imports no gate module. Three falsifiable boundaries: one corroboration rescues an unreliable source; the window is necessary for overwrite; consolidation tops interference even inside the window.
+
+**Replay.** Native vocabulary bound through an explicit disposition map (`overwrite`/`uncertain`→neutralised, `reweight`→reweighted, `preserve`→clean), never flattened; a missing mapping is refused. Thirteen gates / 170 cases → **fourteen gates / 186 cases** (schema `@8`). All five hypotheses HELD: H1 (186 cases, 0 drift), H2 (93 neutralised / 12 fail-closed), H3 (42 flips; spGate 5 real four-signal flips + 3 falsifiable holds), H4 strictest silence order, H5 no new silence (eight filter gates oc/fmr/tv/ri/cf/dt/sg/sp).
+
+**Quality gate.** `pnpm check` green; reader and replay branch coverage ≥95%; README core 22,060→22,155 lines; bundle raw 61,640 (240 over 61,400) → 61,800 and gzip 20,879 (21 under 20,900, knife edge) → 20,950, both recorded beside the measurement. Zero model calls, CNY 0.
+
+**Current position and remaining steps.** Seventeen gates runtime-reachable, fourteen in replay, 186 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
+
+![R286 stability-plasticity replay](figures/r286-stability-plasticity-replay.png)

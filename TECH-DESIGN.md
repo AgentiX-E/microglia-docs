@@ -14443,3 +14443,14 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **三读者接线。** 判据早在三读者契约下认证（13 例零 drift）却从未被产品调用——本轮接为 `buildPack` 第 16 门 `sgGate`（`dtGate` 之后）。host 闭包持有 live schema + 逐项 fields/values 指纹 + run remedies；运行时只见 id/text，不 import 门模块。映射：withhold 撤回全部（陈旧经验比无经验更糟，set-level 判定——一项 rotted 无恢复即全撤）、reweight 仅保留 read-back 验证的存活项并记 reweightedIds、admit 全保留。
 
 **设计决策 / trade-off。** ① withhold 是 set-level 全撤而非逐项撤回——Experience Rot 的 23%<63% 是集合级结论，逐项保留漂移项会把失败重新引入；代价是保守（一项漂移撤全组），由 read-back/docs-in-task 的 reweight 路径提供精细化出口。② 显式 disposition map（withhold→neutralised、reweight→reweighted、admit→clean）——sgGate 原生词表非回放词表，隔绝"静默压平"；缺映射即拒绝。③ 门位在 dtGate 之后——依赖束链先于接口时效，二者正交（前者查前提是否仍有效，后者查接口是否还存在）。④ 双轴消融 drift/verification（2 flips + 11 holds）——hold 保证 H3 可证伪，非"全翻"门。⑤ runtime 不 import 门模块、未注入逐字节一致。
+
+
+## R286 判据设计（stability-plasticity）
+
+**问题。** 单一 QA 分数掩盖错误更新、混淆与遗忘失败（MemProbe，arXiv 2609.30558）。既有门没有一个问：面对一次挑战，记忆该被覆写（可塑性）、保留（稳定性）、降权还是标不确定？这正是 `stabilityPlasticity` 隔离出的决策，也是本轮闭合的结构空白。
+
+**三读者接线。** 判据自 R266 已认证（16 例零 drift）却从未被产品调用——本轮接为 `buildPack` 第 17 门 `spGate`（`sgGate` 之后）。host 闭包持有逐项挑战账本（sourceReliable / corroboration / interference / consolidation / inReconsolidationWindow），运行时只见 candidate id/text、不 import 门模块。
+
+**设计决策 / trade-off。** ① 四态阶梯按严重度而非检查序，所有 firing rung 先收集再由优先级表选胜者——避免顺序改变结论；② `overwrite` 与 `uncertain` 都撤回（一个被强挑战改写、一个来源不可靠），但 reason 分开记录供 host 区分；③ `reweight` 保留全部 id 只记降权——窗口外强干扰不足以删除记忆；④ downstreamAccuracy 是 inert 信号（echo 不 consult），因 MemProbe 表明同分不同行为；⑤ 三可证伪边界钉死：一佐证救回不可靠源、窗口是 overwrite 必要条件、consolidation 压过窗口内干扰。disposition map 把原生词表绑到回放，缺映射即拒绝。
+
+**回放与一致性。** 十四门 186 例 schema `@8`，H1–H5 全 HELD；spGate 5 个四信号真翻转 + 3 个阴性对照 hold，三读者逐字段零 drift。零模型调用、CNY 0。

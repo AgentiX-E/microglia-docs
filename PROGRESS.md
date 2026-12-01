@@ -31857,3 +31857,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **回放**：12 门/157 例 → **13 门/170 例**（schema `@7`）；H1–H5 全 HELD，83 neutralised / 12 fail-closed / 37 flips；H5 现守七个过滤门（oc/fmr/tv/ri/cf/dt/sg）。
 - **门禁**：`pnpm check` EXIT=0（7,595 测试 / 383 文件 / 四维 99.91/99.66/100/99.91）；bundle raw 61,289 / gzip 20,782 双维越界后据实上调至 61,400 / 20,900；README core 行数 21,969 → 22,060；零模型调用、CNY 0。
 - **CI 确认（2 Dec 2026）**：microglia master `3e87cb9` run `46537711797` **62/62 steps success、0 skipped**（build/test/audit/study），docs main `3f7417b` 文档自洽 success；双仓零 continue-on-error。全部门禁通过。
+
+
+## R286 进度条目（2 Dec 2026，¥0）
+
+- **完成**：`stabilityPlasticity` 第十七个门 `spGate` 接线（`sgGate` 之后）+ 第十四个回放门；10 个 RED-first wiring 测试（接线前 8 失败 2 通过）；回放 schema `@7`→`@8`、cases 170→186；README 英文章节 + docs 八文档同步；R286 图。
+- **结构空白**：`stabilityPlasticity` 自 R266 已三读者认证（16 例零 drift）却从未被产品 recall 路径调用——与 R254 experience-gate、R284 dependencyTether 同类"产品在测评之外"；读挑战范式信号（reliability/corroboration/interference/consolidation/reconsolidation-window），与既有门元数据正交。
+- **判据**：严格阶梯按严重度，unreliable 无佐证→uncertain（撤）/ 窗口内强干扰→overwrite（撤）/ 窗口外强干扰→reweight（留降权）/ 否则 preserve；下游准确率 inert；三可证伪边界（一佐证救回不可靠源、窗口是 overwrite 必要、consolidation 压过窗口内干扰）。
+- **回放**：十三门 170 例 → 十四门 186 例；disposition map overwrite/uncertain→neutralised、reweight→reweighted、preserve→clean，缺映射即拒绝；实测 93 neutralised / 12 fail-closed / 61 clean / 20 reweighted / 42 flips；H1–H5 全 HELD，H5 现守八门（oc/fmr/tv/ri/cf/dt/sg/sp）；spGate 5 flips + 3 holds。
+- **门禁**：`pnpm check` EXIT=0；reader 与回放工具分支覆盖 ≥95%；README core 21,969→22,155（类型族+门调用+透传）；bundle raw 61,640（越旧 61,400 240，提到 61,800）/ gzip 20,879（距旧 20,900 仅 21，knife edge，提到 20,950）。零模型调用、CNY 0。
+- **当前位置**：十七门运行时可达、十四门回放、186 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex、未就 Agent 记忆打榜。

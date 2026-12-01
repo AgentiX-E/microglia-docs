@@ -12172,3 +12172,16 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **第 6–9 问。** ⑥ 产品/测评一致：SG 三读者零 drift、回放 schema @7 显式 disposition map、缺映射即拒绝，产品门与测评门同源；⑦ nl2sql/text2charts/data2charts 属 nl2charts，非 microglia；⑧ microglia 为 nl2charts 的通用经验记忆放大器，绝不耦合垂域；⑨ 评估对象是给 cortex 的净增益，未引入 cortex、未就 Agent 记忆打榜，三缺口已上报 cortex issue #1。
 
 **SOTA 现状（不变）**：准确率 LongMemEval-S 厂报 OMEGA 95.4 / Hindsight 94.6，Mnemon 可核 91.7；证据 WikiTrace；适用性 MemTrapBench（无记忆 85.16% 胜全部框架）；预算 MemCredit；治理 GateMem；过时 Obsolete Facts；虚假 HaluMem；时间 STALE；修订 Bemula；整合保真/CF 无公开榜位（microglia 不计分）；接口时效/Experience Rot 本轮无公开榜位（microglia 不计分）。
+
+
+## R286 竞品对比与九问更新（stability-plasticity）
+
+**第 1–2 问（领域与测评集）。** 领域仍是"通过提取总结记忆与经验提高任务成功率"的数据飞轮，microglia 以给 cortex 的净增益为评估口径，不占据准确率榜。MemProbe（arXiv 2609.30558，EMNLP 2026）补上"稳定性-可塑性权衡"这一负效果测评视角：full-context 88.8 / A-MEM 88.4 / LangMem 65.2 / Graphiti 62.5 / MemoryOS 60.3 / Mem0 41.5（仅绑定不计分）。
+
+**第 3 问（同图双维）。** [R286 门回放图](figures/r286-stability-plasticity-replay.png)：十四门 verdict 堆叠、SP 虚线高亮，右下面板区分开源自托管（Hindsight Python / Graphiti / Mem0）与 microglia 确定性纯函数注入（TS），标注 MemProbe 数字与正交性。准确率×成本双维延续 [R284 双维图](figures/r284-accuracy-cost-frontier.png)（三榜同图、未发布成本单列 lane、方块=开源自托管/三角=闭源云/星=microglia CNY 0 注入门）。
+
+**第 4–5 问（借鉴与夺 SOTA）。** Hindsight 在固化记忆上保留 source ids + LLM validator 校验保真，但 LLM 驱动、非确定性；Graphiti 在 edge 留 episode id、无保真校验；Mem0 抽取去重即写库。spGate 是同题的确定性无模型答案：CNY 0 且可逐字段绑定独立测评。microglia 仍非准确率榜首；夺 SOTA 须 P2 ≥566 任务池 benchmark（须出价，¥50+ 拒）与 P3 cortex 净增益复评（待 cortex）。
+
+**第 6–9 问。** ⑥ 产品/测评一致：SP 三读者零 drift、回放 schema `@8` 显式 disposition map、缺映射即拒绝；⑦ nl2sql/text2charts/data2charts 属 nl2charts，非 microglia 领域；⑧ 未耦合任何 NL2* 领域；⑨ 评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+**SOTA 现状（不变）**：准确率 LongMemEval-S 厂报 OMEGA 95.4 / Hindsight 94.6，Mnemon 可核 91.7；证据 WikiTrace；适用性 MemTrapBench（无记忆 85.16% 胜全部框架）；预算 MemCredit；治理 GateMem。microglia 位置：CNY 0 × 三读者一致性 × cortex 净增益前沿，无准确率榜位。
