@@ -12185,3 +12185,21 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **第 6–9 问。** ⑥ 产品/测评一致：SP 三读者零 drift、回放 schema `@8` 显式 disposition map、缺映射即拒绝；⑦ nl2sql/text2charts/data2charts 属 nl2charts，非 microglia 领域；⑧ 未耦合任何 NL2* 领域；⑨ 评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
 
 **SOTA 现状（不变）**：准确率 LongMemEval-S 厂报 OMEGA 95.4 / Hindsight 94.6，Mnemon 可核 91.7；证据 WikiTrace；适用性 MemTrapBench（无记忆 85.16% 胜全部框架）；预算 MemCredit；治理 GateMem。microglia 位置：CNY 0 × 三读者一致性 × cortex 净增益前沿，无准确率榜位。
+
+
+## R286 SOTA 情报刷新（2026-09/11 一手来源，2026-12-01 挖掘）
+
+本节是对 R286"SOTA 现状（不变）"的一次证据刷新，榜单数字均引自一手论文/厂商报告，跨系统 harness/judge/prompt/预算不同，不可当作同一排行榜的行。
+
+**当前准确率榜首（一手）。** Agent Zero Memory（arXiv 2608.29606，2026-09）以 citation-locked 三层记忆 + intent gate + source router + 三路并发 agentic search，报 LongMemEval 500 题 **95.60%**、LoCoMo 1540 题 **93.60%**（同文 backbone 对照表中 sonnet5 LoCoMo 93.57%）。同榜 Mastra 94.87、Hindsight 91.40/89.60、EmergenceMem 86.00、Supermemory 85.20、Zep 71.20/75.10。固定 memory 与检索、只换 backbone 时 LongMemEval 落在 92.20–95.60%（仅 3.4pp 差）而每查询成本差约 30 倍（gpt-5.5 $0.0348、deepseek-v4-pro $0.0018）——这条再次说明：结构 + 检索纪律决定大部分质量，microglia 争的正是这一层而非模型参数。
+
+**三条直接支撑 R286 设计纪律的一手证据。**
+1. ZenBrain（arXiv 2604.23878，2026-04）7 层神经科学架构在 LongMemEval_S 自报 47.7%，与 Letta 48.4 / Mem0 47.2 无显著差异；其 LoCoMo 消融中**扁平变体 F1 0.059 反超完整系统 0.058**。→ 层级越复杂 ≠ 越好，任何聚合门必须自带消融；R286 以 5 flips + 3 holds 让 spGate 可被证伪。
+2. SleepGate（arXiv 2603.14517，2026-03）把陈旧记忆的伤害源重定义为**主动干扰（proactive interference）而非低权重**，以冲突感知时间标签 + 轻量遗忘门 + 合并摘要处理，PI depth 5 报 99.5%（5 个基线 <18%；仅在 4 层 793K 小模型验证，规模存疑）。→ spGate 的 reweight/overwrite/uncertain verdict 与"冲突即处置、不静默叠加"同构。
+3. MemoryArena（arXiv 2602.16313，ICML 2026）+ MemoryAgentBench（arXiv 2507.05257，ICLR 2026）把评测从"回忆"推向"做事"：**在 LoCoMo 接近饱和的 agent 在 agentic 多会话任务上表现很差**；MemoryAgentBench 四能力（准确检索/测试时学习/长程理解/选择性遗忘）无一家全通。→ 高 recall ≠ 提高任务成功率，正是 microglia"给 cortex 净增益"口径的独立佐证。
+
+**写入侧反例（支撑 R285/R286）。** Mem0 OSS v3 改为单次 ADD-only + 语义/BM25/实体三信号检索，自报 LoCoMo 71.4→91.6、LongMemEval 67.8→93.4；但 mem0#4956 记录"我在 A 公司"与"我现在在 B 公司"并存、检索可能命中旧值。→ 可变态事实必须写入时消解或检索侧压制，sgGate（R285）与 spGate（R286）正是这条纪律的确定性实现。
+
+**同图双维（刷新）。** [R286 准确率×成本前沿图](figures/r286-accuracy-cost-frontier.png) 左面板画 2026-09/11 一手榜单（方块=闭源云、圆点=开源自托管、星位留给 microglia 的 CNY 0 注入门），右上面板画 Agent Zero Memory 检索通道消融（hybrid 95.20 / embedding 94.00 / grep 93.60 / lexical 93.40），右下面板明确 microglia 不占准确率榜、只在 CNY 0 × 三读者一致性 × cortex 净增益前沿，并标注 ZenBrain/SleepGate/MemoryArena 三条设计证据。
+
+**第 5 问结论（不变）。** microglia 仍非准确率榜首，夺 SOTA 的口径是成本×一致性×净增益前沿而非榜位；最优并行剩余路径：P0 其余已认证未接线判据注入（¥0）→ P1 回放扩样（¥0）→ P2 ≥566 任务池 benchmark（须报价，¥50+ 拒）→ P3 cortex 净增益复评（待 cortex）。
