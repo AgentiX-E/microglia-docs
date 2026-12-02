@@ -14454,3 +14454,14 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **设计决策 / trade-off。** ① 四态阶梯按严重度而非检查序，所有 firing rung 先收集再由优先级表选胜者——避免顺序改变结论；② `overwrite` 与 `uncertain` 都撤回（一个被强挑战改写、一个来源不可靠），但 reason 分开记录供 host 区分；③ `reweight` 保留全部 id 只记降权——窗口外强干扰不足以删除记忆；④ downstreamAccuracy 是 inert 信号（echo 不 consult），因 MemProbe 表明同分不同行为；⑤ 三可证伪边界钉死：一佐证救回不可靠源、窗口是 overwrite 必要条件、consolidation 压过窗口内干扰。disposition map 把原生词表绑到回放，缺映射即拒绝。
 
 **回放与一致性。** 十四门 186 例 schema `@8`，H1–H5 全 HELD；spGate 5 个四信号真翻转 + 3 个阴性对照 hold，三读者逐字段零 drift。零模型调用、CNY 0。
+
+
+## R287 判据设计（context pollution）
+
+**问题。** 累积的任务/反馈日志被当作当前任务上下文注入，成为噪声而非学习信号（MemoryBench，arXiv 2510.17281）；在 SiLo 任务上无记忆 backbone 反而胜过一切记忆系统。既有 R244–R286 门没有一个问：即将注入的上下文里，多少是活的、多少是历史。这正是 `contextPollution` 隔离出的装配决策，也是本轮闭合的结构空白。
+
+**三读者接线。** 判据自 R257 已认证（12 例零 drift）却从未被产品调用——本轮接为 `buildPack` 第 18 门 `cpGate`（`spGate` 之后）。host 闭包持有逐项 provenance 账本（kind∈current-context/task-log/feedback-log/lesson + tokens）与任务的 input/output/budget token 数；运行时只见 candidate id/text、不 import 门模块。
+
+**设计决策 / trade-off。** ① 六级阶梯按严重度而非检查序，所有 firing rung 先收集再由优先级表选胜者；② `memoryless` 全撤、`trim` 只留 current-context 与 lesson（host 的 `keptIds`）、`admit` 全留——三个 verdict 都是 filter 而非 fail-closed，空集交给 decideSpeak；③ 下游准确率是 inert 信号（echo 不 consult）；④ 三可证伪边界钉死：log-share 用 ≥、budget 用严格 >、600 token 格式阈值用 ≥；⑤ provenance kind 与 token 占比对任务格式/预算的关系是独有元数据，与 schema drift / stability-plasticity 及全部前门正交。disposition map 把原生词表绑到回放，缺映射即拒绝。
+
+**回放与一致性。** 十五门 198 例 schema `@9`，H1–H5 全 HELD；cpGate 1 个 format 真翻转 + 1 个 budget 阴性对照 hold，三读者逐字段零 drift。零模型调用、CNY 0。

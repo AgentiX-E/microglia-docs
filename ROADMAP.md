@@ -12358,3 +12358,20 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **Current position and remaining steps.** Seventeen gates runtime-reachable, fourteen in replay, 186 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
 
 ![R286 stability-plasticity replay](figures/r286-stability-plasticity-replay.png)
+
+
+## R287 — context-pollution gate at injection time (18th gate, ¥0)
+
+> P0 "remaining certified-but-unwired criteria" continues. `contextPollution` has been a certified pure function since R257 (manifest / independent Python reader / shipped TS product, 12 cases field by field) but, like R254's experience-gate and R286's stability-plasticity, was never called by the product. R287 wires it as `cpGate`, the eighteenth host-injected gate in `buildPack`, after `spGate`.
+
+**Evidence.** MemoryBench (Tsinghua, ICML 2025, arXiv 2510.17281) measured that A-Mem, Mem0 and MemoryOS do not consistently beat naive BM25/embedding RAG over the same context-plus-feedback corpus, and that on short-input/long-output (SiLo) tasks the memoryless backbone beats every memory system: accumulated task/feedback logs are injected as if they were live task context, so history becomes noise rather than learning signal. Published scores are reader-binding constants only, never a microglia score.
+
+**Ladder.** Strictest firing rung wins, independent of check order: no items → `memoryless`; SiLo format with log share ≥ floor → `memoryless`; over budget → `trim`; feedback-dominant → `trim`; any log below floor → `trim`; clean → `admit`. `trim` keeps only live turns and lessons via the host's `keptIds`. host closes over the provenance ledger (kind + tokens) and the task input/output/budget token counts; runtime imports no gate module. Falsifiable boundaries: log-share floor uses `>=`, budget uses strict `>`, 600-token format threshold uses `>=`.
+
+**Replay.** Native vocabulary bound through an explicit disposition map (`memoryless`→neutralised, `trim`→reweighted, `admit`→clean), never flattened; a missing mapping is refused. Fourteen gates / 186 cases → **fifteen gates / 198 cases** (schema `@9`). All five hypotheses HELD: H1 (198 cases, 0 drift), H2 (98 neutralised / 12 fail-closed), H3 (43 flips; cpGate 1 real format flip + 1 falsifiable budget hold), H4 strictest silence order, H5 no new silence (nine filter gates oc/fmr/tv/ri/cf/dt/sg/sp/cp).
+
+**Quality gate.** `pnpm check` green; reader and replay branch coverage ≥95%; README core 22,155→22,236 lines; bundle raw 61,987 (187 over 61,800) → 62,150 and gzip 20,978 (28 over 20,950) → 21,050, both recorded beside the measurement. Zero model calls, CNY 0.
+
+**Current position and remaining steps.** Eighteen gates runtime-reachable, fifteen in replay, 198 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
+
+![R287 context-pollution replay](figures/r287-context-pollution-replay.png)

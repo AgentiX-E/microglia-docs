@@ -12203,3 +12203,29 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **同图双维（刷新）。** [R286 准确率×成本前沿图](figures/r286-accuracy-cost-frontier.png) 左面板画 2026-09/11 一手榜单（方块=闭源云、圆点=开源自托管、星位留给 microglia 的 CNY 0 注入门），右上面板画 Agent Zero Memory 检索通道消融（hybrid 95.20 / embedding 94.00 / grep 93.60 / lexical 93.40），右下面板明确 microglia 不占准确率榜、只在 CNY 0 × 三读者一致性 × cortex 净增益前沿，并标注 ZenBrain/SleepGate/MemoryArena 三条设计证据。
 
 **第 5 问结论（不变）。** microglia 仍非准确率榜首，夺 SOTA 的口径是成本×一致性×净增益前沿而非榜位；最优并行剩余路径：P0 其余已认证未接线判据注入（¥0）→ P1 回放扩样（¥0）→ P2 ≥566 任务池 benchmark（须报价，¥50+ 拒）→ P3 cortex 净增益复评（待 cortex）。
+
+
+## R287 竞品对比与九问更新（context pollution）
+
+**第 1–2 问（领域与测评集）。** 领域仍是"通过提取总结记忆与经验提高任务成功率"的数据飞轮，microglia 以给 cortex 的净增益为评估口径，不占据准确率榜。R287 补上 MemoryBench（arXiv 2510.17281，ICML 2025）这一装配视角：A-Mem / Mem0 / MemoryOS 在 context+feedback 语料上并未稳定超越 BM25/embedding RAG，SiLo 任务上无记忆 backbone 胜过一切记忆系统——与"经验越多越好"的直觉直接冲突。
+
+**第 3 问（同图双维）。** [R287 门回放图](figures/r287-context-pollution-replay.png)：十五门 verdict 堆叠、CP 虚线高亮，右下面板标注 MemoryBench 一手证据与竞品对照。准确率×成本双维延续 [R286 前沿图](figures/r286-accuracy-cost-frontier.png)（当前榜首 Agent Zero Memory LongMemEval 95.60 / LoCoMo 93.60，microglia 在 CNY 0 注入门位）。
+
+**第 4–5 问（借鉴与夺 SOTA）。** MemoryBench 的机制（格式敏感 + 日志稀释）被复刻为 `cpGate` 确定性装配判据；这是竞品普遍缺失的一层——Hindsight/Graphiti/Mem0 关注写什么、信什么，但都把累积日志当活上下文注入。microglia 仍非准确率榜首；夺 SOTA 须 P2 ≥566 任务池 benchmark（须出价，¥50+ 拒）与 P3 cortex 净增益复评（待 cortex）。
+
+**第 6–9 问。** ⑥ 产品/测评一致：CP 三读者零 drift、回放 schema `@9` 显式 disposition map、缺映射即拒绝；⑦ nl2sql/text2charts/data2charts 属 nl2charts，非 microglia 领域；⑧ 未耦合任何 NL2* 领域；⑨ 评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
+
+**SOTA 现状（不变）**：准确率 LongMemEval 厂报 Agent Zero Memory 95.60 / Mastra 94.87 / Hindsight 91.40；证据 WikiTrace；适用性 MemTrapBench（无记忆 85.16% 胜全部框架）；预算 MemCredit；治理 GateMem。microglia 位置：CNY 0 × 三读者一致性 × cortex 净增益前沿，无准确率榜位。
+
+
+## R287 SOTA 情报刷新（2026-05/12 一手来源，2026-12-03 挖掘）
+
+本节补充 R287（context pollution）主题的同期一手证据，均引自论文/一手聚合，跨系统口径不同，不可当同一排行榜行。
+
+**δ-mem（arXiv 2605.12357，Lei et al.，2026-05/09）——小型在线状态胜过堆历史。** 在冻结的全注意力骨干旁外挂一个 8×8 固定大小联想记忆状态，用 delta-rule 持续压入历史，读出后对注意力计算做低秩修正。无需全量微调/换骨干/扩上下文，仅 8×8 状态即把平均分提到冻结骨干的 **1.10×**、最强非 δ-mem 记忆基线的 **1.15×**；记忆重任务上 **MemoryAgentBench 1.31×、LoCoMo 1.20×**，基本不伤通用能力。→ 与 R287 同向：决定质量的是"如何装配/压缩记忆"，不是"注入多少历史"，也不是模型参数规模；microglia 的 cpGate 是这条纪律的确定性、零成本、零模型调用实现。
+
+**MemoryBench v5（arXiv 2510.17281v5，2026）机制细节。** 除 R287 正文的 SiLo 反直觉结论外，v5 补充三点：① **程序性知识差距**——系统能检索到过去的反馈，却不知如何把它用于改进当前回答（领域越复杂越不稳）；② **噪声鲁棒性弱**——用户反馈含矛盾/高斯噪声时，多数先进记忆系统高度敏感；③ **效率病态**——Mem0 随存储增长处理新条目呈指数级"病态减速"，MemoryOS 建索引显著偏慢，而 BM25/embedding RAG 稳定可预测。→ cpGate 以整数 token 占比 + 格式阈值确定性裁决，无索引构建、无噪声敏感路径，正对这些失效模式。
+
+**PersistBench（ICML 2026 拆解）——长期记忆的安全/遗忘策略。** 两类真实失效：cross-domain leakage（一个场景的记忆被不该用地带到另一场景）与 memory-induced sycophancy（长期记忆强化迎合/偏见）；结论是记忆并非越持久越好，需要 Scope / Expiry / Safety gate 三类策略。→ 与 sbGate（scope）、sgGate（schema/rot）、cpGate（装配稀释）构成的多门防线同构，进一步说明"负效果"有多轴、需逐轴量化而非单一 recall 分数。
+
+**第 5 问结论（不变）。** microglia 仍非准确率榜首，夺 SOTA 的口径是成本×一致性×净增益前沿而非榜位；最优并行剩余路径：P0 其余已认证未接线判据注入（¥0）→ P1 回放扩样（¥0）→ P2 ≥566 任务池 benchmark（须报价，¥50+ 拒）→ P3 cortex 净增益复评（待 cortex）。

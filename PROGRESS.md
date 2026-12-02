@@ -31867,3 +31867,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **回放**：十三门 170 例 → 十四门 186 例；disposition map overwrite/uncertain→neutralised、reweight→reweighted、preserve→clean，缺映射即拒绝；实测 93 neutralised / 12 fail-closed / 61 clean / 20 reweighted / 42 flips；H1–H5 全 HELD，H5 现守八门（oc/fmr/tv/ri/cf/dt/sg/sp）；spGate 5 flips + 3 holds。
 - **门禁**：`pnpm check` EXIT=0；reader 与回放工具分支覆盖 ≥95%；README core 21,969→22,155（类型族+门调用+透传）；bundle raw 61,640（越旧 61,400 240，提到 61,800）/ gzip 20,879（距旧 20,900 仅 21，knife edge，提到 20,950）。零模型调用、CNY 0。
 - **当前位置**：十七门运行时可达、十四门回放、186 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
+
+## R287 进度条目（3 Dec 2026，¥0）
+
+- **完成**：`contextPollution` 第十八个门 `cpGate` 接线（`spGate` 之后）+ 第十五个回放门；10 个 RED-first wiring 测试（接线前 8 失败 2 通过）；回放 schema `@8`→`@9`、cases 186→198；README 英文章节 + docs 八文档同步；R287 门回放图。
+- **结构空白**：`contextPollution` 自 R257 已三读者认证（12 例零 drift）却从未被产品 recall 路径调用——与 R254 experience-gate、R286 stability-plasticity 同类"产品在测评之外"；读 provenance kind 与 live/log token 占比对任务格式/预算的关系，与既有门元数据正交。
+- **判据**：严格阶梯按严重度，no-items/SiLo-log-dominant→memoryless（全撤）/ over-budget/feedback-dominant/log-present→trim（只留 current-context+lesson）/ clean→admit；下游准确率 inert；三可证伪边界（log-share 用 ≥、budget 用严格 >、600 token 格式阈值用 ≥）。
+- **回放**：十四门 186 例 → 十五门 198 例；disposition map memoryless→neutralised、trim→reweighted、admit→clean，缺映射即拒绝；实测 98 neutralised / 12 fail-closed / 62 clean / 26 reweighted / 43 flips；H1–H5 全 HELD，H5 现守九门（oc/fmr/tv/ri/cf/dt/sg/sp/cp）；cpGate 1 flip（format）+ 1 hold（budget）。
+- **门禁**：`pnpm check` EXIT=0；reader 与回放工具分支覆盖 ≥95%；README core 22,155→22,236（类型族+门调用+透传）；bundle raw 61,987（越旧 61,800 187，提到 62,150）/ gzip 20,978（越旧 20,950 28，提到 21,050），均据实测上调。零模型调用、CNY 0。
+- **当前位置**：十八门运行时可达、十五门回放、198 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex、未就 Agent 记忆打榜。

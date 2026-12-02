@@ -20148,3 +20148,16 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **回放审计**：十四门 186 例 schema `@8`，H1 186 例零 drift、H2 93 neutralised/12 fail-closed、H3 42 flips（spGate 5 flips+3 holds）、H4 静默全序、H5 八过滤门无新静默；回放自测 78 断言。
 - **门禁审计**：`pnpm check` EXIT=0；reader 与回放工具分支覆盖 ≥95%；README core 22,060→22,155；bundle raw 61,640→61,800 / gzip 20,879→20,950（均据实测上调并附测量记录）。
 - **零成本纪律**：全程零模型调用、零 API key、零 PAT 入库；PAT 仅一次性环境变量用于 API 认证。
+
+
+## R287 审计记录（context pollution）
+
+**接线真实性。** RED-first：10 个 wiring 测试，接线前 8 失败 2 通过（两个零字节回归天然通过），接线后 10/10。dist 已重建且 `pack.js` 含 cpGate 门链，typecheck EXIT=0。host 闭包模式：运行时 `buildPack` 只见 `{id,text}` 与 context，不 import `context-pollution.js`；provenance 账本与 token 预算留在 host 侧。
+
+**零字节回归。** 未注入 `cpGate` 时 pack 不出现 `cpGate` 字段、gate 不被调用、pack 字节一致——由两个 RED 阶段的 GREEN 测试钉死。注入时 decision.selected、positive/absence 拆分、render 全部读 afterCp 同源集合（R277 最后一厘米 bug 的守护）。
+
+**回放可证伪性。** 手工独立从 manifest 重算 cpGate 为 12 例（admit 1 / trim 6 / memoryless 5）、1 flip（format: memoryless→trim）+ 1 hold（budget），与回放器输出一致；缺 disposition 映射、篡改 verdict、缺 product 行均被 H1 拒绝。全报告 15 门 / 198 例 / 43 flips / 84 断言、H1–H5 全 HELD、CNY 0、0 模型调用。
+
+**门禁变更据实。** bundle 实测 raw 61,987（越 61,800 达 187）、gzip 20,978（越 20,950 达 28），双维越界同 R285 先例上调至 62,150 / 21,050，测量与决定并列记录于 `scripts/bundle-size.mjs`。README core 22,155→22,236 由 coupling 命令实测，非手写。
+
+**泄漏扫描。** PAT 仅经进程环境变量注入，未写入任何仓库文件；两仓扫描唯一命中 `scripts/audit.mjs` 的密钥检测正则本身（守卫代码），非真实凭据。
