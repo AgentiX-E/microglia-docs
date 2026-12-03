@@ -726,3 +726,16 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **流程纪律。** RED-first（8 失败 2 通过 → 10/10）、零字节回归、同源 census/render、动态捕获修正 MMR 顺序假设（非改实现）、disposition 全覆盖断言、H5 可证伪、密钥零入库。每一步都留可复核证据。
 
+
+## R289 复盘（stale revocation）
+
+**本轮闭合的结构空白。** 十九个门判断"写什么/信什么/何时用/装多少/哪些事实常驻"，但没一门问"新值写对了，旧值是否真的被撤回"。`staleRevocation` 自 R250 三读者认证却从未被产品调用，且原 manifest 无消融维度、不满足 H3。R289 把它接为第 20 门 `srGate`，并首次为它补齐真实消融——这正是本轮同时完成"接线"与"可测量化"两件事的原因。
+
+**拿到的权威一手证据。** TEPA（arXiv 2608.07429）的完全反转实验触目惊心：append-only 与 last-write-wins 都跌到 0.210，低于无记忆基线 0.309，撤销旧先例则保持 0.950；命题 2 把超额风险界定为 q·eta。这直接对应"记忆的东西和使用方式不正确导致负效果"——不是存错，是没撤。STALE（arXiv 2605.06527）说明失效无需显式否定；MMA（arXiv 2602.16493）说明暴露旧值被当可信项。
+
+**诚实呈现数据。** srGate 的两条消融各配一个阴性对照 hold（detection flip + enforcement hold；enforcement flip + detection hold），图中据实写"2 flips + 2 holds"，不伪造平衡。原 wiring 测试两处 unresolved 场景实跑得 polluted，据实修正输入（disposition 改 revoked）而非改实现。README layer 表以 walker 实测 22,481 更新。
+
+**流程纪律。** RED-first（接线前 typecheck 因缺 SrGate/srGate/RevocationAblation/ablations 失败，GREEN 后 10/10）、零字节回归、同源 census/render、disposition 全覆盖断言、H5 silent_leak 扩展到第十一门、消融 guard 前置校验。回放 schema `@10`→`@11`、212→225 例、五假设全 HELD。
+
+**下一步最优路径。** P0 remaining（abstractionLifecycle，¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex）。守住微格利亚通用放大器目标，不越界到 nl2* 或 Agent 记忆榜。
+

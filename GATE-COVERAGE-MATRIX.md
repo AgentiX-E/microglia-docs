@@ -339,3 +339,18 @@ cpGate: certified manifest / independent Python `context_pollution.audit` / ship
 - **正交性**：唯一 write/routing-time 常驻可见性门；其余 18 门皆 post-retrieval 过滤，读不同元数据字段。
 - **成本**：零 LLM、零 embedding、CNY 0；InMind 比率仅 reader-binding 常量，从不作 microglia 分数。
 
+
+## R289 — srGate（stale revocation）接入
+
+| 门 | 运行时位置 | 回放 | verdict 词表 | disposition 映射 |
+|---|---|---|---|---|
+| srGate (R289) | buildPack 第 20 门（cfrGate 之后） | 第 17 回放门 | clean / polluted / over-revoked / unresolved | polluted→neutralised, unresolved→neutralised, over-revoked→reweighted, clean→clean |
+
+- **认证**：自 R250 三读者认证（11 例零 drift）；本轮补齐两条消融轴并接入产品 recall 路径。
+- **回放**：17 门 / 225 例 schema `@11`；srGate 13 例 = clean 5 / neutralised 7（polluted 5 + unresolved 2）/ reweighted 1（over-revoked）/ fail-closed 0 / 2 ablation flips + 2 holds；disposition 全覆盖断言确保四 verdict 无遗漏。
+- **消融信号**：detection（polluted→clean，append-only 等价）/ enforcement（clean→polluted，标记但不撤回）两路，对应 TEPA 命题 2 的 q 与 eta；每 flip 配一个 inert hold，H3 measurable。
+- **H5**：十一门 filter（oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr/sr）均不得发明命名沉默；silent_leak 断言逐一可证伪，srGate 无 label、no_silence=True。
+- **正交性**：第 20 门；与 cfrGate 的 write/routing-time 可见性不同，srGate 判"新值是否取代旧值"——读撤销账本（key/serial/disposition），与其余 19 门读不同元数据字段。
+- **零字节回归**：未注入 srGate 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.selected 与 positive/absence 均读 afterSr。
+- **成本**：零 LLM、零 embedding、CNY 0；TEPA/STALE/MMA 比率仅 reader-binding 常量，从不作 microglia 分数。
+

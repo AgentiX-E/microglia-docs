@@ -12260,3 +12260,20 @@ InMind 六系统逐项（间接应用 / 目标召回）：A-RAG 4.8/5.6、xMemor
 
 **第七至九步。** NL2* 归 nl2charts；microglia 未耦合任何 nl2sql/text2charts/data2charts；评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
 
+
+## R289 竞品对比与九问更新（TEPA 过期撤销 / STALE 隐式失效）
+
+**第一步：领域定位。** microglia 竞争"通过提取总结记忆与经验提高任务成功率"的数据飞轮，评估对象是给 cortex 的净增益；仍不争 Agent 记忆准确率榜。本轮针对第 8 问"记忆的东西与使用方式导致负效果"的最锋利形态补一门。
+
+**第二步：权威测评集与竞品榜。** LongMemEval / LoCoMo（Agent Zero Memory 95.60% / 93.60% 为已发布 SOTA）；MemoryAgentBench（δ-mem 1.31×）；InMind（必须检索最佳 14.4%、直接召回 A-Mem 100%）；MemTrapBench（无记忆 85.16%）；STALE（400 场景 / 1,200 查询，最强模型 55.2%）；TEPA（完全反转下 revocable 0.950 vs append-only 0.210）。microglia 不在这些准确率榜上报数。
+
+**第三步：准确率 × 成本定位。** 见 `figures/r289-accuracy-cost-frontier.png`：闭源云服务（Agent Zero Memory、Supermemory）与开源自托管（Mem0 OSS、Hindsight、Zep 等）按引用值标于左图；microglia 位于 CNY 0 × 三读者一致性 × cortex 净增益前沿（右下图），不是准确率榜参赛者。
+
+**第四步：竞品借鉴。** TEPA 的 q·eta 风险分解已内化为 srGate 的两条消融轴（detection / enforcement），逐字段进三读者 fixture；STALE 的 co-reference / propagation 冲突分类已内化为 verdict 的 reason 词表；MMA 的"旧值被当可信项"论证支撑 unresolved→全撤回决策。三者均为一手论文，published 比率只作 reader-binding 常量。
+
+**第五步：夺取 SOTA 的可能性与剩余步骤。** microglia 不争准确率榜，争成本 × 一致性 × 净增益前沿。P0 其余已认证未接线判据（abstractionLifecycle，¥0）；P1 回放扩样（¥0）；P2 ≥566 任务池 benchmark（须重新出价，¥50+ 拒）；P3 cortex 净增益复评（待 cortex，issue #1 已报）。并行项均为 ¥0 的接线/回放工作。
+
+**第六步：自身审核。** 计算、设计、方向、评估方法、实现均核对：13 例 srGate verdict 分布与 2 flips + 2 holds 从 manifest 独立重算一致；产品与测评同源于同一 certified fixture；unresolved 在运行时全撤回、在回放按 neutralised 计，语义一致。
+
+**第七至九步。** NL2SQL / text2charts / data2charts 归 nl2charts；microglia 未耦合任何 nl2* 领域；评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
+

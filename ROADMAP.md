@@ -12392,3 +12392,19 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 ![R288 critical-fact routing replay](figures/r288-critical-fact-routing-replay.png)
 
+
+## R289 — stale revocation: withdrawing the value that was never withdrawn (20th gate, ¥0)
+
+> P0 "remaining certified-but-unwired criteria" continues. `staleRevocation` has been a certified pure function since R250 (manifest / independent Python reader / shipped TS product, field by field) but, like R254's experience-gate, R286's stability-plasticity, R287's context-pollution and R288's critical-fact-routing, was never called by the product. R289 wires it as `srGate`, the twentieth host-injected gate in `buildPack`, after `cfrGate`. It is the sharpest form of question 8: the correct new value was written, but the stale one was never withdrawn and is still retrieved.
+
+**Evidence.** TEPA (Xu et al., arXiv 2608.07429, 2026) measures the damage directly: under a full reversal, append-only memory and last-write-wins both fall to 0.210 success, *below* the 0.309 no-memory baseline (pollution index 0.318), while revoking the stale precedent holds 0.950. Its Proposition 2 bounds the excess risk by `q·eta` — the probability a stale item stays exposed times the chance the decision follows it. STALE (arXiv 2605.06527) shows an implicit invalidation needs no explicit retraction: a new value on the same key (co-reference) or a dependent key (propagation) silently displaces the old one. MMA (arXiv 2602.16493) adds that an exposed stale item is treated as trustworthy and acted on. Published rates are reader-binding constants only, never a microglia score.
+
+**Ladder.** Strict by severity, independent of check order: `polluted` (a stale item still active) > `over-revoked` (current withdrawn, no stale exposed) > `unresolved` (no current evidence) > `clean`. Four verdicts are real product decisions: `clean` and `over-revoked` keep every survivor; `polluted` withholds the exposed stale ids; `unresolved` withholds every id because no current value can be trusted. Two real one-signal ablations — `detection` (append-only memory that never notices a superseding value) and `enforcement` (mark stale but never withdraw) — are the `q` and `eta` levers of TEPA Proposition 2, each with a matched negative-control hold. These make the gate measurable enough to join the replay, which it could not before.
+
+**Replay.** Native vocabulary bound through an explicit disposition map (`polluted` and `unresolved`→neutralised, `over-revoked`→reweighted, `clean`→clean), never flattened; a missing mapping is refused. Sixteen gates / 212 cases → **seventeen gates / 225 cases** (schema `@11`). All five hypotheses HELD: H1 (225 cases, 0 drift), H2 (107 neutralised / 12 fail-closed), H3 (47 flips; srGate 2 real detection/enforcement flips plus 2 holds), H4 strictest silence order, H5 no new silence (eleven filter gates oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr/sr). srGate slice: 13 cases, 7 neutralised / 1 reweighted / 5 clean / 2 flips / 0 fail-closed.
+
+**Quality gate.** `pnpm check` green (7,646 tests / 387 files, every coverage dimension ≥95%, zero skipped); core 22,312→22,481 lines; bundle raw 62,690 (140 over 62,550) → 62,850 and gzip 21,157 (7 over 21,150) → 21,300, both recorded beside the measurement. Zero model calls, CNY 0.
+
+**Current position and remaining steps.** Twenty gates runtime-reachable, seventeen in replay, 225 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0, e.g. abstractionLifecycle), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
+
+![R289 stale-revocation replay](figures/r289-stale-revocation-replay.png)

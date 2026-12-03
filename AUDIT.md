@@ -20174,3 +20174,18 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **成本纪律。** 本轮零 LLM、零 embedding 调用；InMind 的 84.0% / 14.4% 等比率仅作 reader-binding 常量，从不作为 microglia 分数或榜单提交。付费 benchmark（≥566 任务）仍须先出价，¥50+ 拒绝。
 
+
+## R289 审计记录（stale revocation）
+
+**端到端复核。** 计算、设计、方向、评估方法、实现逐项核对：① srGate verdict 阶梯 polluted > over-revoked > unresolved > clean 与 TS/Python 两 reader 实现一致，13 例逐字段零 drift；② 两份消融案例的 before/after/changed 从 manifest 独立重算一致（detection: polluted→clean、enforcement: clean→polluted，各 1 hold）；③ 回放 17 门 225 例，totals 107 neutralised / 12 fail-closed / 76 clean / 30 reweighted / 47 flips，与逐门求和一致。
+
+**测试修正（非实现 bug）。** 两个 unresolved wiring 测试初版假定 co-reference + 单个 active stale item 会得 unresolved，实跑得 polluted（active stale 即污染）；据实把该项 disposition 改为 revoked（stale 已处理、无 current）后才得 unresolved，符合 fixture 的 no-current-evidence 语义。README layer 表 core 行数以 walker 实测 22,481 为准更新（初值 22,312 为 R288 历史值）。两处均为测试/文档账本修正，未改判据实现。
+
+**零字节回归。** 未注入 `srGate` 时 pack 不出现 `srGate` 字段、gate 不被调用、pack 字节一致——由两个 RED 阶段的 GREEN 测试钉死。注入时 decision.selected、positive/absence 均读 afterSr，census 与 render 同为后门集合；polluted/unresolved 撤回导致空集时 suppressed 未定义、decision.spoke=false，交由 decideSpeak。
+
+**消融纪律。** 首次为 staleRevocation 引入真实消融维度。detection 消融等价于 append-only memory（假装看不到取代冲突），enforcement 消融等价于"标记但不撤回"（假装 store 从不执行撤销），分别对应 TEPA 命题 2 的 q 与 eta；每个 flip 都配一个 inert hold，图中据实写"2 flips + 2 holds"，未为视觉平衡伪造 hold。guard 在消融前对真实字节一次性校验，消融不放松任何拒绝条件。
+
+**H5 可证伪性。** silent_leak 断言扩展到十一门 filter（含 srGate），逐一注入 fail_closed=1 验证 h5_no_new_silence 拒绝；srGate 无 label、no_silence=True，disposition 全覆盖断言确保四个原生 verdict 都在 map 中。
+
+**成本纪律。** 本轮零 LLM、零 embedding 调用；TEPA 0.210/0.950/0.309、STALE 55.2% 等比率仅作 reader-binding 常量，从不作为 microglia 分数或榜单提交。付费 benchmark（≥566 任务池）仍拒（¥50+）。
+

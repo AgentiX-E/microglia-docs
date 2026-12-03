@@ -6184,3 +6184,16 @@ microglia 自 R260 就有 `criticalFactRouting` 纯函数（14 例三读者逐�
 
 发布的产品与测评同源：同一份 14 例 certified fixture 驱动 Python 独立 reader、TS 产品与回放器，schema `@10` 显式 disposition map 绑定原生词表、缺映射即拒绝。回放扩至 16 门 / 212 例，H1–H5 全 HELD。microglia 不占准确率榜、不提交任何 benchmark；它竞争的是成本 × 三读者一致性 × 给 cortex 净增益的前沿。
 
+
+## R289 — 过期撤销：撤回那个从未被撤回的值
+
+记忆系统写入新值时，常假设旧值会随之失效。第 8 问最锋利的反例是：新值写对了，旧值却从未被撤销，仍在下一次检索中出现并被当作当前值。TEPA（arXiv 2608.07429）把这种伤害量化到可证伪：完全反转场景下，append-only 与 last-write-wins 都跌到 0.210 成功率，低于无记忆基线 0.309（污染指数 0.318），而撤销旧先例保持 0.950。STALE（arXiv 2605.06527）解释这类失效无需任何人说"那是错的"——同键新值或依赖链新值就能静默取代旧值。MMA（arXiv 2602.16493）补上最后一环：被检索到的旧值被当作可信项，而非噪声。
+
+microglia 自 R250 就有 `staleRevocation` 纯函数（三读者逐字段认证），却直到 R289 才接为产品第 20 门 `srGate`。它问的是：新证据是否真的取代了它遇到的旧记忆？四档 verdict 严格按严重度——polluted（旧值仍 active）> over-revoked（current 被撤但无旧值暴露）> unresolved（无 current evidence）> clean。clean 与 over-revoked 保留全部候选，polluted 撤回暴露的旧值，unresolved 在无可信当前值时撤回全部。
+
+本轮首次为该判据补齐真实消融维度：detection（假装看不到取代冲突，等价 append-only memory）与 enforcement（标记旧值但从不撤回），正是 TEPA 命题 2 超额风险上界 q·eta 的两个杠杆。每个翻转都配一个阴性对照 hold，拒绝为视觉平衡伪造数据。
+
+发布的产品与测评同源：同一份 certified fixture 驱动 Python 独立 reader、TS 产品与回放器；schema `@11` 显式 disposition map 绑定原生词表（polluted/unresolved→neutralised、over-revoked→reweighted、clean→clean），缺映射即拒绝。回放从 16 门 212 例增至 17 门 225 例，五假设全 HELD，srGate 无 fail-closed、不发明命名静默。零模型调用、CNY 0。
+
+![R289 stale-revocation replay](figures/r289-stale-revocation-replay.png)
+

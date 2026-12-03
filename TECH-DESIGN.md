@@ -14476,3 +14476,16 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **回放与一致性。** 十六门 212 例 schema `@10`，H1–H5 全 HELD；cfrGate 14 例（clean 9 / neutralised 2 / reweighted 3）、5 个真翻转 0 个 hold（据实呈现，未为平衡伪造阴性对照），三读者逐字段零 drift。零模型调用、CNY 0。
 
+
+## R289 判据设计（stale revocation）
+
+**问题。** 第 8 问最锋利的形态：写对了新值，但旧值从未被撤销，仍留在检索集里被当作当前值使用。TEPA（arXiv 2608.07429）在完全反转下测得 append-only 与 last-write-wins 均跌至 0.210，低于无记忆基线 0.309（污染指数 0.318），而撤销旧先例保持 0.950；命题 2 把超额风险界定为 q·eta（暴露概率 × 决策跟随概率）。STALE（arXiv 2605.06527）证明失效无需显式否定：同键新值（co-reference）或依赖链新值（propagation）即静默取代旧值。MMA（arXiv 2602.16493）指出被检索的旧值被当作可信项而非噪声。
+
+**三读者接线。** 判据自 R250 已认证（11 例零 drift）却从未被产品调用，且原 manifest 无消融维度、不满足 H3。本轮 ① 给 TS 纯函数与 Python reader 各加两条正交消融轴（detection / enforcement），逐字段镜像 beforeVerdict/afterVerdict/changed；② 用 fixture 增加两个消融案例（各含一个 flip 与一个 hold），以 `--build --write` 重建 manifest，`--verify` 三读者逐字段一致；③ 接为 `buildPack` 第 20 门 `srGate`（`cfrGate` 之后）。host 闭包持有纯函数与逐项撤销账本（key/serial/disposition）及一个 evidence 项，运行时只见候选 id/text。
+
+**设计决策 / trade-off。** ① 严重度阶梯 polluted > over-revoked > unresolved > clean，与检查序无关；② 四 verdict 全是 filter 而非 fail-closed，空集交给 decideSpeak，不引入具名静默、H5 六门优先级链不变；③ 用 disposition map（polluted/unresolved→neutralised、over-revoked→reweighted、clean→clean）绑定原生词表，缺映射即拒绝，不把 neutralised 与 reweighted 压平；④ unresolved（无 current evidence）在运行时按"无可信当前值"全部撤回，在回放按 neutralised 计，两者语义一致；⑤ 消融不改 guard：所有 id/key/serial/disposition 校验在消融前一次性对真实字节执行，消融只作用于计数阶段。
+
+**回放与一致性。** 十七门 225 例 schema `@11`，H1–H5 全 HELD；srGate 13 例（clean 5 / neutralised 7 / reweighted 1 / fail-closed 0）、2 个真翻转（detection: polluted→clean；enforcement: clean→polluted）各配 1 个阴性对照 hold，不伪造平衡。产品与测评同源于同一份 certified fixture，disposition 全覆盖断言确保无原生 verdict 被静默丢弃。
+
+**门禁。** `pnpm check` 全绿（7,646 测试 / 387 文件，覆盖每维 ≥95%，0 skipped）；bundle raw 62,690→62,850 / gzip 21,157→21,300，均据实测上调并记录于 `scripts/bundle-size.mjs`。零 LLM、零 embedding、CNY 0。
+

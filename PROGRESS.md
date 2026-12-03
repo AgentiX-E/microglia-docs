@@ -31887,3 +31887,14 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **门禁**：`pnpm check` EXIT=0（7,625 测试 / 386 文件，覆盖 99.91/99.65/100/99.91）；README core 22,236→22,312；bundle raw 62,343（越旧 62,150 193，提到 62,550）/ gzip 21,067（越旧 21,050 17，提到 21,150），均据实测上调。零模型调用、CNY 0。
 - **当前位置**：十九门运行时可达、十六门回放、212 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0，如 staleRevocation / abstractionLifecycle）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
 
+
+## R289 进度条目（3 Dec 2026，¥0）
+
+- **完成**：`staleRevocation` 第二十个门 `srGate` 接线（`cfrGate` 之后）+ 第十七个回放门；10 个 RED-first wiring 测试（接线前 typecheck 失败：缺 SrGate/srGate/RevocationAblation/ablations，GREEN 后 10/10）；回放 schema `@10`→`@11`、cases 212→225；README 英文章节 + docs 八文档同步；R289 门回放图 + SOTA 前沿图。
+- **结构空白**：`staleRevocation` 自 R250 已三读者认证（11 例零 drift）却从未被产品 recall 路径调用——与 R254 experience-gate、R286 stability-plasticity、R287 context-pollution、R288 critical-fact-routing 同类"产品在测评之外"；且原 manifest 无消融维度，不满足 H3，本轮补齐后方可入回放。
+- **判据**：严格阶梯按严重度，polluted（stale 仍 active）> over-revoked（current 被撤但无 stale 暴露）> unresolved（无 current evidence）> clean；clean/over-revoked 保留全部、polluted 撤回暴露 stale、unresolved 全部撤回；新增双消融轴 detection（假装不检测新旧冲突，等价于 append-only）/ enforcement（标记 stale 但不撤回），即 TEPA 命题 2 的 q 与 eta；每 flip 配一个阴性对照 hold。
+- **回放**：十六门 212 例 → 十七门 225 例；disposition map polluted/unresolved→neutralised、over-revoked→reweighted、clean→clean，缺映射即拒绝；实测 107 neutralised / 12 fail-closed / 76 clean / 30 reweighted / 47 flips；H1–H5 全 HELD，H5 现守十一门（oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr/sr）；srGate 13 例（neutralised 7 / clean 5 / reweighted 1 / 2 flips + 2 holds / 0 fail-closed，据实呈现）。
+- **门禁**：`pnpm check` EXIT=0（7,646 测试 / 387 文件，覆盖每维 ≥95%，0 skipped）；README core 22,312→22,481；bundle raw 62,690（越旧 62,550 140，提到 62,850）/ gzip 21,157（越旧 21,150 7，提到 21,300），均据实测上调。零模型调用、CNY 0。
+- **测试修正（非实现 bug）**：两个 unresolved wiring 测试初版用 co-reference + 单个 active stale item，实测产生 polluted 而非 unresolved；据实把该项 disposition 改为 revoked（stale 已处理）后才得 unresolved，符合 fixture 的 no-current-evidence 语义。README layer 表 core 行数从 22,312 更新为 walker 实测 22,481。
+- **当前位置**：二十门运行时可达、十七门回放、225 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0，如 abstractionLifecycle）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
