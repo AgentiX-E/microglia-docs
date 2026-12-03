@@ -12441,3 +12441,20 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **Current position and remaining steps.** Twenty-two gates runtime-reachable, nineteen in replay, 247 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
 
 ![R291 consistency-admission replay](figures/r291-consistency-admission-replay.png)
+
+
+## R292 — experience gate: the composed decision (23rd gate, ¥0)
+
+> P0 "remaining certified-but-unwired criteria" continues, and closes the oldest one. `experienceGate` has been a certified pure function since R254 (manifest / independent Python reader / shipped TS product, 8 cases field by field) but was never called by the product — the first "product outside evaluation" case the project found. R292 wires it as `egGate`, the twenty-third host-injected gate in `buildPack`, after `caGate`. It is a meta-combiner: it does not re-derive any criterion; each stage carries the disposition a criterion already reached under its own three-reader contract, and the gate answers the one question none asks alone — given all the verdicts, what does the product DO with this experience? Its eleven sources include criteria never wired on their own (view-consistency, memory-confidence, memory-gain-ledger, state-role, competition-domain), so wiring it activates their composed judgement in one seam.
+
+**Evidence.** The gate is the retrieval-time half of the standing claim that it is not *what* is remembered but *how it is used* that causes the negative effect. Four zero-cost provider-agnostic signals close the L1/L2/L3 misuse blind spots that per-record write-time checks miss (MemPoison arXiv 2607.14651; Utility Under Attack arXiv 2608.21230; PFM arXiv 2610.10265; Trojan Hippo arXiv 2605.01970). Published rates are reader-binding constants only, never a microglia score.
+
+**Ladder.** Strict severity by effective disposition, independent of check order: `admit < reweight < abstain < reject`; advisory sources downgrade a `reject` to `reweight`. Four verdicts are real product decisions: `admit` and `reweight` (a soft signal) keep the set; `abstain` and `reject` withhold it. Deterministic and total — no `unresolved` rung, no named silence; a set emptied by withdrawal is decided by `decideSpeak`. One real decisive-stage ablation flips reject→admit while a matched hold keeps it honest.
+
+**Replay.** Native four-verdict vocabulary bound through an explicit disposition map (`admit`→clean, `reweight`→reweighted, `abstain`/`reject`→neutralised), never flattened; a missing mapping is refused. Nineteen gates / 247 cases → **twenty gates / 255 cases** (schema `@14`). All five hypotheses HELD: H1 (255 cases, 0 drift), H2 (120 neutralised / 12 fail-closed), H3 (51 flips; egGate 1 real decisive-stage flip + 1 hold), H4 strictest silence order, H5 no new silence (fourteen filter gates). egGate slice: 8 cases, 5 neutralised / 2 clean / 1 reweighted / 1 flip / 0 fail-closed.
+
+**Quality gate.** `pnpm check` green (7,684 tests / 390 files, every coverage dimension ≥95% — 99.88/99.61/100/99.88 — zero skipped); core 22,719→22,786 lines; bundle raw 63,733 (183 over 63,550) → 63,900, gzip 21,435 stayed under 21,550 (unchanged), recorded beside the measurement. Zero model calls, CNY 0.
+
+**Current position and remaining steps.** Twenty-three gates runtime-reachable, twenty in replay, 255 cases three-reader-consistent. Remaining P0 criteria (¥0) are now set-level/proposer-stage (proposer-value). P1 larger replay corpus (¥0); P2 ≥566-task benchmark (must re-quote; ¥50+ rejected); P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
+
+![R292 experience-gate replay](figures/r292-experience-gate-replay.png)

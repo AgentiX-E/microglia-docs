@@ -31923,3 +31923,15 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **当前位置**：二十二门运行时可达、十九门回放、247 例。`pnpm check` 全绿。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价，¥50+ 拒）、P3 cortex 净增益（待 cortex，issue #1 已报）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
 - **图**：`figures/r291-consistency-admission-replay.png`、`figures/r291-accuracy-cost-frontier.png`。
 - **CI 确认（3 Dec 2026）**：microglia master `f2043f25` run `47038627948` **62/62 steps success、0 skipped**（build/test/audit/study）；docs main `e0a25947` 文档自洽 success；双仓零 continue-on-error。全部门禁通过。
+
+
+## R292 进度条目（3 Dec 2026，¥0）
+
+- **完成**：`experienceGate` 第二十三个门 `egGate` 接线（`caGate` 之后）+ 第二十个回放门；12 个 RED-first wiring 测试（接线前 11 失败 1 通过，零字节回归天然通过；GREEN 后 12/12）；回放 schema `@13`→`@14`、cases 247→255；README 英文章节 + docs 八文档同步；R292 门回放图 + SOTA 前沿图。
+- **结构空白闭合**：`experienceGate` 自 R254 三读者认证（8 例零 drift）却从未被产品 recall/distill 调用——这是项目发现的第一个"产品在测评之外"案例。它是 meta-combiner，不重新推导判据，而是把各判据已达成的 disposition 合成为"产品对这条经验到底做什么"的终决策；11 个 source 中多数（view-consistency/memory-confidence/memory-gain-ledger/state-role/competition-domain）从未单独接线，接线一次即激活它们的组合裁决。
+- **判据**：严格严重度阶梯 `admit < reweight < abstain < reject`，advisory source 将 reject 降为 reweight；四 verdict 均为真实产品决策——admit/reweight（软信号）保留集合，abstain/reject 撤回整集；deterministic and total，无 unresolved、无新 silence；决定性 stage 消融一翻一守。
+- **回放**：十九门 247 例 → 二十门 255 例；disposition map admit→clean、reweight→reweighted、abstain/reject→neutralised，缺映射即拒绝；实测 120 neutralised / 12 fail-closed / 87 clean / 36 reweighted / 51 flips；H1–H5 全 HELD，H5 现守十四门 filter（+eg）。egGate 8 例（5 neutralised / 2 clean / 1 reweighted / 1 flip + 1 hold / 0 fail-closed，据实呈现）。
+- **门禁**：`pnpm check` 全绿（7,684 测试 / 390 文件，覆盖 99.88/99.61/100/99.88，每维 ≥95%，0 skipped），replay self-test 114 assertions；README core 22,719→22,786；bundle raw 63,733（越旧 63,550 183，提到 63,900）/ gzip 21,435（在 21,550 内，未动），均据实测上调并记录。零模型调用、CNY 0。
+- **测试修正（非实现 bug）**：`census and render` 用例初版误读 `pack.selected`（该字段是 decideSpeak 入参、非返回字段），据实改为比较 `decision.overLimit` 同源读数（测试意图是 census/render 同集合），不动实现。
+- **当前位置**：二十三门运行时可达、二十门回放、255 例。`pnpm check` 全绿。剩余 P0 判据（proposer-value，set-level/提议阶段，¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex，issue #1 已报）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
+- **图**：`figures/r292-experience-gate-replay.png`、`figures/r292-accuracy-cost-frontier.png`。

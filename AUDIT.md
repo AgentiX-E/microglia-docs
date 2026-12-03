@@ -20216,3 +20216,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **Coverage**: 7,672 tests / 389 files; statements 99.88, branches 99.62, functions 100, lines 99.88 (every dimension ≥95%); replay self-test 108 assertions; zero skipped.
 - **Cost/quality gates**: zero model calls, CNY 0; bundle raw 63,384→63,550 and gzip 21,327→21,550 (both crossed, raised deliberately with the measurement recorded); core census 22,641→22,719. No `v8 ignore`, no `continue-on-error`, no `|| true`.
 - **Scope**: general memory-injection gate; no coupling to nl2sql/text2charts/data2charts; no cortex code imported; no leaderboard submission.
+
+
+## R292 audit — experience gate wiring
+
+- **Correctness**: the 23rd gate composes over survivors of the previous 22 gates; `admit`/`reweight` keep ids, `abstain`/`reject` withhold the whole set; the post-gate census (`decision.overLimit`) and render read the same set (R277 last-centimetre regression guarded).
+- **Completeness**: 12 RED-first wiring tests (zero-byte regression, absent-gate not called, admit/reweight byte-identical, abstain/reject withdraw without a named silence, sees-only-survivors, order after caGate, coexistence, census/render same set, two end-to-end host-closure tests). All guards of the pure function are exercised; no mocks.
+- **Three-reader agreement**: manifest / Python `experience_gate.audit` / shipped TS `experienceGate` bind identical bytes across 8 cases; 0 field drift; replay H1 HELD over 255 cases.
+- **Coverage**: 7,684 tests / 390 files; statements 99.88, branches 99.61, functions 100, lines 99.88 (every dimension ≥95%); replay self-test 114 assertions; zero skipped.
+- **Cost/quality gates**: zero model calls, CNY 0; bundle raw 63,733→63,900 (crossed, raised deliberately with the measurement recorded), gzip 21,435 stayed under 21,550 (unchanged); core census 22,719→22,786. No `v8 ignore`, no `continue-on-error`, no `|| true`.
+- **Scope**: general memory-injection gate; no coupling to nl2sql/text2charts/data2charts; no cortex code imported; no leaderboard submission.

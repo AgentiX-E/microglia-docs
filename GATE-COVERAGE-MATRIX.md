@@ -379,3 +379,13 @@ cpGate: certified manifest / independent Python `context_pollution.audit` / ship
 - **回放**：回放器 GATES 增 consistency-admission（CA.audit / consistencyAdmission / CA reader）；disposition map admit→clean、reject→neutralised，缺映射即拒绝；schema `@12`→`@13`、cases 237→247；H1–H5 全 HELD，H5 现守十三门 filter（+ca）。caGate 切片 10 例：6 neutralised / 4 clean / 0 reweighted / 1 flip + 1 hold / 0 fail-closed。
 - **门禁**：`pnpm check` EXIT=0；7,672 测试 / 389 文件，覆盖 99.88/99.62/100/99.88；replay self-test 108 assertions；README core 22,641→22,719；bundle raw 63,384→63,550 / gzip 21,327→21,550。零模型调用、CNY 0。
 - **零字节回归**：未注入 caGate 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.silence 优先级链不变（H4/H5）。
+
+
+## R292 门接线记录 — experience gate（第 23 门）
+
+- **门**：`egGate`（experience-gate，`buildPack` 第 23 个 host-injected 门，`caGate` 之后）。判据自 R254 三读者认证（8 例零 drift），是首个"产品在测评之外"案例。
+- **接线**：kernel/types.ts 新增 EgGate 类型族；kernel/index.ts 导出；pack.ts 串联合并（set-level：admit/reweight 保留、abstain/reject 撤回，post-eg 集合驱动 decision/census/render，同源）；capture/options.ts 与 capture/microglia.ts 全链透传；未注入时逐字节一致。
+- **判据**：严格阶梯 admit < reweight < abstain < reject，advisory source 降 reject 为 reweight；deterministic and total，无 unresolved、无新 silence；11 source 激活多个未接线判据的组合裁决。
+- **回放**：回放器 GATES 增 experience-gate（EG.audit / experienceGate / EG reader）；disposition map admit→clean、reweight→reweighted、abstain/reject→neutralised，缺映射即拒绝；schema `@13`→`@14`、cases 247→255；H1–H5 全 HELD，H5 现守十四门 filter（+eg）。egGate 切片 8 例：5 neutralised / 2 clean / 1 reweighted / 1 flip + 1 hold / 0 fail-closed。
+- **门禁**：`pnpm check` EXIT=0；7,684 测试 / 390 文件，覆盖 99.88/99.61/100/99.88；replay self-test 114 assertions；README core 22,719→22,786；bundle raw 63,733→63,900 / gzip 21,435（限内未动）。零模型调用、CNY 0。
+- **零字节回归**：未注入 egGate 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.silence 优先级链不变（H4/H5）。

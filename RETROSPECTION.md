@@ -765,3 +765,14 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **流程纪律。** RED-first（接线前 9 失败 1 通过，GREEN 后 10/10）、零字节回归、同源 census/render、disposition 全覆盖断言、H5 silent_leak 扩展到第十三门。回放 schema `@12`→`@13`、237→247 例、五假设全 HELD；`pnpm check` 7,672 测试、每维 ≥95%、零 skip；bundle 双维越界后据实测上调并记录。
 
 **下一步最优路径。** P0 remaining（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex）。守住微格利亚通用放大器目标，不越界到 nl2* 或 Agent 记忆榜。
+
+
+## R292 复盘（experience gate / 组合裁决）
+
+**本轮闭合的最老结构空白。** `experienceGate` 自 R254 三读者认证却从未被产品调用——这是项目发现的第一个"产品在测评之外"案例，此前 R289 stale-revocation、R290 abstraction-lifecycle、R291 consistency-admission 逐个补齐的都是较新的同类判据。它是 meta-combiner：不重新推导判据，而是把各判据已达成的 disposition 合成为"产品对这条经验做什么"的终决策，11 个 source 中多数从未单独接线，接线一次即激活它们的组合裁决——这是"用记忆的方式导致负效果"的检索期答案。
+
+**诚实呈现数据。** egGate 的决定性 stage 消融 a1（移除决定性 reject stage→admit）一翻，a2（移除 admit stage 仍 reject）一守，图中据实写"1 flip + 1 hold"，不伪造平衡零。wiring 测试 `census and render` 初版误读 `pack.selected`（它是 decideSpeak 入参非返回字段），据实改为比较 `decision.overLimit` 同源读数，不动实现。
+
+**流程纪律。** RED-first（接线前 11 失败 1 通过，GREEN 后 12/12）、零字节回归、同源 census/render、disposition 四态全覆盖断言、H5 silent_leak 扩展到第十四门。回放 schema `@13`→`@14`、247→255 例、五假设全 HELD；`pnpm check` 7,684 测试、每维 ≥95%、零 skip；bundle raw 越界后据实测上调并记录，gzip 在限内不动。
+
+**下一步最优路径。** 剩余 P0（proposer-value，set-level/提议阶段，¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex）。守住微格利亚通用放大器目标，不越界到 nl2* 或 Agent 记忆榜。
