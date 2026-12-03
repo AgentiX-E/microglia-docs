@@ -14465,3 +14465,14 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **设计决策 / trade-off。** ① 六级阶梯按严重度而非检查序，所有 firing rung 先收集再由优先级表选胜者；② `memoryless` 全撤、`trim` 只留 current-context 与 lesson（host 的 `keptIds`）、`admit` 全留——三个 verdict 都是 filter 而非 fail-closed，空集交给 decideSpeak；③ 下游准确率是 inert 信号（echo 不 consult）；④ 三可证伪边界钉死：log-share 用 ≥、budget 用严格 >、600 token 格式阈值用 ≥；⑤ provenance kind 与 token 占比对任务格式/预算的关系是独有元数据，与 schema drift / stability-plasticity 及全部前门正交。disposition map 把原生词表绑到回放，缺映射即拒绝。
 
 **回放与一致性。** 十五门 198 例 schema `@9`，H1–H5 全 HELD；cpGate 1 个 format 真翻转 + 1 个 budget 阴性对照 hold，三读者逐字段零 drift。零模型调用、CNY 0。
+
+## R288 判据设计（critical-fact routing）
+
+**问题。** 检索记忆依赖一条未言明的假设：需要的记忆会与发出它的查询相似。世界知识打破它——树坚果过敏须经杏仁粉改变马卡龙回答，两段文本却没有检索线索（InMind，arXiv 2607.24368）。决定性的事实存在、可按需召回 100%，却在唯一需要它的间接查询里缺席（≤14.4%）；8× 嵌入维度几乎不缩小差距，常驻探针却补回大部分。既有 R244–R287 门全在检索后判断写/信/撤/装/域/裁，本轮闭合的是首个 write/routing-time 常驻可见性空白。
+
+**三读者接线。** 判据自 R260 已认证（14 例零 drift）却从未被产品调用——本轮接为 `buildPack` 第 19 门 `cfrGate`（`cpGate` 之后）。host 闭包持有逐项路由账本（necessary / semanticDistanceMilli / needsBridge / risk）与 residentBudget / probeInContext；运行时只见 candidate id/text、不 import 门模块。`keptIds` = residentIds + retrievableIds，unnecessary 与超预算盲点被 withheld。
+
+**设计决策 / trade-off。** ① 五 rung 严重度表，firing rung 先全收集再按严重度选胜者，与检查序无关；② 四 verdict 全是 filter 而非 fail-closed，空集交给 decideSpeak，不引入命名沉默；③ 高风险盲点先占常驻槽、输入序破平局；④ 三可证伪边界钉死：距离用 ≥、预算溢出用严格 >、远但无桥接不算盲点；⑤ 路由元数据（必要性/距离/桥接/风险）是独有维度，与全部 post-retrieval 门正交。四路消融（bridge/distance/necessity/budget）量化每信号的边际贡献。disposition map 把原生词表绑到回放，缺映射即拒绝。
+
+**回放与一致性。** 十六门 212 例 schema `@10`，H1–H5 全 HELD；cfrGate 14 例（clean 9 / neutralised 2 / reweighted 3）、5 个真翻转 0 个 hold（据实呈现，未为平衡伪造阴性对照），三读者逐字段零 drift。零模型调用、CNY 0。
+

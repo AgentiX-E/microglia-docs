@@ -325,3 +325,17 @@ spGate: certified manifest / independent Python `stability_plasticity.audit` / s
 ## R287 — cpGate (context pollution), eighteenth gate
 
 cpGate: certified manifest / independent Python `context_pollution.audit` / shipped TS product, 12 cases, 0 field drift; verdicts trim 6 / memoryless 5 / admit 1. Runtime mapping via explicit disposition map: memoryless→neutralised (SiLo task dominated by logs, nothing injected), trim→reweighted (kept to live turns and lessons), admit→clean. Native vocabulary is not the replay's, so it is never flattened — a native verdict missing from the map is refused. Orthogonal to every earlier gate: the only one reading provenance kind (current-context/task-log/feedback-log/lesson) and live/log token shares against the task input/output format and injection budget, distinct from schema drift, stability-plasticity and all prior gates. MemoryBench (arXiv 2510.17281): memory systems do not consistently beat RAG, and the memoryless backbone wins SiLo tasks; downstream accuracy is inert (echoed, never consulted). Wiring: 10 RED-first tests (8 failed before wiring), real EmbeddedMemory, no mocks. Replay grows fourteen gates / 186 cases → **fifteen gates / 198 cases** (schema `@9`): cpGate 5 neutralised / 1 clean / 6 reweighted / 1 ablation flip (two signals format/budget, + 1 falsifiable hold). Five hypotheses HELD: H1 (198 cases, 0 drift), H2 (98 neutralised / 12 fail-closed), H3 (43 flips over fifteen gates), H4 strictest silence order, H5 no-new-silence (now guarding nine deterministic filter gates — oc/fmr/tv/ri/cf/dt/sg/sp/cp). Reader and replay branch coverage ≥95%. Published rates are reader-binding constants only, never a microglia score. CNY 0, zero model calls, no leaderboard submission.
+
+## R288 门覆盖矩阵更新（critical-fact routing）
+
+| 门 | 接线 | 回放门 | verdict 词表 | disposition | 元数据维度 |
+|---|---|---|---|---|---|
+| cfrGate (R288) | buildPack 第 19 门（cpGate 之后） | 第 16 回放门 | drop / stay-retrievable / stay-resident / overflow | drop→neutralised, stay-retrievable→clean, stay-resident→clean, overflow→reweighted | necessity / semanticDistanceMilli / needsBridge / risk / residentBudget（write-time，正交） |
+
+- **认证**：自 R260 三读者认证（14 例零 drift）；本轮首次接入产品 recall 路径。
+- **回放**：16 门 / 212 例 schema `@10`；cfrGate 14 例 = clean 9（resident 6 + retrievable 3）/ neutralised 2（drop）/ reweighted 3（overflow）/ fail-closed 0 / 5 ablation flips（0 hold）。
+- **消融信号**：bridge / distance / necessity / budget 四路，实测 5 flips 分布 2 个案例；H3 measurable。
+- **H5**：十门 filter（oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr）均不得发明命名沉默；silent_leak 断言逐一可证伪。
+- **正交性**：唯一 write/routing-time 常驻可见性门；其余 18 门皆 post-retrieval 过滤，读不同元数据字段。
+- **成本**：零 LLM、零 embedding、CNY 0；InMind 比率仅 reader-binding 常量，从不作 microglia 分数。
+

@@ -12375,3 +12375,20 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **Current position and remaining steps.** Eighteen gates runtime-reachable, fifteen in replay, 198 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
 
 ![R287 context-pollution replay](figures/r287-context-pollution-replay.png)
+
+## R288 — critical-fact routing: keeping the decisive fact visible (19th gate, ¥0)
+
+> P0 "remaining certified-but-unwired criteria" continues. `criticalFactRouting` has been a certified pure function since R260 (manifest / independent Python reader / shipped TS product, 14 cases field by field) but, like R254's experience-gate, R286's stability-plasticity and R287's context-pollution, was never called by the product. R288 wires it as `cfrGate`, the nineteenth host-injected gate in `buildPack`, after `cpGate`. It is the first write/routing-time visibility gate, orthogonal to the eighteen post-retrieval filters.
+
+**Evidence.** "Keep It InMind" (Li, Du, Xu, Mao; USTC / Metastone; arXiv 2607.24368, 2026-07-27) formalises the implicit-association blind spot: with the decisive fact in context a backbone answers 84.0% of indirect queries; when it must be retrieved, six vector/graph/agentic systems reach at most 14.4% despite up to 100% on-demand naive recall. An 8×-dimensionality embedding leaves the gap essentially intact; a minimal always-in-state probe recovers most of it, locating the failure in the query-conditioned interface and naming routing as the open problem. Published scores are reader-binding constants only, never a microglia score.
+
+**Ladder.** Strictest firing rung wins, independent of check order: `resident-overflow` > `implicit-association` > `retrievable` > `unnecessary` > `no-candidates`. Four verdicts are real product decisions: `stay-resident` promotes a necessary, far, bridged blind spot to resident state; `stay-retrievable` keeps a fact reachable by relevance; `drop` discards an unnecessary fact; `overflow` keeps only the high-risk facts that fit the resident budget. `keptIds` = resident + retrievable ids. Falsifiable boundaries: distance uses `>=`, budget overflow uses strict `>`, a far fact with no bridge is not a blind spot.
+
+**Replay.** Native vocabulary bound through an explicit disposition map (`drop`→neutralised, `stay-retrievable`/`stay-resident`→clean, `overflow`→reweighted), never flattened; a missing mapping is refused. Fifteen gates / 198 cases → **sixteen gates / 212 cases** (schema `@10`). All five hypotheses HELD: H1 (212 cases, 0 drift), H2 (100 neutralised / 12 fail-closed), H3 (45 flips; cfrGate 5 real bridge/distance/necessity/budget flips), H4 strictest silence order, H5 no new silence (ten filter gates oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr).
+
+**Quality gate.** `pnpm check` green (7,625 tests / 386 files, coverage 99.91/99.65/100/99.91); README core 22,236→22,312 lines; bundle raw 62,343 (193 over 62,150) → 62,550 and gzip 21,067 (17 over 21,050) → 21,150, both recorded beside the measurement. Zero model calls, CNY 0.
+
+**Current position and remaining steps.** Nineteen gates runtime-reachable, sixteen in replay, 212 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0, e.g. staleRevocation / abstractionLifecycle), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
+
+![R288 critical-fact routing replay](figures/r288-critical-fact-routing-replay.png)
+

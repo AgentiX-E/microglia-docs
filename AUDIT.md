@@ -20161,3 +20161,16 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **门禁变更据实。** bundle 实测 raw 61,987（越 61,800 达 187）、gzip 20,978（越 20,950 达 28），双维越界同 R285 先例上调至 62,150 / 21,050，测量与决定并列记录于 `scripts/bundle-size.mjs`。README core 22,155→22,236 由 coupling 命令实测，非手写。
 
 **泄漏扫描。** PAT 仅经进程环境变量注入，未写入任何仓库文件；两仓扫描唯一命中 `scripts/audit.mjs` 的密钥检测正则本身（守卫代码），非真实凭据。
+
+## R288 审计记录（critical-fact routing）
+
+**接线真实性。** RED-first：10 个 wiring 测试，接线前 8 失败 2 通过（两个零字节回归天然通过），接线后 10/10。dist 已重建且 `pack.js` 含 cfrGate 门链，typecheck EXIT=0。host 闭包模式：运行时 `buildPack` 只见 `{id,text}` 与 context，不 import `critical-fact-routing.js`；路由账本与 residentBudget 留在 host 侧。
+
+**测试修正（非实现 bug）。** 一个 wiring 测试初版假定 MMR 后 `items[1]` 固定为 k_2，实跑发现顺序可交换（收到 k_2）；据实改为动态捕获 cfGate 幸存者再断言 cfrGate 只看到它，测试输入修正而非改实现——保持"实测优先，不盲修"。
+
+**零字节回归。** 未注入 `cfrGate` 时 pack 不出现 `cfrGate` 字段、gate 不被调用、pack 字节一致——由两个 RED 阶段的 GREEN 测试钉死。注入时 decision.selected、positive/absence 拆分、render 全部读 afterCfr 同源集合（R277 最后一厘米 bug 的守护）。
+
+**回放可证伪性。** 独立从 manifest 重算 cfrGate 为 14 例（stay-resident 6 / stay-retrievable 3 / drop 2 / overflow 3）、5 个消融翻转分布在 2 个案例（bridge / distance / necessity / budget 各路；0 hold），与回放器输出一致；缺 disposition 映射、篡改 verdict、缺 product 行均被 H1 拒绝。全报告 16 门 / 212 例 / 45 flips / 90 断言、H1–H5 全 HELD、CNY 0、0 模型调用。
+
+**成本纪律。** 本轮零 LLM、零 embedding 调用；InMind 的 84.0% / 14.4% 等比率仅作 reader-binding 常量，从不作为 microglia 分数或榜单提交。付费 benchmark（≥566 任务）仍须先出价，¥50+ 拒绝。
+

@@ -12229,3 +12229,34 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **PersistBench（ICML 2026 拆解）——长期记忆的安全/遗忘策略。** 两类真实失效：cross-domain leakage（一个场景的记忆被不该用地带到另一场景）与 memory-induced sycophancy（长期记忆强化迎合/偏见）；结论是记忆并非越持久越好，需要 Scope / Expiry / Safety gate 三类策略。→ 与 sbGate（scope）、sgGate（schema/rot）、cpGate（装配稀释）构成的多门防线同构，进一步说明"负效果"有多轴、需逐轴量化而非单一 recall 分数。
 
 **第 5 问结论（不变）。** microglia 仍非准确率榜首，夺 SOTA 的口径是成本×一致性×净增益前沿而非榜位；最优并行剩余路径：P0 其余已认证未接线判据注入（¥0）→ P1 回放扩样（¥0）→ P2 ≥566 任务池 benchmark（须报价，¥50+ 拒）→ P3 cortex 净增益复评（待 cortex）。
+
+## R288 竞品对比与九问更新（InMind 隐式关联盲点）
+
+**第一步：确认领域正确。** microglia 竞争"通过提取总结记忆与经验提高任务成功率"的数据飞轮 SOTA，评估口径是给 cortex 的净增益，不占通用准确率榜。InMind 是记忆负效果（隐式关联盲点）的权威测评集，正落在 microglia 的设计目标上；nl2sql/text2charts/data2charts 属 nl2charts，不是 microglia 领域。
+
+**第二步：权威测评集与竞品排行榜（2026 一手，标注 LLM/技术栈/成本）**
+
+| 测评集 | SOTA / 代表系统 | 分数 | LLM | 技术栈 |
+|---|---|---|---|---|
+| InMind（125 题，间接应用） | backbone 控制（事实在上下文） | 84.0% | 是 | GPT-5-mini，事实常驻 |
+| InMind（必须检索） | MemoryOS（emb3-large）最佳 | 14.4% | 是 | 向量/图/agentic 六系统 |
+| InMind（直接召回） | A-Mem（emb3-large） | 100% | 是 | 写入与检索管道正常 |
+| LongMemEval(500) | Agent Zero Memory | 95.60% | 是 | citation-lock 三层记忆 |
+| LoCoMo(1540) | Agent Zero Memory | 93.60% | 是 | PostgreSQL/pgvector + RRF |
+| MemoryAgentBench | δ-mem | 1.31× backbone | 否(外挂状态) | 8×8 delta-rule 状态 |
+| 装配负效果 MemoryBench | memoryless(SiLo) | 胜全部记忆系统 | — | 日志稀释反直觉证据 |
+| 适用性 MemTrapBench | 无记忆基线 | 85.16% | — | 胜全部框架 |
+| microglia | — | 不占准确率榜 | **否** | TS 确定性注入门，CNY 0 |
+
+InMind 六系统逐项（间接应用 / 目标召回）：A-RAG 4.8/5.6、xMemory 4.8/3.2、Mem0 3.2/2.4、A-Mem 6.4/2.4、HippoRAG 2 8.8/0.8、MemoryOS 8.0/2.4（MiniLM）；emb3-large 下 MemoryOS 升至 14.4/7.2，A-Mem 召回 100% 却应用仅 9.6。8× 维度提升目标召回却几乎不动应用差距，常驻探针补回大部分——决定性变量是"事实在查询到达前是否在场"，正是 cfrGate 建模的 routing 问题。
+
+**第三步：双维图。** [门回放图](figures/r288-critical-fact-routing-replay.png) + [准确率×成本前沿图](figures/r288-accuracy-cost-frontier.png)（方形=闭源云、圆点=开源自托管；microglia 在 CNY 0 注入门位，不占准确率榜）。
+
+**第四步：竞品借鉴。** InMind 的配对对照（naive recall / target recall / application）已内化为 cfrGate 的三读者字段；8× 嵌入无效与探针恢复两条消融结论直接支撑"路由而非表示"的设计取舍。领军竞品的可借鉴价值已穷尽到本轮增量；无更多可复刻的 write-time routing 结构空白。
+
+**第五步：夺取 SOTA 的可能性与剩余步骤。** microglia 不争准确率榜，争成本 × 一致性 × 净增益前沿。P0 其余已认证未接线判据注入（staleRevocation / abstractionLifecycle，¥0，1–2 轮）；P1 回放扩样（¥0，1 轮）；P2 ≥566 任务池 benchmark（须报价，¥50+ 拒绝）；P3 给 cortex 的净增益复评（待 cortex 发布，¥0）。
+
+**第六步：自身审核。** 计算、设计、方向、评估方法、实现均已核对：14 例 verdict 分布与 5 flips 从 manifest 独立重算一致；产品与测评同源于同一 certified fixture；schema `@10` 显式 disposition map、缺映射即拒绝；无割裂与偏差。
+
+**第七至九步。** NL2* 归 nl2charts；microglia 未耦合任何 nl2sql/text2charts/data2charts；评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
+

@@ -31877,3 +31877,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **回放**：十四门 186 例 → 十五门 198 例；disposition map memoryless→neutralised、trim→reweighted、admit→clean，缺映射即拒绝；实测 98 neutralised / 12 fail-closed / 62 clean / 26 reweighted / 43 flips；H1–H5 全 HELD，H5 现守九门（oc/fmr/tv/ri/cf/dt/sg/sp/cp）；cpGate 1 flip（format）+ 1 hold（budget）。
 - **门禁**：`pnpm check` EXIT=0；reader 与回放工具分支覆盖 ≥95%；README core 22,155→22,236（类型族+门调用+透传）；bundle raw 61,987（越旧 61,800 187，提到 62,150）/ gzip 20,978（越旧 20,950 28，提到 21,050），均据实测上调。零模型调用、CNY 0。
 - **当前位置**：十八门运行时可达、十五门回放、198 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+
+## R288 进度条目（3 Dec 2026，¥0）
+
+- **完成**：`criticalFactRouting` 第十九个门 `cfrGate` 接线（`cpGate` 之后）+ 第十六个回放门；10 个 RED-first wiring 测试（接线前 8 失败 2 通过）；回放 schema `@9`→`@10`、cases 198→212；README 英文章节 + docs 八文档同步；R288 门回放图 + SOTA 前沿图。
+- **结构空白**：`criticalFactRouting` 自 R260 已三读者认证（14 例零 drift）却从未被产品 recall 路径调用——与 R254 experience-gate、R286 stability-plasticity、R287 context-pollution 同类"产品在测评之外"；且是首个 write/routing-time 常驻可见性门，读 necessity/semantic-distance/bridge/risk 路由元数据，与全部十八个 post-retrieval 门正交。
+- **判据**：严格阶梯按严重度，resident-overflow > implicit-association > retrievable > unnecessary > no-candidates；四 verdict stay-resident（远+桥接盲点提升常驻）/ stay-retrievable（可达事实留检索）/ drop（不必要事实丢弃）/ overflow（只留预算内高风险常驻）；keptIds=resident+retrievable；三可证伪边界（距离用 ≥、预算溢出用严格 >、远但无桥接不算盲点）。
+- **回放**：十五门 198 例 → 十六门 212 例；disposition map drop→neutralised、stay-retrievable/stay-resident→clean、overflow→reweighted，缺映射即拒绝；实测 100 neutralised / 12 fail-closed / 71 clean / 29 reweighted / 45 flips；H1–H5 全 HELD，H5 现守十门（oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr）；cfrGate 14 例（neutralised 2 / clean 9 / reweighted 3 / 5 flips 0 holds，据实呈现不伪造 hold）。
+- **门禁**：`pnpm check` EXIT=0（7,625 测试 / 386 文件，覆盖 99.91/99.65/100/99.91）；README core 22,236→22,312；bundle raw 62,343（越旧 62,150 193，提到 62,550）/ gzip 21,067（越旧 21,050 17，提到 21,150），均据实测上调。零模型调用、CNY 0。
+- **当前位置**：十九门运行时可达、十六门回放、212 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0，如 staleRevocation / abstractionLifecycle）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
+

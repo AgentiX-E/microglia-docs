@@ -6175,3 +6175,12 @@ The decision is a strict severity ladder over four cognitive paradigms — sourc
 microglia's thesis is that memory must be extracted and delivered at the right moment to be a net gain, not a recall score. R287 extends that thesis from *which* memory to inject (R244–R286) to *how much of the assembled context is live versus accumulated history*. The context-pollution gate (`cpGate`) asks the assembly question MemoryBench (arXiv 2510.17281) made measurable: on short-input/long-output tasks the memoryless backbone beats every memory system because accumulated logs are injected as if they were current task context.
 
 `cpGate` keeps the product's discipline: a deterministic pure function over readings the host already holds, zero model calls, CNY 0, three-reader certified (shipped TypeScript / independent Python reader / manifest, field by field). Its three verdicts — admit live context, trim to live turns and lessons, or go memoryless when logs dominate a SiLo task — are filters with no new named silence. This is the eighteenth runtime gate and the fifteenth in the negative-effect replay (198 cases, five hypotheses HELD). It remains an amplifier for cortex, not an accuracy-board entrant.
+
+## R288 — 关键事实路由：让决定性事实在场
+
+记忆系统的检索接口有一个少被言明的假设：需要的记忆会与查询相似。InMind（arXiv 2607.24368）证明世界知识会打破它——过敏事实须经杏仁粉桥接才能影响马卡龙回答，而检索器看不到这条线索。决定性事实置于上下文时 backbone 答对 84.0%，必须检索时六套向量/图/agentic 系统最高仅 14.4%，尽管按需召回可达 100%。8 倍嵌入维度几乎不缩小差距，常驻探针却补回大部分：瓶颈在查询条件式接口，开放问题是"哪些事实必须常驻"。
+
+microglia 自 R260 就有 `criticalFactRouting` 纯函数（14 例三读者逐字段认证），却直到 R288 才把它接为产品第 19 门 `cfrGate`。它问的是写入/路由时的问题，与此前全部检索后判断的门正交：一个事实是否必要、与它要服务的查询语义距离多远、是否只能经知识桥接——若是，就必须提升到常驻可见状态。四级严重度阶梯把四个 verdict 变成真实产品决策，四路消融量化每信号边际贡献，全部确定、零成本、不依赖任何 LLM 或 provider。
+
+发布的产品与测评同源：同一份 14 例 certified fixture 驱动 Python 独立 reader、TS 产品与回放器，schema `@10` 显式 disposition map 绑定原生词表、缺映射即拒绝。回放扩至 16 门 / 212 例，H1–H5 全 HELD。microglia 不占准确率榜、不提交任何 benchmark；它竞争的是成本 × 三读者一致性 × 给 cortex 净增益的前沿。
+
