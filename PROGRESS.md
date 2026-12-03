@@ -31922,3 +31922,4 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **测试修正（非实现 bug）**：`does not call an absent gate` 用例初版 fn 返回空 keptIds 导致注入后撤回唯一 id，据实改为返回全部 survivor id（测试意图是验证"注入即调用"），不动实现。
 - **当前位置**：二十二门运行时可达、十九门回放、247 例。`pnpm check` 全绿。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价，¥50+ 拒）、P3 cortex 净增益（待 cortex，issue #1 已报）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
 - **图**：`figures/r291-consistency-admission-replay.png`、`figures/r291-accuracy-cost-frontier.png`。
+- **CI 确认（3 Dec 2026）**：microglia master `f2043f25` run `47038627948` **62/62 steps success、0 skipped**（build/test/audit/study）；docs main `e0a25947` 文档自洽 success；双仓零 continue-on-error。全部门禁通过。
