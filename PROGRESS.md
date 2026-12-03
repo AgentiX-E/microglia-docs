@@ -31935,3 +31935,4 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **测试修正（非实现 bug）**：`census and render` 用例初版误读 `pack.selected`（该字段是 decideSpeak 入参、非返回字段），据实改为比较 `decision.overLimit` 同源读数（测试意图是 census/render 同集合），不动实现。
 - **当前位置**：二十三门运行时可达、二十门回放、255 例。`pnpm check` 全绿。剩余 P0 判据（proposer-value，set-level/提议阶段，¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex，issue #1 已报）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
 - **图**：`figures/r292-experience-gate-replay.png`、`figures/r292-accuracy-cost-frontier.png`。
+- **CI 确认**：推送后 microglia `e80beafe` 的 `build, test, audit, study` 工作流 check-run `144052660859` 全绿，62/62 steps success、0 skipped；microglia-docs `0573f4af` 的 `the documents hold their own claims` check-run `144053419891` success。竞品榜回读（MAPE / MemoryDojo / FARMA / MemSyco-Bench / MemGhost / Misevolution / Memory Governance）另见 COMPETITIVE.md R292 章节。
