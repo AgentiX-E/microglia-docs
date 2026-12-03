@@ -12424,3 +12424,20 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **Current position and remaining steps.** Twenty-one gates runtime-reachable, eighteen in replay, 237 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
 
 ![R290 abstraction-lifecycle replay](figures/r290-abstraction-lifecycle-replay.png)
+
+
+## R291 — consistency admission: the unsupported fact (22nd gate, ¥0)
+
+> P0 "remaining certified-but-unwired criteria" continues. `consistencyAdmission` has been a certified pure function since R255 (manifest / independent Python reader / shipped TS product, 10 cases field by field) but, like R254's experience-gate, R289's stale-revocation and R290's abstraction-lifecycle, was never called by the product. R291 wires it as `caGate`, the twenty-second host-injected gate in `buildPack`, after `alGate`. It closes the last of the four question-8 properties the project committed to: accuracy/hallucination (this gate), temporal validity (`tvGate`), evidence chain (`evGate`) and applicability (`apGate`).
+
+**Evidence.** ConsistencyGate (arXiv 2607.22962) shows novelty/recency/utility admission is blind to contamination by construction: a hallucinated detail is as novel, recent and seemingly useful as a correct one, so utility-based admission cannot tell it from a correct fact. Correctness must be an explicit, falsifiable admission criterion with no substitute in existing memory machinery. Published rates are reader-binding constants only, never a microglia score.
+
+**Ladder.** Three faithful threshold modes: `fixed` (mean of K soft support scores in thousandths with `>=` at tau), `logprob` (numerically stable softmax of yes/no) and `adaptive` (occupancy-scaled tau*, clamped to tauMax). Two set verdicts are real product decisions: `admit` (all candidates supported) keeps every id; `reject` (any candidate contradicted or insufficiently supported) withholds the unsupported facts. Deterministic and total: no `unresolved` rung, no named silence; a pack emptied by rejection is left to `decideSpeak`.
+
+**Replay.** Native `verdict` vocabulary bound through an explicit disposition map (`admit`→clean, `reject`→neutralised), never flattened; a missing mapping is refused. Eighteen gates / 237 cases → **nineteen gates / 247 cases** (schema `@13`). All five hypotheses HELD: H1 (247 cases, 0 drift), H2 (115 neutralised / 12 fail-closed), H3 (50 flips; caGate 1 real drop-bad flip + 1 drop-good hold), H4 strictest silence order, H5 no new silence (thirteen filter gates). caGate slice: 10 cases, 6 neutralised / 4 clean / 0 reweighted / 1 flip / 0 fail-closed.
+
+**Quality gate.** `pnpm check` green (7,672 tests / 389 files, every coverage dimension ≥95% — 99.88/99.62/100/99.88 — zero skipped); core 22,641→22,719 lines; bundle raw 63,384 (134 over 63,250) → 63,550 and gzip 21,327 (27 over 21,300) → 21,550, both recorded beside the measurement. Zero model calls, CNY 0.
+
+**Current position and remaining steps.** Twenty-two gates runtime-reachable, nineteen in replay, 247 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
+
+![R291 consistency-admission replay](figures/r291-consistency-admission-replay.png)

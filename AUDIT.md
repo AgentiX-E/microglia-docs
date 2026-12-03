@@ -20206,3 +20206,13 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **成本纪律。** 本轮零 LLM、零 embedding 调用；Anti-Persistence 59.9%/53.5% 等比率仅作 reader-binding 常量，从不作为 microglia 分数或榜单提交。付费 benchmark（≥566 任务池）仍拒（¥50+）。
 
+
+
+## R291 audit — consistency-admission wiring
+
+- **Correctness**: the 22nd gate composes over survivors of the previous 21 gates; `admit` keeps ids, `reject` withholds unsupported ids; `keptIds` is the single source for census, decision and render (R277 last-centimetre regression guarded).
+- **Completeness**: 10 RED-first wiring tests (zero-byte regression, absent-gate not called, admit byte-identical, reject withdraw, reject-to-empty is not a named silence, sees-only-survivors, order after alGate, coexistence, two end-to-end host-closure tests). All guards of the pure function are exercised; no mocks.
+- **Three-reader agreement**: manifest / Python `consistency_admission.audit` / shipped TS `consistencyAdmission` bind identical bytes across 10 cases; 0 field drift; replay H1 HELD over 247 cases.
+- **Coverage**: 7,672 tests / 389 files; statements 99.88, branches 99.62, functions 100, lines 99.88 (every dimension ≥95%); replay self-test 108 assertions; zero skipped.
+- **Cost/quality gates**: zero model calls, CNY 0; bundle raw 63,384→63,550 and gzip 21,327→21,550 (both crossed, raised deliberately with the measurement recorded); core census 22,641→22,719. No `v8 ignore`, no `continue-on-error`, no `|| true`.
+- **Scope**: general memory-injection gate; no coupling to nl2sql/text2charts/data2charts; no cortex code imported; no leaderboard submission.

@@ -752,3 +752,16 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **下一步最优路径。** P0 remaining（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex）。守住微格利亚通用放大器目标，不越界到 nl2* 或 Agent 记忆榜。
 
+
+
+## R291 复盘（consistency admission / 事实支持）
+
+**本轮闭合的结构空白。** 二十一个门判断"写什么/信什么/何时用/装多少/撤回哪些/是否 reproduction 错误"，但没一门问"这条事实是否真的被它抽取自的源上下文支持"。`consistencyAdmission` 自 R255 三读者认证却从未被产品调用——与 R254/R289/R290 同一模式"产品在测评之外"。它是四大 question-8 属性中最后未接线的一项：时间有效性是 tvGate、证据链是 evGate、适用性是 apGate，事实支持本轮补齐。
+
+**拿到的权威一手证据。** ConsistencyGate（arXiv 2607.22962）指出新颖度/近期度/效用准入对污染是结构性失明的——幻觉细节在这些轴上与正确细节无法区分，因此正确性必须是显式的、可证伪的准入判据。这直接对应"我们记忆的东西和使用方式不正确导致负效果"：不是存错时机，而是从未验证事实来源。
+
+**诚实呈现数据。** caGate 的两条消融 drop-bad（翻转 reject→admit）与 drop-good（保持 reject）一翻一守，图中据实写"1 flip + 1 hold"，不伪造平衡零。wiring 测试 `does not call an absent gate` 初版 fn 返回空 keptIds 导致注入后撤回唯一 id，据实修正测试输入（返回全部 survivor）而非改实现。
+
+**流程纪律。** RED-first（接线前 9 失败 1 通过，GREEN 后 10/10）、零字节回归、同源 census/render、disposition 全覆盖断言、H5 silent_leak 扩展到第十三门。回放 schema `@12`→`@13`、237→247 例、五假设全 HELD；`pnpm check` 7,672 测试、每维 ≥95%、零 skip；bundle 双维越界后据实测上调并记录。
+
+**下一步最优路径。** P0 remaining（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex）。守住微格利亚通用放大器目标，不越界到 nl2* 或 Agent 记忆榜。

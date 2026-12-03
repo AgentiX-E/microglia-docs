@@ -14502,3 +14502,8 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **门禁。** `pnpm check` 全绿（7,662 测试 / 388 文件，覆盖每维 ≥95%，0 skipped）；bundle raw 63,037→63,250 / gzip 21,234 未越 21,300 不动。零 LLM、零 embedding、CNY 0。
 
+
+
+## R291 — consistency-admission gate (22nd host-injected gate)
+
+`consistencyAdmission` (certified since R255) is wired as `caGate` in `buildPack`, injected after `alGate` through the host-injected seam: the host closes over the deterministic pure function and each item's source-support ledger; the runtime imports no gate module and sees only candidate ids and text, so a pack written with no gate injected is byte-identical. The gate reads no prose for its decision — support is carried as integer thousandths (K soft scores, a stable log-probability read, or an occupancy-scaled threshold). Two verdicts: `admit` keeps every id; `reject` withholds the facts contradicted by or insufficiently supported by their source context (ConsistencyGate, arXiv 2607.22962). Deterministic and total — no `unresolved` rung, no named silence; an emptied pack is decided by `decideSpeak`. `keptIds` drives both the post-gate selection census and rendering from one source, and the reading is recorded on `pack.caGate`. Three falsifiable boundaries: `>=` at the tau floor, strict severity (contradicted dominates insufficient), and the inert gold-audit echo. Type family `CaGate`/`CaItem`/`CaGateInput`/`CaGateResult`/`CaGateReading`/`CaGateVerdict` is exported from `kernel/index.ts` and threaded through `capture/options.ts` and `capture/microglia.ts`. 10 RED-first wiring tests; replay schema `@13`, 19 gates / 247 cases; `pnpm check` green at 99.88/99.62/100/99.88 coverage.

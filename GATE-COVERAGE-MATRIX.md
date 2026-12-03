@@ -369,3 +369,13 @@ cpGate: certified manifest / independent Python `context_pollution.audit` / ship
 - **零字节回归**：未注入 alGate 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.selected 与 positive/absence 均读 afterAl。
 - **成本**：零 LLM、零 embedding、CNY 0；Anti-Persistence 59.9%/53.5% 比率仅 reader-binding 常量，从不作 microglia 分数。
 
+
+
+## R291 门接线记录 — consistency admission（第 22 门）
+
+- **门**：`caGate`（consistency-admission，`buildPack` 第 22 个 host-injected 门，`alGate` 之后）。判据自 R255 三读者认证（10 例零 drift）。
+- **接线**：kernel/types.ts 新增 CaGate 类型族；kernel/index.ts 导出；pack.ts 串联（post-ca 集合驱动 decision/positive/census/render，同源）；capture/options.ts 与 capture/microglia.ts 全链透传；未注入时逐字节一致。
+- **判据**：admit 保留全部 id、reject 撤回未获源支持的事实；deterministic and total，无 unresolved、无新 silence；三阈值模式 fixed/logprob/adaptive；tau 等号放行可证伪。
+- **回放**：回放器 GATES 增 consistency-admission（CA.audit / consistencyAdmission / CA reader）；disposition map admit→clean、reject→neutralised，缺映射即拒绝；schema `@12`→`@13`、cases 237→247；H1–H5 全 HELD，H5 现守十三门 filter（+ca）。caGate 切片 10 例：6 neutralised / 4 clean / 0 reweighted / 1 flip + 1 hold / 0 fail-closed。
+- **门禁**：`pnpm check` EXIT=0；7,672 测试 / 389 文件，覆盖 99.88/99.62/100/99.88；replay self-test 108 assertions；README core 22,641→22,719；bundle raw 63,384→63,550 / gzip 21,327→21,550。零模型调用、CNY 0。
+- **零字节回归**：未注入 caGate 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.silence 优先级链不变（H4/H5）。

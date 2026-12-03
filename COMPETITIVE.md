@@ -12294,3 +12294,8 @@ InMind 六系统逐项（间接应用 / 目标召回）：A-RAG 4.8/5.6、xMemor
 
 **第七至九步。** NL2SQL / text2charts / data2charts 归 nl2charts；microglia 未耦合任何 nl2* 领域；评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
 
+
+
+## R291 competitive note — factual-support admission
+
+The accuracy leaderboards remain quoted, not joined: Agent Zero Memory 95.60 LongMemEval / 93.60 LoCoMo (closed, Sep 2026) is the strongest published cell; Mem0 OSS v3 93.4 / 91.6, Mastra 94.87, Hindsight 91.4 / 89.6, Zep 71.2 / 75.1 (open), all under different harnesses and budgets. microglia submits no accuracy score. Its differentiator stays deterministic, provider-agnostic and free: the 22nd gate (`caGate`) answers ConsistencyGate's (arXiv 2607.22962) factual-support question with a pure function pinned by three readers, where LLM-based validators are non-deterministic and unbindable field-by-field. The drop-bad/drop-good ablation quantifies the gate's marginal contribution (1 flip, 1 hold) rather than asserting it. Right-hand panels of `figures/r291-accuracy-cost-frontier.png` locate the niche: CNY 0, zero model calls, byte-identical when no gate is injected, net gain measured on cortex rather than recall accuracy.

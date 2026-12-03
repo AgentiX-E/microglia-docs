@@ -31910,3 +31910,15 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **测试修正（非实现 bug）**：wiring 测试初版假设 harm-detection 消融后 harmful 规则变 retain，实测为 ephemeral/no-signal（消融只隐藏负翻转，不把它变正）；且消融是诊断读数（`ablations[].afterDisposition`），不改产品主决策——据实改写测试为"消融记录 flip、产品仍 discard"。README layer 表 core 行数以 walker 实测 22,641 更新。
 - **当前位置**：二十一门运行时可达、十八门回放、237 例。`pnpm check` 全绿。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，issue #1 已报）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
 
+
+
+## R291 进度条目（3 Dec 2026，¥0）
+
+- **完成**：`consistencyAdmission` 第二十二个门 `caGate` 接线（`alGate` 之后）+ 第十九个回放门；10 个 RED-first wiring 测试（接线前 9 失败 1 通过，零字节回归天然通过；GREEN 后 10/10）；回放 schema `@12`→`@13`、cases 237→247；README 英文章节 + docs 八文档同步；R291 门回放图 + SOTA 前沿图。
+- **结构空白**：`consistencyAdmission` 自 R255 已三读者认证（10 例零 drift）却从未被产品 recall 路径调用——与 R254 experience-gate、R289 stale-revocation、R290 abstraction-lifecycle 同类"产品在测评之外"；且它是四大 question-8 属性（准确性/幻觉、时间有效性、证据链、适用性）中最后未接线的——tvGate/evGate/apGate 已接，本轮补齐事实支持。
+- **判据**：三阈值模式忠实论文——fixed（K 样本均值 ≥ tau，等号放行）、logprob（数值稳定 softmax）、adaptive（occupancy 缩放 tau*，封顶 tauMax）；二态 verdict，admit 保留、reject 撤回未获源上下文支持的事实；deterministic and total，无 unresolved、无新 silence；三可证伪边界含 tau 等号。
+- **回放**：十八门 237 例 → 十九门 247 例；disposition map admit→clean、reject→neutralised，缺映射即拒绝；实测 115 neutralised / 12 fail-closed / 85 clean / 35 reweighted / 50 flips；H1–H5 全 HELD，H5 现守十三门 filter（oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr/sr/al/ca）；caGate 10 例（6 neutralised / 4 clean / 0 reweighted / 1 flip + 1 hold / 0 fail-closed，据实呈现）。
+- **门禁**：`pnpm check` 全绿（7,672 测试 / 389 文件，覆盖 99.88/99.62/100/99.88，每维 ≥95%，0 skipped），replay self-test 108 assertions；README core 22,641→22,719；bundle raw 63,384（越旧 63,250 134，提到 63,550）/ gzip 21,327（越旧 21,300 27，提到 21,550），均据实测上调。零模型调用、CNY 0。
+- **测试修正（非实现 bug）**：`does not call an absent gate` 用例初版 fn 返回空 keptIds 导致注入后撤回唯一 id，据实改为返回全部 survivor id（测试意图是验证"注入即调用"），不动实现。
+- **当前位置**：二十二门运行时可达、十九门回放、247 例。`pnpm check` 全绿。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价，¥50+ 拒）、P3 cortex 净增益（待 cortex，issue #1 已报）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
+- **图**：`figures/r291-consistency-admission-replay.png`、`figures/r291-accuracy-cost-frontier.png`。
