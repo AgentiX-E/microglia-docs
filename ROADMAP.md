@@ -12408,3 +12408,19 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **Current position and remaining steps.** Twenty gates runtime-reachable, seventeen in replay, 225 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0, e.g. abstractionLifecycle), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
 
 ![R289 stale-revocation replay](figures/r289-stale-revocation-replay.png)
+
+## R290 — abstraction lifecycle: the rule that reproduced its own error (21st gate, ¥0)
+
+> P0 "remaining certified-but-unwired criteria" continues. `abstractionLifecycle` has been a certified pure function since R247 (manifest / independent Python reader / shipped TS product, field by field) but, like R254's experience-gate, R289's stale-revocation and the other unwired criteria, was never called by the product. R290 wires it as `alGate`, the twenty-first host-injected gate in `buildPack`, after `srGate`. It closes the self-referential harm Anti-Persistence makes central: a wrong stored abstraction shapes the next execution, which becomes the basis for a new abstraction, re-deriving the error after the original rule is gone.
+
+**Evidence.** Anti-Persistence (Wang, Zhou et al., arXiv 2610.27406, IU + Tencent) calls this *error reproduction* and reports 59.9% held-out success vs 53.5% for trajectory memory, averaged over three benchmarks and three backbones at the lowest mean LLM-call cost; its mechanism experiment stores vs discards the same synthesised guidance and discarding wins. Published rates are reader-binding constants only, never a microglia score.
+
+**Ladder.** Strict by severity, harm before the floor: `retain` (event records, or abstractions whose own outcomes licensed persistence) > `ephemeral` (a hint below the floor, or no signal) > `discard` (negative net flip). Three dispositions are real product decisions: retain keeps every id; ephemeral withholds unproven guidance; discard withholds the harmful rule. Two real one-signal ablations — `harm-detection` (cannot see a negative net flip, the reproduction entry point) and `retention-floor` (no injection floor, persisting an unproven hint) — each with a matched negative-control hold, make the gate measurable enough for the replay. The certification migrated to the replay's single-input contract (one inline `input` object per case), so all three readers bind identical bytes.
+
+**Replay.** Native `disposition` vocabulary bound via an explicit `verdict_key: "disposition"` and a disposition map (`retain`→clean, `ephemeral`→reweighted, `discard`→neutralised), never flattened; a missing mapping is refused. Seventeen gates / 225 cases → **eighteen gates / 237 cases** (schema `@12`). All five hypotheses HELD: H1 (237 cases, 0 drift), H2 (109 neutralised / 12 fail-closed), H3 (49 flips; alGate 2 real harm-detection/retention-floor flips plus 2 holds), H4 strictest silence order, H5 no new silence (twelve filter gates). alGate slice: 12 cases, 2 neutralised / 5 reweighted / 5 clean / 2 flips / 0 fail-closed.
+
+**Quality gate.** `pnpm check` green (7,662 tests / 388 files, every coverage dimension ≥95%, zero skipped); core 22,481→22,641 lines; bundle raw 63,037 (187 over 62,850) → 63,250, gzip 21,234 stayed under 21,300 (unchanged). Zero model calls, CNY 0.
+
+**Current position and remaining steps.** Twenty-one gates runtime-reachable, eighteen in replay, 237 cases three-reader-consistent. Optimal path: P0 remaining certified-but-unwired criteria (¥0), P1 larger replay corpus (¥0), P2 ≥566-task benchmark (must re-quote; ¥50+ rejected), P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
+
+![R290 abstraction-lifecycle replay](figures/r290-abstraction-lifecycle-replay.png)

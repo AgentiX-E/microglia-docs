@@ -739,3 +739,16 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **下一步最优路径。** P0 remaining（abstractionLifecycle，¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex）。守住微格利亚通用放大器目标，不越界到 nl2* 或 Agent 记忆榜。
 
+
+## R290 复盘（abstraction lifecycle / error reproduction）
+
+**本轮闭合的结构空白。** 二十个门判断"写什么/信什么/何时用/装多少/撤回哪些/哪些事实常驻"，但没一门问"这条抽象是否值得作为持久对象保存、还是会在执行—再抽象的循环里 reproduction 自己的错误"。`abstractionLifecycle` 自 R247 三读者认证却从未被产品调用，且原 manifest 无消融维度、不满足 H3。R290 把它接为第 21 门 `alGate`，并首次为它补齐真实消融。
+
+**拿到的权威一手证据。** Anti-Persistence（arXiv 2610.27406）把 error reproduction 讲得非常清楚：存错的抽象影响下一次执行，执行又成为新抽象的素材，原规则删除后错误仍重现；三基准三主干 59.9% vs 轨迹记忆 53.5%、最低平均 LLM 成本；机制实验对同一指导"存储 vs 丢弃"，丢弃方胜。这直接对应"我们记忆的东西和使用方式不正确导致负效果"——不是存错，而是不该把推断出的指导长期保存。
+
+**诚实呈现数据。** alGate 两条消融各配一个阴性对照 hold（harm-detection flip + retention-floor hold；retention-floor flip + harm-detection hold），图中据实写"2 flips + 2 holds"，不伪造平衡。wiring 测试初版两处假设错误（把消融后的 ephemeral 误当 retain、把诊断读数误当产品开关），据实修正测试而非改实现。
+
+**流程纪律。** RED-first（接线前 typecheck 因缺 AlGate/alGate 失败，GREEN 后 9/9）、零字节回归、同源 census/render、verdict_key 通用绑定、disposition 全覆盖断言、H5 silent_leak 扩展到第十二门、消融 guard 前置校验。fixture 迁移到单对象 input 后三读者绑定同一字节。回放 schema `@11`→`@12`、225→237 例、五假设全 HELD。
+
+**下一步最优路径。** P0 remaining（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex）。守住微格利亚通用放大器目标，不越界到 nl2* 或 Agent 记忆榜。
+

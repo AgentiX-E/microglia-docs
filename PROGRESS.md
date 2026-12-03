@@ -31898,3 +31898,15 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **测试修正（非实现 bug）**：两个 unresolved wiring 测试初版用 co-reference + 单个 active stale item，实测产生 polluted 而非 unresolved；据实把该项 disposition 改为 revoked（stale 已处理）后才得 unresolved，符合 fixture 的 no-current-evidence 语义。README layer 表 core 行数从 22,312 更新为 walker 实测 22,481。
 - **当前位置**：二十门运行时可达、十七门回放、225 例。`pnpm check` EXIT=0。P0 其余判据注入（¥0，如 abstractionLifecycle）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，已上报 issue #1）不变。第 9 问：未引入 cortex、未就 Agent 记忆打榜。
 
+
+## R290 进度条目（3 Dec 2026，¥0）
+
+- **完成**：`abstractionLifecycle` 第二十一个门 `alGate` 接线（`srGate` 之后）+ 第十八个回放门；9 个 RED-first wiring 测试（接线前 typecheck 失败：缺 AlGate/AlGateInput/alGate/removedSignal，GREEN 后 9/9）；回放 schema `@11`→`@12`、cases 225→237；README 英文章节 + docs 八文档同步；R290 门回放图 + SOTA 前沿图。
+- **结构空白**：`abstractionLifecycle` 自 R247 已三读者认证却从未被产品 recall 路径调用——与 R254 experience-gate、R288 cfrGate、R289 srGate 同类"产品在测评之外"；且原 manifest 无消融维度、不满足 H3，本轮补齐后方可入回放。
+- **判据**：严格阶梯、伤害优先于门槛，retain（event-record / stable-help）> ephemeral（insufficient-outcomes / no-signal）> discard（harmful-abstraction）；retain 保留、ephemeral 撤回未验证指导、discard 撤回有害规则；新增双消融轴 harm-detection（假装看不到负净翻转，error reproduction 入口）/ retention-floor（假装无注入门槛，持久化未验证提示），每 flip 配一个阴性对照 hold。
+- **三读者统一**：fixture 从 `{item, options}` 迁移为单对象 `input`（门槛与消融内联），manifest schema `@1`→`@2`，manifest / Python `audit(inp)` / TS `abstractionLifecycle(input)` 三读者绑定同一字节。回放用通用 `verdict_key: "disposition"` 配置绑定原生词表，不引入冗余 verdict 字段。
+- **回放**：十七门 225 例 → 十八门 237 例；disposition map retain→clean、ephemeral→reweighted、discard→neutralised，缺映射即拒绝；实测 109 neutralised / 12 fail-closed / 81 clean / 35 reweighted / 49 flips；H1–H5 全 HELD，H5 现守十二门 filter（oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr/sr/al）；alGate 12 例（neutralised 2 / clean 5 / reweighted 5 / 2 flips + 2 holds / 0 fail-closed，据实呈现）。
+- **门禁**：`pnpm check` 全绿（7,662 测试 / 388 文件，覆盖每维 ≥95%，0 skipped），replay self-test 102 assertions；README core 22,481→22,641；bundle raw 63,037（越旧 62,850 187，提到 63,250）/ gzip 21,234（未越 21,300，不动），均据实测调整。零模型调用、CNY 0。
+- **测试修正（非实现 bug）**：wiring 测试初版假设 harm-detection 消融后 harmful 规则变 retain，实测为 ephemeral/no-signal（消融只隐藏负翻转，不把它变正）；且消融是诊断读数（`ablations[].afterDisposition`），不改产品主决策——据实改写测试为"消融记录 flip、产品仍 discard"。README layer 表 core 行数以 walker 实测 22,641 更新。
+- **当前位置**：二十一门运行时可达、十八门回放、237 例。`pnpm check` 全绿。P0 其余判据注入（¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价）、P3 cortex 净增益（待 cortex，issue #1 已报）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
+

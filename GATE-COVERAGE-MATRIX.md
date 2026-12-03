@@ -354,3 +354,18 @@ cpGate: certified manifest / independent Python `context_pollution.audit` / ship
 - **零字节回归**：未注入 srGate 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.selected 与 positive/absence 均读 afterSr。
 - **成本**：零 LLM、零 embedding、CNY 0；TEPA/STALE/MMA 比率仅 reader-binding 常量，从不作 microglia 分数。
 
+
+## R290 — alGate（abstraction lifecycle）接入
+
+| 门 | 运行时位置 | 回放 | verdict 词表 | disposition 映射 |
+|---|---|---|---|---|
+| alGate (R290) | buildPack 第 21 门（srGate 之后） | 第 18 回放门 | retain / ephemeral / discard（经 verdict_key 绑定） | retain→clean, ephemeral→reweighted, discard→neutralised |
+
+- **认证**：自 R247 三读者认证（12 例零 drift）；本轮补齐两条消融轴并将 fixture 迁移到单对象 input 后接入产品 recall 路径。
+- **回放**：18 门 / 237 例 schema `@12`；alGate 12 例 = clean 5 / reweighted 5（ephemeral）/ neutralised 2（discard）/ fail-closed 0 / 2 ablation flips + 2 holds；disposition 全覆盖断言用 verdict_key 确保三 disposition 无遗漏。
+- **消融信号**：harm-detection（discard→ephemeral，移除后看不到负净翻转，error reproduction 入口）/ retention-floor（ephemeral→retain，移除后无注入门槛），对应 Anti-Persistence 两大机制；每 flip 配一个 inert hold，H3 measurable。
+- **H5**：十二门 filter（oc/fmr/tv/ri/cf/dt/sg/sp/cp/cfr/sr/al）均不得发明命名沉默；silent_leak 断言逐一可证伪，alGate 无 label、no_silence=True。
+- **正交性**：第 21 门；srGate 判"新值是否取代旧值"（撤销账本 key/serial/disposition），alGate 判"抽象是否值得持久化"（kind/utility 账本），与其余 20 门读不同元数据字段。
+- **零字节回归**：未注入 alGate 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.selected 与 positive/absence 均读 afterAl。
+- **成本**：零 LLM、零 embedding、CNY 0；Anti-Persistence 59.9%/53.5% 比率仅 reader-binding 常量，从不作 microglia 分数。
+

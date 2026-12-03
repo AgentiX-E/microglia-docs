@@ -12277,3 +12277,20 @@ InMind 六系统逐项（间接应用 / 目标召回）：A-RAG 4.8/5.6、xMemor
 
 **第七至九步。** NL2SQL / text2charts / data2charts 归 nl2charts；microglia 未耦合任何 nl2* 领域；评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
 
+
+## R290 竞品对比与九问更新（Anti-Persistence / error reproduction）
+
+**第一步：领域定位。** microglia 竞争"通过提取总结记忆与经验提高任务成功率"的数据飞轮，评估对象是给 cortex 的净增益；仍不争 Agent 记忆准确率榜。本轮针对第 8 问"记忆的东西与使用方式导致负效果"的自指形态补一门。
+
+**第二步：权威测评集与竞品榜。** LongMemEval / LoCoMo（Agent Zero Memory 95.60% / 93.60% 为已发布 SOTA）；MemoryAgentBench（δ-mem 1.31×）；InMind（必须检索最佳 14.4%、直接召回 A-Mem 100%）；MemTrapBench（无记忆 85.16%）；STALE（400 场景 / 1,200 查询，最强模型 55.2%）；TEPA（完全反转下 revocable 0.950 vs append-only 0.210）；Anti-Persistence（三基准三主干 59.9% vs 轨迹记忆 53.5%，最低平均 LLM 成本）。microglia 不在这些准确率榜上报数。
+
+**第三步：准确率 × 成本定位。** 见 `figures/r290-accuracy-cost-frontier.png`：闭源云服务（Agent Zero Memory、Supermemory）与开源自托管（Mem0 OSS、Hindsight、Zep 等）按引用值标于左图；microglia 位于 CNY 0 × 三读者一致性 × cortex 净增益前沿（右下图），不是准确率榜参赛者。
+
+**第四步：竞品借鉴。** Anti-Persistence 的"积累经验 / 丢弃抽象"分离已内化为 alGate 三档 disposition（retain/ephemeral/discard）与两条消融轴（harm-detection / retention-floor）；其"执行后丢弃指导"机制正是 discard 档的判据；TEPA（q·eta）、STALE（co-reference/propagation）、MMA（旧值被当可信项）在前几轮已分别内化。published 比率只作 reader-binding 常量。
+
+**第五步：夺取 SOTA 的可能性与剩余步骤。** microglia 不争准确率榜，争成本 × 一致性 × 净增益前沿。P0 其余已认证未接线判据（¥0）；P1 回放扩样（¥0）；P2 ≥566 任务池 benchmark（须重新出价，¥50+ 拒）；P3 cortex 净增益复评（待 cortex，issue #1 已报）。并行项均为 ¥0 的接线/回放工作。
+
+**第六步：自身审核。** 计算、设计、方向、评估方法、实现均核对：12 例 alGate disposition 分布与 2 flips + 2 holds 从 manifest 独立重算一致；三读者因单对象 input 绑定同一字节；消融是诊断读数、不改产品主决策。
+
+**第七至九步。** NL2SQL / text2charts / data2charts 归 nl2charts；microglia 未耦合任何 nl2* 领域；评估对象是给 cortex 的净增益，未引入 cortex 代码、未就 Agent 记忆打榜。
+

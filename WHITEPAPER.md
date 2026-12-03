@@ -6197,3 +6197,16 @@ microglia 自 R250 就有 `staleRevocation` 纯函数（三读者逐字段认证
 
 ![R289 stale-revocation replay](figures/r289-stale-revocation-replay.png)
 
+
+## R290 — 抽象生命周期：那条 reproduced 自己错误的规则
+
+记忆系统常把从经验中推断出的规则、摘要与技能当作可复用资产长期保存。Anti-Persistence（arXiv 2610.27406）指出一个自指的危害：存错的规则影响下一次执行，那次执行又成为新规则的素材，于是原规则即便被删除，错误仍被重新推导出来——他们称之为 error reproduction。三基准三主干等权平均下，按需重建指导、执行后即丢弃的方案达到 59.9% 留出成功率，高于轨迹记忆的 53.5%，且平均 LLM 调用成本最低。关键机制实验把同一份合成指导分别"存储"与"丢弃"，丢弃方胜出。
+
+microglia 自 R247 就有 `abstractionLifecycle` 纯函数（三读者逐字段认证），却直到 R290 才接为产品第 21 门 `alGate`。它问的是：一条抽象是否值得作为持久对象保存？三档 verdict 严格按严重度、且伤害先于门槛判定——retain（事件记录，或其自身结果已证明有用的抽象）> ephemeral（低于注入门槛的提示，或毫无信号）> discard（净翻转为负的有害规则）。retain 保留全部候选，ephemeral 撤回未经验证的指导，discard 撤回会 reproduction 自身错误的有害规则。
+
+本轮首次为该判据补齐真实消融维度：harm-detection（假装看不到负净翻转，正是 error reproduction 的入口）与 retention-floor（假装没有注入门槛，把未验证提示当作稳定规则持久化）。每个翻转都配一个阴性对照 hold，拒绝为视觉平衡伪造数据。
+
+发布的产品与测评同源：fixture 已迁移为单对象 `input`（门槛与消融内联），同一份 certified fixture 驱动 Python 独立 reader、TS 产品与回放器，三读者绑定同一字节。schema `@12` 用通用 `verdict_key` 与显式 disposition map 绑定原生词表（retain→clean、ephemeral→reweighted、discard→neutralised），缺映射即拒绝。回放从 17 门 225 例增至 18 门 237 例，五假设全 HELD，alGate 无 fail-closed、不发明命名静默。零模型调用、CNY 0。
+
+![R290 abstraction-lifecycle replay](figures/r290-abstraction-lifecycle-replay.png)
+

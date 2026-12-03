@@ -14489,3 +14489,16 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **门禁。** `pnpm check` 全绿（7,646 测试 / 387 文件，覆盖每维 ≥95%，0 skipped）；bundle raw 62,690→62,850 / gzip 21,157→21,300，均据实测上调并记录于 `scripts/bundle-size.mjs`。零 LLM、零 embedding、CNY 0。
 
+
+## R290 判据设计（abstraction lifecycle / error reproduction）
+
+**问题。** 第 8 问的自指形态：存错的抽象影响下一次执行，执行轨迹又成为新抽象的基础，原规则删除后错误仍被重新推导。Anti-Persistence（arXiv 2610.27406）称之 error reproduction，三基准三主干等权平均 59.9% vs 轨迹记忆 53.5%、最低平均 LLM 调用成本；机制实验对同一合成指导"存储 vs 执行后丢弃"，丢弃变体胜出。设计准则是积累轨迹、按需重建指导。
+
+**三读者接线。** 判据自 R247 已认证却从未被产品调用，且原 manifest 无消融维度、不满足 H3。本轮 ① 给 TS 纯函数与 Python reader 各加两条正交消融轴（harm-detection / retention-floor），逐字段镜像 beforeDisposition/afterDisposition/changed；② 将 fixture 从 `{item, options}` 迁移为单对象 `input`（门槛与消融内联），manifest schema `@1`→`@2`，三读者绑定同一字节；③ 接为 `buildPack` 第 21 门 `alGate`（`srGate` 之后）。host 闭包持有纯函数与逐项 kind/utility 账本，运行时只见候选 id/text。
+
+**设计决策 / trade-off。** ① 严重度阶梯 retain > ephemeral > discard，伤害在注入门槛之前判定（一条有害规则即便只出现一次也要丢弃）；② 三 disposition 全是 filter 而非 fail-closed，空集交给 decideSpeak，不引入具名静默、H5 六门优先级链不变；③ 用通用 `verdict_key: "disposition"` + disposition map（retain→clean、ephemeral→reweighted、discard→neutralised）绑定原生词表，缺映射即拒绝，不引入冗余 verdict 字段；④ 消融不改 guard：id/kind/utility/消融校验在消融前一次性对真实字节执行，消融只作用于计数阶梯；⑤ 两参数 API `abstractionLifecycle(item, options)` 保持向后兼容，单参数调用从内联 input 读取，二者字节一致。
+
+**回放与一致性。** 十八门 237 例 schema `@12`，H1–H5 全 HELD；alGate 12 例（clean 5 / neutralised 2 / reweighted 5 / fail-closed 0）、2 个真翻转（harm-detection: discard→ephemeral；retention-floor: ephemeral→retain）各配 1 个阴性对照 hold，不伪造平衡。产品与测评同源于同一份 certified fixture。
+
+**门禁。** `pnpm check` 全绿（7,662 测试 / 388 文件，覆盖每维 ≥95%，0 skipped）；bundle raw 63,037→63,250 / gzip 21,234 未越 21,300 不动。零 LLM、零 embedding、CNY 0。
+

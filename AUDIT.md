@@ -20189,3 +20189,20 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 
 **成本纪律。** 本轮零 LLM、零 embedding 调用；TEPA 0.210/0.950/0.309、STALE 55.2% 等比率仅作 reader-binding 常量，从不作为 microglia 分数或榜单提交。付费 benchmark（≥566 任务池）仍拒（¥50+）。
 
+
+## R290 审计记录（abstraction lifecycle / error reproduction）
+
+**端到端复核。** 计算、设计、方向、评估方法、实现逐项核对：① alGate 阶梯 retain > ephemeral > discard、伤害优先于门槛，与 TS/Python 两 reader 实现一致，12 例逐字段零 drift；② 两份消融案例的 before/after/changed 从 manifest 独立重算一致（harm-detection: discard→ephemeral；retention-floor: ephemeral→retain，各 1 hold）；③ 回放 18 门 237 例，totals 109 neutralised / 12 fail-closed / 81 clean / 35 reweighted / 49 flips，与逐门求和一致。
+
+**测试修正（非实现 bug）。** 两个 wiring 断言初版假定 harm-detection 消融会把 harmful 规则变 retain，实跑得 ephemeral/no-signal——消融只隐藏负净翻转、不把它变正；且消融是诊断读数而非产品开关，产品主决策仍 discard。据实改写测试为"消融记录 flip、产品仍 discard"，未改判据实现。README layer 表 core 行数以 walker 实测 22,641 更新（初值 22,481 为 R289 历史值）。
+
+**三读者字节统一。** fixture 形态从 `{item, options}` 迁移为单对象 `input`（门槛与消融内联），manifest schema `@1`→`@2`。manifest / Python `audit(inp)` / TS `abstractionLifecycle(input)` 三路绑定同一字节，H1 逐字段比对含 ablations 字段，drift=0。两参数 API 保持兼容，向后兼容路径由单元测试钉死。
+
+**零字节回归。** 未注入 `alGate` 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.selected、positive/absence 均读 afterAl，census 与 render 同为后门集合；retain 保留、ephemeral/discard 撤回导致空集时 suppressed 未定义、decision.spoke=false，交由 decideSpeak。
+
+**消融纪律。** harm-detection 消融等价于"看不到伤害的 curator"（error reproduction 入口），retention-floor 消融等价于"无注入门槛的 curator"（持久化未验证提示），对应 Anti-Persistence 的两大机制；每个 flip 配一个 inert hold，图中据实写"2 flips + 2 holds"，不为视觉平衡伪造数据。guard 在消融前对真实字节一次性校验，消融不放松任何拒绝条件。
+
+**H5 可证伪性。** silent_leak 断言扩展到十二门 filter（含 alGate），逐一注入 fail_closed=1 验证 h5_no_new_silence 拒绝；alGate 无 label、no_silence=True，disposition 全覆盖断言用 verdict_key 逐一验证三个原生 disposition 都在 map 中。
+
+**成本纪律。** 本轮零 LLM、零 embedding 调用；Anti-Persistence 59.9%/53.5% 等比率仅作 reader-binding 常量，从不作为 microglia 分数或榜单提交。付费 benchmark（≥566 任务池）仍拒（¥50+）。
+
