@@ -6322,3 +6322,54 @@ reproduce R294's +3.68pp: the premise had to become data, and now is.
 twenty-fourth gate is the first the runtime evaluates itself rather than through a host callback. Core raw
 63,733 → 65,360 B against a raised ceiling of 65,600, recorded beside the number in
 `scripts/bundle-size.mjs`. Zero model calls. Figure: `figures/r297-family-key.png`.
+
+## R298 — what the unit change was worth, and what it was not
+
+R297 reported that moving the identity of an experience from its sentence to its structure lifted admission
+from 6.4% to 14.7% and the replayed net from +0.09pp to +0.49pp (p = 0.0005). R298 ran the same recordings
+through the real write path and had to withdraw the attribution.
+
+**What the switch needed.** The key groups; it cannot decide. "Cancel before the order ships" and "Never
+cancel an order" share a namespace, a kind, a scope and a payload shape, and they are opposites, so
+`sameClaim` adds two conditions before evidence is pooled: payloads that disagree are two rules, and
+wordings that do not overlap at `mergeFloor` (0.6, borrowed from the 0.700 / 0.533 calibration of
+`consolidateKnowledge`) are two rules. `mergeFloor: 0` is the shape-only arm — kept because a report that
+cannot reproduce its own predecessor cannot price its own guard.
+
+**The three arms, over identical recordings and identical rules:**
+
+| fold | arm | items | admitted | abstain | net | p |
+|---|---|---|---|---|---|---|
+| dev | statement | 187 | 6 (3.2%) | 99.9% | +0.00pp | 1.0 |
+| dev | family + guard | 186 | 6 (3.2%) | 99.9% | +0.00pp | 1.0 |
+| dev | family, shape only | 22 | 7 (31.8%) | 68.4% | +0.65pp | 0.121 |
+| train | statement | 939 | 6 (0.6%) | 99.1% | +0.36pp | 0.063 |
+| train | family + guard | 929 | 6 (0.7%) | 99.1% | +0.36pp | 0.063 |
+| train | family, shape only | 113 | 13 (11.5%) | 82.1% | +1.21pp | 0.0009 |
+
+The shape-only arm reproduces R297's dev reading to the digit, which is the harness proving it measures the
+same corpus. The guarded arm is indistinguishable from the statement arm: **the +0.49pp belonged to
+coarsening — collapsing every claim of one (kind, scope) into one item — not to identity.** Coarsening is
+exactly what the guard exists to prevent, because it also merges opposite rules.
+
+**Where the constraint actually is.** Refusals per item: `net-nonpositive` 158 (dev) / 867 (train);
+`no-premise` 159 / 857; `thin-evidence` 37 / 564. The folds are constrained differently: on dev 48% of
+items carry ten or more observations, and what they lack is a stated premise and a positive record; on
+train only 4.3% do, and 359 of 929 items are singletons. Either way the lever is not the key — it is the
+write side's premise.
+
+**The gate's ablation, at last.** BIRD gives the signature gate no variance — every rule is asked about
+under the schema it was learned on — so R298 builds the population where it acts: 120 rules across 20
+schemas and queries that declare no scope, which is the only place `scopeMatches` passes everything. Gate
+off: 95.0% of what those queries receive was learned on another schema. Gate on (`minFacets: 2`): 0.0%, with
+100% retention on same-schema queries and 100% abstention on the rest. Zero model calls, ¥0. The pair
+"retention 100% / abstention 100%" is the honest framing of a fail-closed check: a host that never declares
+scope is handed an empty memory, which is why it is not the default.
+
+**Migration.** `collapseToFamilies` folds an inherited store with the same predicate — exact, idempotent,
+dry-runnable, retired items left retired, survivor re-scored.
+
+**Cost.** Core bundle 65,360 → 66,467 B raw (ceiling 67,600) and 21,950 → 22,318 B gzip (ceiling 22,500),
+recorded beside the number in `scripts/bundle-size.mjs`: the guard has to ship with the write path, because
+a guard that lives only in the offline consolidation pass is a guard a product never runs. Figure:
+`figures/r298-identity.png`.

@@ -14762,3 +14762,90 @@ payloadShapeOf(v)→ 'none' | 'empty' | 'a,b[].c'
 ### 七、没有做的，以及为什么
 
 `distill()` 的写路径仍然走 `dedupeKeyOf`。切换它改变 `KnowledgeItem.id` 的派生方式，于是每个已存 id、投递账本里的引用、以及所有点名 item 的已提交产物都会失效。这不是一次导出变更，是带迁移的存储变更，排在 M3 第一项。`induceFamilies` 因此以纯函数 + 回放定价的形式先落地。
+
+---
+
+## M2 后半：写路径单位与合并守卫（R298）
+
+R297 的实现停在纯函数，理由是「切换改变 `KnowledgeItem.id` 的派生」。**这个理由是错的**：id 由
+`newId` 随机生成，不参与派生。真正的原因更大也更清楚——切换键不会折叠已经存进去的改写，所以升级后的宿主会
+永久继承一个「折了一半」的 store，而键恰好在最需要它的 store 上看起来没有作用。
+
+### 一、切换
+
+```ts
+type DistillOptions = {
+  identity?: 'family' | 'statement';   // 默认 'family'
+  mergeFloor?: number;                 // 默认 0.6；0 = 仅形状（R297 的臂）
+};
+```
+
+`upsert` 的精确命中分支改为 `identity(item) === key && sameClaim(item, candidate, mergeFloor)`。
+
+### 二、守卫：键分组，`sameClaim` 决定
+
+键的五个分量可以完全相同而语义相反：
+
+| 左 | 右 | namespace | kind | scope | polarity | payloadShape |
+|---|---|---|---|---|---|---|
+| cancel before the order ships | never cancel an order | acme | constraint | same | pass | `rule` |
+| **判定** | | | | | | **两条规则** |
+
+所以合并需要第二问，两个条件各自对应一种失败：
+
+1. **payload 双方存在且不相等 ⇒ 不是一条。** 这是矛盾，走既有的 contradiction 路径；合并会把两条相反规则的
+   证据池化，并在没有任何计数的情况下丢掉其中一条。
+2. **措辞包含度 < floor ⇒ 不是一条。** 没有 payload 分量时，键等于宣称「同一 scope 下所有散文都是同一条
+   claim」——这正是 R58 量到的事故（200 条不同操作建议，3 个 items）。
+
+floor 的 0.6 借自 `consolidateKnowledge` 在同一类寄存器上的标定（真实重复 0.700 / 最接近的非重复 0.533），
+**不是**在本语料上标定的；本语料上 BIRD 的转述大多低于 0.6，所以守卫几乎挡掉了 R297 的全部折叠。这是保守
+选择：宁可多留一条重复，也不静默吞掉一条相反规则。
+
+`mergeFloor: 0` 保留为消融臂，因为一个报告如果不能复现自己的上一版，就无法给自己的守卫定价。
+
+### 三、三臂读数（真写路径，`eval:identity`）
+
+| 折叠 | 臂 | items | 准入 | 弃答 | 净增益 | p |
+|---|---|---|---|---|---|---|
+| dev | statement | 187 | 6（3.2%） | 99.9% | +0.00pp | 1.0 |
+| dev | family + 守卫 | 186 | 6（3.2%） | 99.9% | +0.00pp | 1.0 |
+| dev | family，仅形状 | 22 | 7（31.8%） | 68.4% | +0.65pp | 0.121 |
+| train | statement | 939 | 6（0.6%） | 99.1% | +0.36pp | 0.063 |
+| train | family + 守卫 | 929 | 6（0.7%） | 99.1% | +0.36pp | 0.063 |
+| train | family，仅形状 | 113 | 13（11.5%） | 82.1% | +1.21pp | 0.0009 |
+
+**shape-only 把 R297 的 dev 读数逐位复现**——harness 自证。守卫臂与语句臂逐项相同，说明在本语料上单位不是
+约束。约束在哪里，看拒绝原因：`net-nonpositive` 158/867、`no-premise` 159/857、`thin-evidence` 37/564
+——但两个折叠不同：dev 有 48% 的条目带 ≥10 个观测，缺的是前提与正净值；train 只有 4.3%（929 条里 359 条是单观测），连观测都缺。两者都不缺「换个键」。
+
+### 四、迁移：`collapseToFamilies`
+
+| 约束 | 做法 | 为什么 |
+|---|---|---|
+| 精确 | 同一 `sameClaim`，无阈值 | 与 `consolidateKnowledge`（包含度阈值 0.6）的根本区别：这里是身份，不是相似 |
+| 幂等 | 折叠后 `collapsed=0`，store 逐字节不变 | 允许每次启动都跑，而不是「跑一次要记住」 |
+| 不复活 | retired 不参与聚类，计入 `alreadyRetired` | 被撤下的规则不得借折叠回炉 |
+| 全序选存活者 | `(support desc, statement, id)` | 两个进程折同一 store 得同一 store |
+| 重打分 | `scoreKnowledge` + `decideStatus` | 并集证据是更多证据；三条措辞可以替代一条做不到的佐证 |
+
+`payloadConflicts` 在实现后被判定不可达（守卫已把 payload 不一致挡在聚类外）并删除。`whenConflicts` 保留：
+条件是 `when` 文本，不在身份也不在守卫里，可以被计数但不能被求值——这正是「前提前移到写侧」的理由。
+
+### 五、第 24 门的消融（`eval:signature-slice`）
+
+BIRD 上无方差，所以造切片：20 schema × 6 规则 = 120 条，查询声明零 scope（`scopeMatches` 唯一全放行的人群）。
+
+| 臂 | 跨 schema 泄漏 | 同 schema 保留 | 弃答 |
+|---|---|---|---|
+| off | 95.0%（342/360） | 100% | 0% |
+| on（`minFacets: 2`） | 0.0% | 100% | 100% |
+
+「保留 100% + 弃答 100%」必须一起读：这是 fail-closed，不是降权。一个从不在查询里声明 scope 的宿主会被
+清空记忆，所以它不是默认值。
+
+### 六、下一步的技术含义
+
+一条 claim 的身份仍由「结构」承载，而「是否同一条」由结构与措辞共同决定。要让结构单独成立，唯一的路是让
+claim 在写入时就把 case 声明出来（signature facet 前移），这样「同一 scope 一条 claim」从假设变成事实。
+M3 的第一项因此从「写路径切换」改为「写侧前提」。

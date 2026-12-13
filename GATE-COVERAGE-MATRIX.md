@@ -449,3 +449,34 @@ reading       pack.signatureGate { floor, candidates, withheld, byReason }
 `experiments/r297/family_replay.py` 的族键对照（6.4% → 14.7% 准入、+0.09pp → +0.49pp，p=0.0005）与
 13 个接线用例定价。这一点写在 `IMPLEMENTATION-PLAN.md` M4 的待办里：签名门需要一个**跨 schema 的合成切片**
 才能进消融矩阵。
+
+## R298 — 写路径换单位，第 24 门有了消融
+
+```
+identity     DistillOptions.identity   'family' | 'statement'（默认 family）
+guard        sameClaim(item, claim, mergeFloor)
+             payload 双方存在且不等 ⇒ 不是一条（矛盾走既有路径）
+             claimContainment ≥ mergeFloor（默认 0.6；0 = 仅形状）
+migration    collapseToFamilies(store, { policy, now, dryRun })   精确 / 幂等 / 不复活
+```
+
+门清单不变：**24 个运行时门**、**40 个 protocol 有效性门**、回放覆盖 **20 门 / 255 例**。R298 改变的是写侧，
+不是门链。
+
+**第 24 门的消融（`eval:signature-slice`，合成人群：20 schema × 6 规则，查询声明零 scope）**
+
+| 臂 | 跨 schema 泄漏 | 同 schema 保留 | 弃答 | 模型调用 |
+|---|---|---|---|---|
+| gate off | 95.0%（342/360） | 100% | 0% | 0 |
+| gate on（`minFacets: 2`） | 0.0% | 100% | 100% | 0 |
+
+「保留 100% + 弃答 100%」是 fail-closed 的两面：查询不声明 scope 的宿主会被清空记忆，所以该设置不是默认值。
+这条读数补上了 R297 留下的空档（BIRD 上该门无方差，只有接线证明）。
+
+**写路径读数的归属（重要）**：`eval:identity` 的 `family_shape_only` 臂（`mergeFloor: 0`）复现 R297 的 dev 读数
+（22 / 7 / 68.4% / +0.65pp / p=0.121），因此 R297 的 +0.49pp 在门矩阵中标注为 **shape-only 上界**，不是产品读数。
+产品臂（`family` + 守卫）在 dev 为 +0.00pp、train 为 +0.36pp，与语句臂相同。
+
+**为什么这条也属于门矩阵**：`sameClaim` 是写侧门——它在写入前拒绝一次合并。门矩阵此前只记读侧门（23 个 `*Gate`
++ 签名门），R298 之后写侧有两个可消融的判定（`identity`、`mergeFloor`），它们的读数与读侧门不同：读侧门的输出是
+「注入多少」，写侧门的输出是「store 里有多少条、每条多少证据」。

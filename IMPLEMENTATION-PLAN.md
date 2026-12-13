@@ -463,3 +463,22 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 | 打包边界实验 | `experiments/r293/packaging/lab.mjs` | 63,733 / 5,003 B |
 | Cortex 符号普查 | `experiments/r293/conformance/conformance.mjs` | 77/77、0 导入 |
 | 文档 | `PRODUCT-WHITEPAPER.md`、`IMPLEMENTATION-PLAN.md`（本文件）、`WHITEPAPER.md` / `TECH-DESIGN.md` / `ROADMAP.md` / `PROGRESS.md` / `AUDIT.md` / `COMPETITIVE.md` 的融合章节 | 一致性矩阵 §10 |
+
+### M2 后半（R298）：写路径切换、迁移、第 24 门消融
+
+**已落地**：`identity`（默认 `family`）、`sameClaim`（payload 一致 + 措辞包含 ≥0.6）、`mergeFloor`（0 = shape-only 臂）、`collapseToFamilies`（精确 / 幂等 / dry-run / 不复活）、`eval:identity`、`eval:signature-slice`。
+
+**验收读数**（`eval:identity`，三臂同一人群）：
+
+| 折叠 | 臂 | items | 准入 | 净增益 | p |
+|---|---|---|---|---|---|
+| dev | statement | 187 | 6（3.2%） | +0.00pp | 1.0 |
+| dev | family + 守卫 | 186 | 6（3.2%） | +0.00pp | 1.0 |
+| dev | family，仅形状 | 22 | 7（31.8%） | +0.65pp | 0.121 |
+| train | statement | 939 | 6（0.6%） | +0.36pp | 0.063 |
+| train | family + 守卫 | 929 | 6（0.7%） | +0.36pp | 0.063 |
+| train | family，仅形状 | 113 | 13（11.5%） | +1.21pp | 0.0009 |
+
+**结论修正**：M2 原定成功标准是「回放通过率从 6.4% 升到可评估量级」。R298 证明该提升来自 shape-only（粗化）臂；产品臂在同一语料上与旧单位相同。**M2 的成功标准因此改写为**：「写路径使用 claim 为单位，合并不静默吞掉相反规则，且产品臂的读数被如实报告（哪怕为零）」。前两项已达成；第三项的读数是 +0.00pp（dev）/ +0.36pp（train），与语句臂相同。
+
+**新增 P0（取代原 M3 第一项）**：写侧前提——claim 写入时声明 case（signature facet 前移），把 `no-premise`（159 / 857）降下来。理由：本轮定位到约束不在单位，在前提与自身净值。
