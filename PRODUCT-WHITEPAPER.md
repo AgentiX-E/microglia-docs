@@ -357,7 +357,7 @@ graph LR
 | `./runner` | `cortex-eval` | `runBenchmark`、`runAblation`、`compareRuns`、`compareArmsInRun`、`computeMetrics`、`readWorkers`、`replaySystem`、`exactMcNemar` | 复用成熟执行器、消融、配对统计、worker 池与干净重放 | 结构化接口 |
 | `./runner` | `cortex-memory` | `CortexMemory`（作为 conformance `MemorySystem`） | 把「记忆系统」当被测对象，而不是把 microglia 当记忆系统 | 宿主注入 |
 | `./control-plane` | `cortex-core` | `Storage` 六方法形状 | `ControlPlaneStore` 的 `query` / `transaction` 与之同形，便于一套后端两用 | 结构副本 |
-| `server/./stores` | `cortex-storage`、`cortex-core`、`cortex-eval` | `./sqlite`、`./pg`、`./opfs`、`./idb`；`FederatedStorage`、`ReadSideAssembler`；聚合函数 | 参考适配器：把 Cortex 后端变成 `ControlPlaneStore`；按表前缀做租户路由；读侧组装 | 可选 peer；核心不引用 |
+| `server/stores` | `cortex-storage`、`cortex-core`、`cortex-eval` | `./sqlite`、`./pg`、`./opfs`、`./idb`；`FederatedStorage`、`ReadSideAssembler`；聚合函数 | 参考适配器：把 Cortex 后端变成 `ControlPlaneStore`；按表前缀做租户路由；读侧组装 | 可选 peer；核心不引用 |
 | `ui/*` | 无 | — | 前端与认知内核解耦 | — |
 
 **三条边界**：不从 Cortex 复制题目或 gold；不改 `cortex-eval` 让它 import 产品；不把 Cortex 标为 `library` / `absent` 的能力（异步 consolidate、TD(λ)、Fact derivation）写进已上线功能。

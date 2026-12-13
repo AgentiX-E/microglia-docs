@@ -240,6 +240,8 @@ python3 eval/tools/negative_effect_replay.py --check
 
 ## 4. 子路径实现规格
 
+第一列用 `包/子路径` 记法：SDK 的子路径直接写成 `./capture` 这样，其余两个包写成 `server/agui`、`ui/catalog`（即 `@agentix-e/microglia-server` 的 `./agui`）；`server（包根）` 指 `@agentix-e/microglia-server` 自己的包根入口。
+
 | 子路径 | 目录要点 | 公开 API（不得出现变质信号） | 允许依赖 | 引入的 Cortex 入口 | 守门测试 |
 |---|---|---|---|---|---|
 | `./protocol` | `contracts.ts`、`gates.ts`、`hash.ts`、`adapter.ts` | 类型 + `canonical` / `hash` / `buildProtocolGates` / `inGateOrder` / `blockingFailure` | 无运行时 | `cortex-core`（type-only）、`cortex-core/ontology` | 哈希同构、40 门顺序、exports 形态 |
@@ -257,14 +259,14 @@ python3 eval/tools/negative_effect_replay.py --check
 | `./store` | `port.ts`、`memory.ts`、`jsonl.ts` | `ControlPlaneStore` + 两个纯 JS 适配器 | `./protocol` | `cortex-core` `Storage` 结构副本 | 事件重放完备；事务边界 |
 | `./transport` | `span-sink.ts`、`webhook.ts`、`jsonl.ts`、`cost.ts` | `SpanSink`、`emitSigned`、`toJsonl` / `readJsonl` | `./protocol` | `cortex-ai` usage/retry | 签名、at-least-once、有序 |
 | `./browser` | `client.ts`、`outbox.ts` | `MicrogliaClient` | `./capture`、`./store` | — | outbox 先入队；召回不排队 |
-| `server/.` | `app.ts`、`mcp.ts`、`server.ts` | `createServer({ sdk, store })` | SDK、`hono`、`@hono/node-server` | — | 七路由、两工具、只读断言 |
-| `server/./stores` | `sqlite.ts`、`pg.ts`、`remote.ts`、`cortex.ts` | 各适配器构造器 | `./store` | `cortex-storage/*`、`FederatedStorage` | 可选 peer；SDK 不可达 |
-| `server/./agui` | `events.ts`、`stream.ts` | `toAgUiStream`、`actionResponse` | `./protocol` | — | 13 事件 10 类型 |
-| `ui/./agui` | `decoder.ts` | `decodeAgUi` | 无 SDK 依赖 | — | 两种 UI 同语义 |
-| `ui/./catalog` | `catalog.ts`、`prompt.ts`、`negotiate.ts` | `MICROGLIA_CATALOG`、`systemPromptFromCatalog`、`negotiateCatalog` | `ui/./agui` | — | 未注册组件零泄漏 |
-| `ui/./headless` | `state.ts`、`hooks.ts` | headless state / hooks | `ui/./agui` | — | 事件消费一致 |
+| `server（包根）` | `app.ts`、`mcp.ts`、`server.ts` | `createServer({ sdk, store })` | SDK、`hono`、`@hono/node-server` | — | 七路由、两工具、只读断言 |
+| `server/stores` | `sqlite.ts`、`pg.ts`、`remote.ts`、`cortex.ts` | 各适配器构造器 | `./store` | `cortex-storage/*`、`FederatedStorage` | 可选 peer；SDK 不可达 |
+| `server/agui` | `events.ts`、`stream.ts` | `toAgUiStream`、`actionResponse` | `./protocol` | — | 13 事件 10 类型 |
+| `ui/agui` | `decoder.ts` | `decodeAgUi` | 无 SDK 依赖 | — | 两种 UI 同语义 |
+| `ui/catalog` | `catalog.ts`、`prompt.ts`、`negotiate.ts` | `MICROGLIA_CATALOG`、`systemPromptFromCatalog`、`negotiateCatalog` | `ui/agui` | — | 未注册组件零泄漏 |
+| `ui/headless` | `state.ts`、`hooks.ts` | headless state / hooks | `ui/agui` | — | 事件消费一致 |
 
-**计数口径**：上表 **20 条业务子路径**（SDK 15、server 2、ui 3）；每个包另有一个包根入口，合计 **23 个导出条目**。`server/.` 一行即 server 的包根。当前仓库是 16 个导出条目、分散在 6 个包里，迁移后收敛为 3 个包、23 个条目。
+**计数口径**：上表 **20 条业务子路径**（SDK 15、server 2、ui 3）；每个包另有一个包根入口，合计 **23 个导出条目**。`server（包根）` 一行即 server 的包根。当前仓库是 16 个导出条目、分散在 6 个包里，迁移后收敛为 3 个包、23 个条目。
 
 **三包发布规格**：SDK 与 UI 的 `dependencies` 为空；server 的 `dependencies` 恰为 SDK + `hono` + `@hono/node-server`；三项 `sideEffects: false`；所有重依赖为可选 peer。
 
