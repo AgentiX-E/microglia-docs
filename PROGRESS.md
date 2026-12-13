@@ -32322,3 +32322,56 @@ train 上最弱条目覆盖率 0.30 读 **+5.98pp**（117 题，p 未校正）�
 1. **写侧参照物（¥0）**：claim 写入时必须指名它约束的列/表/算子，落成 `field` facet；名字给不出就 `no-referent` 拒收。目标：指名率 11.8% → ≥80%。
 2. **dev 400 题切片付费复蒸（¥3–4）** + 参照物命中后的配对读数（同批共享题面，增量 ≤ ¥2）。这是语料层面唯一能证伪「参照物有用」的设计。
 3. M3 `proposerValue` 接线（第 25 门）、M4 回放扩样（¥0），与 1 并行。
+
+---
+
+## R300 · 写侧内容屏：把「记忆的东西不对」变成一个可拒收的谓词（2026-12-14，¥0 部分完成）
+
+**当前位置**：R299 关闭了「选哪条」这条路（读结果的门不可迁移，outcome-blind 门天花板为 0）。本轮打开另一条：**内容**。R294 的观察性分层在 R300 被重读、被做成写侧规则、被做成可迁移的迁移通道；付费的因果臂已注册（prereg R300），待 dispatch。
+
+### 做了什么
+
+1. **谓词**：`distill/aggregate.ts` —— `AGGREGATE_MARKER = /\b(count|sum|avg|min|max)\b/i`，与 R294 的 `memory_composition.py` 逐字一致。注释写明它刻意窄：`maximum` / `average` / `ratio` 不命中，这是已知假阴性，所以它是准入规则而不是分类器。
+2. **写侧屏**：`DistillOptions.rejectAggregates`（**默认 false**）。在 `sanitize()` 内、注入扫描之前执行；`report.rejectedAggregate` 与 `rejectedUnsafe` 分开计数。默认关的理由写在类型里：分区是观察性语料的分区，产品默认值不据此翻转。
+3. **迁移**：`retireAggregateClaims(port, { now, namespace?, dryRun?, matches? })` —— 幂等、可 dry-run、`statusReason: 'aggregate-screen'`、谓词可注入（宽判据不必二次实现）。
+4. **读侧臂**：`full-declarative`（去掉聚合）与 `full-aggregate`（只留聚合），注册进 `SqlArm` 与 `OPTIONAL_ARM_TABLE`。两者的注释都写明必须与 `full-one` 同批跑，否则内容与剂量不可分离。
+5. **读数**：`eval:aggregate-screen` → `experiments/r300/aggregate-screen.json`，已接入 `check` 链；9 个 committed 用例钉住全部关键数字。
+6. **重构**：`eval/recording-store.ts`（回放产品写路径的共享模块）。R298 读数重构后**逐位一致**（6 个臂的 store 全等），并因此把 `bird` 从 eval 层移出（耦合账本拒绝了一次：`recording-store.ts (bird)`）。
+
+### 读数
+
+| 折叠 | 判据 | 组 | 题数 | helped | harmed | delta | 无记忆基线 |
+|---|---|---|---|---|---|---|---|
+| dev | narrow | 含聚合 | 906（59%） | 19 | 46 | **−2.98pp** | 59.3% |
+| dev | narrow | 不含 | 628（41%） | 28 | 22 | **+0.96pp** | 55.3% |
+| dev | wide | 含聚合 | 1,190（78%） | 32 | 58 | **−2.18pp** | 56.9% |
+| dev | wide | 不含 | 344（22%） | 15 | 10 | **+1.45pp** | 54.1% |
+| train | narrow | 含聚合 | 465（33%） | 8 | 15 | **−1.51pp** | 57.6% |
+| train | narrow | 不含 | 935（67%） | 34 | 32 | **+0.21pp** | 56.9% |
+| train | wide | 含聚合 | 693（49%） | 14 | 29 | **−2.16pp** | 54.5% |
+| train | wide | 不含 | 707（51%） | 28 | 18 | **+1.41pp** | 59.0% |
+
+**八格同号**：聚合负、非聚合非负；两折、两判据。且聚合半在 dev **更容易**（基线 59.3% vs 55.3%）、在 train 也更容易（57.6% vs 56.9%）——难度解释不了伤害。
+
+| dev 配置 | 条目 | 拒收 claim | 仍服务题数 | 覆盖 |
+|---|---|---|---|---|
+| 屏关 | 186 | 0 | 1,534 | 100% |
+| narrow | 120 | 1,008 | 1,397 | 91% |
+| wide | 83 | — | 1,062 | 69% |
+
+| dev pack 形状 | 0 条 | 1 条 | 2 条 |
+|---|---|---|---|
+| 录制时 | 0 | 97 | 1,437 |
+| 去聚合后 | 137 | 831 | 566 |
+
+### 三个判断
+
+1. **伤害集中在「关于基数的断言」**，且这一点在两折、两个谓词下都成立。这是本项目第一次得到一个**内容层面**的、可写成规则的结论（此前的内容结论都只在单一折叠上出现过）。
+2. **过滤同时改内容与剂量**：137 题（9%）被清空，831 题（54%）降到 1 条。而 1 条 pack 本身是一种处理（对 2 条 +2.62pp）。因此因果臂必须同批跑 `full-one`，否则读数不可解释。
+3. **artefact 里的 `recordedDeltaPp` 不是读数**：答案是在未过滤的 pack 下录制的，被缩短的题按「没变」记账，所以它只在子集变动时变动。已改名为 `recordedDeltaPp` 并在文档与注释里说明，防止被当成预测。
+
+### 下一步
+
+1. **R300 付费因果臂**（已注册 `prereg/R300-aggregate-screen.md`）：`none / full / full-one / full-declarative` 同批，dev 800 题，预估 ¥8–10、约 2 小时。
+2. 若 `full-declarative` 相对 `full` 的配对差 ≥ +3pp 且 `full-one` 不能解释它 → 把 `rejectAggregates` 默认翻为 true。
+3. 若不能 → 保留为可选开关，并把「聚合」假设降级为「只在观察性语料上成立」。

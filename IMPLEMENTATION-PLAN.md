@@ -512,3 +512,35 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 **新增 P0（取代 R298 的「写侧前提」）**：**写侧参照物**——claim 写入时必须指名它约束的列/表/算子（`field` facet），名字给不出就 `no-referent` 拒收。理由：R299 证明读侧选择不可迁移，而供给只有 68 条通用语句（43.7 次/句，≥11.8% 指名）；没有参照物就没有可用于匹配的特征。R298 的「signature facet 前移」被否决：案例元数据（difficulty / 问句长度）前提在 dev→train 上反转。
 
 **配套付费项（待批准）**：dev 400 题切片复蒸 ¥3–4 + 参照物命中配对读数（同批共享题面，增量 ≤ ¥2）。这是语料层面唯一能证伪「参照物有用」的设计。
+
+### R300：写侧聚合屏、迁移通道与因果臂的注册
+
+**已落地（¥0）**：
+
+- `packages/microglia/src/distill/aggregate.ts`（`AGGREGATE_MARKER`、`isAggregateClaim`）。
+- `DistillOptions.rejectAggregates`（默认 false）、`DistillReport.rejectedAggregate`、`sanitize()` 内的屏幕。
+- `packages/microglia/src/distill/migrate.ts` 的 `retireAggregateClaims`（幂等、dry-run、`aggregate-screen` 理由、谓词可注入）。
+- `packages/microglia/src/eval/recording-store.ts`（回放共享模块；R298 六个臂的 store 逐位一致）。
+- `packages/microglia/src/eval/bin/aggregate-screen.ts` + `eval:aggregate-screen`（接入 `check`）。
+- `experiments/r300/aggregate-screen.json`。
+- `SqlArm` 新增 `full-declarative` / `full-aggregate`（含「必须与 `full-one` 同批」的注释）。
+- 用例：`aggregate.test.ts`（16）、`aggregate-retire.test.ts`（6）、`aggregate-screen.test.ts`（9，钉住全部已发布读数）。
+
+**验收读数**：
+
+| 折叠 | 判据 | 含聚合 | 不含聚合 |
+|---|---|---|---|
+| dev | narrow | −2.98pp（906 题，基线 59.3%） | +0.96pp（628 题，基线 55.3%） |
+| dev | wide | −2.18pp（1,190 题） | +1.45pp（344 题） |
+| train | narrow | −1.51pp（465 题，基线 57.6%） | +0.21pp（935 题，基线 56.9%） |
+| train | wide | −2.16pp（693 题） | +1.41pp（707 题） |
+
+| dev 配置 | 条目 | 拒收 claim | 覆盖 |
+|---|---|---|---|
+| 屏关 | 186 | 0 | 1,534（100%） |
+| narrow | 120 | 1,008 | 1,397（91%） |
+| wide | 83 | — | 1,062（69%） |
+
+**成功标准**：M2 的「增益」条目仍冻结为 `undecided`，新增一条可检验命题 —— **「过滤聚合 claim 后，同题配对差 ≥ +3pp 且不能被 `full-one` 解释」**。
+
+**待跑（已注册 `prereg/R300-aggregate-screen.md`）**：dev 800 题 × 4 臂（`none` / `full` / `full-one` / `full-declarative`），预估 3,200 次生成调用，约 ¥8–10、2 小时。判决三值：`promotes`（≥+3pp 且剂量解释不了）、`dose`（被 `full-one` 解释）、`null`（<+1pp）。

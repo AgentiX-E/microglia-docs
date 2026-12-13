@@ -14919,3 +14919,54 @@ M3 的第一项因此从「写路径切换」改为「写侧前提」。
 - 不改 `assessWrite` 的语义。它是产品 API，改 `>=` 为 `>` 需要 out-of-sample 依据，而本轮恰好证明该依据目前不存在；artefact 用 strict/loose 两列把这个差（6 vs 16 条准入）留在台面上。
 - 不做新门。第 24 门（签名）已验证、第 25 门（proposerValue）仍待接线；在一个被证明只能买到静默的门族上再加门是负收益。
 - 不引用任何本轮读数作为准确率。
+
+---
+
+## R300 技术设计 · 写侧内容屏与它的迁移通道
+
+### 1. 要解决的问题
+
+R299 之后，「选哪条」已被证否（读结果的门不可迁移；outcome-blind 门在 dev 上最好 0.00）。剩下的唯一杠杆是**写什么**。R294 的分区指出：关于 count/sum/avg/min/max 的 claim 在两折上读负，其余非负。
+
+### 2. 为什么在 `sanitize()` 里
+
+```
+interpreter → sanitize(redact → [aggregate screen] → injection screen → provenance) → accept(host) → upsert
+```
+
+- 放在注入扫描**之前**：一条既聚合又不安全的 claim 是两个拒收，而宿主能行动的只有一个；计数分开，`rejectedAggregate` 不并进 `rejectedUnsafe`。
+- 放在 `accept` **之前**：`accept` 是宿主自己的过滤器，`rejectAggregates` 是产品规则。前者不该重复实现后者。
+- 放在 `upsert` **之前**：这是唯一的门；一旦进了 store，就只能靠迁移撤回。
+
+### 3. 谓词
+
+```text
+/\b(count|sum|avg|min|max)\b/i
+```
+
+与 `experiments/r294/memory_composition.py` 的 `AGGREGATE` 逐字相同。**理由**：读数与规则必须是同一个谓词，否则读数不描述规则。**代价**：`maximum` / `average` / `ratio` / `total` 全部漏过，宽判据在 dev 上多命中 7 条语句（27/68 vs 20/68），把聚合组从 59% 提到 78%。宽判据只存在于读数侧（`bin/aggregate-screen.ts`），不在规则侧，避免被顺手出厂。
+
+### 4. 默认值
+
+默认 **false**。三笔账里第三笔（因果）未成立，因此不改产品默认。这不是保守，是 R299 的直接教训：一个观察性正数被当成增益引用了两轮。
+
+### 5. 迁移
+
+`retireAggregateClaims(port, options)`：
+
+| 决定 | 理由 |
+|---|---|
+| 撤回而非删除 | 条目留着证据与 `statusReason: 'aggregate-screen'`，撤回可审计 |
+| 幂等 | 可在每次启动时跑；第二次 `retired: 0` |
+| 不复活 retired | 与 `collapseToFamilies` 同一纪律：撤回是记录 |
+| 谓词可注入 | 宽判据要在同一个 store 上跑灵敏度，而不是第二份实现 |
+
+### 6. 剂量混淆
+
+`full-declarative` 与 `full-aggregate` 是同一 store 的两半。但过滤同时改变 pack 大小：dev 上 `{1:97, 2:1437}` → `{0:137, 1:831, 2:566}`。1 条 pack 本身值 +2.62pp（历史读数），所以因果臂必须同批跑 `full-one`。这条约束写在 `SqlArm` 的注释里，而不是写在文档里——因为读代码的人比读文档的人多。
+
+### 7. 不做什么
+
+- 不改 `assessWrite` 的语义：它读的是结构化候选（`kind`/`premise`），没有 statement，判不了内容。
+- 不在读侧加过滤器：`full-grounded` 已经证明读侧内容过滤是 −3.14pp。
+- 不把宽判据做成第二个开关：一个规则一个谓词，灵敏度属于读数。
