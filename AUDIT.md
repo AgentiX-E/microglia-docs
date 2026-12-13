@@ -20662,4 +20662,5 @@ R294 的四格（aggregate × premise）是本项目唯一一个「内容层面�
 2. **800 题的最小可检测效应是 2.97pp**。−0.25pp 的区间上界 +1.00pp，足以否决 +3pp，不足以否决「+0.8pp 的微小正效应」。产品不需要 +0.8pp，所以这不改变决定，但它是这个数的边界。
 3. **`full-one` 的 −1.75pp 是 dev 单折读数**。它足够支持「不要截断到一条」这条产品约束，不足以支持「pack 长度与准确率成反比」这种一般化主张——五折里它从 −5.00 到 −0.62。
 4. **读回文件是手工组装的**（数字来自 `arm-contrast` 的输出与 artefact 的聚合字段）。算术门禁能抓转录错误，抓不到「选错了字段」。缓解：artefact 本身已入仓（`eval/results/poc-sota-bird-dev-R300-aggregate-screen.json`，3.4 MB），任何读者都能用 `pnpm eval:arm-contrast --left full-declarative --right full` 复算——而且它会先跑 `pnpm eval:protocol`，所以「文件里写的」与「跑出来的」之间没有中间人。
-5. **prereg 的 gate 列表在注册时写漏了十一个**。它只声明了判决所依赖的 V1/V2/V3，lane 实际发出十四个，`eval:protocol` 因此拦下了这份 artefact。修法是补齐表头并在 readback 里记下这件事——注册文件写错的是「这次运行会发什么」，不是「判决依赖什么」，两者不该混为一谈。
+5. **决议账本的增长没有被本地门禁拦住**。artefact 入库后账本从 103 行长到 108 行、从三档地板变成四档，十五个字面量断言在 `ci.yml` 的内联 `node -e` 里，而 `pnpm check` 的 `eval:resolution` 把输出写回原路径（diff 恒空）。修法同 coupling：`scripts/check-resolution-ledger.mjs` 同时被 CI 与本地调用，`--self-test` 用八个变异证明每条断言仍会失败。
+6. **prereg 的 gate 列表在注册时写漏了十一个**。它只声明了判决所依赖的 V1/V2/V3，lane 实际发出十四个，`eval:protocol` 因此拦下了这份 artefact。修法是补齐表头并在 readback 里记下这件事——注册文件写错的是「这次运行会发什么」，不是「判决依赖什么」，两者不该混为一谈。
