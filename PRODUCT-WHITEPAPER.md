@@ -1034,3 +1034,30 @@ gate = GateBadge("PASS", "区间不跨零")
 **本仓库实读**：`packages/*/package.json`、`packages/core/src/**`（`kernel/types.ts`、`apply/pack.ts`、`memory/*`、`capture/*`）、`vitest.config.ts`、`scripts/bundle-size.mjs`、`eval/results/negative-effect-replay.json`、`eval/results/poc-sota-bird-{train,dev,R26-channels}.json`；`experiments/r293/{harm,validation,packaging,conformance}` 四个实验。
 
 **外部（2026-12-13 读取）**：NVIDIA Data Flywheel Blueprint `docs/01-architecture.md` 与 NVIDIA 数据飞轮术语页；LongMemEval 榜单（lacuna.tiptreesystems.com）与 LoCoMo/LongMemEval 记忆系统横评（evermind.ai、p-0.io、wizwand）；LongMemEval-V2 榜单（benchmarklist.com）；MemHarness（arXiv 2607.28272）；WikiTrace（arXiv 2611.14320）；FGSE（arXiv 2611.14326）；The Memory Curse（arXiv 2605.08060）；Selective Memory Retention（arXiv 2606.29178）；「记忆税」（UIUC 等，2026-11）；AG-UI 1.0 规范；OpenUI（thesysdev/openui，MIT）；`@openuidev/langchain` API 文档；`AgentiX-E/cortex` master（五包源码与导出）。
+
+---
+
+## R299 · 产品侧：今天能承诺什么，不能承诺什么
+
+### 今天能承诺的
+
+**一个不会把宿主变差的记忆层。** 四条写侧规则是 fail-closed 的，读侧九道门是链式的、取最严标签的；在自己的 BIRD 录制上，原样服务的读数是 −1.37pp（dev，1,534 题）与 −0.71pp（train，7,000 题），两者都小于各自折叠能分辨的效应（1.96pp / 0.82pp）。
+
+这句话的意思是：**它在测量精度内等于没有加**。对于把记忆层当作「风险项」来评估的客户，这是可以签的承诺——不是「提升 N 点」，而是「不会悄悄拖低」。
+
+### 今天不能承诺的
+
+**「提升任务成功率」。** R297/R298 报过的正数（+0.49 / +0.65 / +0.36pp）在本轮被证明是 in-fold ceiling：规则用条目在被评分那批题上的输赢来决定要不要服务那批题。把每条条目的引用分半、一半拟合一半打分之后，dev 从 +7.95pp/引用 变成 −0.73pp/引用，train 从 +21.36 变成 +1.99。
+
+**「调 minCoverage 就能提升」。** 三条 outcome-blind 特征、七档阈值，dev 上最好的一档收益是 0.00；把 10% 保留率地板撤掉也一样。它买到的是静默，不是价值。
+
+### 对用户的实际建议
+
+1. 如果你的语料是「少量通用建议反复注入很多题」，预期是静默：这是规则在工作，不是配置错了。
+2. `minCoverage` 用来防已知坏 pack，不要用来「提纯」。
+3. 想知道自己的 store 是「大」还是「有料」：数不同语句，不要数条目。参考值：186 个条目 = 68 句 = 2,971 次注入。
+4. 任何一份声称记忆带来个位数百分点提升的报告，先问它「拟合在哪一半、打分在哪一半」。
+
+### 路线
+
+写侧参照物（要求 claim 指名它约束的列/表/算子，`field` facet，指名率目标 ≥80%）是下一个 P0；随后是一次 400 题、¥3–4 的复蒸，用来验证「指名之后是否更可迁移」。在此之前，产品文档不会出现任何准确率增益声明。

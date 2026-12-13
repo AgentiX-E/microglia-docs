@@ -14849,3 +14849,73 @@ BIRD 上无方差，所以造切片：20 schema × 6 规则 = 120 条，查询�
 一条 claim 的身份仍由「结构」承载，而「是否同一条」由结构与措辞共同决定。要让结构单独成立，唯一的路是让
 claim 在写入时就把 case 声明出来（signature facet 前移），这样「同一 scope 一条 claim」从假设变成事实。
 M3 的第一项因此从「写路径切换」改为「写侧前提」。
+
+---
+
+## R299 技术设计 · in-fold ceiling 与阈值门天花板
+
+### 1. 要解决的问题：一个量读了它自己的答案
+
+四条写侧准入规则（R294b）是：
+
+| 规则 | 输入 | 是否读结果 |
+|---|---|---|
+| `thin-evidence` | 条目的独立题数 | 否 |
+| `no-premise` | 条目文本 / 签名 | 否 |
+| `net-nonpositive` | 条目在其引用题上的 helped / harmed | **是** |
+| `schema-crossing` | 条目 scope 与目标 scope | 否 |
+
+只有第三条读结果，而三条反向结论都只依赖它。所以整个「选择」研究线的可信度，等于「条目效应是否可迁移」这一个假设的可信度，而这个假设从来没被测过。
+
+### 2. 设计：分半交叉拟合
+
+```
+对每个条目 i（引用集 C_i）:
+  按 caseId 升序排序 C_i
+  fit_i   = C_i[0::2]      score_i = C_i[1::2]
+  若 not refuses(net(fit_i))   → 把 score_i 计入 crossFit 池（方向 A→B）
+  若 not refuses(net(score_i)) → 把 fit_i  计入 crossFit 池（方向 B→A）
+  若 not refuses(net(C_i))     → 把 C_i    计入 inSample 池
+```
+
+四个关键决定：
+
+1. **按 case id 排序，不按结果。** 若按 helped/harmed 均衡分半，等于用被预测的量决定训练集，每个条目都会「稳定」。
+2. **双向汇总。** 只做 A→B 会让分半的奇偶本身成为一种偏置；双向之后每个引用只在自己未被用于拟合的方向上被打分一次。
+3. **两个池分别报。** `inSample` 与 `crossFit` 的 citations 数不同（前者通常更大），所以报 pp/引用而不是总净数。
+4. **符号检验用「两半都非零」的子集。** 一半净零的条目没有号可比；把它算作「不一致」会人为压低同号率，算作「一致」会人为抬高。
+
+### 3. 阈值门：唯一在产品里可运行的形状
+
+读侧在服务之前不可能知道结果，所以产品能用的门只有 `keep if f(case) >= t`，其中 f 是 outcome-blind 特征：
+
+- `coverageMax` = 记录里的 `coverage`（`queryCoverage` 对 pack 取最大），即今天 `minCoverage` 的口径；
+- `coverageMin` = pack 内最弱条目的覆盖率（pack 宽于 1 时与 max 不同）；
+- `questionTokens` = 问句词数。
+
+选择规则（预注册在 `chooseThreshold` 里，有测试）：保留率 ≥ 10%，且全折 delta ≥ 0，取全折 delta 最高者，并列取更高阈值。低于任一地板返回 `null`，判决写 `undecided` 并在 `reading` 里说明是「没提出门」而不是「门失败了」。
+
+### 4. 两个 delta
+
+| 字段 | 分母 | 回答的问题 |
+|---|---|---|
+| `deltaPp` | 保留题 | 门服务的那部分里，pack 有用吗 |
+| `deltaOfCorpusPp` | 全折（弃答记零） | 门交付了什么 |
+
+只有第二个能与「原样服务」的 −1.37pp / −0.71pp 比。本轮自查发现最初只有第一个，coverageMin@0.25 的 +1.97pp 会看起来比基线好，实际全折只有 +0.10pp。
+
+### 5. 供给：store 大小不是供给
+
+`supplyOf` 数的是**不同语句**而不是条目：186 个 dev 条目是 68 句在不同 db scope 上的重复，2,971 次注入 → 43.7 次/句。指名率的口径是「语句里出现反引号标识符、双引号标识符或 snake_case 标识符」，实现在 `bin/ceiling.ts`：
+
+```text
+/`[^`]+`|"[^"]+"|\b[a-z]{2,}_[a-z_]{2,}\b/
+```
+
+它是下界：散文式指代（"the column holding a card's type"）不计入。
+
+### 6. 不做什么
+
+- 不改 `assessWrite` 的语义。它是产品 API，改 `>=` 为 `>` 需要 out-of-sample 依据，而本轮恰好证明该依据目前不存在；artefact 用 strict/loose 两列把这个差（6 vs 16 条准入）留在台面上。
+- 不做新门。第 24 门（签名）已验证、第 25 门（proposerValue）仍待接线；在一个被证明只能买到静默的门族上再加门是负收益。
+- 不引用任何本轮读数作为准确率。

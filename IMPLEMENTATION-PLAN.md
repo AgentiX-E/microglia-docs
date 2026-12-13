@@ -482,3 +482,33 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 **结论修正**：M2 原定成功标准是「回放通过率从 6.4% 升到可评估量级」。R298 证明该提升来自 shape-only（粗化）臂；产品臂在同一语料上与旧单位相同。**M2 的成功标准因此改写为**：「写路径使用 claim 为单位，合并不静默吞掉相反规则，且产品臂的读数被如实报告（哪怕为零）」。前两项已达成；第三项的读数是 +0.00pp（dev）/ +0.36pp（train），与语句臂相同。
 
 **新增 P0（取代原 M3 第一项）**：写侧前提——claim 写入时声明 case（signature facet 前移），把 `no-premise`（159 / 857）降下来。理由：本轮定位到约束不在单位，在前提与自身净值。
+
+### R299：in-fold ceiling 的定价，以及读侧门族的天花板
+
+**已落地**：`packages/microglia/src/eval/ceiling.ts`（`splitHalf`、`signStabilityOf`、`signTestP`、`thresholdGateOf`、`sweepOf`、`chooseThreshold`、`transferThreshold`、`strataOf`、`supplyOf` 的读数侧）、`eval/bin/ceiling.ts`、`eval:ceiling`（接入 `check`）、`experiments/r299/ceiling.json`、`ceiling.test.ts`（44 用例，新模块覆盖率 100/100/100/100）。
+
+**验收读数**：
+
+| 折叠 | 臂 | 自拟合 pp/引用 | 交叉拟合 pp/引用 | 同号 / 双向非零 | p |
+|---|---|---|---|---|---|
+| dev | family 严格 | +7.95 | **−0.73** | 20 / 35 | 0.50 |
+| dev | family 宽松 | +2.53 | −0.73 | — | — |
+| train | family 严格 | +21.36 | +1.99 | 8 / 12 | 0.39 |
+| train | family 宽松 | +2.98 | −0.42 | — | — |
+
+| 折叠 | 原样服务 | helped | harmed | delta | 可分辨 |
+|---|---|---|---|---|---|
+| dev | 1,534 题 | 47 | 68 | −1.37pp | 1.96pp |
+| train | 7,000 题 | 187 | 237 | −0.71pp | 0.82pp |
+
+| 门 | dev 最优 | dev 全折 | train 同阈值 | 判决 |
+|---|---|---|---|---|
+| coverageMax | 0.10 | −0.39pp | −0.49pp | 提不出门 |
+| coverageMin | 0.25（5% < 10% 地板） | 0.00pp | +0.10pp | 提不出门 |
+| questionTokens | 12 | −0.39pp | −0.31pp | 提不出门 |
+
+**成功标准改写**：M2 阶段原定「准入率与净增益可评估」。R299 之后，这一条被拆成两个可验证的命题——①规则在自拟合下能给出正读数（已达成，也是它的问题所在）；②规则在交叉拟合下仍为正（**未达成**）。因此 **M2 的增益条目冻结为「未证明」**，任何对外表述必须写 `undecided`，直到 M4/M7 给出宿主级配对读数。
+
+**新增 P0（取代 R298 的「写侧前提」）**：**写侧参照物**——claim 写入时必须指名它约束的列/表/算子（`field` facet），名字给不出就 `no-referent` 拒收。理由：R299 证明读侧选择不可迁移，而供给只有 68 条通用语句（43.7 次/句，≥11.8% 指名）；没有参照物就没有可用于匹配的特征。R298 的「signature facet 前移」被否决：案例元数据（difficulty / 问句长度）前提在 dev→train 上反转。
+
+**配套付费项（待批准）**：dev 400 题切片复蒸 ¥3–4 + 参照物命中配对读数（同批共享题面，增量 ≤ ¥2）。这是语料层面唯一能证伪「参照物有用」的设计。
