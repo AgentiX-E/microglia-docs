@@ -32403,3 +32403,26 @@ deadline_min=200` 下重跑。
 
 **门禁**：407 文件 / 7,908 用例（7,905 通过，3 skipped），覆盖率 99.82 / 99.48 / 99.91 / 99.82；commit
 `bf85177`。
+
+## R301a · 第 25 门接线：`proposerValue` 到 `buildPack`（2026-12-14，¥0）
+
+**结论**：`proposerValue`（R256）此前是唯一「已认证未接线」的判据——一个纯阶梯，决定「花钱的提案臂值不值得调用」，而它读的四个信号里有三个只在宿主的评估账本里（witness / chained / 价格）。本轮把它接成 `MicrogliaOptions.proposer`：与前面二十四个门同形的回调。
+
+| verdict | pack 里留下什么 | 理由 |
+|---|---|---|
+| `admit` | 全部 id | 值得提案，不撤回 |
+| `reweight` | 全部 id | 软信号，与 `experienceGate` 同一读法 |
+| `abstain` | 空 | 不值得提案；读数记录是哪个信号决定的 |
+| `reject` | 空 | 同上，且 `decision.spoke` 随之为 false |
+
+**位置**：`egGate` 之后、`decideSpeak` 之前。它给的是集合级判断，因此看到的是所有更早拒绝之后的幸存者；它的 `admit` 不能复活被上游清空的集合——此时读数记 `candidates: 0`（「没有东西可以定价」），这条断言在测试里显式钉住。
+
+**三个契约**（`proposer-wiring.test.ts`，8 例，真实 `EmbeddedMemory`，无 mock）：
+
+1. **缺省零字节**：不写 `proposerGate`、不调用函数、pack 与接线前逐字节相同。
+2. **撤回不是沉默**：`abstain` / `reject` 清空集合而 `suppressed` 保持 `undefined`。五个沉默名字描述的是检索为什么说不了话；给门的撤回加第六个名字，只会得到一段没有读者的词汇。这是 R292 `egGate` 的既有契约。
+3. **读数与渲染同集合**：`candidates == withheld + ids.length`，且 `decision.spoke` 与 `ids.length` 同向——这是 R277「最后一厘米」那个 bug 在同一位置的复检。
+
+**门禁**：408 文件 / 7,916 用例（7,913 通过，3 skipped），覆盖率 99.82 / 99.48 / 99.91 / 99.82。层表随代码更新：`protocol` 5,916 → 5,960 行、`core` 20,278 → 20,334 行（`readme-layers.test.ts` 拦下了这两处漂移，这是它存在的理由）。
+
+**仍缺（R301b）**：三读者绑定（TS / 独立 Python reader / 认证 manifest）、两个消融（`proposer-blind` / `proposer-floor`）、回放第 21 门。三者都以「产品先写出这个字段」为前提，因此接线是它们的前提而不是替代。

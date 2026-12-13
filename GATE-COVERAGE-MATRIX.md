@@ -486,3 +486,18 @@ migration    collapseToFamilies(store, { policy, now, dryRun })   精确 / 幂�
 **R300 不新增读侧门，新增的是一道写侧门（聚合内容屏），且它默认关闭**：`rejectAggregates` 的读数（dev −2.98 / train −1.51，两侧同号，且聚合半更容易）来自观察性分区，因此它是可选的写侧规则而不是门矩阵里的第 26 行。门矩阵统计的是「读侧在服务前能拒什么」；写侧拒收改变的是服务集合本身，属于另一张表（`experiments/r300/aggregate-screen.json` 的 `stores`）。
 
 第 24 门（签名）仍是唯一有真实消融的读侧门（95% → 0%）；第 25 门（`proposerValue`）仍是「已认证未接线」；第 26 门在本轮被明确拒绝——理由是 R299 的门族天花板为 0，在一个已关闭的门族上再加一行是负收益。
+
+
+## R301 — proposerValue（第 25 门）接入产品
+
+| 门 | 运行时位置 | 回放 | verdict 词表 | disposition 映射 |
+|---|---|---|---|---|
+| proposerGate (R301) | buildPack 第 25 门（egGate 之后、decideSpeak 之前） | 待 R301b（第 21 门） | admit / reweight / abstain / reject | admit→clean, reweight→reweighted, abstain→neutralised, reject→neutralised |
+
+- **为什么在此之前是「已认证未接线」**：`proposerValue`（R256）是唯一没有产品调用点的认证判据。它回答的不是「这条 claim 该不该服务」，而是「这套东西值不值得提给宿主」——四个信号里有三个（witness / chained / 价格）只在宿主的评估账本里，因此缝必须是回调而不是 import，与前面二十四个门同形。
+- **位置**：在 `egGate` 之后、`decideSpeak` 之前。它给的是集合级判断，必须看到所有更早拒绝之后的幸存者；它的 `admit` 不能复活被上游清空的集合——此时读数记为 `candidates: 0`，即「没有东西可以定价」。
+- **撤回不是沉默**：`abstain` / `reject` 清空集合，`suppressed` 保持 `undefined`，由读数说明是门清空的。五个沉默名字描述的是检索为什么说不了话，加第六个名字只会得到一段没有读者的词汇——与 R292 的 `egGate` 同一契约。
+- **零字节**：缺省不写字段、不调用函数，升级不会给任何既有调用者换行为。
+- **测试**：`proposer-wiring.test.ts` 8 例，真实 `EmbeddedMemory`，无 mock，逐条钉住上面四条（缺省零字节 / 只问一次且位置正确 / 撤回非沉默 / 读数与渲染同集合）。
+- **仍缺（R301b）**：三读者绑定（TS / 独立 Python reader / 认证 manifest）、两个消融（`proposer-blind` 假装看不见提案价值、`proposer-floor` 假装没有门槛）、回放第 21 门。三者都以「产品先写出这个字段」为前提。
+- **成本**：零 LLM、零 embedding、CNY 0。
