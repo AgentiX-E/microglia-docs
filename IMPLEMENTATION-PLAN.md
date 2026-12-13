@@ -30,9 +30,9 @@
 
 | 项 | 数值 | 怎么测的 |
 |---|---|---|
-| 发布单元 | 6 个包 | 读 `packages/*/package.json` |
-| 显式业务子路径 | 16 条 | 同上（core 10、protocol 2、sql 1、eval 1、node 1、browser 1） |
-| 内部发布边 | 5 条 | `browser→core`、`eval→{core,protocol,sql}`、`node→core` |
+| 发布单元 | **2 个包**（R295 前为 6） | 读 `packages/*/package.json`；`release-units.test.ts` 锁定 |
+| 显式业务子路径 | **10 条 / 11 个导出条目** | 同上（`./protocol`、`./capture`、`./apply`、`./distill`、`./memory`、`./memory/node`、`./transport`、`./browser`、`./eval`、`./sql`） |
+| 内部发布边 | **1 条**（R295 前为 5） | `server→sdk`；`browser`/`eval` 的旧边变成包内相对引用，由 `importEdges` 计为跨层边 |
 | SDK 硬运行时依赖 | 0 | core / protocol / sql / eval / browser 的 `dependencies` 均为空或纯 workspace |
 | 运行时门 | 23 个（宿主注入、纯函数） | `BuildPackOptions` 的 23 个 `*Gate` 字段 + `apply/pack.ts` 的 23 次串行过滤 |
 | 协议有效性门 | 40 个 | `GATE_ORDER`（`adapter.test.ts` 断言长度与唯一性） |
@@ -44,7 +44,7 @@
 | Cortex 符号一致性 | 77/77 存在；422 个源文件 0 运行时导入 | `experiments/r293/conformance/conformance.mjs` |
 | 记忆税 | dev −1.369pp（CI [−2.74, 0.00]）；oracle 上限 +3.064pp；AUC ≈ 0.5 | `experiments/r293/harm/harm_gate.py` |
 
-**一句话现状**：机制侧已经相当扎实（23 门、三读者一致、零成本回放），**产品侧的边界还没收拢**（6 个包、`core` 与 `eval` 职责混杂、包根曾把文件系统带进可移植入口），**证据侧的因果还没闭环**（记忆税被证明「不可由注入量解释」，但还没有在宿主任务上把「门带来的净增益」测出来）。
+**一句话现状**：机制侧已经相当扎实（23 门、三读者一致、零成本回放），**产品侧的边界已经收拢**（R295：2 个包、11 个条目、内部边 1、SDK 依赖 0，三读者一致由测试锁定），**证据侧的因果还没闭环**（记忆税被证明「不可由注入量解释」，但还没有在宿主任务上把「门带来的净增益」测出来）。
 
 ---
 
@@ -115,7 +115,7 @@ node scripts/bundle-size.mjs
 
 **退出条件**：包根的闭包游走不再命中任何 `node:`；三个包的 exports 形态由测试锁定。
 
-### M1 · 三发布单元收拢
+### M1 · 三发布单元收拢（R295 完成 2/3：SDK 与 server；ui 与 M6 同批）
 
 **做什么**
 
@@ -130,9 +130,9 @@ node scripts/bundle-size.mjs
 | 检查 | 期望 |
 |---|---|
 | `pnpm build` | 成功，dist 与 exports 一一对应 |
-| 内部发布边 | 5 → **1**（仅 server → sdk） |
+| 内部发布边 | 5 → **1**（仅 server → sdk）——**已达成** |
 | SDK 硬运行时依赖 | **0** |
-| 删除 `packages/server` 与 `packages/ui` 后 `pnpm test` | 全绿（`sdkRunsWithoutServerAndUi = true`） |
+| 删除 `packages/server` 后 `pnpm test` | 全绿（`ui` 尚未建包，故这条先验 server 一侧；两个删除断言在 M6 补齐） |
 | `entry-guard` 闭包游走 | 任何 SDK 子路径都到不了 `node:*` / `hono` / `react` / `better-sqlite3` |
 | 用户安装 | 只装 `@agentix-e/microglia` 即可跑完 13 类命令 |
 
@@ -270,7 +270,7 @@ python3 eval/tools/negative_effect_replay.py --check
 | `ui/catalog` | `catalog.ts`、`prompt.ts`、`negotiate.ts` | `MICROGLIA_CATALOG`、`systemPromptFromCatalog`、`negotiateCatalog` | `ui/agui` | — | 未注册组件零泄漏 |
 | `ui/headless` | `state.ts`、`hooks.ts` | headless state / hooks | `ui/agui` | — | 事件消费一致 |
 
-**计数口径**：上表 **20 条业务子路径**（SDK 15、server 2、ui 3）；每个包另有一个包根入口，合计 **23 个导出条目**。`server（包根）` 一行即 server 的包根。当前仓库是 16 个导出条目、分散在 6 个包里，迁移后收敛为 3 个包、23 个条目。
+**计数口径（两种口径，别混用）**：**已落地** = 2 个包 / **11 个导出条目** / 10 条业务子路径（`./protocol`、`./capture`、`./apply`、`./distill`、`./memory`、`./memory/node`、`./transport`、`./browser`、`./eval`、`./sql` 加包根；server 侧另有 `.` 与 `./stores`）。**目标** = 3 个包 / 23 个导出条目 / 20 条业务子路径（SDK 15、server 2、ui 3）。差集是五个新子路径——`./store`、`./control-plane`（M5）、`./factory`、`./grader`、`./runner`（M2/M7）——以及 `ui` 与 `server/agui`（M6）。R295 只落地有实现的那部分：**没有实现的子路径就是没有的**，不建空壳。
 
 **三包发布规格**：SDK 与 UI 的 `dependencies` 为空；server 的 `dependencies` 恰为 SDK + `hono` + `@hono/node-server`；三项 `sideEffects: false`；所有重依赖为可选 peer。
 
@@ -319,7 +319,7 @@ python3 eval/tools/negative_effect_replay.py --check
 | L5 | QCRI 9/9；Wilson / pass^k / 配对区间随结果落盘；2×2 矩阵报 HV/MV 与 RR(k) |
 | L6 | 禁用符号 0；13 命令 → 26 effects；三 store 同哈希；事件重放完备 |
 | L7 | 13 事件 / 10 类型 / 4 条 OpenUI Lang / 4 骨架；两种 UI 同语义；未注册组件零泄漏 |
-| 边界 | 3 包 / 20 条业务子路径（23 个导出条目）/ SDK 硬依赖 0 / 内部边 1；`forbidden = []` |
+| 边界 | 已落地 2 包 / 11 条目 / SDK 硬依赖 0 / 内部边 1 / `forbidden = []`；目标 3 包 / 23 条目（M6 补齐 ui） |
 
 **反面实验清单（每轮必跑）**：trivial agent / 空回答 / oracle 三类对照；judge 换序；同源 judge；冻结主集 + 影子集；pristine 重评与双评分；预算耗尽；污染注入；harness 漂移比较；未注册 UI 组件；控制面重启后重建；删除 server 与 ui 后的 SDK 独立全链路；向闭包注入 `node:` 依赖必须失败。
 
@@ -392,7 +392,7 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 
 ### 8.4 并行推进的最优顺序
 
-1. **M0 已完成**（本轮），M1 与 M2 可并行：M1 动目录与 manifest，M2 动 `apply` 的注入点；两者在 `pack.ts` 交汇，先落 M2 的测试再动 M1 的搬迁。
+1. **M0、M1（结构部分）已完成**。M1 的搬迁先于 M2 落地，因为注入点测试要在稳定的说明符上写；M2 现在可以独占 `apply/pack.ts`。
 2. M3 独立（单文件 + fixture），可与 M1 并行。
 3. M4 依赖 M2/M3 的门清单，在其后 1 周内完成。
 4. M5 与 M6 可并行（前者纯函数，后者协议编译），共用 `./protocol` 的事件形状。
@@ -434,7 +434,7 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 
 ## 11. 完成定义（DoD）
 
-1. 三个发布单元可按 §4 独立安装、构建、测试；20 条业务子路径（23 个导出条目）形态合规；SDK 硬依赖 0；内部边 1。
+1. 三个发布单元可按 §4 独立安装、构建、测试；20 条业务子路径（23 个导出条目）形态合规；SDK 硬依赖 0；内部边 1。**当前：2 个单元、10 条子路径（11 条目）、硬依赖 0、内部边 1；ui 与五个新子路径按 §3 的里程碑补齐。**
 2. 删除 `server` 与 `ui` 后，SDK 独立跑完 13 类命令；`microglia eval` 输出 Harness Card、AnswerMatrix 与四态判定。
 3. 23 门全部有运行时测试、回放案例与消融对；无门时 pack 字节不变。
 4. L1 质量 SLO、L2 双向门禁、L4 κ ≥ 0.8、L5 配对门禁、L6 三 store 同哈希与事件重放、L7 两种 UI 同语义，全部有实测数字与反面实验。

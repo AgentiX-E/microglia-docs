@@ -20337,3 +20337,34 @@ sand.
 Mitigation for the third: R294's strata are declared in a committed script with a fixed regex
 set, so the classification is reproducible even though the generator is not. R295 must bring the
 writer into the repository before any prospective claim is made about it.
+
+---
+
+## R295 · M1 结构收拢：六个包 → 两个发布单元（2026-12-13）
+
+**一句话**：把 `core` / `protocol` / `sql` / `eval` / `browser` 五个包合并为 `@agentix-e/microglia`，`node` 改名为 `@agentix-e/microglia-server`，全仓 324 个文件的模块说明符重写完成；内部发布边 **5 → 1**，SDK 硬运行时依赖 **0**，`pnpm check` 全绿（393 文件 / 7,717 用例 / 覆盖率 99.83 / 99.60 / 99.91 / 99.83）。
+
+**落地形态（实测，不是设计）**
+
+| 项 | 迁移前 | 迁移后 | 怎么测的 |
+|---|---|---|---|
+| 工作区包 | 6 | **2** | `readdirSync('packages')` + `release-units.test.ts` |
+| 导出条目 | 16（分散 6 包） | **11**（1 包） | `package.json` 的 `exports` 键，测试锁定顺序 |
+| 业务子路径 | 10 | **10** | 上面 11 减去包根 |
+| 内部发布边 | 5 | **1**（server → sdk） | 遍历两个 manifest 的 `dependencies` |
+| SDK 运行时依赖 | 0 | **0** | `dependencies: {}` 且 `peerDependencies` 不存在 |
+| 跨层边（V73） | 5 条 | **5 条**，全向下 | `importEdges` 从源码文本重算 |
+| 耦合账本 | 300 模块 / 25 延迟 | **300 模块 / 34 延迟** | `check-coupling-ledger.mjs` 11 检查 |
+| 包根体积 | 63,733 B | **63,733 B**（字节不变） | `scripts/bundle-size.mjs` |
+
+**设计判断：为什么是合并不是搬家。** 三个入口被折叠，不是被移动：`kernel` 并入 `./protocol`（契约与纯算法本来就是同一层），`providers` + `delivery` 并入 `./transport`（出站两个方向：模型与事件），`retrospect` 并入 `./distill`（复盘队列是蒸馏的输入，不是旁门）。折叠的判据是「两个入口的读者是同一批人、依赖同一份契约、没有独立发布节奏」。剩下五个条目（`store` / `control-plane` / `factory` / `grader` / `runner`）在计划里属于 M2–M7 的交付物，本轮不建空壳：**没有实现的子路径就是没有的**，所以 11 而不是 23。
+
+**三个真实缺陷，都是本轮抓到的**
+
+1. **测试里的根锚点深度全体偏一级。** 迁移后 `packages/eval/src/x.ts` 变成 `packages/microglia/src/eval/x.ts`，12 个测试文件用 `new URL('../../../..', import.meta.url)` 算仓库根，全部指向 `packages/`。症状是 52 个用例 ENOENT，根因是相对深度随目录变化，而不是文件丢失。修复方式是把根锚点深度按目录层级写死并加注释，同时把 `schema/run-artifact.schema.json` 一起迁到 `packages/microglia/schema/`。
+2. **耦合扫描器的「包名 → 层」隐含假设失效。** `importEdges` 原来只认 `@agentix-e/microglia-<layer>` 说明符；迁移后包内互引变成相对路径，扫描器会报「零边」而显得异常干净。改为两条通道（裸说明符按 `SUBPATH_LAYER`、相对说明符按 `layerOfPath` 解析），并新增 `LAYER_SOURCES` 单一事实源，命令 / README 测试 / 账本检查三处读同一张表。
+3. **`V72` 从 25 涨到 34，是一次暴露而不是一次回归。** 8 个模块（`corpus`、`diff-corpus`、`feature-overlap`、`gate-stability`、`link-bind`、`query-diff`、`referent`、`reuse-ceiling`）一直 import 差分器，但那份账本是在它们 import 之前生成的——**帐本陈旧冒充干净**。迁移把说明符从 `microglia-sql` 换成 `../sql/sql-diff.js`，词一样在，扫描器才把它们数出来。八个理由逐条写进 `DEFERRALS`，`V72` 复绿。这条与 R294 的结论同源：**过滤器救不了，先看写下来的东西是不是真的**。
+
+**新增守门测试** `packages/microglia/src/__tests__/release-units.test.ts`（9 用例）：包名与数量、SDK 零依赖、server 依赖恰为三项、内部边恰一条且方向正确、11 个条目与其顺序、每个条目 `types` 在前 `default` 殿后、每个条目指向真实源文件、以及**三读者一致**（`package.json` exports ↔ `tsconfig.base.json` paths ↔ `vitest.config.ts` aliases 同名同目标）。第三项是本轮唯一能防「本地绿、消费方 404」的检查。
+
+**没有做的，以及为什么**：第三个发布单元 `ui` 与 `server/agui` 同属一份事件契约（`toAgUiStream` 编码器 / `decodeAgUi` 解码器）。先落地编码器而没有消费者，会得到一个没人验证的协议；两者在 M6 同批落地。五个新子路径同理：`./store`、`./control-plane` 属于 M5，`./factory`、`./grader`、`./runner` 属于 M2/M7 的产物。
