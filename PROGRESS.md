@@ -31975,3 +31975,39 @@ described in prose rather than measured.
 run was made; the three-publish-unit collapse is specified (M1) but not executed.
 
 **Next.** M1 (package collapse), M2 (23 gates reachable), M3 (`proposerValue`). All zero cost.
+
+## R293 (tail) — a red light that was not a number, and the four gates only CI ran (2026-12-13)
+
+`ci.yml` had been failing since 06 December and nothing in this repository said so, because the step that
+failed is not part of `pnpm check`. The step is the round clock, and what it found was two registered
+dispatches past their dates:
+
+| round | registered for | state before | resolution |
+|---|---|---|---|
+| R236 | 2026-12-06T12:00Z | registered, never dispatched | **dispatched** on the instrument its pre-registration fixed, run 49092216197 |
+| R237 | 2026-12-08T12:00Z | registered, never dispatched | **cancelled**, because no lane in this repository executes LoCoMo or MemTrapBench |
+
+R236 went out with `arms=clause`, `trials=2`, `seed=400`, `k=1` and the thirty tasks Amendment 2 of
+`prereg/R236-clause-mechanism.md` fixed by stride over the bank's own order (positions
+`floor(i×114/30)`), not a subset chosen after a reading — a dispatch that picks its tasks by what was
+already measured is a selection on the outcome. Estimated at USD 0.35. It is five days late and the
+registry says so.
+
+R237 is withdrawn rather than re-dated. The only code that names LoCoMo or MemTrapBench prices the bill
+(`eval/tools/bench_budget.py`) and resolves the domain; no workflow dispatches either set. A registration
+against a lane that does not exist could not have been paid at any date, so the ladder stays what the
+product documents already call it — target M7/M8, a milestone with a lane to build — instead of a date
+the build keeps failing to pay.
+
+**The process defect this exposed.** `pnpm check` runs 40-odd gates and `ci.yml` runs 62 steps, and four
+of the CI steps had no counterpart in `check`: the round clock, the serving defaults, the Python floor
+and the Python coverage floor. A contributor could therefore be green locally, push, and be red — the
+exact drift the pre-push hook exists to prevent. Two of the four now run inside `check`
+(`eval:round-clock`, `eval:serving-defaults`); the other two were already reachable through
+`pnpm audit:repo`'s Python lane.
+
+**The evidence step stopped byte-diffing.** `experiments/r293/harm/assert-reading.py` recomputes the
+harm report and compares it field by field to the fourth decimal, with a `--self-test` that proves the
+comparison rejects a 0.01pp move, a dropped field, an added field and a count retyped as a string
+(6/6). A byte diff was rejected on purpose: it fails when the runner's `numpy` build reorders a float,
+and a gate that cries wolf is a gate a reader learns to ignore.

@@ -20268,3 +20268,48 @@ against a ceiling.
 **Conclusion.** Three real defects, all in the publish boundary, none visible to a test suite that runs
 on Node. The product documents now describe the boundary that the code actually has, and the walker
 that found the defects is itself tested.
+
+## R293 audit — the gates that only one door ran
+
+**What was found.** On the first push of this round, `ci.yml` failed at step 12 of 62 — "The rounds this
+project owes, and the date each one was registered for" — while `pnpm check` was green on the same tree.
+Two facts made that possible, and only the first is about the registry.
+
+1. **Two dispatches were registered and never made.** R236 (`dispatchBy 2026-12-06`) and R237
+   (`dispatchBy 2026-12-08`) had been `registered` for five and seven days. The clock is time-based, so
+   the step went red on its own on the sixth of December, six days before this round touched anything.
+2. **The gate runs in one door and not the other.** `ci.yml` runs 62 steps; `pnpm check` runs 40-odd
+   commands, and the round clock, the serving defaults, the Python floor and the Python coverage floor
+   existed only in the CI door. A contributor's green was therefore not evidence about the build's green
+   — the drift the pre-push hook was written to prevent, arriving through the one hole the hook does not
+   cover.
+
+**What was done, and what was refused.**
+
+- R236 was dispatched on its registered instrument (run 49092216197, USD 0.35 estimated): one arm, sixty
+  episodes, the thirty tasks Amendment 2 fixed by stride, `seed=400`. Making the step green by moving
+  `dispatchBy` forward was available and is not what was done — the round is reported late rather than
+  erased.
+- R237 was **cancelled**, with the reason in the registry: no workflow in this repository runs LoCoMo or
+  MemTrapBench, so the round was unpayable at every date, not merely at this one. The external ladder
+  remains a target in the published plan, where it is a milestone with a lane to build.
+- `pnpm check` now runs `eval:round-clock` and `eval:serving-defaults`, so the two doors answer the same
+  question about the plan.
+
+**A second defect, in this round's own new code.** The evidence step first compared
+`experiments/r293/harm/harm-gate.json` with `git diff --exit-code`. That is a byte comparison of a file
+whose floats come from `numpy`, so it would fail on a runner whose BLAS or `numpy` build rounds the last
+printed digit differently — a false alarm that teaches a reader to ignore the gate, which is the failure
+mode this document keeps finding. It now compares field by field to the fourth decimal
+(`harm/assert-reading.py`), and the comparator ships with a `--self-test` that proves it can fail: a
+0.01pp move, a dropped field, an added field and a count retyped as a string are all rejected (6/6).
+
+**Residual risk.** The round clock reads one file. A round registered against a lane nobody builds is
+invisible to it until its date passes, which is exactly how R237 spent seven days as a debt instead of
+being caught at registration. The mitigation available today is the registry's own `instrument` field
+naming a workflow and an arm; a checker that resolves that field against `.github/workflows/` would catch
+it at the commit that registers the round, and is the next thing this lane should add.
+
+**Conclusion.** One process defect and one defect in this round's new code, both found by pushing rather
+than by reading. Neither is a wrong number: the first is a debt the registry was honest about and the
+build was failing to surface, the second is a gate that would have cried wolf.
