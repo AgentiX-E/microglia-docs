@@ -20286,8 +20286,8 @@ Two facts made that possible, and only the first is about the registry.
 
 **What was done, and what was refused.**
 
-- R236 was dispatched on its registered instrument (run 49092216197, USD 0.35 estimated): one arm, sixty
-  episodes, the thirty tasks Amendment 2 fixed by stride, `seed=400`. Making the step green by moving
+- R236 was dispatched on its registered instrument (run 49092216197, USD 0.3378 for sixty episodes against
+  a 0.35 estimate): one arm, the thirty tasks Amendment 2 fixed by stride, `seed=400`. Making the step green by moving
   `dispatchBy` forward was available and is not what was done — the round is reported late rather than
   erased.
 - R237 was **cancelled**, with the reason in the registry: no workflow in this repository runs LoCoMo or

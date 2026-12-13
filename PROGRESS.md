@@ -31990,8 +31990,9 @@ dispatches past their dates:
 R236 went out with `arms=clause`, `trials=2`, `seed=400`, `k=1` and the thirty tasks Amendment 2 of
 `prereg/R236-clause-mechanism.md` fixed by stride over the bank's own order (positions
 `floor(i×114/30)`), not a subset chosen after a reading — a dispatch that picks its tasks by what was
-already measured is a selection on the outcome. Estimated at USD 0.35. It is five days late and the
-registry says so.
+already measured is a selection on the outcome. It ran sixty episodes for **USD 0.3378** against a 0.35 estimate, and wrote its documents without a
+reading, so the status stays `dispatched`: a run exists and its bars have not been taken off it yet. It is
+five days late and the registry says so.
 
 R237 is withdrawn rather than re-dated. The only code that names LoCoMo or MemTrapBench prices the bill
 (`eval/tools/bench_budget.py`) and resolves the domain; no workflow dispatches either set. A registration
