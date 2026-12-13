@@ -195,7 +195,7 @@ python3 eval/tools/negative_effect_replay.py --check
 3. `server/stores`：SQLite / PG / 外部 HTTP / Cortex 结构化适配器（可选 peer）。
 4. `createServer({ sdk, store })` 返回描述 + 转发句柄，不监听端口。
 
-**验收**：13 命令 → 26 effects（13 event + 2 gate）；`deterministic = true`；三 store 同 `stateHash` 与 `effectHash`；JSONL 重启后状态不变；`contaminationRate` / `rollbackReady` 由事件重放恢复；`REGRESSION` 自动 `rollbackReady = true`。
+**验收**：13 命令 → 26 effects（`store.put` / `store.del` 若干条，加 13 个 `event`、2 个 `gate`）；`deterministic = true`；三 store 同 `stateHash` 与 `effectHash`；JSONL 重启后状态不变；`contaminationRate` / `rollbackReady` 由事件重放恢复；`REGRESSION` 自动 `rollbackReady = true`。
 
 **退出条件**：核心静态检查禁用符号全 0；`serverMatchesSdk = true`（同一命令序列经 server 转发与直接调 SDK 字节级一致）。
 

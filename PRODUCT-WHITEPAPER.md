@@ -7,7 +7,8 @@
 > **Abstract (EN).** Microglia is a headless amplifier for experience memory: it turns a host agent's
 > outcome-bearing data into scoped, evidenced, expiring knowledge, and decides — per request — which
 > memories to inject and when to inject none. This document defines the product from the deployment
-> seat: three publish units (one required SDK, two optional), sixteen explicit subpaths, the Cortex
+> seat: three publish units (one required SDK, two optional), twenty business subpaths across
+> twenty-three export entries, the Cortex
 > contract map, a data-flywheel architecture aligned with the NVIDIA blueprint, per-layer contracts
 > with samples, and an experiment table whose every number is produced by a committed command. It
 > makes no leaderboard claim: the measured quantity is the net gain of the gate layer over a host's
@@ -827,7 +828,7 @@ export type FlywheelCycleReport = {
 };
 ```
 
-**怎么验证**：13 条命令 → 26 个 effects（13 event + 2 gate）；`deterministic = true`；三种 store（内存 / JSONL / 外部 HTTP）跑同一组命令得到同一个 `stateHash` 与 `effectHash`；JSONL 重启后状态不变；`contaminationRate` 与 `rollbackReady` 由事件重放恢复；`REGRESSION` 自动置 `rollbackReady = true`。
+**怎么验证**：13 条命令 → 26 个 effects（`store.put` / `store.del` 各若干条，加 13 个 `event`、2 个 `gate`）；`deterministic = true`；三种 store（内存 / JSONL / 外部 HTTP）跑同一组命令得到同一个 `stateHash` 与 `effectHash`；JSONL 重启后状态不变；`contaminationRate` 与 `rollbackReady` 由事件重放恢复；`REGRESSION` 自动置 `rollbackReady = true`。
 
 ### L7 呈现与交互 — `server/agui` + `ui/*`
 
