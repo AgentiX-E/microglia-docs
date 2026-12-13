@@ -6220,3 +6220,51 @@ A memory amplifier can write, trust, route, trim and withdraw a memory and still
 ## R292 — the composed decision as the product's use of memory
 
 A memory amplifier can write, trust, route, trim and withdraw a memory and still fail to answer the question that decides the negative effect: given everything the certified criteria said, what does the product actually DO with this experience? R292 wires the experience gate as the 23rd deterministic gate (`egGate`), a meta-combiner that composes the dispositions the criteria already reached under their own three-reader contracts — it re-derives nothing, so it cannot drift from them. Under a strict falsifiable ladder (`admit < reweight < abstain < reject`, advisory sources downgrade a reject), two verdicts keep the set and two withhold it, with no new silence. Its eleven sources activate composed judgement for criteria never wired individually, closing the first "product outside evaluation" gap found at R254. This is the retrieval-time half of the claim that it is not what is remembered but how it is used that causes harm — answered at zero model calls with a deterministic, three-reader-pinned function. microglia still claims no recall-accuracy score; it competes on the CNY-0 × three-reader-consistency × cortex-net-gain frontier.
+
+
+## R293 — the product canon: three publish units, sixteen subpaths, and a tax that is measured
+
+The product definition now has a single canonical text, `PRODUCT-WHITEPAPER.md`, and a single
+execution contract, `IMPLEMENTATION-PLAN.md`. What follows is the part of that canon which changes
+claims this document already made.
+
+**The boundary changed at the barrel.** A closure walk over `packages/core/src/index.ts` reached
+`node:fs/promises`: `memory/index.ts` re-exported `JsonlJournal` and `MemoryJournal` as **values**, and
+`journal.ts` imports the filesystem at module scope. Any browser or edge bundle that imported the
+portable entry pulled a filesystem behind it, and nothing failed because every consumer at the time ran
+on Node. The fix splits the contract and the in-memory journal into `memory/memory-journal.ts` (no
+`node:` specifier), leaves the file implementation in `memory/journal.ts`, and publishes it on a new
+subpath, `@agentix-e/microglia-core/memory/node`. Measured: the barrel's closure goes from
+`forbidden=["node:fs/promises"]` to `forbidden=[]`, and `./memory` bundles 13,948 B → 11,576 B.
+A second defect was found in the same sweep: `protocol`, `sql` and `eval` declared `{ types, import }`
+with no `default`, which is a hard failure for resolvers that only read `default`. Both are now
+guarded by `packages/core/src/__tests__/portable-closure.test.ts` (5 cases, including a self-test that
+proves the walker can fail).
+
+**The structure is measured, not asserted.** One package with subpaths is cheaper at the point of use:
+esbuild over the real sources gives 63,733 B for the barrel, 21,825 B for `./kernel`, 15,916 B for
+`./apply`, 11,576 B for `./memory`, 5,003 B for `./delivery` — 65.8% to 92.2% saved by importing one
+layer. The tree currently has six packages and five internal publish edges; the canonical structure
+collapses this to three publish units (SDK, server, UI) and one internal edge, with SDK runtime
+dependencies at zero.
+
+**The negative effect is now measured on real paired runs.** Replaying policies over the recorded
+BIRD outcomes (1,534 dev questions with and without memory; 7,000 train questions):
+
+| corpus | n | helped | harmed | net | 95% CI | McNemar p |
+|---|---|---|---|---|---|---|
+| train | 7,000 | 187 | 237 | −0.714pp | [−1.30, −0.14] | 0.017 |
+| dev | 1,534 | 47 | 68 | −1.369pp | [−2.74, 0.00] | 0.062 |
+
+An oracle that abstains exactly on the harmed questions is worth **+3.064pp** [2.22, 3.98] on dev; a
+gate fitted on train over 62 candidates (context budget, rule cap, coverage, combinations) degenerates
+to abstaining 93.68% of the time and lands at −0.065pp on dev. The reason is separability: the rank AUC
+of context characters, injected-rule count and retrieval coverage against the harmed label is 0.5023,
+0.5050 and 0.5400 — chance. The harm is not a function of how much is injected; it is a function of
+whether the injected thing is true here. That is the empirical case for the 23 semantic gates, and it
+agrees with the repository's own iteration-62 note (cosine 0.232 vs 0.228, p = 0.86).
+
+**What this does not change.** Microglia still claims no recall-accuracy score and submits no
+leaderboard entry. It remains an amplifier for cortex, decoupled from nl2sql / text2charts /
+data2charts, and its measured quantity is the net gain of the gate layer over a host's own memory at
+zero model calls.

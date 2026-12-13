@@ -20226,3 +20226,45 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **Coverage**: 7,684 tests / 390 files; statements 99.88, branches 99.61, functions 100, lines 99.88 (every dimension ≥95%); replay self-test 114 assertions; zero skipped.
 - **Cost/quality gates**: zero model calls, CNY 0; bundle raw 63,733→63,900 (crossed, raised deliberately with the measurement recorded), gzip 21,435 stayed under 21,550 (unchanged); core census 22,719→22,786. No `v8 ignore`, no `continue-on-error`, no `|| true`.
 - **Scope**: general memory-injection gate; no coupling to nl2sql/text2charts/data2charts; no cortex code imported; no leaderboard submission.
+
+
+## Audit R293 — the boundary that four green suites could not see
+
+**Scope.** The portable entry of `@agentix-e/microglia-core`, the export maps of all six packages, the
+test resolver, and the newly written product documents. Method: a closure walk over real sources, an
+esbuild bundle of five entries, a manifest parse, and a symbol census against cortex master.
+
+**Finding 1 (high).** The barrel reached `node:fs/promises`. `memory/index.ts` re-exported
+`JsonlJournal` and `MemoryJournal` as values; `journal.ts` imports the filesystem at module scope.
+Impact: any browser, edge worker, or bundler configured to reject builtins either failed or silently
+polyfilled a filesystem behind a port documented as portable. Detection: `experiments/r293/packaging/lab.mjs`
+reported `forbiddenReachable=["node:fs/promises"]`. Fix: contract and in-memory journal moved to
+`memory/memory-journal.ts`; file implementation on `./memory/node`; `store.ts` type-import updated.
+Verified: `forbidden=[]` for all five entries; `./memory` 13,948 → 11,576 B.
+
+**Finding 2 (medium).** `protocol`, `sql` and `eval` declared `{ types, import }` with no `default`.
+Impact: resolvers that read only `default` fail; bundler fallbacks disagree with CI. Detection: the same
+lab's manifest check. Fix: `default` added, pointing at the same file as `import`. Verified:
+`typesFirstDefaultLast=true` across all subpaths of all packages.
+
+**Finding 3 (medium).** `vitest.config.ts` aliased by prefix, so `@agentix-e/microglia-core/memory/node`
+rewrote to `src/memory/index.ts/node`. Two suites failed to load once the new subpath was used from
+`packages/node`. Detection: `pnpm test` (2 failed suites, 0 failed assertions — the failure was at
+module resolution). Fix: the child rule ordered before its parent. Verified: `packages/node` suites green.
+
+**Finding 4 (informational).** The README layer census was stale by the two files added (core 79 → 81
+modules, 22,786 → 22,820 lines) and by one line in `packages/node`. The `readme-layers` test caught all
+three deltas. Fix: census re-read from the walker.
+
+**What the audit did not find.** No secret, no soft failure, no skipped test, no `continue-on-error`.
+`pnpm audit:repo` returns `audit: ok`. Coverage thresholds unchanged (95 across four dimensions).
+
+**Residual risk.** The closure walk resolves only relative imports and static `import`/`export … from`
+statements plus dynamic `import('…')`; a computed dynamic import or a re-export through a generated file
+would be invisible to it. The mitigation is the second reader: `bundle-size.mjs` already builds the
+barrel, and a `node:` import that survived tree-shaking would change the byte count that is compared
+against a ceiling.
+
+**Conclusion.** Three real defects, all in the publish boundary, none visible to a test suite that runs
+on Node. The product documents now describe the boundary that the code actually has, and the walker
+that found the defects is itself tested.

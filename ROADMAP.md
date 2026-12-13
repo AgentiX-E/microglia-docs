@@ -12458,3 +12458,37 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 **Current position and remaining steps.** Twenty-three gates runtime-reachable, twenty in replay, 255 cases three-reader-consistent. Remaining P0 criteria (¥0) are now set-level/proposer-stage (proposer-value). P1 larger replay corpus (¥0); P2 ≥566-task benchmark (must re-quote; ¥50+ rejected); P3 cortex net-gain re-eval (await cortex; issue #1 filed). Q9: no cortex code imported, no Agent-memory leaderboard submission.
 
 ![R292 experience-gate replay](figures/r292-experience-gate-replay.png)
+
+
+## R293 — M0 closed: the portable barrel, and the tax measured (2026-12-13)
+
+**Question.** Can the product be defined from the deployment seat — three publish units, explicit
+subpaths — and is the negative effect of memory a quantity rather than an anecdote?
+
+**Delivered.**
+
+| Item | Evidence |
+|---|---|
+| Portable barrel: contract and in-memory journal split out | `packages/core/src/memory/memory-journal.ts`; closure `forbidden=[]` |
+| File journal on its own subpath | `packages/core/src/memory/node.ts`; `exports["./memory/node"]` |
+| Export invariant restored | `protocol` / `sql` / `eval` manifests; `typesFirstDefaultLast=true` |
+| Resolver order fixed | `vitest.config.ts`; `packages/node` tests green |
+| Regression guard | `packages/core/src/__tests__/portable-closure.test.ts` (5 cases) |
+| Subpath weight measured | `experiments/r293/packaging/lab.mjs` → 63,733 / 21,825 / 15,916 / 11,576 / 5,003 B |
+| Validator cost measured | `experiments/r293/validation/bench.mjs` → 4,385,618 / 3,010,285 / 554,623 / 473,965 ops/s |
+| Cortex surface verified | `experiments/r293/conformance/conformance.mjs` → 77/77, 0 imports |
+| Tax measured | `experiments/r293/harm/harm_gate.py` → dev −1.369pp, oracle +3.064pp, AUC ≈ 0.5 |
+
+**What was learned that changed the plan.**
+
+1. The damage is sparse and not linearly separable from injection volume. A gate family fitted on 7,000
+   training questions collapses to "do not inject" and transfers as a null (−0.065pp). The plan's M7
+   therefore measures the *semantic* gate layer against a host, not a budget policy.
+2. The oracle ceiling on the dev corpus is +3.064pp. Any future claim above that on this corpus is a
+   claim about a different corpus.
+3. The boundary work found two real publishing defects that every test had passed over. Both are now
+   guarded by a walker that is itself tested.
+
+**Next.** M1 collapses six packages into three publish units (internal edges 5 → 1, SDK deps 0); M2
+makes all 23 gates reachable from the product path; M3 wires the last certified-but-unwired criterion
+(`proposerValue`). All three are CNY 0.

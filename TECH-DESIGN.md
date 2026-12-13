@@ -14512,3 +14512,58 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 ## R292 — experience gate (23rd host-injected gate)
 
 `experienceGate` (certified since R254) is wired as `egGate` in `buildPack`, injected after `caGate` through the host-injected seam: the host closes over the deterministic meta-combiner and each survivor's stage ledger (each stage carrying a criterion's own disposition under its three-reader contract); the runtime imports no gate module and sees only candidate ids and text, so a pack written with no gate injected is byte-identical. The gate re-derives no criterion — it composes the dispositions into one executable decision under a strict falsifiable ladder `admit < reweight < abstain < reject`, with advisory sources downgrading a `reject` to `reweight`. Two verdicts keep the set (`admit`, and `reweight` as a soft signal); two withhold it (`abstain`, `reject`). Deterministic and total — no `unresolved` rung, no named silence; an emptied pack is decided by `decideSpeak`. Its eleven sources activate composed judgement for criteria never wired individually (view-consistency, memory-confidence, memory-gain-ledger, state-role, competition-domain). Type family `EgGate`/`EgItem`/`EgGateInput`/`EgGateResult`/`EgGateReading`/`EgGateVerdict` is exported from `kernel/index.ts` and threaded through `capture/options.ts` and `capture/microglia.ts`. 12 RED-first wiring tests; replay schema `@14`, 20 gates / 255 cases; `pnpm check` green at 99.88/99.61/100/99.88 coverage.
+
+
+## 17.293 — the portable boundary, the export invariant, and the subpath map
+
+Three defects were found by running the boundary check rather than by reading the tree, and each has a
+test now.
+
+**1. The portable entry was not portable.** `memory/index.ts` re-exported `JsonlJournal` and
+`MemoryJournal` as values; both live in `journal.ts`, which imports `node:fs/promises` and `node:path`
+at module scope. The contract (`Journal`, `JournalSnapshot`) and the in-memory implementation moved to
+`memory/memory-journal.ts`, which imports only types from `../kernel/index.js`; `journal.ts` imports the
+contract from there and re-exports it for compatibility. The file implementation is published on
+`./memory/node`. `store.ts` now imports the `Journal` type from the new module, so the portable graph
+never names `journal.ts`.
+
+**2. The export map dropped `default`.** `protocol`, `sql` and `eval` declared `{ "types", "import" }`.
+The invariant this repository states — `types` first, `default` last — is not cosmetic: a resolver that
+reads only `default` fails hard, and a bundler that prefers `import` but falls back to `default` takes a
+different path than in CI. All three manifests now declare `default` pointing at the same file as
+`import`, and `experiments/r293/packaging/lab.mjs` asserts the order for every subpath of every package.
+
+**3. The test resolver rewrote a child subpath into a parent.** `vitest.config.ts` aliases by prefix,
+so `@agentix-e/microglia-core/memory/node` matched the `/memory` rule and became
+`src/memory/index.ts/node`. The new rule must sit **before** its parent — the config already carried a
+comment saying "longest key first"; the comment was the only thing enforcing it.
+
+**The map, with measured weights** (minified ESM, `node:*` external, esbuild over the real sources):
+
+| subpath | bytes | share of barrel | saved |
+|---|---|---|---|
+| `.` (barrel) | 63,733 | 1.000 | — |
+| `./kernel` | 21,825 | 0.342 | 65.8% |
+| `./apply` | 15,916 | 0.250 | 75.0% |
+| `./memory` | 11,576 | 0.182 | 81.8% |
+| `./delivery` | 5,003 | 0.079 | 92.2% |
+
+**Closure walk** (relative imports resolved, comments stripped, `import`/`export … from` only): the
+barrel reaches 75 production files and zero forbidden specifiers; `/kernel` 17 files; `/apply` 28;
+`/memory` 22; `/delivery` 21. The walker's own failure mode is tested by walking `journal.ts`, which
+must report a `node:` specifier.
+
+**Invariants asserted by the lab** (`experiments/r293/packaging/lab.mjs --json`):
+`noForbiddenReachable = true`, `typesFirstDefaultLast = true`, `sideEffectsFalse = true`,
+`sdkHasNoHardRuntimeDeps = true`, `barrelIsLargest = true`.
+
+**Cortex conformance** (`experiments/r293/conformance/conformance.mjs`): 77 of 77 symbols this design
+cites are present in the five cortex entries (190 / 89 / 109 / 46 / 15 / 345 declared names, plus an
+intentionally empty `cortex-storage` root), and 422 microglia source files contain zero runtime imports
+of `@agentix-e/cortex`. The integration stays structural: types at compile time, injection at runtime.
+
+**Where the gates sit.** The runtime gate order is fixed by `apply/pack.ts` and by the 23 `*Gate`
+fields on `BuildPackOptions`: `cc → ad → sb → ra → gg → cu → bs → ev → ap → oc → fmr → tv → ri → cf →
+dt → sg → sp → cp → cfr → sr → al → ca → eg`. Absent means no call and a byte-identical pack; the
+replay covers 20 of the 23 at schema `@14` (255 cases, 120 neutralised, 12 fail-closed, 87 clean, 36
+reweighted, 51 ablation flips, CNY 0).

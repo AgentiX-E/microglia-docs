@@ -31936,3 +31936,42 @@ issue 附五篇 cortex 从未引用、逐字核对 arXiv 摘要的 2026 论文�
 - **当前位置**：二十三门运行时可达、二十门回放、255 例。`pnpm check` 全绿。剩余 P0 判据（proposer-value，set-level/提议阶段，¥0）、P1 回放扩样（¥0）、P2 ≥566 benchmark（须出价、¥50+ 拒）、P3 cortex 净增益（待 cortex，issue #1 已报）不变。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜。
 - **图**：`figures/r292-experience-gate-replay.png`、`figures/r292-accuracy-cost-frontier.png`。
 - **CI 确认**：推送后 microglia `e80beafe` 的 `build, test, audit, study` 工作流 check-run `144052660859` 全绿，62/62 steps success、0 skipped；microglia-docs `0573f4af` 的 `the documents hold their own claims` check-run `144053419891` success。竞品榜回读（MAPE / MemoryDojo / FARMA / MemSyco-Bench / MemGhost / Misevolution / Memory Governance）另见 COMPETITIVE.md R292 章节。
+
+
+## R293 — the product canon, the portable barrel, and the measured tax (2026-12-13)
+
+**Starting state.** Six packages, sixteen subpaths, five internal publish edges, 23 runtime gates, a
+replay at schema `@14` covering 20 gates over 255 cases, and a whitepaper whose product boundary was
+described in prose rather than measured.
+
+**What ran.**
+
+| Command | Result |
+|---|---|
+| `node experiments/r293/packaging/lab.mjs` | barrel 63,733 B; `/memory` 11,576 B; closure `forbidden=[]`; 6 packages, 5 edges |
+| `node experiments/r293/validation/bench.mjs` | ajv 4,385,618; ajv-allErrors 3,010,285; valibot 554,623; zod 473,965 ops/s; three-library agreement true |
+| `node experiments/r293/conformance/conformance.mjs` | 77/77 claimed cortex symbols present; 422 files scanned; 0 runtime imports |
+| `python3 experiments/r293/harm/harm_gate.py` | train −0.7143pp (p=0.017), dev −1.369pp (p=0.062); oracle +3.0639pp; fitted gate −0.0652pp at 93.68% abstention; AUC 0.5023 / 0.5050 / 0.5400 |
+| `pnpm test` | 391 files, all green |
+| `node scripts/bundle-size.mjs` | core raw 63,733 / 63,900 B; gzip 21,435 / 21,550 B |
+
+**What changed in the tree.**
+
+1. `memory/memory-journal.ts` (new): the `Journal` / `JournalSnapshot` contract and the in-memory
+   `MemoryJournal`, with no `node:` import.
+2. `memory/node.ts` (new): the filesystem journal on `./memory/node`.
+3. `memory/index.ts`: exports the contract and the in-memory journal only — never the file classes.
+4. `memory/journal.ts`: imports the contract, re-exports it for compatibility, keeps `JsonlJournal`.
+5. `memory/store.ts`: type import moved to `memory-journal.js`.
+6. `packages/core/package.json`: `./memory/node` added.
+7. `packages/node/src/server.ts`: imports `JsonlJournal` from `./memory/node`.
+8. `vitest.config.ts`: `memory/node` alias ordered before `memory`.
+9. `packages/core/src/__tests__/portable-closure.test.ts` (new): five cases, including the walker's own
+   failure.
+10. `protocol` / `sql` / `eval` manifests: `default` restored after `import`.
+11. README layer census: core 81 modules / 22,820 lines; node 1,309 lines — read from the walker, not typed.
+
+**What the round did not do.** No gate was added; the replay stayed at 20 gates / 255 cases; no paid
+run was made; the three-publish-unit collapse is specified (M1) but not executed.
+
+**Next.** M1 (package collapse), M2 (23 gates reachable), M3 (`proposerValue`). All zero cost.

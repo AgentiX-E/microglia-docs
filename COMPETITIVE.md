@@ -12312,3 +12312,54 @@ The accuracy leaderboards remain quoted, not joined: Maximem Synap 95.6 LongMemE
 ## R292 leaderboard readback — memory design search and the negative-effect benchmark family
 
 A primary-source readback (Dec 2026) widens the authoritative-set list the project tracks for question 2, without entering any of them as a microglia accuracy cell. **MAPE** (arXiv 2611.17068, "Discovering Effective Agent Memory Designs through Program Evolution") is the closest competitor to microglia's data-flywheel thesis: it evolves the whole memory program across build/retrieve/compose/answer with a proposer and a diagnostic agent (Claude Opus 4.8, xhigh), searching from a "remember nothing" seed, and reports MAPE-ALCM 87.94% LoCoMo (GPT-4.1 mini) and MAPE-ALME 77.00% LongMemEval (Qwen3-30B-A3B) at 35% of the cost — a search-loop result, not a hand-designed system. Its 20/80 search/eval split with an unseen eval set is the rigorous pattern ablation-readback should imitate. The negative-effect family also grows: **MemoryDojo** (Nov 2026, 155 multi-session trajectories, every memory system susceptible, memory-aware poison optimisation raises efficacy), **FARMA/SENTINEL** (forged-reasoning poisoning up to 100% ASR; a five-signal Reasoning Guard cuts it to 0% with no false positives), **MemSyco-Bench** (non-adversarial sycophancy: over-trusting stored memory over fresh correct evidence), **MemGhost/WhisperBench** (87.5% ASR on OpenClaw, 71.4% on Claude Code SDK, transfers across agents and backends), and **Misevolution** (memory-driven self-evolution can collapse suddenly at round 50–60 as a wrong heuristic earns high reward). Memory Governance (IJCISIM 2026) frames pollution epidemiologically — clearance rate μ must exceed propagation rate β — and a three-state quarantine (Trusted / Review Required / Quarantined) matches microglia's disposition ladder. microglia submits no cell on these boards; its R292 gate is a deterministic, three-reader-pinned composition of the negative-effect criteria that these LLM-driven systems handle with non-deterministic validators, on the CNY-0 × three-reader-consistency × cortex-net-gain frontier.
+
+
+## R293 — the external readings, and why microglia still has no leaderboard row
+
+**The memory-system frontier, read 2026-12-13.**
+
+| System | LoCoMo overall | context per query | LongMemEval-S | type |
+|---|---|---|---|---|
+| EverMemOS | 93.05% | 2.3k tokens | 83.00% | cloud API, vendor-published |
+| p-0.io | 92.6% (dataset-adjusted) | not disclosed | 88.0% | self-hosted, single GPU, zero cloud calls |
+| Zep | 85.22% | 1.4k | 63.80% | open source + cloud |
+| MemOS | 80.76% | 2.5k | 77.80% | open source |
+| MemU | 66.67% | 4.0k | 38.40% | open source |
+| Mem0 | 64.20% | 1.0k | 66.40% | open source + cloud |
+| MemoryOS | 60.11% | 5.5k | — | open source |
+| MemCog / OMEGA / Mastra | — | — | 95.8 / 95.4 / 94.87 | paper / vendor |
+
+Sources: EverMemOS paper arXiv 2601.02163 Tables 1–2 and its vendor leaderboard; the LongMemEval
+leaderboard page; p-0.io's combined leaderboard. Vendor-published and paper-published numbers are not
+interchangeable, and no two rows share a judge.
+
+**The literature moved against "more memory" this quarter.**
+
+- MemHarness (arXiv 2607.28272): raw successful trajectories fed back to an ALFWorld agent take it from
+  76.4% to 70.1%; reconstructing them against the current state reaches 85.2%.
+- WikiTrace (arXiv 2611.14320): names memory-induced degradation; keeping an evidence chain behind each
+  insight lifts an eight-suite average from 79.5 (no memory) to 90.2, and cuts regression from 6.5% to
+  4.5%.
+- "Memory tax" (UIUC et al., 2026-11): across 12 systems × 3 backbones × 3 benchmarks, most combos lose
+  to plain RAG; retrieving raw records alongside memories and reranking jointly halves the tax.
+- The Memory Curse (arXiv 2605.08060): longer recall erodes cooperative intent — memory changes
+  behaviour, not only answers.
+- Selective Memory Retention (arXiv 2606.29178): under 75% distractor writes, unbounded memory's
+  Precision@5 falls 20.2% → 12.4%.
+
+**Our own reading.** Replaying recorded BIRD outcomes gives dev −1.369pp [−2.74, 0.00] with memory on;
+the oracle ceiling is +3.064pp; a gate fitted on 7,000 training questions over 62 budget/rule/coverage
+candidates transfers as "do not inject" (−0.065pp at 93.68% abstention), and the rank AUC of those
+features against the harmed label is 0.5023 / 0.5050 / 0.5400. The tax is real, sparse, and invisible
+to the features a budget policy can see.
+
+**Position.** microglia has no row in either table, by design. It is not a memory system and does not
+compete with Cortex for the memory layer. Its comparable quantity is the net gain of the gate layer
+over a host's own memory under one harness, and its differentiator is that the gate layer costs zero
+model calls and is certified by three readers (shipped TypeScript, an independent Python reader, and a
+machine-checked manifest). The competitive claim is therefore narrower and harder to fake: *given the
+same memory, the same model and the same suite, does the decision layer make the host better, and can
+it prove the decision was the reason?*
+
+**What we still owe.** A host-level paired read (M7) and the public matrix (M8). Until those exist, this
+document quotes no microglia score on any leaderboard — because there is none.

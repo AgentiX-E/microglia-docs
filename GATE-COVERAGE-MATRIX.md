@@ -389,3 +389,17 @@ cpGate: certified manifest / independent Python `context_pollution.audit` / ship
 - **回放**：回放器 GATES 增 experience-gate（EG.audit / experienceGate / EG reader）；disposition map admit→clean、reweight→reweighted、abstain/reject→neutralised，缺映射即拒绝；schema `@13`→`@14`、cases 247→255；H1–H5 全 HELD，H5 现守十四门 filter（+eg）。egGate 切片 8 例：5 neutralised / 2 clean / 1 reweighted / 1 flip + 1 hold / 0 fail-closed。
 - **门禁**：`pnpm check` EXIT=0；7,684 测试 / 390 文件，覆盖 99.88/99.61/100/99.88；replay self-test 114 assertions；README core 22,719→22,786；bundle raw 63,733→63,900 / gzip 21,435（限内未动）。零模型调用、CNY 0。
 - **零字节回归**：未注入 egGate 时 pack 无该字段、gate 不被调用、字节一致；注入时 decision.silence 优先级链不变（H4/H5）。
+
+
+## R293 — the gate census after the boundary work
+
+The gate inventory did not change this round: **23 runtime gates** (`cc ad sb ra gg cu bs ev ap oc fmr
+tv ri cf dt sg sp cp cfr sr al ca eg`), **40 protocol validity gates**, and a replay at schema `@14`
+covering **20 gates over 255 cases** (120 neutralised, 12 fail-closed, 87 clean, 36 reweighted, 51
+ablation flips, five hypotheses HELD, CNY 0). What changed is the portability of the entry that hosts
+import to reach them: `./memory` no longer drags `node:fs/promises` into a browser bundle, and the file
+journal is reachable only from `./memory/node`.
+
+Three gates remain outside the replay (`cc`, `ad`, `sb`); they are injected on the write/assembly side
+rather than the retrieval side, and the plan's M4 closes that gap with the same blind/hold discipline
+used for the other twenty.
