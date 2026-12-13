@@ -32057,3 +32057,20 @@ budget.
 **Cost.** ¥0. **Next.** r295 is a prospective test of the two write-path rules on a fresh draw,
 priced before dispatch; the gate that enforces them is the 24th host-injected gate, specified in
 `IMPLEMENTATION-PLAN.md` M2.
+
+### R294b — the rules refuse 93.6% of the corpus, and that is the finding
+
+`experiments/r294/policy_replay.py` induces the four rules inside each fold and scores the fold under
+them, conservatively: a question keeps its memory answer only when every family it received passes
+both the write and the read check, otherwise it falls back to its recorded no-memory answer.
+
+| fold | families | admitted | abstain | replay net | always-inject |
+|---|---|---|---|---|---|
+| train | 203 | 13 (6.4%) | 99.14% | +0.09pp | −0.71pp |
+| dev | 66 | 7 (10.6%) | 99.35% | +0.00pp | −1.37pp |
+
+Refusals are dominated by "no premise" and "net-nonpositive" (train 156 / 147, dev 44 / 51). The
+reading is an in-fold ceiling because the induction sees the outcomes it is scored on; it is still
+the right baseline for M2, because it says the corpus is the problem. A filter that admits 6.4% of a
+corpus and recovers only the baseline has not fixed the memory; the write path has to produce
+memories that deserve to be written.
