@@ -6281,3 +6281,44 @@ reading of R293's failed budget gate is "no interior to fit", not "budgets are w
 The product consequence is a write-path rule, not a filter: induce across observations, require the
 premise, and refuse to carry an aggregate rule across a schema boundary. Figure:
 `figures/r294-memory-composition.png`.
+
+## R297 — the unit of experience, and the premise as data
+
+The write-path rule R294 concluded with needed two primitives, and both are now in the product.
+
+**Identity without the sentence.** `familyKeyOf` hashes `namespace | kind | scope | polarity |
+payloadShape` and nothing else. The old key hashed the statement, which on 7,000 recorded BIRD train
+questions produced 203 families of which 93.6% carried two to five paraphrases, one family covering two
+unrelated questions, and a train/dev intersection of zero — a store accumulating per-question rewrites of
+a nearest-neighbour prompt rather than experience. `induceFamilies` groups under the new key, keeps one
+wording verbatim (most evidence, ties by code-unit order) and merges the evidence; it never summarises,
+because summarising is the step that loses what the family was for (ACE: 18,282 → 122 tokens of working
+context for −9.6pp).
+
+**The premise as data.** `when` is a sentence: rendered before the statement, unreadable to the injection
+decision. `signatureOf(scope)` turns every declared scope field into an equality facet, and
+`signatureVerdictOf` evaluates it fail-closed on four axes — no premise (`no-facets`), too little premise
+(`below-floor`), a feature the query does not declare (`undeclared-feature`), an incompatible value
+(`value-mismatch`). The third axis is the one that changes behaviour, and it is deliberately the opposite
+of `scopeMatches`: right for retrieval, wrong for a premise, because "cannot decide" is not "holds".
+
+**What it bought, on identical recordings and identical rules:**
+
+| fold | key | families | admitted | abstain | replay net | p |
+|---|---|---|---|---|---|---|
+| train | statement | 203 | 6.4% | 99.1% | +0.09pp | 0.109 |
+| train | **structural** | **116** | **14.7%** | **81.6%** | **+0.49pp** | **0.0005** |
+| dev | statement | 66 | 10.6% | 99.4% | +0.00pp | 1.0 |
+| dev | **structural** | **22** | **31.8%** | **68.4%** | +0.65pp | 0.121 |
+
+Both columns are in-fold ceilings, exactly as R294b's were, and dev does not reach significance at 1,534
+questions — reported rather than pooled.
+
+**One reading that closes a road.** A premise stated in *every* wording of a family is stated in **none**
+of the 116. The text-level premise does not survive induction at all, so no filter over wording can
+reproduce R294's +3.68pp: the premise had to become data, and now is.
+
+**Cost.** `apply/signature.ts` is 1,075 B minified from source and ships inside the bundle — the
+twenty-fourth gate is the first the runtime evaluates itself rather than through a host callback. Core raw
+63,733 → 65,360 B against a raised ceiling of 65,600, recorded beside the number in
+`scripts/bundle-size.mjs`. Zero model calls. Figure: `figures/r297-family-key.png`.

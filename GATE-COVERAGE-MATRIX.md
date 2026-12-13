@@ -407,7 +407,8 @@ used for the other twenty.
 ## R294 — the gate that is missing, and what it would have caught
 
 The census gains one candidate, not a wired gate: **memory admission by premise**, which refuses a
-write whose premise is absent and refuses a cross-signature aggregate rule at read time.
+write whose premise is absent and refuses a cross-signature aggregate rule at read time. *(Wired in R297
+as `signatureGate`, the twenty-fourth gate; see the row below.)*
 
 If it had been wired over the recorded corpus, its counterfactual surface is the 4,655 non-aggregate
 train questions (−0.13pp today) and the 2,345 aggregate ones (−1.88pp). The blind ablation is a
@@ -417,30 +418,34 @@ gate is a candidate rather than a row.
 
 ---
 
-## R296 · 别名归零：目录即条目（2026-12-13）
+## R296 门清单未变（别名归零）
 
-**一句话**：R295 把六个包并成两个发布单元，却把 `kernel` / `providers` / `delivery` / `retrospect` 四个目录留在原地——同一批模块因此有两扇门（发布的 `/protocol` 与内部的 `../kernel/index.ts`）。R296 物理折叠这四个目录，让「目录 = 条目」成为可断言的不变式，并修掉这条不变式暴露出的四个真实缺陷。
+R296 折叠了 `kernel` / `providers` / `delivery` / `retrospect` 四个目录，门清单不变：仍是 **23 个运行时门**
+（`cc ad sb ra gg cu bs ev ap oc fmr tv ri cf dt sg sp cp cfr sr al ca eg`）、**40 个 protocol 有效性门**、
+回放在 schema `@14` 上覆盖 **20 门 / 255 例**。R296 的完整叙述在 `PROGRESS.md`；本节只记录与门有关的部分：
+`README.md` 的层表（`protocol` 20/5,916、`core` 68/19,714）与门链描述（`/apply` 24 gates）由
+`readme-layers.test.ts` 与 `release-units.test.ts` 盯着，改门必须同时改这两处。
 
-| 项 | R295 | R296 | 证据 |
-|---|---|---|---|
-| 目录别名 | 4（`kernel`/`providers`/`delivery`/`retrospect`） | **0** | `release-units.test.ts` |
-| `src/**/index.ts` | 11 个，其中 4 个不发布 | **10 个，全部是条目** | 同上 |
-| 层序 | `core ← protocol ← sql ← eval` | **`protocol ← core`**`← sql ← eval` | `eval/coupling.ts` 的 `RANK` |
-| 跨层边 | 5，全向下 | **6，全向下**（`core → protocol` 59 文件） | `V73` + 账本 11 检查 |
-| 根 barrel 体积 | 63,733 B | **63,733 B（逐字节相同）** | `bundle:size` |
-| `core` | 82 模块 / 22,953 行 | **66 / 19,177** | `pnpm eval:coupling` |
-| `protocol` | 3 / 1,922 | **20 / 5,883** | 同上 |
-| 全量门禁 | 393 文件 / 7,717 用例 | **393 / 7,722**，覆盖 99.83·99.60·99.91·99.83 | `pnpm check` EXIT=0 |
+## R297 — signature gate（第 24 门，也是唯一由运行时自己求值的门）
 
-**四个缺陷，都是这条不变式逼出来的**
+```
+gate          signatureGate
+position      buildPack 第 0 位：在 MMR/多样化之前，因为不适用的规则不得占用适用的规则的名额
+evaluated by  the runtime itself (apply/signature.ts)，不是宿主闭包
+reason        no-facets | below-floor | undeclared-feature | value-mismatch
+opt-in        signature: { minFacets?, features? }；absent = 不调用、不写字段、字节不变
+reading       pack.signatureGate { floor, candidates, withheld, byReason }
+```
 
-1. **文档注释在宣传一个不存在的子路径。** `src/index.ts` 的用法块列了 `/kernel`，而 manifest 里没有这一条。新增断言：barrel 注释里出现的每条 `/xxx` 必须同时是 manifest 的键。注释骗不过 CI。
-2. **README 的子路径表还是合并前的包名**（`core`、`core/kernel`、`core/providers`、`core/delivery`），install 行还写着 `pnpm add @agentix-e/microglia/browser`——那不是包，是子路径，照着做会得到 `ERR_PACKAGE_PATH_NOT_EXPORTED`。已改成 11 个条目 + 两行 install。
-3. **层序是错的，而且一直没被触发。** 旧 `RANK` 把 `core` 放基座、`protocol` 在其上，那是 `kernel` 还独立的时代：`core` 里 59 个文件 import 的东西就在 `core` 内部，从来不算跨层边。折叠后这 59 个 import 变成 `core → protocol`，`V73` 立刻判「向上」。真相是 **`protocol` 是基座、不 import 任何层**；`RANK` 与 `LAYER_ORDER` 已改，6 条边全向下。
-4. **账本检查在数「五条边」。** 计数可以被任意五条边满足，而文档承诺的是每一条边的方向。改为断言**边集合**（`browser->core`、`core->protocol`、`eval->core`、`eval->protocol`、`eval->sql`、`node->core`），label 同步改，数字不会再漂。
+与其余 23 门的结构性差异：那 23 门是 `*Gate` 回调，宿主闭包注入，理由是它们模块的字节放不进包；
+签名门的判据从 claim 自己的 scope 派生，所以运行时可以直接算。代价是这 1,075 B（源码口径）**在包里**，
+包根 63,733 → 65,360 raw、上限提到 65,600（理由写在 `scripts/bundle-size.mjs` 数字旁）。
 
-**第五个是自伤，已修**：折叠后 `src/index.ts` 直接 `export * from './protocol/index.js'`，把 39 门仪器拖进宿主 barrel——raw 84,830 B 撞穿 63,900 上限（先红后绿，不是估算）。拆出 `protocol/domain.ts`（字段表 + 纯算法，不含门），barrel 只 import 它，体积回到 **63,733 B，与合并前逐字节相同**。
+**为什么它不能落在检索层**：`scopeMatches` 对任一侧缺值视为匹配，这对检索正确（宽查询应触达窄规则），
+对前提错误（「无法判定」不等于「成立」）。R297 的接线测试正是撞到这里才发现的——第一版测试想证明
+「拦住跨 schema 迁移」，`byReason` 却是空的，因为 query 声明了另一个 schema 时检索层已经把规则滤掉了。
 
-**新增测试 2 个**（`release-units.test.ts` 共 11 个用例）：①`src` 一级目录中含 `index.ts` 的集合 == manifest 中以 `/index.js` 结尾的条目集合，且条目总数 = 目录数 + 1（`memory/node` 是文件不是目录）；②barrel 注释宣传的子路径集合 == manifest 键集合。第二条存在的理由很具体：`/kernel` 那条注释在 393 个文件全绿的套件里活了整整一轮。
-
-**没做的，以及为什么**：`eval/workload/index.ts` 是嵌套 `index.ts`（图表工作负载），不是第二扇门——条目只在一级，测试按一级判，这个边界写进了注释。M2 的签名校验仍未落地；本轮只把它的**口径**定稿（见 TECH-DESIGN「M2 设计定稿」），因为族键一旦定错，后面每一次回放都在错的样本上做统计。
+**回放**：BIRD 录制上签名门无方差（同 db 内召回），所以它的贡献不由 BIRD 回放定价，而由
+`experiments/r297/family_replay.py` 的族键对照（6.4% → 14.7% 准入、+0.09pp → +0.49pp，p=0.0005）与
+13 个接线用例定价。这一点写在 `IMPLEMENTATION-PLAN.md` M4 的待办里：签名门需要一个**跨 schema 的合成切片**
+才能进消融矩阵。

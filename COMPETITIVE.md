@@ -12438,3 +12438,34 @@ needs induction at write time, which the repository already has the observations
 **新增测试 2 个**（`release-units.test.ts` 共 11 个用例）：①`src` 一级目录中含 `index.ts` 的集合 == manifest 中以 `/index.js` 结尾的条目集合，且条目总数 = 目录数 + 1（`memory/node` 是文件不是目录）；②barrel 注释宣传的子路径集合 == manifest 键集合。第二条存在的理由很具体：`/kernel` 那条注释在 393 个文件全绿的套件里活了整整一轮。
 
 **没做的，以及为什么**：`eval/workload/index.ts` 是嵌套 `index.ts`（图表工作负载），不是第二扇门——条目只在一级，测试按一级判，这个边界写进了注释。M2 的签名校验仍未落地；本轮只把它的**口径**定稿（见 TECH-DESIGN「M2 设计定稿」），因为族键一旦定错，后面每一次回放都在错的样本上做统计。
+
+---
+
+## R297 — 竞品把「一条经验」定义成什么，以及这个定义能不能被求值
+
+本轮的对比维度换了。前几轮比的是**读数**（准确率、成本、Pass^k），本轮比的是**单位**：一条记忆的身份由什么组成。这不是学术趣味——R297 的读数说明单位换了之后，同一批数据、同样四条规则，准入率翻倍、净增益从 p=0.109 走到 p=0.0005。单位是一个会直接改变结论的设计变量。
+
+| 系统 | 一条经验的单位 | 去重/身份键 | 前提（何时适用） | 读侧可求值 | 技术栈 |
+|---|---|---|---|---|---|
+| **ACE / Agentic Context Engineering** | 上下文段落，模型重写 | 无显式键，靠重写 | 无 | 否 | Python |
+| **ExpeL** | insight 句子，跨任务归纳 | 句子相似度 | 无 | 否 | Python |
+| **Agent Workflow Memory** | workflow（步骤序列） | 任务族 + 步骤同构 | 任务族隐含 | 部分（步骤匹配） | Python |
+| **Reasoning Bank** | strategy（标题 + 描述 + 步骤） | 标题 | 描述里的散句 | 否 | Python |
+| **Mem0** | fact（实体关系，抽取式） | 实体 + 关系 | 无（时有时间戳） | 部分 | Python |
+| **Graphiti / Zep** | edge，双时间戳（valid_at / invalid_at / created_at / expired_at） | 边身份 + 时间区间 | **时间区间即前提** | **是**（区间求交） | Python + 图库 |
+| **A-MEM** | note，Zettelkasten 链接 | note id + 链接 | 无 | 否 | Python |
+| **microglia（R297）** | **family**：`namespace \| kind \| scope \| polarity \| payloadShape` | **结构键，语句不进身份** | **signature：scope 派生的 facet 集合** | **是**（四轴 fail-closed） | **TypeScript（零运行时依赖）** |
+
+三件事这张表说清楚：
+
+1. **「有前提」不稀奇，「前提可求值」稀奇。** Graphiti 是唯一个把前提做成数据的系统（时间区间），代价是硬依赖图数据库，且它表达的是「这条事实何时为真」而不是「这条经验何时适用」。microglia 的 facet 表达的是后者：这条规则在哪个 task / domain / schema / intent / field / reasonCode 上成立。
+2. **语句进身份是多数派的错误。** ACE、ExpeL、Reasoning Bank、A-MEM 都用文本相似度或标题去重，于是同一经验的改写是不同条目——这与 R294 在自家语料上量到的 93.6% 是同一现象。**这不是 microglia 独有的问题，是全领域的默认做法。**
+3. **我们不如人的地方也要写。** Graphiti 的双时间事实、Mem0 的实体抽取、AWM 的步骤同构，microglia 都没有；`/sql` 适配器之外的领域结构化能力为零。R297 的贡献只在「经验的单位」这一格，不在「经验的表达力」这一格。
+
+### 排行榜现状，本轮不变
+
+microglia 仍然**没有公开 leaderboard 的一行**。原因与 R293 相同：可比的读数需要 M8 的公开矩阵（BIRD / τ² / ALFWorld / LongMemEval-S / LoCoMo / JudgeBench 子集），而 M8 需要先有 M7 的宿主级配对读数，两者都要预算批准。
+
+本轮新增的 `+0.49pp（p=0.0005）` **不能对外引用**：它是 in-fold ceiling（归纳读到了它被打分的结果），并且只在自家录制的 BIRD 折叠上成立。它在文档里的作用是「给写路径的下一步定价」，不是「我们的分数」。
+
+**SOTA 归属（沿用 R293/R294 的判断，本轮无新证据）**：在「通过提取总结记忆提高任务成功率」这个领域，公开可比读数仍由各 benchmark 的原始论文持有（LongMemEval、LoCoMo、MemTrapBench 各自的 best arm），没有第三方把跨 benchmark 的统一榜跑出来。microglia 的目标不是抢某一个 benchmark 的单点，而是做**通用经验放大器**（对 cortex、对 nl2charts）：给定同一个宿主，加上它之后成功率上升多少——这个量目前没有竞品公开报过，这是机会，也是 M7 要交的答卷。
