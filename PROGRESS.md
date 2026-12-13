@@ -32135,3 +32135,5 @@ memories that deserve to be written.
 **新增测试 2 个**（`release-units.test.ts` 共 11 个用例）：①`src` 一级目录中含 `index.ts` 的集合 == manifest 中以 `/index.js` 结尾的条目集合，且条目总数 = 目录数 + 1（`memory/node` 是文件不是目录）；②barrel 注释宣传的子路径集合 == manifest 键集合。第二条存在的理由很具体：`/kernel` 那条注释在 393 个文件全绿的套件里活了整整一轮。
 
 **没做的，以及为什么**：`eval/workload/index.ts` 是嵌套 `index.ts`（图表工作负载），不是第二扇门——条目只在一级，测试按一级判，这个边界写进了注释。M2 的签名校验仍未落地；本轮只把它的**口径**定稿（见 TECH-DESIGN「M2 设计定稿」），因为族键一旦定错，后面每一次回放都在错的样本上做统计。
+
+**图**：`figures/r296-layer-fold.png`（左：模块数；右：行数；四个别名目录折叠后 25 个模块从 `core` 移到 `protocol`，包根体积不变）。
