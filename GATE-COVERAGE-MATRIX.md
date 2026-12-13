@@ -498,6 +498,6 @@ migration    collapseToFamilies(store, { policy, now, dryRun })   精确 / 幂�
 - **位置**：在 `egGate` 之后、`decideSpeak` 之前。它给的是集合级判断，必须看到所有更早拒绝之后的幸存者；它的 `admit` 不能复活被上游清空的集合——此时读数记为 `candidates: 0`，即「没有东西可以定价」。
 - **撤回不是沉默**：`abstain` / `reject` 清空集合，`suppressed` 保持 `undefined`，由读数说明是门清空的。五个沉默名字描述的是检索为什么说不了话，加第六个名字只会得到一段没有读者的词汇——与 R292 的 `egGate` 同一契约。
 - **零字节**：缺省不写字段、不调用函数，升级不会给任何既有调用者换行为。
-- **测试**：`proposer-wiring.test.ts` 8 例，真实 `EmbeddedMemory`，无 mock，逐条钉住上面四条（缺省零字节 / 只问一次且位置正确 / 撤回非沉默 / 读数与渲染同集合）。
+- **测试**：`proposer-wiring.test.ts` 8 例 + `proposer-passthrough.test.ts` 2 例，真实 `EmbeddedMemory`，无 mock。前者钉住决策（缺省零字节 / 只问一次且位置正确 / 撤回非沉默 / 读数与渲染同集合），后者钉住管线（宿主选项经 `Microglia.recall` 到达 pack；缺省时 pack 不变）——后者是 R292 `egGate` 一直缺的那一层。
 - **仍缺（R301b）**：三读者绑定（TS / 独立 Python reader / 认证 manifest）、两个消融（`proposer-blind` 假装看不见提案价值、`proposer-floor` 假装没有门槛）、回放第 21 门。三者都以「产品先写出这个字段」为前提。
 - **成本**：零 LLM、零 embedding、CNY 0。

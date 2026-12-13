@@ -32417,11 +32417,13 @@ deadline_min=200` 下重跑。
 
 **位置**：`egGate` 之后、`decideSpeak` 之前。它给的是集合级判断，因此看到的是所有更早拒绝之后的幸存者；它的 `admit` 不能复活被上游清空的集合——此时读数记 `candidates: 0`（「没有东西可以定价」），这条断言在测试里显式钉住。
 
-**三个契约**（`proposer-wiring.test.ts`，8 例，真实 `EmbeddedMemory`，无 mock）：
+**三个契约**（`proposer-wiring.test.ts` 8 例 + `proposer-passthrough.test.ts` 2 例，真实 `EmbeddedMemory`，无 mock）：
 
 1. **缺省零字节**：不写 `proposerGate`、不调用函数、pack 与接线前逐字节相同。
 2. **撤回不是沉默**：`abstain` / `reject` 清空集合而 `suppressed` 保持 `undefined`。五个沉默名字描述的是检索为什么说不了话；给门的撤回加第六个名字，只会得到一段没有读者的词汇。这是 R292 `egGate` 的既有契约。
 3. **读数与渲染同集合**：`candidates == withheld + ids.length`，且 `decision.spoke` 与 `ids.length` 同向——这是 R277「最后一厘米」那个 bug 在同一位置的复检。
+
+**第四个契约（透传）**：`proposer-passthrough.test.ts` 证明宿主放在 `openMicroglia` 上的选项会走到请求路径上的 pack，而缺省时 pack 不变。R292 的 `egGate` 只在 `buildPack` 层断言过，类字段与转发 spread 一直没有测试——这正是 R254「产品在评估之外」那个缺口在下一层的形状。
 
 **门禁**：408 文件 / 7,916 用例（7,913 通过，3 skipped），覆盖率 99.82 / 99.48 / 99.91 / 99.82。层表随代码更新：`protocol` 5,916 → 5,960 行、`core` 20,278 → 20,334 行（`readme-layers.test.ts` 拦下了这两处漂移，这是它存在的理由）。
 
