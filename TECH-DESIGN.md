@@ -14623,3 +14623,65 @@ negative hold that must not.
 **新增守门测试** `packages/microglia/src/__tests__/release-units.test.ts`（9 用例）：包名与数量、SDK 零依赖、server 依赖恰为三项、内部边恰一条且方向正确、11 个条目与其顺序、每个条目 `types` 在前 `default` 殿后、每个条目指向真实源文件、以及**三读者一致**（`package.json` exports ↔ `tsconfig.base.json` paths ↔ `vitest.config.ts` aliases 同名同目标）。第三项是本轮唯一能防「本地绿、消费方 404」的检查。
 
 **没有做的，以及为什么**：第三个发布单元 `ui` 与 `server/agui` 同属一份事件契约（`toAgUiStream` 编码器 / `decodeAgUi` 解码器）。先落地编码器而没有消费者，会得到一个没人验证的协议；两者在 M6 同批落地。五个新子路径同理：`./store`、`./control-plane` 属于 M5，`./factory`、`./grader`、`./runner` 属于 M2/M7 的产物。
+
+---
+
+## R296 · 别名归零：目录即条目（2026-12-13）
+
+**一句话**：R295 把六个包并成两个发布单元，却把 `kernel` / `providers` / `delivery` / `retrospect` 四个目录留在原地——同一批模块因此有两扇门（发布的 `/protocol` 与内部的 `../kernel/index.ts`）。R296 物理折叠这四个目录，让「目录 = 条目」成为可断言的不变式，并修掉这条不变式暴露出的四个真实缺陷。
+
+| 项 | R295 | R296 | 证据 |
+|---|---|---|---|
+| 目录别名 | 4（`kernel`/`providers`/`delivery`/`retrospect`） | **0** | `release-units.test.ts` |
+| `src/**/index.ts` | 11 个，其中 4 个不发布 | **10 个，全部是条目** | 同上 |
+| 层序 | `core ← protocol ← sql ← eval` | **`protocol ← core`**`← sql ← eval` | `eval/coupling.ts` 的 `RANK` |
+| 跨层边 | 5，全向下 | **6，全向下**（`core → protocol` 59 文件） | `V73` + 账本 11 检查 |
+| 根 barrel 体积 | 63,733 B | **63,733 B（逐字节相同）** | `bundle:size` |
+| `core` | 82 模块 / 22,953 行 | **66 / 19,177** | `pnpm eval:coupling` |
+| `protocol` | 3 / 1,922 | **20 / 5,883** | 同上 |
+| 全量门禁 | 393 文件 / 7,717 用例 | **393 / 7,722**，覆盖 99.83·99.60·99.91·99.83 | `pnpm check` EXIT=0 |
+
+**四个缺陷，都是这条不变式逼出来的**
+
+1. **文档注释在宣传一个不存在的子路径。** `src/index.ts` 的用法块列了 `/kernel`，而 manifest 里没有这一条。新增断言：barrel 注释里出现的每条 `/xxx` 必须同时是 manifest 的键。注释骗不过 CI。
+2. **README 的子路径表还是合并前的包名**（`core`、`core/kernel`、`core/providers`、`core/delivery`），install 行还写着 `pnpm add @agentix-e/microglia/browser`——那不是包，是子路径，照着做会得到 `ERR_PACKAGE_PATH_NOT_EXPORTED`。已改成 11 个条目 + 两行 install。
+3. **层序是错的，而且一直没被触发。** 旧 `RANK` 把 `core` 放基座、`protocol` 在其上，那是 `kernel` 还独立的时代：`core` 里 59 个文件 import 的东西就在 `core` 内部，从来不算跨层边。折叠后这 59 个 import 变成 `core → protocol`，`V73` 立刻判「向上」。真相是 **`protocol` 是基座、不 import 任何层**；`RANK` 与 `LAYER_ORDER` 已改，6 条边全向下。
+4. **账本检查在数「五条边」。** 计数可以被任意五条边满足，而文档承诺的是每一条边的方向。改为断言**边集合**（`browser->core`、`core->protocol`、`eval->core`、`eval->protocol`、`eval->sql`、`node->core`），label 同步改，数字不会再漂。
+
+**第五个是自伤，已修**：折叠后 `src/index.ts` 直接 `export * from './protocol/index.js'`，把 39 门仪器拖进宿主 barrel——raw 84,830 B 撞穿 63,900 上限（先红后绿，不是估算）。拆出 `protocol/domain.ts`（字段表 + 纯算法，不含门），barrel 只 import 它，体积回到 **63,733 B，与合并前逐字节相同**。
+
+**新增测试 2 个**（`release-units.test.ts` 共 11 个用例）：①`src` 一级目录中含 `index.ts` 的集合 == manifest 中以 `/index.js` 结尾的条目集合，且条目总数 = 目录数 + 1（`memory/node` 是文件不是目录）；②barrel 注释宣传的子路径集合 == manifest 键集合。第二条存在的理由很具体：`/kernel` 那条注释在 393 个文件全绿的套件里活了整整一轮。
+
+**没做的，以及为什么**：`eval/workload/index.ts` 是嵌套 `index.ts`（图表工作负载），不是第二扇门——条目只在一级，测试按一级判，这个边界写进了注释。M2 的签名校验仍未落地；本轮只把它的**口径**定稿（见 TECH-DESIGN「M2 设计定稿」），因为族键一旦定错，后面每一次回放都在错的样本上做统计。
+
+---
+
+## M2 设计定稿：族键与签名（未实现，口径先定）
+
+R294 把问题定位到写路径：7,000 道 train 题上 93.6% 的族 id 每题被改写，train 与 dev 的族交集为 0。这里的「族 id」是 `dedupeKeyOf` 算的：
+
+```
+namespace | kind | scopeKey(scope) | NFKC · lower · trim(statement)
+```
+
+**语句进了键**，于是任何改写都是新条目——写下来的不是经验，是按题改写的提示。
+
+### 族键（`familyKeyOf`）
+
+`namespace | kind | scopeKey(scope) | polarity | payloadShape`
+
+- `polarity` 取 `polarityFor(event)`（信号落在哪一侧），不从语句里读否定词：读否定词会把「不要用折线图」与「用折线图」在拼写层分开、在语义层漏判。
+- `payloadShape` 是 payload 的**键路径集合**（排序），不是值。值进键会让同一条规则因数字不同而分家。
+- **语句不进键**。语句是这条经验的表述，不是它的身份。
+
+### 归纳（`induceFamilies`）
+
+同键候选合为一个：`support` = 不同 run id 数，`evidence` 合并，语句取证据权最高者、并列取字典序最小者（确定性），**不重写**。ACE 的 context-collapse 读数（工作上下文 18,282 → 122 token，准确率 −9.6pp）说明「把这些改写成一句准则」正是丢信息的那一步；ALTK-Evolve 的航空臂（support ≥ 3 的 14 条 45.0 Pass^4 vs 101 条无损 40.0）说明少而宽的单位更强，前提是合并**守恒**了它吸收的东西。
+
+### 签名（`signatureOf`）
+
+`when` 今天是自由文本，只能渲染给人读，读侧无法判真假——这就是「写明前提 +3.68pp」在回放里无法自动生效的原因。签名必须是**数据**：`{ facets: [{ key, op, value }] }`，键取自声明式特征表（`task`/`intent`/`field`/`reasonCode` + 宿主声明的特征）；`matchesSignature(signature, query)` 在 `apply` 侧求值，任一 facet 的特征未被声明即**不注入**（fail-closed）——「无法判定」不等于「成立」。
+
+### 为什么先定稿再实现
+
+族键决定回放样本的构成。键里放语句，回放测的是「同一句话出现两次」；键里放结构，测的是「同一条经验被独立发现两次」。两者不是同一个量：样本一换，R294 那组 6.4% 准入 / 净增益 +0.09pp 就不再可比，任何后续读数都要重标基线。

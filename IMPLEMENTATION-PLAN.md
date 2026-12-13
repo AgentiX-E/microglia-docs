@@ -32,6 +32,7 @@
 |---|---|---|
 | 发布单元 | **2 个包**（R295 前为 6） | 读 `packages/*/package.json`；`release-units.test.ts` 锁定 |
 | 显式业务子路径 | **10 条 / 11 个导出条目** | 同上（`./protocol`、`./capture`、`./apply`、`./distill`、`./memory`、`./memory/node`、`./transport`、`./browser`、`./eval`、`./sql`） |
+| 目录别名 | **0 条**（R296 前为 4：`kernel`/`providers`/`delivery`/`retrospect`） | `src` 一级目录的 `index.ts` 与 manifest 条目 1:1 |
 | 内部发布边 | **1 条**（R295 前为 5） | `server→sdk`；`browser`/`eval` 的旧边变成包内相对引用，由 `importEdges` 计为跨层边 |
 | SDK 硬运行时依赖 | 0 | core / protocol / sql / eval / browser 的 `dependencies` 均为空或纯 workspace |
 | 运行时门 | 23 个（宿主注入、纯函数） | `BuildPackOptions` 的 23 个 `*Gate` 字段 + `apply/pack.ts` 的 23 次串行过滤 |
@@ -39,7 +40,7 @@
 | 负面效果回放 | 20 门 / 255 例；120 中和 / 12 fail-closed / 87 干净 / 36 降权 / 51 翻转；H1–H5 HELD；CNY 0 | `eval/results/negative-effect-replay.json`（schema `@14`） |
 | 全量测试 | 7,600+ 用例 / 391 文件全绿；四维覆盖率 ≥ 95% | `pnpm test` |
 | 包体 | core raw 63,733 B / gzip 21,435 B（预算 63,900 / 21,550） | `node scripts/bundle-size.mjs` |
-| 子路径收益 | 包根 63,733 B vs `./delivery` 5,003 B（省 92.2%） | `experiments/r293/packaging/lab.mjs` |
+| 子路径收益 | 包根 63,733 B vs `./transport` 5,003 B（省 92.2%） | `experiments/r293/packaging/lab.mjs` |
 | 包根可移植性 | `forbidden = []`（修复前含 `node:fs/promises`） | 同上 + `portable-closure.test.ts` |
 | Cortex 符号一致性 | 77/77 存在；422 个源文件 0 运行时导入 | `experiments/r293/conformance/conformance.mjs` |
 | 记忆税 | dev −1.369pp（CI [−2.74, 0.00]）；oracle 上限 +3.064pp；AUC ≈ 0.5 | `experiments/r293/harm/harm_gate.py` |

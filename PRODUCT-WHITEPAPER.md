@@ -214,7 +214,7 @@ graph TB
 
 依赖方向单向：`server → sdk`；`ui` 只依赖事件形状，不 import SDK；SDK 不被任何包反向依赖。目标态的内部发布边从 5 条降到 **1 条**，SDK 硬运行时依赖 **0**。
 
-**R295 已落地的子集**（先读这一段，再看下面的目标形态）：合并完成，2 个发布单元、11 个导出条目、10 条业务子路径、内部边 1、SDK 硬依赖 0；`kernel` 并入 `./protocol`、`providers`+`delivery` 并入 `./transport`、`retrospect` 并入 `./distill`。下面这段「15 + 2 + 3」是**目标**口径，差额是五个尚未有实现的子路径与 `ui`。
+**R295/R296 已落地的子集**（先读这一段，再看下面的目标形态）：合并完成，2 个发布单元、11 个导出条目、10 条业务子路径、内部边 1、SDK 硬依赖 0；`kernel` 并入 `./protocol`、`providers`+`delivery` 并入 `./transport`、`retrospect` 并入 `./distill`。R296 把这四处**物理折叠**（此前只是入口再导出，目录还留着，同一批模块因此有两扇门），于是「`src` 一级目录的 `index.ts` ↔ manifest 条目」成为 1:1 可断言的不变式，层序也随之纠正为 `protocol`（基座，不 import 任何层）`← core ← sql ← eval`。下面这段「15 + 2 + 3」是**目标**口径，差额是五个尚未有实现的子路径与 `ui`。
 
 **计数口径**（读完这张图最容易对不上的地方）：SDK 有 **15 条业务子路径**（`./protocol`、`./capture`、`./apply`、`./distill`、`./memory`、`./memory/node`、`./factory`、`./grader`、`./runner`、`./eval`、`./sql`、`./control-plane`、`./store`、`./transport`、`./browser`）加 1 个包根；server 有 2 条（`./stores`、`./agui`）加 1 个包根；ui 有 3 条（`./agui`、`./catalog`、`./headless`）加 1 个包根。合计 **20 条业务子路径 / 23 个导出条目**。当前仓库是 **16 个导出条目、分散在 6 个包**里（core 10、protocol 2、sql 1、eval 1、node 1、browser 1）——这是两套口径，不要混用。
 

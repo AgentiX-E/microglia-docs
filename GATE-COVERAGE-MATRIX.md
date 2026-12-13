@@ -414,3 +414,33 @@ train questions (−0.13pp today) and the 2,345 aggregate ones (−1.88pp). The 
 corpus where every memory states a premise; the negative hold is a corpus where every memory is
 non-aggregate and premise-free, which must not move. Neither corpus exists yet, which is why the
 gate is a candidate rather than a row.
+
+---
+
+## R296 · 别名归零：目录即条目（2026-12-13）
+
+**一句话**：R295 把六个包并成两个发布单元，却把 `kernel` / `providers` / `delivery` / `retrospect` 四个目录留在原地——同一批模块因此有两扇门（发布的 `/protocol` 与内部的 `../kernel/index.ts`）。R296 物理折叠这四个目录，让「目录 = 条目」成为可断言的不变式，并修掉这条不变式暴露出的四个真实缺陷。
+
+| 项 | R295 | R296 | 证据 |
+|---|---|---|---|
+| 目录别名 | 4（`kernel`/`providers`/`delivery`/`retrospect`） | **0** | `release-units.test.ts` |
+| `src/**/index.ts` | 11 个，其中 4 个不发布 | **10 个，全部是条目** | 同上 |
+| 层序 | `core ← protocol ← sql ← eval` | **`protocol ← core`**`← sql ← eval` | `eval/coupling.ts` 的 `RANK` |
+| 跨层边 | 5，全向下 | **6，全向下**（`core → protocol` 59 文件） | `V73` + 账本 11 检查 |
+| 根 barrel 体积 | 63,733 B | **63,733 B（逐字节相同）** | `bundle:size` |
+| `core` | 82 模块 / 22,953 行 | **66 / 19,177** | `pnpm eval:coupling` |
+| `protocol` | 3 / 1,922 | **20 / 5,883** | 同上 |
+| 全量门禁 | 393 文件 / 7,717 用例 | **393 / 7,722**，覆盖 99.83·99.60·99.91·99.83 | `pnpm check` EXIT=0 |
+
+**四个缺陷，都是这条不变式逼出来的**
+
+1. **文档注释在宣传一个不存在的子路径。** `src/index.ts` 的用法块列了 `/kernel`，而 manifest 里没有这一条。新增断言：barrel 注释里出现的每条 `/xxx` 必须同时是 manifest 的键。注释骗不过 CI。
+2. **README 的子路径表还是合并前的包名**（`core`、`core/kernel`、`core/providers`、`core/delivery`），install 行还写着 `pnpm add @agentix-e/microglia/browser`——那不是包，是子路径，照着做会得到 `ERR_PACKAGE_PATH_NOT_EXPORTED`。已改成 11 个条目 + 两行 install。
+3. **层序是错的，而且一直没被触发。** 旧 `RANK` 把 `core` 放基座、`protocol` 在其上，那是 `kernel` 还独立的时代：`core` 里 59 个文件 import 的东西就在 `core` 内部，从来不算跨层边。折叠后这 59 个 import 变成 `core → protocol`，`V73` 立刻判「向上」。真相是 **`protocol` 是基座、不 import 任何层**；`RANK` 与 `LAYER_ORDER` 已改，6 条边全向下。
+4. **账本检查在数「五条边」。** 计数可以被任意五条边满足，而文档承诺的是每一条边的方向。改为断言**边集合**（`browser->core`、`core->protocol`、`eval->core`、`eval->protocol`、`eval->sql`、`node->core`），label 同步改，数字不会再漂。
+
+**第五个是自伤，已修**：折叠后 `src/index.ts` 直接 `export * from './protocol/index.js'`，把 39 门仪器拖进宿主 barrel——raw 84,830 B 撞穿 63,900 上限（先红后绿，不是估算）。拆出 `protocol/domain.ts`（字段表 + 纯算法，不含门），barrel 只 import 它，体积回到 **63,733 B，与合并前逐字节相同**。
+
+**新增测试 2 个**（`release-units.test.ts` 共 11 个用例）：①`src` 一级目录中含 `index.ts` 的集合 == manifest 中以 `/index.js` 结尾的条目集合，且条目总数 = 目录数 + 1（`memory/node` 是文件不是目录）；②barrel 注释宣传的子路径集合 == manifest 键集合。第二条存在的理由很具体：`/kernel` 那条注释在 393 个文件全绿的套件里活了整整一轮。
+
+**没做的，以及为什么**：`eval/workload/index.ts` 是嵌套 `index.ts`（图表工作负载），不是第二扇门——条目只在一级，测试按一级判，这个边界写进了注释。M2 的签名校验仍未落地；本轮只把它的**口径**定稿（见 TECH-DESIGN「M2 设计定稿」），因为族键一旦定错，后面每一次回放都在错的样本上做统计。
