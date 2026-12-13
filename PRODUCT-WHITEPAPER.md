@@ -222,6 +222,8 @@ import { buildPack } from '@agentix-e/microglia/apply';
 import type { MemoryPort } from '@agentix-e/microglia/memory';
 ```
 
+**为什么 SDK 自带一个记忆，而不是把记忆全部交给 Cortex**：产品分工上，记忆的价值判定归 Cortex（记什么、什么时候该沉默），microglia 只做「这一次用不用」。但分工不等于可安装：`@agentix-e/cortex-*` 目前没有发布到 npm（registry 404），一个只装了 `@agentix-e/microglia` 的宿主如果连最小记忆载体都没有，「删掉 server 与 ui 仍能跑完整飞轮」这条 headless 判据当场不成立。因此 SDK 保留 `./memory` —— 985 行、零 `node:` 依赖、BM25 加词法索引加可证明删除 —— 并把它定位为**宿主没接 Cortex 时的参考载体**，不是与 Mem0 / Zep 竞争的记忆系统：它不报召回率、不做多跳检索、不索引百万级条目，它只保证「有东西可注入、注入的东西能被审计和删除」。接了 Cortex 的宿主可以把这一层整个替换掉，`MemoryPort` 是同一个端口。
+
 **为什么是一个包**：这些层共享同一份契约、同一个哈希、同一个 `Policy`，没有独立发布节奏，也没有哪一层独占一个重依赖。把它们拆成 6 个包，用户要付出的成本是 6 个包名、6 份版本、6 次 bootstrap，而收益为零。
 
 **实测支撑（证据 C）**：同一个 `core` 源码图，按子路径打包与按包根打包，体积差一个数量级 ——
