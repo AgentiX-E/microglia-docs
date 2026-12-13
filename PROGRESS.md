@@ -32375,3 +32375,31 @@ train 上最弱条目覆盖率 0.30 读 **+5.98pp**（117 题，p 未校正）�
 1. **R300 付费因果臂**（已注册 `prereg/R300-aggregate-screen.md`）：`none / full / full-one / full-declarative` 同批，dev 800 题，预估 ¥8–10、约 2 小时。
 2. 若 `full-declarative` 相对 `full` 的配对差 ≥ +3pp 且 `full-one` 不能解释它 → 把 `rejectAggregates` 默认翻为 true。
 3. 若不能 → 保留为可选开关，并把「聚合」假设降级为「只在观察性语料上成立」。
+
+## R300a · 第一次 dispatch 死在「路径」上（2026-12-14，¥0）
+
+**结论**：R300 的因果臂第一次 dispatch（run 288）**没有花掉一次模型调用**——44 秒后它在
+`packages/eval/manifests/bird-dev.json` 这个从未存在的路径上 ENOENT 退出。原因是 monorepo 迁移把每条 lane
+下移了两层（`src/eval/bin` → `packages/microglia/src/eval/bin`），而 lane 用 `..` 段数说根在哪：
+`join(ROOT, '..', '..', '..')` 是按旧深度写的。另有 25 处 `join(process.cwd(), 'eval', ...)` 用进程目录
+拼仓库路径——在 CI 里恰好等于根，在别处什么都不是。
+
+**一个 resolver 取代两种写法**：`REPO_ROOT` 从 `lib.ts` 向上走到 `pnpm-workspace.yaml`，`bin/` 下所有 lane
+的根都从它来；`eval/results` 一律走 `repoRoot()`。
+
+| 改动 | 位置 | 说明 |
+|---|---|---|
+| 新增 resolver | `bin/lib.ts` | 向上找 workspace 清单；`repoRoot()` 语义从"相对 cwd"改为"相对根" |
+| 根绑定 8 处 | sota-bird / split-precheck / tau2-driver / template-probe / coupling / protocol / plugin-run / prereg | 全部改为 `REPO_ROOT` |
+| 结果路径 25 处 | 各 lane | `join(process.cwd(), 'eval', ...)` → `repoRoot('eval/...')` |
+| 门禁测试 | `__tests__/repo-root.test.ts`（8 例） | 根含 workspace 清单与三份 BIRD manifest；无人用段数说根；无人用进程目录拼仓库路径；8 条持根 lane 列名 |
+
+**为什么测试放在这里**：这类漂移没有任何测试导入这些 lane，所以任何"跑一遍"都不会发现它——只有付费 dispatch
+会。门禁因此检查**源码文本**而不是行为：段数与 `process.cwd()` 都是可读的断言，不需要模拟。
+
+**读数代价**：run 288 只消耗 CI 分钟（约 49 秒，未进入 benchmark 步骤）；prereg 未改动，登记的比较、臂与天花板
+与原来逐字一致。修复后 run 289 已在 `split=dev / limit=800 / max_calls=4200 / ceiling_calls=4600 /
+deadline_min=200` 下重跑。
+
+**门禁**：407 文件 / 7,908 用例（7,905 通过，3 skipped），覆盖率 99.82 / 99.48 / 99.91 / 99.82；commit
+`bf85177`。
