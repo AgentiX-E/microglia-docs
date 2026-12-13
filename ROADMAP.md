@@ -12707,8 +12707,8 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | **R300b 因果臂（`none` / `full` / `full-one` / `full-declarative`）** | ✅ **完成（run 289，USD 0.3519）** | **`null`**：−0.25pp [−1.50, +1.00]；p = 0.845 |
 | **`rejectAggregates` 默认值** | ✅ **决定：保持 `false`，且是永久而非待定** | prereg 三值判决落到 `null` |
 | M3 proposerValue 接线 | ✅ 完成（R301a） | 第 25 门，10 例 |
-| M3b 三读者 + 两个消融（`proposer-blind` / `proposer-floor`） | 待做 | — |
-| M4 回放 20 → 25 门 | 待做 | 现 20 门 / 255 例 |
+| M3b 三读者 + 两个消融（`proposer-blind` / `proposer-floor`） | ✅ 完成（R301b） | 10 例夹具 × 三读者；臂矩阵 `77 / 63 / 0`（共 90 候选） |
+| M4 回放 20 → 25 门 | 进行中 | 现 **21 门 / 266 例**（schema @15），差 4 门 / ≥34 例 |
 | M5 控制面 + `./store`；M6 `agui` + `ui` | 待做 | — |
 | M7 宿主级配对读数（cortex 作记忆层） | 待批准 | ≤ ¥40 |
 | M8 公开矩阵 | 待批准 | ≤ ¥40 追加 |
@@ -12731,3 +12731,27 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 5 | M8 公开矩阵 | 2,3 | 1–2 轮 | ≤ ¥40 追加 |
 
 **为什么下一笔钱不花在「另一个内容谓词」上**：R300 检验的是一个有机制论证、两折同号、且被伤害的一半更容易的分区，它仍然是 null。在没有新的**因果形状**（同题、单变量、配对）之前，再换一个谓词重跑只是在同一个观察性池子里换标签。下一个付费读数的入场券是：能在同题上做出单变量对照，且这个变量不是从结果反推出来的。
+
+## R301b — 第 25 门可认证了，并第一次量化了「门值不值得有」
+
+**一句话**：R301a 让 `proposerValue` 有了产品调用点，R301b 让它**可被读者核对**：读数搬进唯一产地 `proposerGateReadingOf`（`withheld` 整个集合或零、六字段按声明构造而非展开宿主对象），三读者（TS / 独立 Python / 认证 manifest）在 10 例夹具上逐字段一致，两个臂把「门值不值得有」变成一个数——`full` 撤回 77/90、`blind` 63/90、`floor` 0/90，价值信号买到的那 14 个候选就是它们的边际贡献。回放随之从 20 门 / 255 例长到 **21 门 / 266 例**。
+
+| 里程碑 | 状态 | 证据 |
+|---|---|---|
+| M3b 读数唯一产地 + 三读者 + 两臂 | ✅ 完成 | `proposerGateReadingOf`；`proposer_gate.py` 72 断言 / 98.79%；11 + 12 例 |
+| 回放第 21 门 | ✅ 完成 | schema `@15`，266 例，H1–H5 全 HELD |
+| M4 回放 25 门 / ≥300 例 | 待做 | 现 21 门 / 266 例，差 4 门 / ≥34 例 |
+| M5 控制面 + `./store`；M6 `agui` + `ui` | 待做 | — |
+| M7 宿主级配对读数 | 待批准 | ≤ ¥40 |
+| M8 公开矩阵 | 待批准 | ≤ ¥40 追加 |
+
+### 剩余步骤（最优路径）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | M4 回放 21 → 25 门 + ≥300 例 + 消融矩阵 | R301b | 1–2 轮 | ¥0 |
+| 2 | M5 控制面 + `./store`；M6 `agui` + `ui`（并行） | — | 各 2 轮 | ¥0 |
+| 3 | M7 宿主级配对读数（cortex 作记忆层） | 1 | 1 轮 | ≤ ¥40 |
+| 4 | M8 公开矩阵 | 1,2 | 1–2 轮 | ≤ ¥40 追加 |
+
+**M4 差的四门是哪些**：运行时门链是 25 门（`cc → ad → sb → ra → gg → cu → bs → ev → ap → oc → fmr → tv → ri → cf → dt → sg → sp → cp → cfr → sr → al → ca → eg → proposer → signature`），回放覆盖 21 门，缺 `ccGate`（compositional-corruption）、`adGate`（adoption-arbitration）、`sbGate`（scope-boundary）与签名门（`signatureGate`）。前三门已有认证夹具（14 / 16 / 14 例），加进来即可到 24 门 / 310 例；签名门的判定不是「某一条 claim 的处置」而是**前提是否成立**，R297 已经用 `eval:signature-slice` 单独读数，所以它更可能以「一份另立的切片」而不是「回放表里的一行」的形式补齐——这正是 M4 要回答的设计问题，而不是一句「把剩下的塞进去」。

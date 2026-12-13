@@ -32481,3 +32481,58 @@ deadline_min=200` 下重跑。
 **同时暴露的一个洞**：这一变化**本地门禁没有拦住**。`pnpm check` 里的 `pnpm eval:resolution` 把输出写回 `eval/results/`，于是「重新生成」与「已提交」永远相等，diff 恒为空；而十五个字面量断言只存在于 `ci.yml` 的内联 `node -e` 里——那是这个仓里唯一没有任何测试能触达的地方。R300b 是它第二次咬人（上一次是 coupling 账本，修法是把断言移进 `scripts/check-coupling-ledger.mjs` 并让两个入口都调用）。
 
 **修法与 coupling 账本同形**：`scripts/check-resolution-ledger.mjs` 承载全部十五条断言，`ci.yml` 与 `pnpm check` 都调用它；`--self-test` 用八个变异逐一打断每条断言并按名字断言它被抓到——一条「不再检查任何东西」的检查会先挂自检，而不是继续绿灯。
+
+## R301b · 第 25 门的三读者绑定、两个臂、回放第 21 门（2026-12-14，¥0）
+
+**结论**：R301a 把 `proposerValue` 接进了产品，但**接线不等于可认证**。一个 verdict 还不是读者能核对的东西：`buildPack` 会加两个阶梯不可能知道的字段——它被问了多少个候选、它撤回了多少——而这两个就是运行时契约的全部，因为集合级门是对集合做决定。
+
+**`withheld` 是整个集合或零，永不居中**。集合级门没有部分处置：`reweight` 把集合降权但仍然提案，因此不撤回任何东西。写一个介于两者之间的数，会让读者相信一个从未存在过的子集。
+
+**撤回不是沉默**：这样被清空的集合 `suppressed` 保持 `undefined`，于是「有门撤回了它」与「什么都没匹配上」仍然可分——这是 R292 给出的契约，第 25 门不改它。
+
+### 读数搬出调用点，并且只搬一次
+
+`apply/proposer-value.ts` 新增 `proposerGateReadingOf(candidates, result)`，**唯一**计算这六个字段的地方：
+
+| 字段 | 谁知道 | 不变量 |
+|---|---|---|
+| `verdict` / `reason` / `decidingSignal` / `estimatedCostMicros` | 宿主 | 原样转述，不重新推导 |
+| `candidates` | pack | 等于 egGate 的幸存者 |
+| `withheld` | pack | `0` 或 `candidates` |
+
+**这里修掉一个真缺陷**：此前 pack 用 `...proposer` 展开宿主返回的对象，于是 `proposerGate` 可能带上宿主自己塞进去的任意字段——pack 的 JSON 形状取决于调用者。改成按声明构造六个字段后，「契约」与「镜子」不再是同一个词。`proposer-wiring.test.ts` 新增两例钉住它：宿主返回 `overBudgetByMicros` / `note` / `candidates: 99` 时，pack 仍然只发布六个字段，且 `candidates` 仍是 2 而不是 99。
+
+### 三读者 + 10 例认证
+
+| 件 | 位置 | 说明 |
+|---|---|---|
+| 夹具 | `eval/fixtures/proposer-gate.json` | 10 例，每例声明**一次**集合大小 + 五个阶梯信号 |
+| 独立读者 | `eval/tools/proposer_gate.py` | 复用阶梯（`import proposer_value`）、不复用算术；`--check` 拒绝未嵌套的臂矩阵 |
+| 认证 manifest | `eval/manifests/proposer-gate.json` | 由上者派生 |
+| 产品绑定 | `proposer-gate-manifest.test.ts`（11 例）+ `proposer-gate.test.ts`（12 例） | 逐字段一致 |
+
+**「定价了一个没给它的数量」因此无法被认证**：夹具只声明集合大小一次，两个读者都从它派生阶梯的 `candidateCount`。这是集合级门独有、而任何逐 claim 门都没有的接线 bug。
+
+### 两个臂：把「门值不值得有」变成一个数
+
+一个什么都不撤回的门和一个什么都撤回的门，看起来都像在工作：
+
+| 臂 | 看不见什么 | 撤回候选（10 例共 90） | 它是什么 |
+|---|---|---|---|
+| `full` | 什么都不遮 | **77** | 上线的门 |
+| `blind` | 三个价值信号 | 63 | 纯预算检查点会做的事 |
+| `floor` | 全部阈值 | 0 | 没有门，但仍然记账 |
+
+**`full − blind = 14` 就是价值信号买到的份额**（两例「散文不是问题」5 + 6，一例「witness 不可信」3）。**嵌套律** `full ≥ blind ≥ floor = 0` 是结构性事实——遮蔽只能删掉发射中的阶梯——读者拒绝跨越的 manifest，所以三行不是三种意见。
+
+**`blind` 不是「遮蔽」的第二个定义**：它把每个价值信号放到边界值，正是阶梯自己那个已认证单信号消融所做的替换；`proposer-gate.test.ts` 用三个探针（每个只有一条价值阶梯在发射）钉住两者同判。**`floor` 也不是被遮蔽的阶梯**：空集合是无阈值门唯一仍须说出口的事，因此 `floor` 无条件 admit，但仍然定价、仍然 `overBudgetByMicros`。
+
+### 回放第 21 门
+
+`negative_effect_replay.py` 现在覆盖 **21 门 / 266 例**（schema `@15`）：`pvGate` 带来 11 例——6 撤回（5 reject + 1 abstain）、4 clean、1 reweighted、0 fail-closed、1 次真消融翻转。H1–H5 全 HELD，自检从 116 涨到 **120** 断言，成本仍是零。
+
+### 覆盖率发现的三处死代码
+
+新读者第一次测覆盖率是 97.61%，四行未覆盖里有两行是**不可达**的：`check` 里一条「withheld 既不是零也不是全集」的守卫（`withheld_of` 只可能返回这两个值），以及 `main` 末尾一条 `return 1`（四个动作都返回）。按去 gamification 的规矩，删掉而不是豁免；补上 `quiet(["--bogus"])` 覆盖 argparse 的 `SystemExit` 分支后是 **98.79%**，剩余两行是自检框架自己的失败路径（一次通过的自检永远走不到）。
+
+**门禁**：412 文件 / 7,951 用例（7,948 通过，3 skipped），覆盖率 99.82 / 99.48 / 99.91 / 99.82。层表随代码更新：`core` 20,364 → 20,456 行（`readme-layers.test.ts` 拦下了两处漂移——一次在读数搬出调用点之后，一次在把 `moneyOf` 折回 `proposerArmValue` 之后）。

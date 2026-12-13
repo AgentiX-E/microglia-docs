@@ -20664,3 +20664,56 @@ R294 的四格（aggregate × premise）是本项目唯一一个「内容层面�
 4. **读回文件是手工组装的**（数字来自 `arm-contrast` 的输出与 artefact 的聚合字段）。算术门禁能抓转录错误，抓不到「选错了字段」。缓解：artefact 本身已入仓（`eval/results/poc-sota-bird-dev-R300-aggregate-screen.json`，3.4 MB），任何读者都能用 `pnpm eval:arm-contrast --left full-declarative --right full` 复算——而且它会先跑 `pnpm eval:protocol`，所以「文件里写的」与「跑出来的」之间没有中间人。
 5. **决议账本的增长没有被本地门禁拦住**。artefact 入库后账本从 103 行长到 108 行、从三档地板变成四档，十五个字面量断言在 `ci.yml` 的内联 `node -e` 里，而 `pnpm check` 的 `eval:resolution` 把输出写回原路径（diff 恒空）。修法同 coupling：`scripts/check-resolution-ledger.mjs` 同时被 CI 与本地调用，`--self-test` 用八个变异证明每条断言仍会失败。
 6. **prereg 的 gate 列表在注册时写漏了十一个**。它只声明了判决所依赖的 V1/V2/V3，lane 实际发出十四个，`eval:protocol` 因此拦下了这份 artefact。修法是补齐表头并在 readback 里记下这件事——注册文件写错的是「这次运行会发什么」，不是「判决依赖什么」，两者不该混为一谈。
+
+## R301b — 第 25 门的读数、三个读者、两个臂
+
+**一句话**：R301a 让 `proposerValue` 有了调用点，R301b 让**这个调用点写出的东西可被读者核对**，并把「门值不值得有」第一次变成三个整数。过程中修掉一个真缺陷、删掉两处不可达分支、并纠正两处我自己写错的判据。
+
+### A. 本轮修掉的缺陷
+
+| # | 缺陷 | 后果 | 修复 |
+|---|---|---|---|
+| 1 | `buildPack` 用 `...proposer` 展开宿主结果写 `proposerGate` | pack 的 JSON 形状取决于调用者：宿主塞什么字段，pack 就发布什么字段；`candidates` / `withheld` 也可能被宿主的值覆盖 | `proposerGateReadingOf` 按声明构造六个字段；两例测试（宿主返回 `overBudgetByMicros` / `note` / `candidates: 99`）钉住「只发布六个字段、count 仍是 2」 |
+| 2 | 新读者的 `check` 里一条「withheld 既不是零也不是全集」的守卫 | 不可达（`withheld_of` 只返回这两个值），是一段永远不执行的断言 | 删除；覆盖率工具把它点出来，按去 gamification 的规矩删而不是豁免 |
+| 3 | `main` 末尾的 `return 1` | 四个动作都返回，这一行永远不到 | 删除 |
+| 4 | 臂矩阵的 manifest 里顶层 `survives` 与 `arms.full.survives` 重复 | 两个来源同一个事实，读者可以只改一个 | 删顶层字段，只保留每个臂自己的 `survives` |
+
+第 1 条是唯一一条会影响使用者的：一个宿主如果自己在返回值里带 `candidates`，`pack.proposerGate.candidates` 会变成他给的值，而渲染读的是 pack 的集合——两者不一致，而「读数与渲染同集合」正是 R277 那条 bug 的名字。
+
+### B. 我自己先写错的三处判据
+
+| 错在哪 | 症状 | 怎么发现 |
+|---|---|---|
+| 臂的「遮蔽」用边界值替换 vs 阶梯内部的 `neutral` | 第一版自检写成了同义反复（用替换证明替换） | 写完读一遍发现两边是同一个计算；改成「臂 vs 已认证单信号消融」的跨实现比对 |
+| `removedSignal` 用的是信号名（`fragmentation`）而不是字段名（`fragmentationMilli`） | 自检直接抛 `unknown removed signal` | 第一次运行就炸；说明这套命名对人也是陷阱，`proposer_gate.py` 的探针表现在用两列分开写 |
+| 「full 与读数不一致」的变异选了一个 verdict 本来就是 `admit` 的用例 | 变异等于没变异，断言没被触发 | 自检失败并报出断言名——这就是「每条断言按名字报错」的价值 |
+
+### C. 两个臂为什么不是装饰
+
+| 臂 | 撤回 | 若没有这一臂，会漏掉什么 |
+|---|---|---|
+| `blind` | 63 / 90 | 无法区分「门在拦贵的东西」与「门在拦没价值的东西」——两者都表现为「撤回了很多」 |
+| `floor` | 0 / 90 | 无法证明阈值本身在起作用：`floor` 与 `none`（不注入门）在行为上等价，但 `floor` 仍写出读数，于是「记账是免费的」也有了证据 |
+
+嵌套律 `full ≥ blind ≥ floor = 0` 被 reader 强制：一个跨越的 manifest 会被拒绝。它成立的论证是结构性的（遮蔽只能删掉发射中的阶梯），因此如果哪天它被打破，说明阶梯的语义被改了——这条律是那个改动的探针。
+
+### D. 验收清单
+
+| 检查 | 防的是什么 | 证据 |
+|---|---|---|
+| 三读者逐字段一致（10 例 × 6 字段） | 产品与评估对「撤回了多少」有不同看法 | `proposer-gate-manifest.test.ts` |
+| `withheld ∈ {0, candidates}` | 读者相信一个从未存在过的子集 | manifest `check` + 同一测试 |
+| `withheld == candidates ⟺ verdict ∈ {abstain, reject}` | 用 verdict 当布尔、或反过来 | 同上 |
+| 空集合被拒但 `withheld: 0` | 把「拒绝」与「撤回」当同一个布尔 | `reject-empty` 用例 |
+| 夹具只声明一次集合大小 | 认证一个「定价了没给它的数量」的门 | `ladder_input` 派生 `candidateCount` |
+| 臂与单信号消融同判（三个探针） | 「遮蔽」有两个定义 | `proposer-gate.test.ts` |
+| 嵌套律 | 臂矩阵跨越 | manifest `check` + 测试 |
+| `blind` 仍保留 cost 阶梯 | 把 blind 误实现成 floor | `blind-agrees` / `reject-budget` 用例 |
+| 六字段封闭 | pack 的形状取决于宿主 | `Object.keys(reading).sort()` 断言 |
+| 回放 H1–H5 | 加门时悄悄改变了沉默链 | 自检 120 断言，schema `@15` |
+
+### E. 仍然存在的风险
+
+1. **10 例夹具不是分布**。它覆盖了四个 verdict、三个边界方向和「空集合」这一个反例，但它不能告诉你门在真实流量上会撤回多少——那需要宿主自己的账本。这正是 `proposerArmValue` 留在公开面上的理由：宿主可以拿 `blind` 在自己的流量上跑一遍，再决定要不要开门。
+2. **`blind` 与 `floor` 只在「信号层」被消融**。门外的东西（谁算 fragmentation、谁算 witness）不在这一轮的范围内，它们是宿主账本的属性。
+3. **回放的第 21 门读的是阶梯，不是 pack 读数**。pack 读数（`withheld` / `survives`）由另一份夹具与另一个读者认证，两者故意分开：把集合级算术塞进 `per_gate` 表会让「回放能复现多少门」这个数字失去意义。代价是**两处都要看**才能回答「门到底做了什么」，这一点写在矩阵的 R301b 段里。

@@ -492,15 +492,35 @@ migration    collapseToFamilies(store, { policy, now, dryRun })   精确 / 幂�
 
 | 门 | 运行时位置 | 回放 | verdict 词表 | disposition 映射 |
 |---|---|---|---|---|
-| proposerGate (R301) | buildPack 第 25 门（egGate 之后、decideSpeak 之前） | 待 R301b（第 21 门） | admit / reweight / abstain / reject | admit→clean, reweight→reweighted, abstain→neutralised, reject→neutralised |
+| proposerGate (R301/R301b) | buildPack 第 25 门（egGate 之后、decideSpeak 之前） | 第 21 回放门（266 例，schema @15） | admit / reweight / abstain / reject | admit→clean, reweight→reweighted, abstain→neutralised, reject→neutralised |
 
 - **为什么在此之前是「已认证未接线」**：`proposerValue`（R256）是唯一没有产品调用点的认证判据。它回答的不是「这条 claim 该不该服务」，而是「这套东西值不值得提给宿主」——四个信号里有三个（witness / chained / 价格）只在宿主的评估账本里，因此缝必须是回调而不是 import，与前面二十四个门同形。
 - **位置**：在 `egGate` 之后、`decideSpeak` 之前。它给的是集合级判断，必须看到所有更早拒绝之后的幸存者；它的 `admit` 不能复活被上游清空的集合——此时读数记为 `candidates: 0`，即「没有东西可以定价」。
 - **撤回不是沉默**：`abstain` / `reject` 清空集合，`suppressed` 保持 `undefined`，由读数说明是门清空的。五个沉默名字描述的是检索为什么说不了话，加第六个名字只会得到一段没有读者的词汇——与 R292 的 `egGate` 同一契约。
 - **零字节**：缺省不写字段、不调用函数，升级不会给任何既有调用者换行为。
 - **测试**：`proposer-wiring.test.ts` 8 例 + `proposer-passthrough.test.ts` 2 例，真实 `EmbeddedMemory`，无 mock。前者钉住决策（缺省零字节 / 只问一次且位置正确 / 撤回非沉默 / 读数与渲染同集合），后者钉住管线（宿主选项经 `Microglia.recall` 到达 pack；缺省时 pack 不变）——后者是 R292 `egGate` 一直缺的那一层。
-- **仍缺（R301b）**：三读者绑定（TS / 独立 Python reader / 认证 manifest）、两个消融（`proposer-blind` 假装看不见提案价值、`proposer-floor` 假装没有门槛）、回放第 21 门。三者都以「产品先写出这个字段」为前提。
 - **成本**：零 LLM、零 embedding、CNY 0。
+
+### R301b — 三读者绑定、两个臂、回放第 21 门
+
+| 项 | 位置 | 结论 |
+|---|---|---|
+| 读数的唯一产地 | `apply/proposer-value.ts` 的 `proposerGateReadingOf` | `withheld ∈ {0, candidates}`；六字段按声明构造，**不 spread 宿主对象**（此前 spread 会让 pack 的 JSON 形状取决于调用者） |
+| 认证夹具 | `eval/fixtures/proposer-gate.json`（10 例） | 每例只声明**一次**集合大小，读者据此派生阶梯的 `candidateCount`——「定价了一个没给它的数量」因此**无法被认证** |
+| 独立读者 | `eval/tools/proposer_gate.py`（自检 71→72 断言，覆盖率 98.79%） | 复用阶梯、不复用算术；`check` 拒绝未嵌套的臂矩阵 |
+| 认证 manifest | `eval/manifests/proposer-gate.json` | 由上式派生；字段级三读者一致 |
+| 产品侧绑定 | `proposer-gate-manifest.test.ts`（11 例）+ `proposer-gate.test.ts`（12 例） | 逐字段一致；臂与单信号消融在三个探针上同判 |
+| 回放 | `negative_effect_replay.py` | **21 门 / 266 例**，schema `@15`，H1–H5 全 HELD，自检 120 断言 |
+
+**两个臂**（10 例共 90 个候选）：
+
+| 臂 | 看不见什么 | 撤回候选 | 它是什么 |
+|---|---|---|---|
+| `full` | 什么都不遮 | **77** / 90 | 上线的门 |
+| `blind` | 三个价值信号 | 63 / 90 | 纯预算检查点会做的事 |
+| `floor` | 全部阈值 | 0 / 90 | 没有门，但仍记账 |
+
+**`full − blind = 14` 就是价值信号买到的份额**：两例「散文不是问题」+ 一例「witness 不可信」。**嵌套律** `full ≥ blind ≥ floor = 0` 是结构性事实（遮蔽只能删掉发射中的阶梯），读者拒绝跨越的 manifest，所以三行不是三种意见。`blind` 不是「遮蔽」的第二个定义：它把每个价值信号放到边界值，正是阶梯自己那个已认证单信号消融所做的替换；`floor` 也不是被遮蔽的阶梯——空集合是无阈值门唯一仍须说出口的事，因此 `floor` 无条件 admit，但仍然定价。
 
 ## R300b — 对 25 门矩阵的影响：零
 
@@ -509,7 +529,7 @@ migration    collapseToFamilies(store, { policy, now, dryRun })   精确 / 幂�
 | 项 | 本轮状态 |
 |---|---|
 | 门数 | 25（R301 之后不变） |
-| 回放门数 | 20（第 21 门待 M3b） |
+| 回放门数 | 21（R301b 完成，schema @15 / 266 例） |
 | 消融矩阵 | 未变 |
 | 写侧屏幕 | `rejectAggregates` 默认 false，**永久**；身份 = 尺寸杠杆 |
 
