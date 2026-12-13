@@ -501,3 +501,16 @@ migration    collapseToFamilies(store, { policy, now, dryRun })   精确 / 幂�
 - **测试**：`proposer-wiring.test.ts` 8 例 + `proposer-passthrough.test.ts` 2 例，真实 `EmbeddedMemory`，无 mock。前者钉住决策（缺省零字节 / 只问一次且位置正确 / 撤回非沉默 / 读数与渲染同集合），后者钉住管线（宿主选项经 `Microglia.recall` 到达 pack；缺省时 pack 不变）——后者是 R292 `egGate` 一直缺的那一层。
 - **仍缺（R301b）**：三读者绑定（TS / 独立 Python reader / 认证 manifest）、两个消融（`proposer-blind` 假装看不见提案价值、`proposer-floor` 假装没有门槛）、回放第 21 门。三者都以「产品先写出这个字段」为前提。
 - **成本**：零 LLM、零 embedding、CNY 0。
+
+## R300b — 对 25 门矩阵的影响：零
+
+因果臂（`full-declarative` − `full` = −0.25pp [−1.50, +1.00]）没有加减任何一门。它改变的是**写侧屏幕的身份**：`rejectAggregates` 不是第 26 门，而是一个不属于门的产物开关（它不参与「这条 claim 该不该服务」的判断，只决定「这类 claim 要不要被写进来」），因此矩阵里没有它的行。
+
+| 项 | 本轮状态 |
+|---|---|
+| 门数 | 25（R301 之后不变） |
+| 回放门数 | 20（第 21 门待 M3b） |
+| 消融矩阵 | 未变 |
+| 写侧屏幕 | `rejectAggregates` 默认 false，**永久**；身份 = 尺寸杠杆 |
+
+**为什么它不该成为一门**：门的作用是拦住一条要服务的 claim，而它的判定必须能在**服务时**被观测到（这也是「三读者绑定」的意义）。写侧屏幕的作用点是 store，不是 pack；把 store 层的过滤画进门矩阵，会让「回放能复现多少门」这个数字失去意义——回放读的是 pack，而 store 已经不同了。

@@ -543,4 +543,24 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 
 **成功标准**：M2 的「增益」条目仍冻结为 `undecided`，新增一条可检验命题 —— **「过滤聚合 claim 后，同题配对差 ≥ +3pp 且不能被 `full-one` 解释」**。
 
-**待跑（已注册 `prereg/R300-aggregate-screen.md`）**：dev 800 题 × 4 臂（`none` / `full` / `full-one` / `full-declarative`），预估 3,200 次生成调用，约 ¥8–10、2 小时。判决三值：`promotes`（≥+3pp 且剂量解释不了）、`dose`（被 `full-one` 解释）、`null`（<+1pp）。
+**已跑（run 289，`prereg/R300-aggregate-screen.md`）**：dev 800 题 × 4 臂，4,248 次调用，USD 0.3519（≈ ¥2.5，低于 ¥8–10 的预估）。
+
+| 臂 / 对比 | 准确率 | Δ vs `full` [95%] | p | 坏 / 好 |
+|---|---|---|---|---|
+| `full` | 61.38% | — | — | 34 / 38 |
+| `full-declarative` | 61.13% | **−0.25pp [−1.50, +1.00]** | 0.845 | 14 / 12 |
+| `full-one` | 59.63% | **−1.75pp [−3.38, −0.13]** | 0.044 | 28 / 14 |
+
+**判决：`null`。** 子组把「过滤太弱」这条退路也关掉：在 `full` 的 pack 里真的装着聚合 claim 的 209 道题上，拿掉它，1 得 / 1 失（0.00pp）；而过滤确实发生（70 道清空、237 道至少掉一条、中位数 2 → 1、字符 −18%）。
+
+**据此改写的三处结论**：
+
+| 项 | 旧 | 新 |
+|---|---|---|
+| `rejectAggregates` 默认 | 跟随读数再定 | **永久 false**；屏的身份是尺寸杠杆 |
+| 「记忆负效果在句式」 | 观察性成立 | **否决**；−2.98pp 是检索偏好的选择效应 |
+| 剂量 | 「更短更好」（R298 +2.62pp） | **截断到一条是 −1.75pp**；产品约束是「不要只发一条」 |
+
+**新增门禁**：`experiments/r300/aggregate-readback.json` + `aggregate-readback.test.ts`（8 例，算术校验：`delta = (gained − lost) / n`、区间含点估计、子组划分、形状求和、五折符号、观察值落在因果区间之外、disposition 永久性）。
+
+**下一步（M3b）**：第 25 门已接线（`MicrogliaOptions.proposer` → `pack.proposerGate`，10 例）。缺三读者绑定（TS / 独立 Python reader / 认证 manifest）与两个消融（`proposer-blind` / `proposer-floor`），以及回放第 21 门。
