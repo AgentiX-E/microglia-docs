@@ -403,3 +403,14 @@ journal is reachable only from `./memory/node`.
 Three gates remain outside the replay (`cc`, `ad`, `sb`); they are injected on the write/assembly side
 rather than the retrieval side, and the plan's M4 closes that gap with the same blind/hold discipline
 used for the other twenty.
+
+## R294 — the gate that is missing, and what it would have caught
+
+The census gains one candidate, not a wired gate: **memory admission by premise**, which refuses a
+write whose premise is absent and refuses a cross-signature aggregate rule at read time.
+
+If it had been wired over the recorded corpus, its counterfactual surface is the 4,655 non-aggregate
+train questions (−0.13pp today) and the 2,345 aggregate ones (−1.88pp). The blind ablation is a
+corpus where every memory states a premise; the negative hold is a corpus where every memory is
+non-aggregate and premise-free, which must not move. Neither corpus exists yet, which is why the
+gate is a candidate rather than a row.

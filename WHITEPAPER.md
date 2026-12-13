@@ -6222,7 +6222,7 @@ A memory amplifier can write, trust, route, trim and withdraw a memory and still
 A memory amplifier can write, trust, route, trim and withdraw a memory and still fail to answer the question that decides the negative effect: given everything the certified criteria said, what does the product actually DO with this experience? R292 wires the experience gate as the 23rd deterministic gate (`egGate`), a meta-combiner that composes the dispositions the criteria already reached under their own three-reader contracts — it re-derives nothing, so it cannot drift from them. Under a strict falsifiable ladder (`admit < reweight < abstain < reject`, advisory sources downgrade a reject), two verdicts keep the set and two withhold it, with no new silence. Its eleven sources activate composed judgement for criteria never wired individually, closing the first "product outside evaluation" gap found at R254. This is the retrieval-time half of the claim that it is not what is remembered but how it is used that causes harm — answered at zero model calls with a deterministic, three-reader-pinned function. microglia still claims no recall-accuracy score; it competes on the CNY-0 × three-reader-consistency × cortex-net-gain frontier.
 
 
-## R293 — the product canon: three publish units, sixteen subpaths, and a tax that is measured
+## R293 — the product canon: three publish units, twenty business subpaths, and a tax that is measured
 
 The product definition now has a single canonical text, `PRODUCT-WHITEPAPER.md`, and a single
 execution contract, `IMPLEMENTATION-PLAN.md`. What follows is the part of that canon which changes
@@ -6268,3 +6268,16 @@ agrees with the repository's own iteration-62 note (cosine 0.232 vs 0.228, p = 0
 leaderboard entry. It remains an amplifier for cortex, decoupled from nl2sql / text2charts /
 data2charts, and its measured quantity is the net gain of the gate layer over a host's own memory at
 zero model calls.
+
+## R294 — the second reading of the tax: composition, not dose
+
+R293 measured a tax it could not attribute to volume. R294 attributes it. On the same paired
+corpus, the only stratum that reads positive on both folds is a memory that states its premise and
+does not carry an aggregate rule (+0.88pp train, +3.68pp dev); aggregate rules read −1.88pp and
+−2.98pp regardless of whether a premise is stated. The corpus contains 99.9% single-dose questions
+and zero shared families between train and dev, so it also cannot price a dose — the correct
+reading of R293's failed budget gate is "no interior to fit", not "budgets are wrong".
+
+The product consequence is a write-path rule, not a filter: induce across observations, require the
+premise, and refuse to carry an aggregate rule across a schema boundary. Figure:
+`figures/r294-memory-composition.png`.

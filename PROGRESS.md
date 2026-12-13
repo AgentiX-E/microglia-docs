@@ -32012,3 +32012,48 @@ harm report and compares it field by field to the fourth decimal, with a `--self
 comparison rejects a 0.01pp move, a dropped field, an added field and a count retyped as a string
 (6/6). A byte diff was rejected on purpose: it fails when the runner's `numpy` build reorders a float,
 and a gate that cries wolf is a gate a reader learns to ignore.
+
+## R294 — what the memory is made of (2026-12-13)
+
+R293 established that the harm is not explained by how much memory is injected. R294 asks the
+question that follows: if dose is not the cause, what is. The read is a replay over the same
+committed paired outcomes — no model call, no network, ¥0 — and it is pre-registered in
+`experiments/r294/memory_composition.py` before the numbers are computed.
+
+**Q1 dose.** Train: 423 questions get one memory, 6,576 get two, one gets three. Dev: 97 / 1,437.
+99.9% of train sits at a single dose. A dose-response study run on this corpus is not a
+dose-response study, and the honest reading of R293's fitted budget gate is not "budget gates do
+not work" but "this corpus cannot price one".
+
+**Q2 identity.** 93.6% of the 203 family ids carry more than one text on train (2–5 variants).
+`k_01hf7uaqns_5apa5` is about counting movies in one question and about counting a customer's
+orders in another. A memory whose text is rewritten per question is a prompt, not a fact.
+
+**Q3 reach.** Train uses 203 families, dev uses 66, and the intersection is **zero**. Nothing
+written on train is ever read on dev. Whatever the field is called, the corpus does not contain
+an accumulated experience that crosses a fold.
+
+**Q4 kind.** Strata declared from the text before joining outcomes:
+
+| stratum | train | dev |
+|---|---|---|
+| aggregate (`count/sum/avg/min/max`) | **−1.88pp** (n=2,345, p=9.6e-05) | **−2.98pp** (n=906, p=0.0011) |
+| non-aggregate | −0.13pp (n=4,655) | **+0.96pp** (n=628) |
+| non-aggregate with a stated premise | +0.88pp (n=796) | **+3.68pp** (n=190) |
+| aggregate with a stated premise | −2.03pp (n=344) | −4.50pp (n=111) |
+| aggregate without a premise | −1.85pp (n=2,001) | −2.77pp (n=795) |
+
+The only cell that reads positive on both folds is **non-aggregate with a premise**. Aggregate
+rules stay negative no matter whether they state a premise, which is what one expects of a rule
+whose correctness depends on a key's cardinality: it is true of the schema it was written on and
+false of the next one.
+
+**What this changes.** The product's memory is not a memory: it is a per-question rewrite of a
+nearest-neighbour prompt. The fix is in the write path (a memory must be induced across
+observations, carry its premise, and know the case where it does not hold) and in the read path
+(an aggregate rule does not cross a schema boundary without a matching signature), not in a
+budget.
+
+**Cost.** ¥0. **Next.** r295 is a prospective test of the two write-path rules on a fresh draw,
+priced before dispatch; the gate that enforces them is the 24th host-injected gate, specified in
+`IMPLEMENTATION-PLAN.md` M2.

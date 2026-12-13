@@ -12492,3 +12492,13 @@ subpaths — and is the negative effect of memory a quantity rather than an anec
 **Next.** M1 collapses six packages into three publish units (internal edges 5 → 1, SDK deps 0); M2
 makes all 23 gates reachable from the product path; M3 wires the last certified-but-unwired criterion
 (`proposerValue`). All three are CNY 0.
+
+## R294 — the memory is a prompt, and the fix is in the write path (2026-12-13, ¥0)
+
+- **M2 scope change**: the semantic-gate milestone absorbs the three write-path rules above. A
+  gate that filters at injection time cannot repair a memory that should never have been written,
+  so `./distill` gains an induction step and `./apply` gains the signature check.
+- **Exit condition added**: on a fresh draw, non-aggregate-with-premise must read at least as well
+  as memory-off, and aggregate-without-signature-match must not read worse than memory-off.
+- **Position**: M0 closed; M1 (three publish units) not started; R294 adds no code beyond the
+  experiment, so the position on the delivery path is unchanged.

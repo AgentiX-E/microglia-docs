@@ -14567,3 +14567,28 @@ fields on `BuildPackOptions`: `cc → ad → sb → ra → gg → cu → bs → 
 dt → sg → sp → cp → cfr → sr → al → ca → eg`. Absent means no call and a byte-identical pack; the
 replay covers 20 of the 23 at schema `@14` (255 cases, 120 neutralised, 12 fail-closed, 87 clean, 36
 reweighted, 51 ablation flips, CNY 0).
+
+## R294 — the write path, restated as three rules
+
+The reading in `experiments/r294/memory_composition.py` turns the memory design from a retrieval
+problem into a write-path problem. Three rules follow, each with the evidence that motivates it.
+
+**Rule 1 — a memory is induced, not composed.** A candidate becomes a memory only after at least
+three independent observations agree, and the record keeps the observations. Evidence: 93.6% of
+family ids carry per-question rewrites, and train/dev share zero families, so today's items are
+compositions rather than accumulations.
+
+**Rule 2 — a memory carries its premise or it is not written.** The premise is a predicate over
+the schema signature (key uniqueness, cardinality class, column type) plus the scope. Evidence:
+non-aggregate memories with a stated premise read +0.88pp on train and +3.68pp on dev, while the
+same kind without a premise reads −0.34pp and −0.23pp.
+
+**Rule 3 — an aggregate rule does not cross a schema boundary.** `COUNT`/`SUM` correctness depends
+on whether a join multiplies rows, which is a property of the schema, not of the question. Such a
+rule may be injected only when the target schema signature matches the one it was induced on.
+Evidence: aggregate memories read −1.88pp on train (p=9.6e-05) and −2.98pp on dev, with or without
+a stated premise.
+
+The gate that enforces Rules 2 and 3 is specified as the 24th host-injected gate (`proposerValue`
+is the 24th today; this one takes the 25th slot) with a blind ablation that must flip and a
+negative hold that must not.

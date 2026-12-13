@@ -12,7 +12,9 @@
 > contract map, a data-flywheel architecture aligned with the NVIDIA blueprint, per-layer contracts
 > with samples, and an experiment table whose every number is produced by a committed command. It
 > makes no leaderboard claim: the measured quantity is the net gain of the gate layer over a host's
-> own memory, at zero model calls.
+> own memory, at zero model calls. It also reports why the memory costs more than it gives: not the
+> dose (99.9% of questions receive two items) but the composition (aggregate rules travel across
+> schemas and are false there, while non-aggregate rules that state a premise read positive).
 
 
 ---
@@ -102,6 +104,23 @@ microglia 采用同一套口径，但只做其中一段，并且把这一段做�
 - **Selective Memory Retention**（arXiv 2606.29178）：在 75% 干扰写入下，无界记忆的 Precision@5 从 20.2% 掉到 12.4%，FIFO 从 15.8% 掉到 3.8%。
 
 **结论（产品的第一性判断）**：记忆的价值不在「存了多少」，而在**这一次是否正确使用**。一个只在「用错」时出手的判据层，是这条链上唯一还没被商品化的位置。
+
+**但「注入量」不是一个可拟合的维度。**上表的 62 个候选是在一个几乎只有一种剂量的语料上选的：train 的 7,000 道题里 423 道注入 1 条、6,576 道注入 2 条、1 道注入 3 条（99.9% 集中在 2 条），dev 是 97 / 1,437。一个没有内部梯度的维度，拟合出来的最优解必然是「几乎别注入」，这不是预算门失败了，而是这批语料**给不出剂量**。R293 的结论因此要改口径：不是「量不重要」，是「这里没有量可研究」。
+
+**真正的自变量是记忆的成分。**同一批已录制结果，按文本声明的类型分层（正则集合在 `experiments/r294/memory_composition.py` 里先声明、后连接结果）：
+
+| 分层 | train | dev |
+|---|---|---|
+| 聚合类（`count/sum/avg/min/max`） | **−1.88pp**（n=2,345，p=9.6e-05） | **−2.98pp**（n=906，p=0.0011） |
+| 非聚合类 | −0.13pp（n=4,655） | **+0.96pp**（n=628） |
+| 非聚合且写明前提 | +0.88pp（n=796） | **+3.68pp**（n=190） |
+| 聚合且写明前提 | −2.03pp（n=344） | −4.50pp（n=111） |
+
+两个折上唯一为正的格子是**「非聚合 + 写明前提」**；聚合类无论是否写前提都为负。这与「聚合规则的正确性取决于键的基数」完全一致：它对自己被写下来的那个 schema 为真，对下一个为假。
+
+**而「记忆」这个词在这批语料里名不副实**：93.6% 的族 id 对应 2–5 个不同文本（同一个 id 在两道题里分别讲「数电影」和「数客户订单」），train 的 203 个族与 dev 的 66 个族**交集为 0**。写下来的东西没有跨题稳定，也没有跨折积累——它是按题改写的近邻提示，不是经验。
+
+所以修复点在**写路径**，不在过滤器：一条记忆必须由多次观测归纳、必须携带前提（键唯一性、基数类别、列类型、作用域）、聚合规则不得跨 schema 签名迁移。这三条已写进 `IMPLEMENTATION-PLAN.md` 的 M2，并由 `figures/r294-memory-composition.png` 给出四格读数与剂量分布。
 
 ### 1.3 三条产品公理与一条边界
 

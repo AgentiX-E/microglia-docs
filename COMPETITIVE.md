@@ -12363,3 +12363,17 @@ it prove the decision was the reason?*
 
 **What we still owe.** A host-level paired read (M7) and the public matrix (M8). Until those exist, this
 document quotes no microglia score on any leaderboard — because there is none.
+
+## R294 — how the leaders write a memory, and where this corpus stands
+
+The discriminating design question in this field is not retrieval but **what a memory is at write
+time**. Mem0 extracts atomic facts per conversation turn and reconciles them on write (add / update
+/ delete), so a stored item is a claim with a revision history. Zep builds a temporal knowledge
+graph with edge invalidation, so a fact carries the interval in which it held. MemOS treats memory
+as a schedulable resource with a lifecycle. All three share one property this corpus does not have:
+the written item is stable, and the same item can be read by a later question.
+
+Measured here: 93.6% of family ids are rewritten per question, and train/dev share zero families.
+On that axis microglia's recorded corpus is behind all three, and the gap is in the writer, not the
+retriever. It is also the cheapest gap to close, because the fix needs no model at serve time — it
+needs induction at write time, which the repository already has the observations for.

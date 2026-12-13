@@ -20313,3 +20313,27 @@ it at the commit that registers the round, and is the next thing this lane shoul
 **Conclusion.** One process defect and one defect in this round's new code, both found by pushing rather
 than by reading. Neither is a wrong number: the first is a debt the registry was honest about and the
 build was failing to surface, the second is a gate that would have cried wolf.
+
+## R294 audit — three names that did not describe their contents
+
+The reading is not a bug hunt, but it found three places where a label promised something the
+artefact does not contain. Each is recorded because a reader who trusts the label will build on
+sand.
+
+1. **`injected` is not a retrieval.** The same family id carries 2–5 different texts (93.6% of
+   families), and the family id space of train and dev is disjoint (203 vs 66, shared 0). The
+   field name says a stored item was selected; the data says a prompt was composed for the
+   question at hand. Any experiment that treats `packIdList` as a knowledge base is measuring
+   the wrong thing.
+2. **`packIds` is not a dose.** 99.9% of train questions receive exactly two items, so R293's
+   budget gate was fitted on a dimension with no interior. Reporting its failure as evidence
+   against budget gates overstates what the corpus can show; the corrected claim is that the
+   corpus cannot price a dose at all.
+3. **The generator is not in the repository.** The sentence pattern ("… , because … . The
+   question asks …") appears in the recorded corpus and nowhere in the source tree, so the
+   process that turned outcomes into these texts cannot be audited or re-run. That is a
+   reproducibility defect independent of whether the texts are good.
+
+Mitigation for the third: R294's strata are declared in a committed script with a fixed regex
+set, so the classification is reproducible even though the generator is not. R295 must bring the
+writer into the repository before any prospective claim is made about it.
