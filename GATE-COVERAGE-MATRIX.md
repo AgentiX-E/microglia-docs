@@ -872,3 +872,18 @@ held writes, memory restores, guard asserts one digest.
 **门禁新增**：`pnpm check` 增加 `eval:noise-floor -- --check` 与 `eval:three-arm -- --check --record poc-three-arm-r312{,-rep2,-rep3}`；`host-arms.yml` contract 增加 noise-floor 95/95/95/95 与 fixture 烟测；`Size the grid` 校验 temperature/replicates 并按 replicate 总数限预算。
 
 **全仓覆盖率**：99.83 / 99.48 / 99.92 / 99.83；`pnpm test` 446 文件 / 8,480 通过 / 3 skipped；`eval:prereg` 150/150；CI 全绿（`aa364aa`，run `49287793613`）。
+
+
+## R313 — 覆盖与门禁
+
+| module | stmts | branch | funcs | lines | 新增/改动测试 |
+|---|---|---|---|---|---|
+| `eval/memory-layer.ts` | 100 | 100 | 100 | 100 | 8 例：缺省/显式/拼错、两种层记录、admit 越界、缺 dist、空白文件名 |
+| `eval/tau2-instrument.ts` | 100 | 100 | 100 | 100 | `memoryLayer` projection 携带 1 例 + 夹具更新 |
+| `eval/tau2-gates.ts` | 100 | 100 | 100 | 100 | 类型 + 透传 |
+| `eval/bin/tau2-driver.ts` | —（bin 不入覆盖账本） | — | — | — | cortex restore（`CortexJournal` over `SqliteStorage` 替身）+ 拒绝缺 dist/无 `SqliteStorage` 共 2 例 |
+| `eval/coupling.ts` | 100 | 100 | 100 | 100 | `DEFERRALS` 登记 `memory-layer` 理由（V72 无 SQL 场景） |
+
+**门禁新增**：`pnpm check` 增加 `eval:three-arm -- --check --record poc-three-arm-r313`；`host-arms.yml` contract 增加 `memory-layer.ts` 95/95/95/95 覆盖率门与「拒绝非 journal 记忆层」烟测；`Size the grid` 校验 `memory_layer`；耦合账本重生成（339 模块、39 deferred）。
+
+**全仓覆盖率**：99.83 / 99.47 / 99.92 / 99.83；`pnpm test` 447 文件 / 8,491 通过 / 3 skipped；`eval:prereg` 151/151；CI 全绿（`0c30320e`，run `49324253435`）。

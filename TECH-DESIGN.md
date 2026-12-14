@@ -15479,3 +15479,36 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - arms 步骤对 `r in 1..replicates` 顺序跑 reference → held → memory，目录 `replicate-N/<arm>/poc-l4.json`；store 路径按 replicate 隔离；`check-arm-store.py --require-one-store` 逐 replicate 执行。
 - 分解用 `replicate-1`；`replicates != 1` 时对 reference 臂跨 replicate 调 `noise-floor --write` 并 `--check`，上传 `noise/poc-noise-floor.json`。
 - contract 作业增加 `noise-floor.ts` 95/95/95/95 覆盖率门与一个 2-draw/5-task fixture 的命令烟测（flips=1/5、--write、--check）。
+
+
+## R313 技术设计更新 — 记忆层切换（`CortexJournal` + cortex `SqliteStorage`）
+
+### `eval/memory-layer.ts`（新，100/100/100/100）
+
+- `Tau2MemoryLayer = 'embedded' | 'cortex'`；`TAU2_MEMORY_LAYERS` 常量列出合法值。
+- `resolveMemoryLayer(env)`：`TAU_MEMORY_LAYER` 未设/空白 → `embedded`；等于 `embedded` 或 `cortex` → 原值（先 trim）；其他值抛错并列出合法值。
+- `embeddedMemoryLayerRecord()` → `{kind: 'embedded', storage: 'MemoryJournal', admit: null}`；`cortexMemoryLayerRecord(admit)` → `{kind: 'cortex', storage: 'SqliteStorage', admit}`，`admit` 须为 [0,1] 有限数否则抛错。
+- `cortexStorageDist(env)`：`CORTEX_STORAGE_DIST` 为空抛错（消息指明需指向 cortex-storage 的 sqlite 模块）；`cortexStorageFile(env)`：`TAU_CORTEX_STORAGE` trim 后空 → `undefined`。
+
+### driver（`eval/bin/tau2-driver.ts`）
+
+- 模块级：`MEMORY_LAYER = resolveMemoryLayer(process.env)`；`CORTEX_DIST`（cortex 时非空）；`CORTEX_FILE`；`MEMORY_LAYER_RECORD = MEMORY_LAYER === 'cortex' ? cortexMemoryLayerRecord(CORTEX_ADMIT_THRESHOLD) : embeddedMemoryLayerRecord()`。
+- `openStore()` 返回 `{store: MemoryPort, reopen: () => Promise<MemoryPort>}`：
+  - embedded：`EmbeddedMemory.open(new MemoryJournal())`，`reopen` 返回同一实例（不重复 open）。
+  - cortex：`await import(pathToFileURL(CORTEX_DIST).href)`；若无 `SqliteStorage` 函数抛错；`new SqliteStorage(CORTEX_FILE === undefined ? {} : {filename: CORTEX_FILE})`；`journal = () => new CortexJournal({storage})`；`store = await EmbeddedMemory.open(journal())`；`reopen = () => EmbeddedMemory.open(journal())`。
+- `run()`：restore 块之后若 `memoryLayer === cortex`，`await store.close()` 再 `store = await opened.reopen()`——重开的 journal 的 `load()` 只读 cortex `memories` 表并应用 `value >= admit` 门。
+- `FacadeEvaluation` 加 `memoryLayer: Tau2MemoryLayerRecord`；`evaluateFacade` 返回 `MEMORY_LAYER_RECORD`；`observed` 带 `memoryLayer: primary.memoryLayer`；reference 臂不 open store，产物无 `memoryLayer` 字段。
+- `CortexJournal` 的 `closeStorage` 保持 opt-in，driver 只 `close()` journal/store 而不关闭共享 storage（重开需要同一个 storage）。
+
+### 投影与门禁（`tau2-instrument.ts` / `tau2-gates.ts`）
+
+- `Tau2Raw.memoryLayer?: Tau2MemoryLayerRecord`；`PROJECTION.memoryLayer = 'carried'`；`armRecordFromDriver` 仅在存在时写入 `memoryLayer`。
+- `Tau2ArmRecord.memoryLayer?`；`Tau2ArmArtefact.tau2` 增加 `sampling?: Tau2Sampling` 与 `memoryLayer?: Tau2MemoryLayerRecord`；`tau2ArmRecordOf` 透传两者。
+
+### 工作流（`host-arms.yml`）
+
+- 输入 `memory_layer`（缺省 `embedded`）与 `cortex_storage`（缺省空，可选 SQLite 文件名）；`Size the grid` 对 `memory_layer` 校验 embedded|cortex（exit 16），summary 打印 `memory_layer='...'`。
+- `memory_layer == 'cortex'` 时 arms 作业在 Build 后：`Clone cortex at HEAD`（`git clone --depth 1 https://github.com/AgentiX-E/cortex.git "${RUNNER_TEMP}/cortex"`）、`Install cortex`、`Build cortex-storage`（`set -euo pipefail` + `pnpm --filter @agentix-e/cortex-storage... build`，放在多行 run 块中以免审计把 `--filter` 误判为未定义脚本）。
+- arms env：`TAU_MEMORY_LAYER`、`CORTEX_STORAGE_DIST`（cortex 时为 `${RUNNER_TEMP}/cortex/packages/cortex-storage/dist/storage/sqlite.js`，否则空）、`TAU_CORTEX_STORAGE`。
+- contract：覆盖率 include 加 `memory-layer.ts`、测试加 `tau2-memory-layer.test.ts`；新增「Refuse a memory layer that is not a journal」烟测（拼错/缺 dist 被拒，默认 embedded，cortex 接受）。
+- 学习报告每条臂打印 `memory_layer = ...`。

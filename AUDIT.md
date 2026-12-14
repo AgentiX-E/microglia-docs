@@ -21025,3 +21025,23 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 - **降噪机制未做**：temperature/seed 不能钉住 provider，重复聚合/配对分析是否能降低 n=40 方差尚未设计验证。
 - **产品与流程门槛未变**：`CortexJournal` 换层、M8 公开矩阵（带噪声标记）、三条 lane 断网全跑、M4 回流双向门与污染审计自动拦截仍未完成。
+
+
+## R313（2026-12-14）— 记忆层换成 cortex：审计边界更新
+
+### 被实证/加固的边界
+
+- **评估对象已切换为「给 cortex 的增益」。** `TAU_MEMORY_LAYER=cortex` 时 driver 动态 import `CORTEX_STORAGE_DIST` 指向的 cortex `SqliteStorage`，在其上打开 `CortexJournal`；restore 后先 `close()` 再重新 open 同一 storage 的 journal，使 cortex 的 `value >= 0.5` 门在 `load()`（只读 `memories` 表）时过滤恢复行。派发 `49319894560` 中两记忆臂各恢复 12 条（digest `8d3ae4e3…`）、`rows 0 / distilled 0`、funnel `12 -> 12 -> 12`、`servable 12`（`confidence-cleared: 12`），并各记录 `tau2.memoryLayer = {kind: cortex, storage: SqliteStorage, admit: 0.5}`；reference 臂不 open store、不记录层。
+- **记忆层是产物的属性。** `Tau2Raw.memoryLayer` 经 `PROJECTION` 携带至 `Tau2ArmRecord` 与 `tau2ArmRecordOf`（同时补上 `sampling` 的透传）；`eval:three-arm -- --check --record poc-three-arm-r313` 从行数据重算通过、additive residue 0。工作流输入缺省仍为 `embedded`，仅为复现 R313 之前的 artefact；所有新注册必须写 `memory_layer=cortex`。
+- **失败路径在花钱前被拒。** `TAU_MEMORY_LAYER` 拼错抛错；`memory_layer` 不在 embedded|cortex 时 `Size the grid` exit 16；缺 `CORTEX_STORAGE_DIST` 或该模块不导出 `SqliteStorage` 时 driver 抛错并拒绝运行；`admit` 越界抛错；contract 作业含「拒绝非 journal 记忆层」烟测。
+- **cortex 构建即验证。** arms 作业克隆 `AgentiX-E/cortex` HEAD（`d37ab01d`）并构建 `cortex-core` + `cortex-storage`（日志确认）；cortex 工作流 `49319902381`（adapter vs cortex-core）同提交绿。
+
+### 被证伪 / 被否定的假设
+
+- **「换到 cortex 存储层会改变读数」不再作为待检验猜测。** 本轮三臂 pass^4 0.900 / 0.925 / 0.850、三个对比全 `UNRESOLVED`（knowledge +2.50pp [0.00, 7.50]、selection −7.50pp [−17.50, 2.50]、net −5.00pp [−15.00, 5.00]），与预注册一致：n=40 单次派发无法分辨 5pp 效应（R312 噪声底线 ±7.5pp）。本轮买到的是机制，不是判定。
+- **「换层后成本会显著变化」不成立。** 实测 $0.2523（≈¥1.8）、1,958 calls，与预测 ≈$0.26 一致；单臂 $0.0830–$0.0860。
+
+### 未闭合
+
+- **降噪机制未做**：重复聚合 / 配对分析是否能压低 n=40 方差尚未设计验证（下一步，≤¥10）。
+- **产品与流程门槛未变**：M8 公开矩阵（带噪声标记、记忆层=cortex）、三条 lane 断网全跑、M4 回流双向门与污染审计自动拦截仍未完成。

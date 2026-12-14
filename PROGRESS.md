@@ -33484,3 +33484,103 @@ R308b 恰好落在 **−5.00pp**：规则写的是「低于 −5pp」，所以�
 | 6 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 4 | 1 轮 | ¥0 |
 
 **为什么第 2 步是 ¥0 的 `CortexJournal` 而不是马上再花钱买派发。** R312 已证实：在 n=40 上重复采样不会把噪声降到 5pp 以下，继续买单次派发只是重复购买同一个不可分辨的读数；先做零成本的记忆层切换与聚合机制设计，再用 M8 的钱一次性买带噪声标记的体系读数。
+
+## R313 — 记忆层换成 cortex：同一份快照经 `CortexJournal` 服务，机制落地、判定仍 UNRESOLVED（2026-12-14，≈¥1.8）
+
+**一句话**：R306 证明了两个 journal 对同一段脚本给出相同结果，但 R307 起每一次付费的三臂网格都跑在内置 `MemoryJournal` 上；R313 把两者接起来——τ² driver 现在可以通过 `CortexJournal` 在 cortex 自己的 `SqliteStorage` 上服务 store（派发时从 `AgentiX-E/cortex` HEAD 克隆并构建 `@agentix-e/cortex-storage`），每条记忆侧臂在产物里记录 `tau2.memoryLayer = {kind: cortex, storage: SqliteStorage, admit: 0.5}`。派发 `49319894560`（`temperature=0`、`store_file=eval/stores/r309-retail.json`、`memory_layer=cortex`）在 1,958 次调用、$0.2523（≈¥1.8）内跑完：两记忆臂恢复同一 digest `8d3ae4e3…`（12 条、`rows 0 / distilled 0`）、漏斗 `12 -> 12 -> 12`，全部 12 条经 cortex 的 `memories` 表在 0.5 门槛后重新载入；三臂 pass^4 为 0.900 / 0.925 / 0.850，三个对比全部 `UNRESOLVED`（knowledge +2.50pp [0.00, 7.50]、selection −7.50pp [−17.50, 2.50]、net −5.00pp [−15.00, 5.00]）——与预注册一致，本轮买到的是机制，不是判定。按预注册落入 **Pass** 分支：**cortex 成为该 lane 的已注册记忆层**，评估对象变为「以 cortex 为记忆层时 microglia 的增益」。
+
+![R313 cortex 记忆层](figures/r313-cortex-journal.png)
+
+### 做了什么
+
+1. **记忆层选择模块（`eval/memory-layer.ts`，新）**：`TAU_MEMORY_LAYER=embedded|cortex`（缺省 `embedded`，拼错抛错并列出合法值）；`resolveMemoryLayer(env)`、`embeddedMemoryLayerRecord()`、`cortexMemoryLayerRecord(admit)`（admit 须为 [0,1] 有限数）、`cortexStorageDist(env)`（缺失/空白抛错并指明需要 `CORTEX_STORAGE_DIST` 指向 cortex-storage 的 sqlite 模块）、`cortexStorageFile(env)`（`TAU_CORTEX_STORAGE` 空白视为未设）；`Tau2MemoryLayerRecord = {kind, storage, admit}`。覆盖率 **100/100/100/100**。
+2. **driver 接 cortex 存储（`eval/bin/tau2-driver.ts`）**：`openStore()` 在 `embedded` 下仍打开 `EmbeddedMemory.open(new MemoryJournal())` 且 `reopen` 返回同一实例；在 `cortex` 下动态 `import(pathToFileURL(CORTEX_STORAGE_DIST))`，校验导出 `SqliteStorage`（否则抛错），`new SqliteStorage(TAU_CORTEX_STORAGE)`（未设文件名则内存引擎），`new CortexJournal({storage})` 后 `EmbeddedMemory.open`；restore 之后**关闭写入 journal 并重新 open 同一 storage 的 journal**，使 cortex 的 `value >= 0.5` 门在 `load()` 过滤恢复行；reference 臂不 open store、不记录 `memoryLayer`。
+3. **字段全链路透传**：`tau2-instrument.ts` 的 `Tau2Raw.memoryLayer?` + `PROJECTION.memoryLayer = 'carried'` + `armRecordFromDriver`；`tau2-gates.ts` 的 `Tau2ArmRecord.memoryLayer?`、`Tau2ArmArtefact.tau2` 增加 `sampling?` 与 `memoryLayer?`，`tau2ArmRecordOf` 透传两者；`eval/index.ts` 导出新模块。
+4. **工作流（`.github/workflows/host-arms.yml`）**：新输入 `memory_layer`（默认 `embedded`，`Size the grid` 校验 embedded|cortex，否则 exit 16）与 `cortex_storage`（可选 SQLite 文件名）；`memory_layer=cortex` 时 arms 作业在 Build 后克隆 `AgentiX-E/cortex` HEAD、`pnpm install --frozen-lockfile`、`pnpm --filter @agentix-e/cortex-storage... build`（多行 run 块内，避开审计误判）；env 注入 `TAU_MEMORY_LAYER`、`CORTEX_STORAGE_DIST`、`TAU_CORTEX_STORAGE`；summary 打印 `memory_layer` 与每条臂的 `memory_layer=...` 字段；contract 作业加入 `memory-layer.ts` 覆盖率门与「拒绝非 journal 记忆层」烟测。
+5. **测试**：新增 `tau2-memory-layer.test.ts`（8 例：缺省/显式/拼错、两种记录、admit 越界、缺 dist、空白文件名）；`tau2-driver.test.ts` 新增 `CORTEX_STUB`（记录 open/put/query/close 的 `SqliteStorage` 替身）+ 两例（restored 快照经 cortex journal 服务并记录层：断言 `memoryLayer`、恢复 digest/count、funnel `{restored:1,stored:1,servable:1}`、日志含 `put microglia_knowledge`、`put memories`、两次以上 `query memories`；缺 `CORTEX_STORAGE_DIST` 或导出无 `SqliteStorage` 被拒）；`tau2-instrument.test.ts` 新增 `memoryLayer` projection 例并更新夹具。共 29 例通过。
+6. **R313 预注册与派发**：`prereg/R313-cortex-journal-lane.md`（1 网格、40 题、temperature 0、digest/funnel/两张表/成本 ≈$0.26 预测与 Void / Gate refuses / Pass 三分支）；派发 `49319894560` 成功（contract + arms 两作业均绿，日志确认克隆并构建 cortex HEAD、`TAU_MEMORY_LAYER: cortex`、两次 `store restored from retail (pinned): 12 item(s), digest 8d3ae4e35b3e7645`）；cortex 工作流 `49319902381`（adapter vs cortex-core，对 HEAD 构建）成功。
+7. **记录入库并进门禁**：`eval/results/history/r313-arm-{reference,held,memory}.json`、`eval/results/poc-three-arm-r313.json`（`--write` 生成，reading 从行数据重算）；`package.json` check 链新增 `eval:three-arm -- --check --record poc-three-arm-r313`；`prereg/R313` 追加 Outcome（预测逐条打分与分支）。
+8. **文档与图**：microglia README（R313 实测读数段）、`docs/USER-GUIDE.md`（R313 读数）、`docs/GLOSSARY.md`（`tau2.memoryLayer` 词条）、耦合账本 `DEFERRALS` 增 `memory-layer` 理由并重生成 `poc-coupling.json`、README 分图层表 210 模块 / 62,643 行 / 35 coupled / 39 deferred、覆盖率行更正为 99.83/99.47/99.92/99.83；内部 `figures/plot-r313.py` + `r313-cortex-journal.png`。
+
+### 读数
+
+**三臂（dispatch `49319894560`，1,958 calls，$0.2523 ≈ ¥1.8）**
+
+| arm | pass^4 | calls | cost | `tau2.memoryLayer` | `sampling` |
+|---|---|---|---|---|---|
+| reference | 0.900 (36/40) | 659 | $0.0860 | 无（不 open store） | `{temperature: 0, seed: 300}` |
+| held | 0.925 (37/40) | 656 | $0.0833 | `{kind: cortex, storage: SqliteStorage, admit: 0.5}` | `{temperature: 0, seed: 300}` |
+| memory | 0.850 (34/40) | 643 | $0.0830 | `{kind: cortex, storage: SqliteStorage, admit: 0.5}` | `{temperature: 0, seed: 300}` |
+
+**三臂对比（`--check --record poc-three-arm-r313` 重算自洽，additive residue 0.00e+0pp）**
+
+| contrast | delta | 95% 区间 | p | lost / gained | MDE | verdict |
+|---|---|---|---|---|---|---|
+| knowledge (reference -> held) | +2.50pp | [0.00, 7.50] | 1.0000 | 0 / 1 | 7.00pp | UNRESOLVED |
+| selection (held -> memory) | −7.50pp | [−17.50, 2.50] | 0.3750 | 4 / 1 | 15.66pp | UNRESOLVED |
+| net (reference -> memory) | −5.00pp | [−15.00, 5.00] | 0.6250 | 3 / 1 | 14.01pp | UNRESOLVED |
+
+**cortex 作为存储的证据**：两记忆臂各恢复 `{count: 12, digest: 8d3ae4e35b3e76459bf212c9370ebf6281bb6e227f587e10d5656afb26288e25}`，`rows 0`、`distilled 0`，funnel `restored: 12 -> stored: 12 -> servable: 12`（`refused 0 / failed 0`），`store.servable 12`、`reasons: {confidence-cleared: 12}`、`confidence 0.6165`、`trust 0.9`。恢复后重新 open 的 journal 的 `load()` 只读 cortex 的 `memories` 表并经 0.5 门槛过滤，仍返回 12 条，说明服务出去的行全部穿过 cortex 的准入门；`microglia_knowledge` + `memories` 各 12 行的写表清单由 driver 测试在同一 `CortexJournal` 路径上钉住。
+
+**预测逐条打分**：层记录 ✓（两记忆臂有、reference 无）；同一 digest / 12 条 / 无蒸馏 / 漏斗 12-12-12 ✓；cortex 存储即 store ✓；成本 ≈$0.26 ✓（实测 $0.2523）；对比预期 UNRESOLVED ✓。分支：Void 否、Gate refuses 否、**Pass** → cortex 为已注册记忆层，后续每次三臂注册都写 `memory_layer=cortex`（工作流输入缺省仍 `embedded` 只为复现 R313 之前的 artefact）。
+
+### 本轮抓到/修补的问题
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | `readme-layers.test.ts` 4 处失败（eval 209→210 模块、62,525→62,643 行、coupled 34→35、序数 38→39→"40th arrives" 且该处跨行） | 新增 `memory-layer.ts` 后 README 分图层表与正文计数未同步 | 同步表与正文序数（跨行写法改为替换 `39th arrives without one`）并重跑门禁 |
+| B | `eval:coupling-check` V72 报 `memory-layer.ts (sqlite)` 无裁决 | 该模块名含 `SqliteStorage` 触发 `sqlite` 场景词 | 在 `coupling.ts` 的 `DEFERRALS` 登记理由（只 import cortex 模块、不 open 库不执行 SQL），重生成 `poc-coupling.json`（339 模块、39 deferred） |
+| C | `audit:repo` 报 `memory-layer.ts reads 'TAU_CORTEX_STORAGE'，无工作流可设` | host-arms.yml 缺该变量输入/注入 | 新增 `cortex_storage` 输入与 env `TAU_CORTEX_STORAGE` |
+| D | `audit:repo` 报 `host-arms.yml calls 'pnpm --filter'，package.json 未定义` | 审计规则对单行 `run:` 上的 `pnpm <script>` 做匹配，`--filter` 是 pnpm 内建而非脚本 | 把 cortex 构建命令移入多行 `run: \|` 块（`set -euo pipefail`），保持真实构建不变 |
+| E | 本地无法 `git clone`/下载 cortex 最新源码（沙箱对 GitHub git 协议超时） | sandbox 网络只放行 api.github.com 与部分 HTTPS，tarball 也超时 | 用 `git ls-remote` / compare API 确认远端 HEAD `d37ab01d`（领先本地 `cortex-src` 9 个提交），实际构建与验证交给 CI runner 的 `git clone --depth 1`（run `49319894560` 日志确认构建 cortex-core/cortex-storage 成功） |
+| F | README 覆盖率行写 99.48，本轮 `pnpm check` 实为 99.47 | 之前轮次遗留的旧数字，无门禁比对 | 更正为 99.83 / 99.47 / 99.92 / 99.83 |
+
+（另：`eval:three-arm` 的 CLI 需要具名 `--reference/--held/--live`，位置参数会被拒；这是既有约定，非缺陷。）
+
+### 四处设计判断
+
+**为什么在 restore 之后关闭并重新 open journal，而不是复用写入时的那个。** cortex 的准入门（`value >= 0.5`）在 `load()` 里读 `memories` 表时执行；若写入后继续用同一 journal 的内存态，恢复行会绕过 cortex 的 gate——那样测到的是 microglia 自己的漏斗，而不是 cortex 作为记忆层的真实准入行为。关闭→重开让「评估的对象是 cortex 从它自己的表里按它的门槛放行的那些条目」成为构造性事实。
+
+**为什么 `memory_layer` 也走 `tau2.memoryLayer` 而不是只写在派发参数里。** 读数必须自带它是在哪个记忆层上取得的：工作流日志会过期、派发输入不可随产物传播；只有写进每条臂的 artefact 并经 projection 透传，`--check` 与后续对比才能拒绝「把 embedded 的旧读数和 cortex 的新读数混在一起」。
+
+**为什么工作流输入缺省仍是 `embedded`。** R313 之前所有提交的 artefact 与记录都以 embedded 为准，`--check` 要能离线重算它们；默认值一旦改成 cortex，旧记录的解释上下文就变了。注册层与默认层分开：新注册写 `memory_layer=cortex`，旧产物保持可复现。
+
+**为什么本轮不追加付费派发去「确认差异」。** R312 已把 40 题单次的噪声底线钉在 max |delta| 7.50pp（MDE 15.7–19.8pp），本轮三个对比的区间全部落在 5pp bar 两侧且与预注册的 UNRESOLVED 一致；再用一次单网格只会重复购买同一分辨率的噪声。下一步的钱应花在能把方差压下来的机制（重复聚合 / 配对分析）上，然后再用 M8 一次性买带噪声标记的体系读数。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test` | **447** 文件 / **8,491** 通过 / 3 skipped（合计 8,494，0 失败） |
+| 覆盖率（v8） | 全仓 **99.83 / 99.47 / 99.92 / 99.83**；新 `memory-layer.ts` **100/100/100/100** |
+| `audit:repo` | ok（TAU_* 工作流引用、pnpm 脚本覆盖均过） |
+| `eval:prereg` | **151/151 valid**（新增 R313） |
+| `eval:coupling-check` | 12 项通过（339 模块、39 deferred、`memory-layer` 已登记理由） |
+| `eval:three-arm -- --check --record poc-three-arm-r313` | 通过（从行数据重算、residue 0） |
+| CI（push `0c30320e`，run `49324253435`） | 绿（R313 代码提交 `83ef2a1c` 的 CI run `49317860944` 已绿） |
+| 付费派发（run `49319894560` + cortex run `49319902381`） | 成功，**$0.2523 ≈ ¥1.8**，1,958 calls |
+
+### 九问
+
+1. **子包结构是否最优？** 新增只有一个纯模块 `eval/memory-layer.ts`（env 解析 + 记录形状，100% 覆盖）与 driver 里的 `openStore()`；cortex 仍由 workflow 按路径动态 import，**不成为 microglia 的依赖**，`packages/microglia` 依旧零运行时依赖、十三个入口。eval 层 210 模块 / 62,643 行 / 35 coupled / 39 deferred；`eval:three-arm --check --record poc-three-arm-r313` 已并入 `pnpm check`。
+2. **领域定位与权威测评集？** 定位不变：通过提取/使用记忆与经验提高任务成功率。本轮测评集仍为 τ²-bench retail v1.0.1 official split（74 learn / 40 held-out），且本轮在** cortex 存储后端上**复现同一读法；跨域 airline/telecom、LoCoMo 长程记忆仍未接入。竞品排行：公开记忆系统（Mem0/Zep/Letta/A-Mem/MemoryOS）与 2026 文献（MemTrapBench/Memory Tax/Harness the Memory/Skill2Mem）均未在自有 SQLite 存储上公开同题同 store 的重复抽样读数。
+3. **准确率 × 成本同图？开源/闭源？** 图 `figures/r313-cortex-journal.png` 左面板为三臂 pass^4 + 每臂记忆层标注，右面板为三个对比的 delta/95% 区间与 5pp bar，标注成本 $0.2523 / ¥1.8 / 1,958 calls。开源/闭源：microglia 开源（TS 零运行时依赖），cortex 开源（`AgentiX-E/cortex`，派发时 HEAD 构建）；评测模型 DeepSeek 为托管 API；竞品多为开源 SDK + 闭源托管，无同口径同题成本数据。
+4. **是否学尽竞品？** 已吸收并超越的点：竞品把「记忆层」要么绑死自家存储、要么不暴露存储后端选择；microglia 把记忆层做成可记录、可切换、可校验的字段（`MemoryPort` 抽象，`EmbeddedMemory` 与 `CortexJournal` 同一评估入口），并用 cortex 自己的 SQLite 后端实跑三臂。仍缺：向量/图/跨语言召回（我们 BM25+scope）、Python 绑定、托管服务、更大规模多域集。
+5. **夺 SOTA 的路径、时间、金钱？** 机制层已就位（记忆层=cortex、噪声底线已知、噪声记录可重算）。下一步：噪声处理机制（重复聚合/配对分析，验证是否降低 n=40 方差，≤¥10）→ M8 公开矩阵（60 维度准确率×成本，带噪声标记，≤¥40）→ 门槛一断网全跑（¥0）→ 门槛二 M4 污染审计（¥0）。在噪声底线≤5pp 前不宣称击败任何公开 SOTA 行。
+6. **机制 100% 稳妥？** 本轮把记忆层选择做成强校验：拼错 env 抛错、缺 `CORTEX_STORAGE_DIST` 抛错、导出无 `SqliteStorage` 抛错、admit 越界抛错；工作流 `Size the grid` 在花钱前校验 `memory_layer`；restore 后强制重开使 cortex gate 无法绕过；层字段全链路透传并由测试钉住。**未闭合**：provider 不保证确定性；单次 n=40 判不了 HARM/BENEFIT（噪声机制未做）；产品侧自动采用最优配置开关未做；三条 lane 断网全跑与 M4 回流污染审计未做。
+7. **nl2sql / text2charts / data2charts 属 nl2charts？** 属，且本轮未触碰三类任务与计数，不计入 microglia scope。
+8. **作为 nl2charts 通用放大器且不耦合？** 是：`memory-layer.ts` 只解析 env 与构造记录；driver 通过 `MemoryPort`/`Journal` 抽象访问 cortex，不 import 任何图表/SQL 语义；`CortexJournal` 的快照格式与 `KnowledgeItem` 不变，nl2charts 侧无需感知存储后端。
+9. **最新 cortex 依赖与评估对象？** 已按最新 cortex 代码验证：派发 `49319894560` 克隆 `AgentiX-E/cortex` HEAD（`d37ab01d`）并构建 `@agentix-e/cortex-core` + `@agentix-e/cortex-storage`，`cortex` 工作流 `49319902381`（adapter vs cortex-core）同提交绿；评估对象已切换为「给 cortex 的增益」——同一快照由 `CortexJournal` 服务并经 cortex 0.5 门放行，两记忆臂记录 `memoryLayer = {kind: cortex, storage: SqliteStorage, admit: 0.5}`。
+
+### 剩余步骤（最优路径，R313 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **R313 记忆层换 `CortexJournal`** | — | 完成 | ≈ ¥1.8 |
+| 2 | **噪声处理机制**：重复聚合 / 配对分析 / 多数票跨重复——先证明它是否真的把 n=40 方差压低到 5pp 以下（预注册 + 一次付费实测） | 1 | 1 轮设计 + 1 轮实测 | ≤ ¥10 |
+| 3 | **M8 公开矩阵**：60 维度 → 准确率 × 成本（带重复测量与噪声标记，记忆层=cortex） | 2 | 1–2 轮 | ≤ ¥40 |
+| 4 | **门槛一**：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 5 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 3 | 1 轮 | ¥0 |
+
+**为什么下一步是噪声处理机制而不是再派发一次网格。** R312 的噪声底线（max |delta| 7.50pp、MDE 15.7–19.8pp）与 R313 三臂全 UNRESOLVED 都说明：在 n=40 上重复购买单次网格、或换记忆层本身，都不会让区间收窄到 5pp；先把「重复/配对能否降方差」变成一个可验证的机制（含可重算的聚合记录），才能为 M8 的 60 维度读数提供可分辨的测量。

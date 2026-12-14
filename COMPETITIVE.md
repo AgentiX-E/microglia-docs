@@ -12802,3 +12802,20 @@ R312 用同一提交快照 `eval/stores/r309-retail.json` 做了三次完全相�
 **对竞品的位置判断**：Mem0/Zep/Letta/A-Mem/MemoryOS 以及 MemTrapBench、Memory Tax、Harness the Memory、Skill2Mem 等 2026 文献都报告单次或聚合的净效应/准确率，未公开同题同 store 的重复抽样噪声底；本轮的实测说明：在 ~40 题规模、托管模型默认或零温度采样下，**单次对比的摆幅（最大 7.5pp）本身就能吞掉 5pp 的效应**。microglia 的差异不是再报一个更高的准确率，而是把「测量分辨率」做成产品/评测契约：采样配置随 artefact 记录、不同采样拒绝配对、噪声记录内嵌行可离线重算、重复派发预算受控。这仍是 nl2charts 等下游的通用放大器——噪声底线只依赖 `{id, passed_all}`，与图表/SQL 语义无关。
 
 仍缺（诚实列出）：向量/图/跨语言召回（我们 BM25+scope）、Python 绑定、托管服务；公开榜单上仍未宣称击败任何 SOTA 行，因为当前 40 题底线的 MDE（15.7–19.8pp）无法支撑 5pp 级别的比较。
+
+
+## R313 — 记忆层切换：用 cortex 自己的 SQLite 存储实跑三臂，把「记忆层」做成可记录字段
+
+R313 在派发 `49319894560` 中从 `AgentiX-E/cortex` HEAD（`d37ab01d`）克隆并构建 `cortex-core` + `cortex-storage`，把 τ² 三臂网格的 store 经 `CortexJournal` 服务在 cortex 自己的 `SqliteStorage` 上（1,958 calls、$0.2523 ≈ ¥1.8）：
+
+| arm | pass^4 | `tau2.memoryLayer` | funnel |
+|---|---|---|---|
+| reference | 0.900 | 无（不 open store） | — |
+| held | 0.925 | `{cortex, SqliteStorage, 0.5}` | `12 -> 12 -> 12` |
+| memory | 0.850 | `{cortex, SqliteStorage, 0.5}` | `12 -> 12 -> 12` |
+
+三个对比全 UNRESOLVED（knowledge +2.50pp、selection −7.50pp、net −5.00pp），与 R312 的噪声底线一致。两记忆臂恢复同一 digest `8d3ae4e3…`，12 条全部穿过 cortex 的 `value >= 0.5` 门（重新 open 的 journal 只读 `memories` 表仍取回 12 条）。
+
+**对竞品的位置判断**：Mem0/Zep/Letta 等把记忆层与自有存储绑定，不暴露「评估对象是给哪个记忆层的增益」；A-Mem/MemoryOS 类在论文里报告端到端精度，也不把存储后端与评估对象写进产物。microglia 现在把记忆层做成 `tau2.memoryLayer` 产物字段（`MemoryPort` 抽象下 `EmbeddedMemory` 与 `CortexJournal` 共用同一评估入口），并用 cortex 自己的 SQLite 后端实跑验证：用户换记忆层时，旧 artefact 仍可离线重算（缺省 embedded），新注册明确写 `memory_layer=cortex`。这仍是 nl2charts 等下游的通用放大器——层选择只依赖 env、接口与记录，不包含任何图表/SQL 语义。
+
+仍缺（诚实列出）：向量/图/跨语言召回（我们 BM25+scope）、Python 绑定、托管服务；公开榜单上仍未宣称击败任何 SOTA 行，直到噪声处理机制把 40 题 MDE 压到 5pp 以下。
