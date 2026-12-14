@@ -32756,7 +32756,7 @@ R304 让 server 包从「必须零耦合」变成「每个带场景词的模块�
 
 | 门 | 结果 |
 |---|---|
-| `pnpm typecheck` | EXIT=0（含新增 `typecheck:tests`，`tsconfig.tests.json` 纳入 `pnpm check`） |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 均 EXIT=0。后者是本轮新增的一步（`tsconfig.tests.json`），已进 `pnpm check` **与 `ci.yml`**——只进本地链的检查，等于没进 |
 | `pnpm test` | 428 文件 / **8,220** 通过 / 3 skipped（覆盖率见下） |
 | `pnpm audit:repo` | ok |
 | `pnpm bundle:size` | browser 3,009/3,200 B；core 67,317/67,600 B（gzip 22,646/22,800） |

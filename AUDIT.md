@@ -20832,3 +20832,20 @@ R294 的四格（aggregate × premise）是本项目唯一一个「内容层面�
 |---|---|---|
 | `stores/sql.ts:304` | branch 99.07 | v8 对 `finally` 的记账伪分支：`try` 未抛时 v8 记录一条不存在的分支。真实逻辑 100% |
 | `app.ts:275` | branch 99.57 | R123a 遗留：`pack.decision` 存在时的展开未被 app 层测过。不在本轮范围，记为待办而非「已测」 |
+
+### CI 抓到、本地链没跑到的那一段：耦合账本的自检
+
+本轮第一次推送后 `ci.yml` 红在一个我本地没跑过的步骤上：`node scripts/check-coupling-ledger.mjs --self-test`，7 个用例同时失败，报的都是同一句——`the edge set is the six the documents quote`。
+
+| 项 | 内容 |
+|---|---|
+| 症状 | 自检的每个用例都多报一条失败，于是「只有我弄坏的那条会红」这个前提不成立，7 个用例一起倒 |
+| 根因（一） | `checks()` 里的声明字符串把边数**写死**成 `six`，而 R304 把 `EXPECTED_EDGES` 从 6 加到 7 |
+| 根因（二） | `fixture()` 的 `edges` 也是**手抄**的六条，不含新增的 `node->protocol`，于是 V73 在 fixture 上就为假 |
+| 修法 | 声明改成 `no package imports upward, and the edge set is exactly the ${EXPECTED_EDGES.length} pairs the documents quote`；`EXPECTED_EDGES` 提到模块作用域，fixture 的边由它 `.map()` 派生 |
+
+**两个根因是同一个错误的两次出现**：一句话和一个 fixture 都在描述「边集」，而两者都不是边集的**依赖**。这与 R303 审计里的 A/B 两条（看不见连字符的两条检查）同属一类：判据的输入域与名字不一致。区别是这次的输入域是**数字**——名字说「这七条边」，实现说「六」。
+
+**为什么本地没抓到。** `pnpm check` 里有 `eval:verifiers`，它包含这条自检；我本地跑的是一个子集（typecheck / test / audit / bundle / coupling-check / parity），子集里没有自检。所以这不是「门缺失」，而是「门存在而我没跑」——两者要分开写，因为前者要补门，后者只要跑全。CI 的价值恰好在这里：它跑的是清单，不是我记得的那几项。
+
+**修完的验证**：`node scripts/check-coupling-ledger.mjs --self-test` 8 用例全过；`pnpm eval:coupling-check` 12 检查通过；`pnpm eval:verifiers` EXIT=0（902 行 `PASS`，0 个 `Traceback`）。
