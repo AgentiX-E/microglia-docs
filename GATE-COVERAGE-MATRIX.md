@@ -887,3 +887,15 @@ held writes, memory restores, guard asserts one digest.
 **门禁新增**：`pnpm check` 增加 `eval:three-arm -- --check --record poc-three-arm-r313`；`host-arms.yml` contract 增加 `memory-layer.ts` 95/95/95/95 覆盖率门与「拒绝非 journal 记忆层」烟测；`Size the grid` 校验 `memory_layer`；耦合账本重生成（339 模块、39 deferred）。
 
 **全仓覆盖率**：99.83 / 99.47 / 99.92 / 99.83；`pnpm test` 447 文件 / 8,491 通过 / 3 skipped；`eval:prereg` 151/151；CI 全绿（`0c30320e`，run `49324253435`）。
+
+## R314 — 覆盖与门禁
+
+| module | stmts | branch | funcs | lines | 新增/改动测试 |
+|---|---|---|---|---|---|
+| `eval/replicate-aggregate.ts` | 100 | 100 | 100 | 100 | 10 例：signFlip 精确性/暴力一致/对称、两网格聚合值与 p、奇数 R 多数票、默认选项与确定性、零方差、全部拒绝路径、文本行 |
+| `eval/bin/replicate-aggregate.ts` | —（bin 不入覆盖账本） | — | — | — | 8 例：目录/前缀布局、cortex/embedded 层、奇数 count、`--check` 篡改/缺失/畸形、跨网格与同网格混配拒绝、参数拒绝、默认记录名 |
+| `eval/bin/noise-floor.ts` | —（bin） | — | — | — | +1 例：`--record poc-noise-floor-r314` 写入与重算、无值拒绝 |
+
+**门禁新增**：`pnpm check` 增加 `eval:replicate-aggregate -- --check --record poc-replicate-aggregate-r312`、`...-r314`、`eval:noise-floor -- --check --record poc-noise-floor-r314`；`host-arms.yml` contract 增加 `replicate-aggregate.ts` 95/95/95/95 门、CLI 烟测与 CEILING 160；arms 聚合 replicate 网格并上传 `aggregate/poc-replicate-aggregate.json`；耦合账本重生成（340 模块、39 deferred）。
+
+**全仓覆盖率**：99.83 / 99.48 / 99.92 / 99.83；`pnpm test` 449 文件 / 8,510 通过 / 3 skipped；`eval:prereg` 152/152；CI 全绿（机制提交 `5c53454e`，run `49331581064`）；付费派发 `49331595834` 成功（$1.0129，7,955 calls）；cortex conformance `49335737669` 绿。

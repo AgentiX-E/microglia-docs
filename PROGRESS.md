@@ -33584,3 +33584,110 @@ R308b 恰好落在 **−5.00pp**：规则写的是「低于 −5pp」，所以�
 | 5 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 3 | 1 轮 | ¥0 |
 
 **为什么下一步是噪声处理机制而不是再派发一次网格。** R312 的噪声底线（max |delta| 7.50pp、MDE 15.7–19.8pp）与 R313 三臂全 UNRESOLVED 都说明：在 n=40 上重复购买单次网格、或换记忆层本身，都不会让区间收窄到 5pp；先把「重复/配对能否降方差」变成一个可验证的机制（含可重算的聚合记录），才能为 M8 的 60 维度读数提供可分辨的测量。
+
+## R314 — 重复聚合与配对：把 n=40 的 MDE 从 15–16pp 压到 7.3–9.8pp，但仍高于 5pp bar（2026-12-14，≈¥7.3）
+
+**一句话**：R312 量出单次 n=40 网格的噪声底线（max |delta| 7.50pp、MDE 15.7–19.8pp），R313 让三臂跑在 cortex 存储层上但三个对比全 `UNRESOLVED`；R314 交付降噪机制——每个任务在 R 个重复网格上的通过率 `p_a(t)`，对比是任务级差值 `p_B(t)-p_A(t)` 的均值，区间按任务聚类 bootstrap，p 值为对整数任务差值的**精确双侧符号翻转随机化**（DP 枚举 2^k 分配，无蒙特卡洛误差）；并在一次付费派发（4 个重复网格、`memory_layer=cortex`）上实测：聚合 MDE 是单次均值 MDE 的 0.50–0.60 倍（方差增益 2.84–4.09、配对增益 1.46–2.01），三个对比仍 `UNRESOLVED`，预测逐条成立、分支 **Pass**。
+
+![R314 重复聚合](figures/r314-replicate-aggregate.png)
+
+### 做了什么
+
+1. **聚合估计器（`eval/replicate-aggregate.ts`，新，427 行）**：导出 `replicateAggregateReading`、`signFlipExactP`、`aggregateLines`；输入为 R 个 `AggregateGrid {label, reference, held, live}`，输出 knowledge / selection / net 三个 `AggregateContrast`（deltaPp、任务聚类 95% 区间、精确符号翻转 p、lost/gained、verdict、sePp、mdePp、unpairedSePp、pairingGain、meanSingleSePp、meanSingleMdePp、mdeRatio、meanSingleHalfWidthPp、halfWidthRatio、varianceGain、perReplicate）以及 `replicates`、`tasks`、`additivityPp`；奇数 R 给多数票 `majority`。拒绝 <2 网格、重复 label、单任务（无法估方差）、任务集不一致、空臂；`signFlipExactP` 拒绝非整数任务差值。模块覆盖率 **100/100/100/100**。
+2. **CLI（`eval/bin/replicate-aggregate.ts`，新）**：`--grid <dir|prefix>`（支持 runner 目录 `<dir>/{reference,held,memory}/poc-l4.json` 与 history 前缀 `reference.json/held.json/memory.json`）、`--record`、`--write`、`--check`；schema `microglia.replicate-aggregate/1`；校验跨网格单一配置（model、sampling、memory layer；reference 不携带层、held 与 live 同层），并把每网格行与元数据内嵌进记录，`--check` 可离线从记录自身重算。
+3. **`noise-floor` CLI 加 `--record <name>`**：R312 与 R314 两份噪声记录并存、各自 `--check` 重算；缺名字直接拒绝。
+4. **工作流（`.github/workflows/host-arms.yml`）**：restored-store CEILING 120→160（容纳 4 网格）；contract 覆盖率/测试 include 加入新模块与测试；新增 CLI 烟测（两 fixture 网格聚合 knowledge −12.50pp、`majority=n/a`、`--check`）；arms 作业在噪声底线后以 `--grid .../replicate-${r}` 聚合 R 份网格并上传 `aggregate/poc-replicate-aggregate.json`。
+5. **测试**：`replicate-aggregate.test.ts`（10 例：符号翻转 DP 与暴力枚举一致、对称两任务、聚合值/区间/精确 p、奇数 R 多数票、确定性/默认选项、零方差、全部拒绝路径、文本行）；`replicate-aggregate-bin.test.ts`（8 例：目录/前缀布局、cortex/embedded 层、奇数 count 多数票、`--check` 篡改/缺失/错 schema/无 replicates、存储记录各字段畸形拒绝、混合配置拒绝、参数与文件读拒绝）；`noise-floor-bin.test.ts` 新增 1 例（`--record poc-noise-floor-r314` 写入与重算、无值拒绝）。
+6. **预注册与派发**：`prereg/R314-replicate-aggregate.md`（4 网格、40 题、temperature 0、store `eval/stores/r309-retail.json`、`memory_layer=cortex`、成本 ≈$1.01；预测 MDE ratio ≤0.60、half-width ≤0.70、pairingGain >1 至少两个、R=4 无判定、majority null）；派发 `49331595834` 成功（contract + arms 均绿，cortex conformance `49335737669` 对 cortex HEAD `51c0c8a6` 绿）。
+7. **记录入库并进门禁**：12 份历史臂文件 `eval/results/history/r314-rep{1..4}-arm-{reference,held,memory}.json`、`eval/results/poc-replicate-aggregate-r314.json`、`eval/results/poc-noise-floor-r314.json`；零成本回看记录 `eval/results/poc-replicate-aggregate-r312.json`（把 R312 三次网格按同一估计器聚合：MDE 8.56 / 8.16 / 7.33pp vs 单次 14.99 / 15.10 / 13.70pp，ratio 0.57 / 0.54 / 0.53）；`package.json` check 链新增 `eval:replicate-aggregate -- --check --record poc-replicate-aggregate-r312`、`...-r314`、`eval:noise-floor -- --check --record poc-noise-floor-r314`。
+8. **文档与图**：microglia README（R314 机制段 + “What R314 measured.” 实测段 + 分图层表 211 模块 / 63,071 行 / 35 coupled / 39 deferred + 测试数 8,510）、USER-GUIDE（用法段与读数段）、GLOSSARY（`poc-replicate-aggregate.json` 词条）、耦合账本重生成（340 模块、39 deferred）；内部 `figures/plot-r314.py` + `r314-replicate-aggregate.png`。
+
+### 读数
+
+**四网格（dispatch `49331595834`，7,955 calls，$1.0129 ≈ ¥7.3，temperature 0，memory_layer=cortex）**
+
+| arm | rep1 | rep2 | rep3 | rep4 | 均值 |
+|---|---|---|---|---|---|
+| reference | 0.900 | 0.900 | 0.850 | 0.850 | 0.875 |
+| held | 0.875 | 0.925 | 0.925 | 0.925 | 0.9125 |
+| memory | 0.925 | 0.950 | 0.925 | 0.900 | 0.925 |
+
+四份记忆臂产物均恢复 digest `8d3ae4e3…`（12 条、rows 0、distilled 0、funnel 12→12→12）且 `tau2.memoryLayer = {kind: cortex, storage: SqliteStorage, admit: 0.5}`。
+
+**聚合对比（`--check --record poc-replicate-aggregate-r314` 重算自洽，additivity 0）**
+
+| contrast | aggregate delta | 95% 区间 | p | SE | 聚合 MDE | 单次均值 MDE | ratio | 方差增益 | 配对增益 | 半宽比 | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| knowledge (reference -> held) | +3.75pp | [−1.25, 8.75] | 0.2461 | 2.62pp | 7.33pp | 14.61pp | **0.502** | 4.09 | 2.01 | 0.53 | UNRESOLVED |
+| selection (held -> memory) | +1.25pp | [−3.75, 6.25] | 0.8203 | 2.68pp | 7.50pp | 13.97pp | **0.537** | 3.54 | 1.73 | 0.53 | UNRESOLVED |
+| net (reference -> memory) | +5.00pp | [−1.25, 11.88] | 0.2334 | 3.49pp | 9.78pp | 16.32pp | **0.599** | 2.84 | 1.46 | 0.60 | UNRESOLVED |
+
+**R314 噪声底线（四份 reference，`--check --record poc-noise-floor-r314`）**：mean flips 5.00、max 6/40、mean |delta| 3.33pp、max |delta| 5.00pp、unanimous pass/fail/split = 29/2/9；偶数 R 无 majority。
+
+**预测逐条打分**：配置与层 ✓；MDE ratio ≤0.60 ✓（0.502/0.537/0.599）；half-width ratio ≤0.70 ✓（0.53/0.53/0.60）；pairingGain >1 至少两个 ✓（三个全 >1）；R=4 三对比 UNRESOLVED 且 majority null ✓；成本 ≈$1.01 ✓（$1.0129）。分支：Void 否、Mechanism fails 否、**Pass**。
+
+**定价含义**：把聚合理念套到 40 题上，要让 5pp 效应可分辨需要 R≈9–16 个网格（≈¥16–29，按本轮 $1.0129 单价）；这对下一轮 M8 意味着「要么接受 >5pp 的噪声标记、要么提高单题样本量/换更大权威集」。
+
+### 本轮抓到/修补的问题
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | `replicate-aggregate.ts` typecheck TS2532 | `next[up] += ways` 索引可能 undefined | 改 `next[up] = (next[up] as number) + ways` |
+| B | CLI typecheck TS2322 | `samplingOf` 返回 `Tau2Sampling|undefined` | 加 `?? null` |
+| C | 单元多数票夹具 2 例失败 | 夹具 held 计数与预期不符、perReplicate delta 断言写错 | 重设三网格夹具（rep1 `1000/0100/0010`、rep2 `0100/0100/0000`、rep3 `0100/0100/0011`），断言 `[0, -25, 25]`、detectablePp≈99.07、majority delta 0 p 1 |
+| D | CLI 测试 2 例失败 | `shared.layer` 被写到 reference 臂触发 `describes a layer it never used`；恢复 base 记录每天重复跑慢 | 新增 `gridOptions` 只把 layer 给 held/live；缓存有效记录字符串 |
+| E | 分支覆盖率 99.09% | `options.seed ?? 7` 默认分支未走 | 加 `replicateAggregateReading(grids)` 默认选项调用 → 模块 100/100/100/100 |
+| F | README 测试数与覆盖率行滞后 | 新增测试后未同步 | 实跑 `pnpm check` 后更新为 449 文件 / 8,510 通过 / 3 skipped、99.83/99.48/99.92/99.83 |
+| G | 图右侧注释被裁切、左侧均值标签与散点重叠 | 文本超 xlim、标签置于均值+固定偏移 | 注释分两行、标签置于 max(mean, max draws)+0.016；重渲染复核 |
+| H | 本地 `git ls-remote cortex` 挂起 | 沙箱网络仅放行 API | 用 GitHub API 确认 cortex HEAD `51c0c8a6` 并派发 cortex conformance 工作流验证 |
+
+### 设计判断
+
+**为什么 p 值用精确符号翻转而不是 t 检验或 bootstrap。** n=40 的任务差值往往是高度离散的整数（以 1/40 为单位），正态近似在重尾下偏乐观；DP 枚举全部 2^k 符号分配（k≤40，内存 O(k·n)）给出的是精确的双侧随机化 p 值，既无蒙特卡洛误差又能复算。bootstrap 只用于构造任务聚类的置信区间，同样固定 seed。
+
+**为什么按任务聚类而不是按任务×重复做 bootstrap。** 同一任务跨重复共享任务难度（题面、工具环境）；把重复当成独立样本会低估方差——那正是把聚合效应「算出来」的假象。任务级 `p_B(t)-p_A(t)` 先对重复取均值，再对任务做重采样，聚类在真正独立的单位上。
+
+**为什么 `varianceGain` 与 `pairingGain` 分开报。** 前者只衡量「重复平均拿掉的采样方差」（单次 SE 均方 / 聚合 SE²），后者衡量「同一任务配对相比两臂独立分布拿掉的方差」（unpaired SE / 聚合 SE）。两者相乘约等于单次 MDE / 聚合 MDE 的平方关系，分开报能判断收益来自机制还是任务配对。
+
+**为什么偶数 R 不报 majority。** 偶数重复在平票时无定义，硬造 tie-break 会引入未预注册的规则；R=4 时只报均值与区间、majority 为 null，R 为奇数时多数票才作对照列。
+
+**为什么下一轮不马上花 ¥16–29 买 R=9–16 的网格。** 本轮证明聚合有效（ratio 0.50–0.60）但没有更便宜的方差来源；继续在 40 题上堆重复，每 5pp 分辨率的边际成本线性上升。更优路径是先看 M8 的 60 维度读数能否在单次/低 R 下形式化为「带噪声标记的区间」（每个读数带 CI 与 MDE 而非点估计），再决定是否把预算投到大题池或高重复网格。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test` | **449** 文件 / **8,510** 通过 / 3 skipped（0 失败） |
+| 覆盖率（v8） | 全仓 **99.83 / 99.48 / 99.92 / 99.83**；新 `replicate-aggregate.ts` **100/100/100/100** |
+| `audit:repo` | ok |
+| `eval:prereg` | **152/152 valid**（新增 R314） |
+| `eval:replicate-aggregate -- --check --record poc-replicate-aggregate-r312` | 通过 |
+| `eval:replicate-aggregate -- --check --record poc-replicate-aggregate-r314` | 通过（与派发 artifact 逐项相等） |
+| `eval:noise-floor -- --check --record poc-noise-floor-r314` | 通过（与派发 artifact 逐项相等） |
+| CI（机制提交 `5c53454e`，run `49331581064`） | 绿 |
+| 付费派发（run `49331595834`） | 成功，**$1.0129 ≈ ¥7.3**，7,955 calls；cortex conformance `49335737669` 绿 |
+| 结果提交 `47b132db` | 已推送 master |
+
+### 九问
+
+1. **子包结构是否最优？** 机制放在 `eval/replicate-aggregate.ts`（纯函数、可单测、100% 覆盖），CLI 薄层在 `eval/bin/replicate-aggregate.ts`；复用既有 `detectableDelta`、`samplingOf`、层记录类型，不新增包或跨层依赖。eval 层 211 模块 / 63,071 行 / 35 coupled / 39 deferred；`pnpm eval:replicate-aggregate -- --check` 一条命令即可离线重算。
+2. **领域定位与权威测评集？** 定位不变：通过提取总结记忆与经验提高任务成功率。本轮权威测评集仍是 τ²-bench retail v1.0.1 official split（74 learn / 40 held-out），本轮首次把「重复聚合 + 配对」变成预注册、可重算的降噪估计器，并在该集上量出真实系数（MDE ratio 0.50–0.60、方差增益 2.84–4.09、配对增益 1.46–2.01）。其他权威集/榜单对照见 COMPETITIVE.md（τ²-bench、MemoryAgentBench、LoCoMo、LongMemEval、ALFWorld、SWE-bench 等；LLM 用量与成本均为 DeepSeek API 计费，指标为 pass^4 / task success / F1 等，详见总表）。
+3. **准确率 × 成本同图？开源/闭源？** 本轮图 `figures/r314-replicate-aggregate.png` 左图给出四网格平均 pass^4 与每次 draw 散点（0.875 / 0.9125 / 0.925），右图给出三对比聚合 delta + 任务聚类 95% 区间与 4 个单次 delta，并标注 $1.0129 / ¥7.3 / 7,955 calls；microglia 为开源仓库（MIT），被测 LLM 为闭源 DeepSeek API，cortex 为开源记忆层。图链：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r314-replicate-aggregate.png`。
+4. **是否学尽竞品？** 已吸收：竞品公开评测普遍缺「重复测量 + 采样声明 + 噪声标记」，R312–R314 连成一条可复算的测量链（噪声底线 → 聚合估计器 → 定价）；文献中的方差分解（σ_task²/N + σ_agent²/(NK) + σ_judge²/(NKJ)）解释了为何单加 K 受 task-variance 下限约束、配对可把所需题量降约 3.3 倍，与本轮实测的方差增益/配对增益方向一致。记忆负效应方向持续跟踪：arXiv 2608.21230（1.2% 投毒使 0.850→0.300，内容筛查拒 0/360）、arXiv 2601.05504 记忆投毒防御、arXiv 2606.29279（摘要「制造信心」）、arXiv 2607.06595 AM-Sentry、MIND。尚未做到：把文献里的 judge-variance 分解、跨模型家族重复（DeepSeek 之外的 LLM provider）纳入同一估计器。
+5. **夺 SOTA 的路径、时间、金钱？** 本轮把测量分辨率做成契约（精确 p、任务聚类 CI、MDE、增益分解）。路径：先以现有系数决定 M8 的读数形态（带 CI/MDE 的噪声标记矩阵，≤¥40、1–2 轮）→ 门槛一三 lane 断网全跑（¥0）→ 门槛二 M4 回收数据污染审计自动拦截（¥0）。若 M8 需要 5pp 分辨率，则按本轮定价在「大题池」与「R≈9–16 重复」之间按每 pp 成本择优，预计再 ¥16–29。
+6. **机制 100% 稳妥？** 新增门：`replicate-aggregate` 记录内嵌行与配置、`--check` 离线重算（与 artifact 逐项相等）；精确符号翻转 p 拒绝非整数差值；拒绝混配模型/采样/记忆层；拒绝单任务方差；workflow CEILING 提升到 160 并含 CLI 烟测。**未闭合**：LLM provider 不保证 temperature/seed 确定性（9/40 分裂）；精确符号翻转 DP 在 k>40 会指数增长（当前 n=40 恰在界内）；偶数 R 无多数票；自动把聚合结果发布到 README/榜单的流水线未做。
+7. **nl2sql / text2charts / data2charts 属 nl2charts？** 属，本轮未触碰，不计入 microglia scope。
+8. **作为 nl2charts 通用放大器且不耦合？** 是：聚合估计器只消费 `{id, passed_all}` 与三臂记录，不依赖图表/SQL 语义；任何任务集只要输出逐题通过布尔即可用同一估计器与精确检验。
+9. **最新 cortex 依赖与评估对象？** 评估对象是给 cortex 的增益：本轮 4 网格全部 `memory_layer=cortex`（`SqliteStorage`），cortex conformance `49335737669` 针对 HEAD `51c0c8a6` 绿；四份记忆臂均经 `CortexJournal` 恢复 digest `8d3ae4e3…`。
+
+### 剩余步骤（最优路径，R314 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **R314 重复聚合与配对机制 + 4 网格实测** | — | 完成 | ≈ ¥7.3 |
+| 2 | **M8 公开矩阵**：60 维度 → 准确率 × 成本，每个读数带 95% 区间与 MDE 噪声标记（记忆层=cortex；按本轮系数决定单次或低 R） | 1 | 1–2 轮 | ≤ ¥40 |
+| 3 | **门槛一**：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 4 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 2 | 1 轮 | ¥0 |
+
+**为什么下一步是 M8 带噪声标记的公开矩阵而不是先买 R=9–16。** R314 已把「重复能降多少方差」量化为 0.50–0.60×MDE，但 5pp 分辨率在 40 题上仍需 ¥16–29；先让 60 维度读数以「区间 + MDE 标记」的形态公开，能暴露哪些维度本身效应远大于 5pp（无需高重复即可判定），只对真正贴近 5pp 的维度再按本轮单价购买分辨率。

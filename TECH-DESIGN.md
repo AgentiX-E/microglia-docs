@@ -15512,3 +15512,28 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - arms env：`TAU_MEMORY_LAYER`、`CORTEX_STORAGE_DIST`（cortex 时为 `${RUNNER_TEMP}/cortex/packages/cortex-storage/dist/storage/sqlite.js`，否则空）、`TAU_CORTEX_STORAGE`。
 - contract：覆盖率 include 加 `memory-layer.ts`、测试加 `tau2-memory-layer.test.ts`；新增「Refuse a memory layer that is not a journal」烟测（拼错/缺 dist 被拒，默认 embedded，cortex 接受）。
 - 学习报告每条臂打印 `memory_layer = ...`。
+
+## R314 技术设计更新 — 重复聚合与配对（`replicate-aggregate.ts`）
+
+### 估计算法（`packages/microglia/src/eval/replicate-aggregate.ts`，427 行）
+
+- 输入 `AggregateGrid {label, reference, held, live: ThreeArmArm}`（R 份，每份含同一 40 题的三臂逐题行）；`replicateAggregateReading(grids, {seed?, resamples?})` 默认 seed 7。
+- 每个任务 t 在臂 a 上的通过率 `p_a(t) = (1/R) Σ_r pass_{a,r}(t)`；对比 delta = `mean_t [p_right(t) − p_left(t)] × 100`；知识 = held − reference，选择 = live − held，净 = live − reference；`additivityPp = knowledge + selection − net`（实测 0）。
+- 区间：任务级差值向量的 `bootstrapCI`（`mulberry32(seed)`，百分位法）；SE = 任务差值样本 SD/√n；MDE = `POWER_Z(2.802) × SE × 100`。
+- `signFlipExactP(differences)`：非整数抛 `a sign-flip test needs integer task differences, read ...`；全零返回 1；`Float64Array(2*reach+1)` DP 枚举符号分配，双侧尾概率 `tail / 2^k`。
+- 分解：`varianceGain = meanSingleSe² / sePp²`（单次 SE 均方 / 聚合 SE²）；`unpairedSePp` 由两臂独立任务得分差估得；`pairingGain = unpairedSePp / sePp`；`mdeRatio = mdePp / meanSingleMdePp`；`halfWidthRatio = 聚合半宽 / 单次均值半宽`。
+- 奇数 R 输出 `AggregateMajority`（逐题多数票通过率、delta、区间、p、detectablePp），偶数 R 为 null；`aggregateLines(reading)` 每对比一行文本。
+
+### CLI（`packages/microglia/src/eval/bin/replicate-aggregate.ts`）
+
+- `--grid <dir|prefix>` 可重复；`statSync(arg).isDirectory()` 选择 runner 布局 `<dir>/{reference,held,memory}/poc-l4.json` 或 history 前缀 `reference.json/held.json/memory.json`；<2 个 `--grid` 拒绝。
+- `readDocument` 校验 per_task 行、`tau2.recall.served`、`model`、`sampling`（`samplingOf`）、`memoryLayer`（`parseLayer`：embedded `MemoryJournal` admit null 或 cortex `SqliteStorage` admit∈[0,1]，否则 `neither an embedded MemoryJournal nor a cortex SqliteStorage record`）。
+- `buildGrid` 同网格内校验 model/sampling 一致、reference 无层（`describes a layer it never used`）、held/live 同层；`configurationOf` 校验跨网格 model/sampling/layer 一致。
+- 记录 schema `microglia.replicate-aggregate/1`，内嵌 `configuration`、`replicates`、每网格 `gridOf` 行与 `reading`；`--check` 用 `replicatesFromRecord` 重算并与存储 reading 逐项比对。
+
+### 其他改动
+
+- `bin/noise-floor.ts`：新增 `--record <name>`（无值或 `--` 开头拒绝 `--record needs a name`），写记录用该名；`package.json` check 链新增 `eval:replicate-aggregate -- --check --record poc-replicate-aggregate-r312`、`...-r314`、`eval:noise-floor -- --check --record poc-noise-floor-r314`。
+- `host-arms.yml`：CEILING 160；contract include 加 `replicate-aggregate.ts` 与测试；新 CLI 烟测；arms 在噪声底线步骤后聚合 `replicate-*`；上传 `aggregate/poc-replicate-aggregate.json`。
+- `eval/index.ts` 导出 `aggregateLines, replicateAggregateReading, signFlipExactP` 与相关类型。
+- 测试：`replicate-aggregate.test.ts`（10）、`replicate-aggregate-bin.test.ts`（8）、`noise-floor-bin.test.ts`（+1，共 17 含 noise-floor 测试）。

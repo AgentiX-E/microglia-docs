@@ -21045,3 +21045,24 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 - **降噪机制未做**：重复聚合 / 配对分析是否能压低 n=40 方差尚未设计验证（下一步，≤¥10）。
 - **产品与流程门槛未变**：M8 公开矩阵（带噪声标记、记忆层=cortex）、三条 lane 断网全跑、M4 回流双向门与污染审计自动拦截仍未完成。
+
+## R314（2026-12-14）— 重复聚合与配对：审计边界更新
+
+### 被实证/加固的边界
+
+- **测量分辨率成为契约。** `replicate-aggregate.ts` 输出任务聚类 95% 区间、精确双侧符号翻转 p（DP 枚举 2^k 符号分配，k≤40，无蒙特卡洛误差）、SE、80% 功效 MDE，以及 `varianceGain` / `pairingGain` / `mdeRatio` / `halfWidthRatio` 分解；拒绝 <2 网格、重复 label、单任务方差、任务集不一致、非整数任务差值。
+- **记录可离线重算。** `poc-replicate-aggregate-r314.json` 与 `poc-noise-floor-r314.json` 内嵌每网格行与配置，`--check` 与派发 artifact 逐项相等；`--check` 拒绝篡改、缺失、非 JSON、错 schema、无 replicates、存储记录各字段畸形、跨网格混配模型/采样/记忆层。
+- **预算与工作流。** `host-arms.yml` restored-store CEILING 120→160（容纳 4 网格），contract 覆盖率/测试 include 新模块与测试，新增 CLI 烟测，arms 作业以 `--grid .../replicate-${r}` 聚合 R 份网格并上传 `aggregate/poc-replicate-aggregate.json`。
+- **cortex 仍为评估对象。** 4 网格全部 `memory_layer=cortex`（`SqliteStorage`），四份记忆臂恢复 digest `8d3ae4e3…`（12 条、无蒸馏、漏斗 12→12→12）；cortex conformance `49335737669` 对 HEAD `51c0c8a6` 绿。
+
+### 被证伪 / 被否定的假设
+
+- **「重复平均能把 40 题网格压到 5pp 以下」被否定（R=4）。** 实测聚合 MDE 7.33 / 7.50 / 9.78pp（vs 单次均值 14.61 / 13.97 / 16.32pp，ratio 0.502 / 0.537 / 0.599），三对比仍 `UNRESOLVED`（knowledge +3.75pp [−1.25, 8.75] p=0.2461；selection +1.25pp [−3.75, 6.25] p=0.8203；net +5.00pp [−1.25, 11.88] p=0.2334）；5pp 分辨率需 R≈9–16（≈¥16–29）。
+- **「temperature 0 + seed 固定等于确定」继续被否定。** 四份 reference 的 4-draw 噪声底线 mean flips 5.00、max 6/40、mean |delta| 3.33pp、max 5.00pp，29 全过 / 2 全挂 / 9 分裂。
+- **「加重复就能拿到多数票」不成立（偶数 R）。** R=4 多数票无定义，记录中为 null；奇数 R 才报 majority。
+
+### 未闭合
+
+- **5pp 分辨率成本仍高**：40 题上 R≈9–16（¥16–29）；更大题池的每 pp 成本尚未实测。
+- **产品与流程门槛未变**：M8 公开矩阵（带噪声标记、记忆层=cortex）、三条 lane 断网全跑、M4 回流双向门与污染审计自动拦截仍未完成。
+- **统计边界**：符号翻转 DP 复杂度 O(k·n) 在 k>40 指数增长；judge 方差分解、跨 LLM provider 重复尚未纳入估计器。

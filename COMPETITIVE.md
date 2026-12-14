@@ -12819,3 +12819,19 @@ R313 在派发 `49319894560` 中从 `AgentiX-E/cortex` HEAD（`d37ab01d`）克�
 **对竞品的位置判断**：Mem0/Zep/Letta 等把记忆层与自有存储绑定，不暴露「评估对象是给哪个记忆层的增益」；A-Mem/MemoryOS 类在论文里报告端到端精度，也不把存储后端与评估对象写进产物。microglia 现在把记忆层做成 `tau2.memoryLayer` 产物字段（`MemoryPort` 抽象下 `EmbeddedMemory` 与 `CortexJournal` 共用同一评估入口），并用 cortex 自己的 SQLite 后端实跑验证：用户换记忆层时，旧 artefact 仍可离线重算（缺省 embedded），新注册明确写 `memory_layer=cortex`。这仍是 nl2charts 等下游的通用放大器——层选择只依赖 env、接口与记录，不包含任何图表/SQL 语义。
 
 仍缺（诚实列出）：向量/图/跨语言召回（我们 BM25+scope）、Python 绑定、托管服务；公开榜单上仍未宣称击败任何 SOTA 行，直到噪声处理机制把 40 题 MDE 压到 5pp 以下。
+
+## R314 — 重复聚合与配对：把测量分辨率做成契约，microglia 的位置
+
+R314 在派发 `49331595834` 中跑四个相同网格（temperature 0、`memory_layer=cortex`、40 题、7,955 calls、$1.0129 ≈ ¥7.3），并用新估计器聚合：
+
+| contrast | aggregate delta | 95% 区间 | p（精确符号翻转） | 聚合 MDE | 单次均值 MDE | ratio | 方差增益 | 配对增益 | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| knowledge | +3.75pp | [−1.25, 8.75] | 0.2461 | 7.33pp | 14.61pp | 0.502 | 4.09 | 2.01 | UNRESOLVED |
+| selection | +1.25pp | [−3.75, 6.25] | 0.8203 | 7.50pp | 13.97pp | 0.537 | 3.54 | 1.73 | UNRESOLVED |
+| net | +5.00pp | [−1.25, 11.88] | 0.2334 | 9.78pp | 16.32pp | 0.599 | 2.84 | 1.46 | UNRESOLVED |
+
+**文献对照**：评测方差分解（σ_task²/N + σ_agent²/(NK) + σ_judge²/(NKJ)）解释了为什么单加重复 K 受到 task-variance 下限约束，而同一任务内配对（paired comparison）可把所需样本量降约 3 倍——本轮实测配对增益 1.46–2.01、方差增益 2.84–4.09 与文献方向一致。记忆负效应方向继续跟踪：arXiv 2608.21230（1.2% 记忆投毒使任务成功率 0.850→0.300，内容筛查拒 0/360）、arXiv 2601.05504（记忆投毒防御）、arXiv 2606.29279（摘要「制造信心」）、arXiv 2607.06595（AM-Sentry）、MIND。
+
+**对竞品的位置判断**：Mem0 / Zep / Letta / A-Mem / MemoryOS 等公开结果多为单次点估计，未报告 run-to-run 方差、采样声明、任务聚类区间或精确随机化检验；评测基准（τ²-bench、MemoryAgentBench、LoCoMo、LongMemEval、ALFWorld、SWE-bench 等）各自报告准确率/成功率，但「同一 40 题网格的 MDE 与重复聚合系数」不是其产物的一部分。microglia 现在把测量分辨率写进契约：每个对比带任务聚类 95% 区间、精确双侧符号翻转 p、SE、MDE、方差增益与配对增益，记录内嵌行可离线重算（`--check`），并给出 5pp 分辨率的实测价格（40 题上 R≈9–16，¥16–29）。SOTA 排名：microglia 仍不宣称任何公开榜单名次（无排行榜提交），本轮的位置是「测量方法学上的前置基础设施」而非分数领先。
+
+仍缺（诚实列出）：向量/图/跨语言召回、Python 绑定、托管服务；跨 LLM provider / judge 方差分解尚未纳入估计器；M8 60 维度公开矩阵尚未产出。
