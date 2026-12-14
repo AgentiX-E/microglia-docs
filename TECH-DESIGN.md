@@ -15158,3 +15158,126 @@ const app = createControlRouter({ plane: served });
 三条附加断言（缺一条都不足以说「同一个实现」）：两平面 `stateHash` 相等；各自 `rehydrate` 复现该状态（日志不只相等，而且足够）；effects 由折叠脚本计数（10/1/13/2），不是从文档抄的。
 
 `verifyParity({ script, makePlane? })` 导出，因为宿主自己的 wrapper（队列、gRPC 网关、serverless handler）有同一个问题要回答。
+
+## R305 · 第三条发布单元与"两种到达方式必须相等"的设计（M6）
+
+### 依赖分层与子包布局（本轮新增部分）
+
+```
+packages/ui/                       @agentix-e/microglia-ui（第三发布单元，零第三方依赖）
+├── package.json                   exports: ".", "./agui", "./catalog", "./openui"
+├── tsconfig.json                  references: ../microglia
+└── src/
+    ├── catalog.ts                 4 个组件 / 3 种 prop / 5 个 verdict 词 / 协商 / 位置绑定 / 问题描述
+    ├── openui.ts                  行语言：compile / parse / resolve / 失败描述
+    ├── render.ts                  ReportFacts / bundledNodes / reportLines / renderLines / sameTree
+    ├── agui.ts                    10 种事件 / decodeAgUi / interrupt / actionResponse / verify
+    └── index.ts
+
+packages/server/src/
+├── agui.ts                        toAgUiStream（13 事件）/ factsOf / encodeAgUiSse / decodeAgUiSse
+├── surface.ts                     新增 GET /cycles/:cycleId/agui（surface 5 条路由）
+└── bin/agui.ts                    写 / --check eval/results/poc-agui.json
+
+packages/microglia/src/eval/
+└── sources.ts                     collectLayerSources：唯一的生产树遍历（bin 与 readme 测试共用）
+```
+
+依赖只向下：`server → ui → sdk(protocol)`。`ui` 对 SDK 只有一条边（`hashJson` / `canonicalize` / `Json`），所以"删掉 ui 后 SDK 独立全链路"仍然成立；`server` 依赖 `ui` 是因为它**产出** `ui` 解码的那份流——两份定义就是两个契约。
+
+层表随之从 6 层变 7 层，`ui` 排在 `node` **之下**（`server` 产出 `ui` 解码的流，依赖是真的、单向的）。rank 说的是"允许哪些边"，不是重要性。
+
+### 为什么是 13 / 10 / 4：从约束反推设计
+
+文档给出的验收是"13 个事件覆盖 10 种类型，其中 4 条 `TEXT_MESSAGE_CONTENT`"。这三项是硬约束，代入公式就得出一条设计约束：
+
+```
+Σ counts = 13, types = 10, CONTENT = 4
+⇒ 4 条 CONTENT 贡献 3 次重复，剩余 9 种类型各恰好一次
+```
+
+于是 `CUSTOM` **只能出现一次**。这把白皮书里"`CUSTOM` 承载 catalog 协商、actionResponse 与 interrupt"三个用途拆开：
+
+| 用途 | 落点 | 判据 |
+|---|---|---|
+| catalog 协商 | `STATE_SNAPSHOT.catalog` | 协商是流的**前置条件**；放快照里让客户端收到第一个事件就能决定画什么 |
+| `interrupt` | `CUSTOM(name:'interrupt')` | 规范里 CUSTOM 就是给"流外扩展"的 |
+| `actionResponse` | **反向**消息，不在流里 | 由 `verifyActionResponse` 校验 |
+
+这不是数字倒推设计，而是**数字暴露了白皮书里的一处冗余**：三个用途共用一个类型，本身就是"这个类型没有语义"的信号。拆分之后每个用途有了自己的位置与时机。
+
+### snapshot / delta 按生命周期分裂
+
+| 字段 | 落点 | 理由 |
+|---|---|---|
+| `cycleId` / `suiteRevision` / `catalog` / `cases` | `STATE_SNAPSHOT` | 周期**是什么**，不随测量改变 |
+| `delta` / `ci95` / `costUsd` / `contaminationRate` / `verdict` / `rollbackReady` / `blockers` | `STATE_DELTA` | 测量**产出了什么** |
+
+若把读数也放快照，delta 就成了装饰：一个丢掉它的解码器会一直"看起来正确"，直到第一次两者不一致。分裂之后，delta 是读数到屏幕的**唯一**通路，丢掉它得到"有框没有数"的屏幕——测试看得见。
+
+`add` 语义：父级缺失时按下一段是否数字创建容器（数组 / 对象），因为"delta 只能填已声明形状"会让每个新字段都要改快照，那是 delta 的反面。穿过标量的指针被拒绝，消息里带完整路径。
+
+### 两种渲染器：共享 facts，不共享输入
+
+```ts
+bundledNodes(facts) → NamedNode[]   // 直接构造：Card(CardHeader, Metric, GateBadge)
+reportLines(facts)  → 4 行文本       // compileOpenUi(bundledNodes(facts))
+renderLines(lines)  → UiNode | null  // parse → resolve → bindProps（只读文本）
+sameTree(a, b)      → canonicalize(toJson(a)) === canonicalize(toJson(b))
+```
+
+关键约束写在文件头：**bundled 不得读 lines，custom 不得读 facts**。两个都读文本的渲染器是"一个渲染器两个名字"，比较它们的测试无论文本说什么都会通过。
+
+反同义反复的用例是唯一的证明：改文本里一位数字，期望两棵树**不同**。
+
+### 为什么不用 zod，为什么是位置参数
+
+| 决定 | 备选 | 为什么备选不选 |
+|---|---|---|
+| 手写 props 校验（4 个 kind） | `zod` | 一个"名字 + 三种类型之一"的表，校验是一个循环；schema 库给一个"宿主可以删掉它"的包加 11 KB |
+| 位置参数 | 命名参数 | 命名会让每行更长，且编译器必须把名字也写出去——一个 JSON 对象的大半，没有它的可读性 |
+| **代价**：重排 prop = catalog 版本变更 | 自由重排 | 版本随 snapshot 走，客户端因此能发现自己落后一版；这是把代价显式化而非消灭 |
+| `children` 是形状不是 prop | `children: 'node-list'` 作为 prop | prop 类型说"这是子节点列表"，说不说"能不能有孙节点"；flag 让解析器能拒绝 `CardHeader([...])` 而不必知道 `CardHeader` 是什么 |
+
+### 安全边界是双向的同一条规则
+
+| 位置 | 拒绝方式 | 为什么两处都要 |
+|---|---|---|
+| 生产者（`reportLines` / `compileOpenUi`） | 组件不在 catalog → 抛 | 我们自己写的行，错了应当立刻失败 |
+| 消费者（`renderLines`） | 组件不在 catalog → `root = null` + 问题 | 流可能来自别的 producer；"过滤掉"会让一个 bug 静默变成"少了一块 UI" |
+
+语言刻意小且行式：`name = Component(args)`，参数只有字符串 / 有限数字 / 布尔 / null / 名字数组。**语法每扩一次，"渲染文本"就多一个"执行文本"的入口。**
+
+### 批准的往返：可拒绝
+
+```ts
+interrupt = { actionId, question, proposal, contentHash: hashJson(proposal) }
+response  = actionResponseFor(interrupt, accepted, note?)
+verify    = ① 是 action_response ② actionId 一致 ③ hashJson(proposal) === interrupt.contentHash
+            ④ response.contentHash === interrupt.contentHash
+```
+
+③ 是最容易被省掉的一条：**重算**而不是相信收到的哈希。省掉它，"任意 proposal 配任意哈希"的流会被批准——而它防的失败是无声的：从展示到执行之间，正是 proposal 可能变的地方。
+
+### 确定性：为什么流可以缓存、可以 diff
+
+| 输入 | 输出 | 是否读时钟 |
+|---|---|---|
+| `report`（cycleId / seq / 全部读数） | `runId = run:<cycleId>:<seq>` | 否 |
+| | `messageId = msg:<cycleId>` | 否 |
+| | `actionId = act:<cycleId>:<seq>` | 否 |
+| | `contentHash = hashJson(proposal)` | 否 |
+
+两个进程问同一个周期，得到同一串字节——这正是 `eval:agui` 能拿 `Map` 与真 SQLite 的流做字节比较的前提。
+
+### 一个遍历，两个读者（本轮的结构性修复）
+
+`bin/coupling.ts` 与 `readme-layers.test.ts` 原本各有一份 `collect()`。R305 加 `ui` 层时只教会了前者，于是 README 表与账本在一个两边都有的层上不一致。
+
+```
+eval/sources.ts: collectLayerSources(root)
+  ├── 先走 LAYER_ORDER 里除 core 的所有层（自动包含未来新增的层）
+  └── 再走 core，跳过 NESTED_LAYERS 的目录
+```
+
+"记得改两处"不是工程约束，"只有一处"才是。

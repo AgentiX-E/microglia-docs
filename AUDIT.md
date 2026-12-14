@@ -20849,3 +20849,39 @@ R294 的四格（aggregate × premise）是本项目唯一一个「内容层面�
 **为什么本地没抓到。** `pnpm check` 里有 `eval:verifiers`，它包含这条自检；我本地跑的是一个子集（typecheck / test / audit / bundle / coupling-check / parity），子集里没有自检。所以这不是「门缺失」，而是「门存在而我没跑」——两者要分开写，因为前者要补门，后者只要跑全。CI 的价值恰好在这里：它跑的是清单，不是我记得的那几项。
 
 **修完的验证**：`node scripts/check-coupling-ledger.mjs --self-test` 8 用例全过；`pnpm eval:coupling-check` 12 检查通过；`pnpm eval:verifiers` EXIT=0（902 行 `PASS`，0 个 `Traceback`）。
+
+## R305 审计 — 两个 walker 的漂移、一个减法、一次关错的消息
+
+本轮新增的是呈现层，缺陷却全部落在**既有的记账代码**上。这不是巧合：新代码有测试陪着写，旧代码没有；而新代码要穿过旧代码时，旧代码的假设才第一次被踩到。
+
+| # | 缺陷 | 症状（不修会怎样） | 根因 | 修法 |
+|---|---|---|---|---|
+| A | 两份遍历生产树的 walker | README 层表（对测试的遍历）与账本（对命令的遍历）在一个"两边都有"的层上给出不同答案；`readme-layers` 三个用例同时红 | `bin/coupling.ts` 与 `readme-layers.test.ts` 各持一份 `collect()`；R305 加了 `ui` 层，只教会了前者 | 提取 `eval/sources.ts` 的 `collectLayerSources`，两处 import 同一份 |
+| B | bundled 行数 `- 1` | 读数写 `3 / 4`，读起来像"文本比树多画一行" | 计数器把根节点当成"子节点数"减掉 | 去掉减法：4 / 4 |
+| C | `TEXT_MESSAGE_END` 无条件清空 | 一条不匹配的 END 会关掉当前打开的消息，于是"`m3` 从未结束"这条问题**永远不报** | `if (不匹配) push(...); openMessage = null` 两件事写在一起 | 只在匹配时置空；不匹配的 END 不再冒充关闭 |
+
+**A 是本轮最值得记的一条。** 它与 R303 的层表漂移、R304 的边数写死同族：**两个读者，两个答案**。"把数字写死在两处"是显式的重复，容易看见；"把**遍历**写在两处"是隐式的重复，只在有人往树里加东西的那天才现形。修复不是把测试的 walker 改对，而是删掉一份——`eval/sources.ts` 现在是唯一的遍历，`LAYER_ORDER` 里除 `core` 之外的所有层自动被走，所以下一次加层不需要"记得"改两处。
+
+**B 是一个"看起来像文档不一致"的代码错误。** 若只改文档写 `3 / 4`，读数会永远看起来像文本编码有损——而语义其实是一致的。这正是"读数错了比读数低更危险"的例子：它会把一个正确的实现说成错的。
+
+**C 是典型的"两条语句写在一起"。** `if (bad) report(); reset();` 里 `reset()` 看起来属于同一条判断，实际不属于。测试抓它的方式是"一条 END 指向别的消息之后，流结束时应当仍报未关闭"——这条用例在修之前是绿的（因为消息被错误地关掉了），修之后才真正测到东西。
+
+### 本轮**没有**修的，以及为什么
+
+| 位置 | 现象 | 判定 |
+|---|---|---|
+| `ui/src/agui.ts:291-293, 317` | 分支 96.03% | v8 对 `switch` 穷举与 `Object.hasOwn` 短路记账的伪分支；`decodeAgui` 的十二类拒绝全部有用例 |
+| `app.ts:275` | 分支 99.57% | R123a 遗留（`pack.decision` 存在时的展开），与本轮无关，仍记在案 |
+| `packages/microglia/src/**/__tests__` 未纳入 `typecheck:tests` | 该 monorepo 最大的一块测试从未被类型检查 | 本轮**只**把 `packages/ui/src/**` 加进去（新代码）。microglia 的测试若一并纳入会拖出一批既存错误，属独立一轮的工作；写在这里而不是悄悄扩大范围 |
+
+### 一处设计上的自我修正
+
+白皮书 L7 写"`CUSTOM` 事件承载 catalog 协商、`actionResponse` 与人审 `interrupt`"——三个用途，一个类型。实现时按 **13 事件 / 10 类型** 的硬约束反推，CUSTOM 只能出现一次，于是：
+
+| 用途 | 落点 | 为什么不是 CUSTOM |
+|---|---|---|
+| catalog 协商 | `STATE_SNAPSHOT.catalog` | 协商是流的**前置条件**，放进初始快照让客户端收到第一个事件就能决定画什么，不必等一次单独往返 |
+| 人审 `interrupt` | `CUSTOM(name: 'interrupt')` | 这正是 CUSTOM 在规范里的位置：流外扩展 |
+| `actionResponse` | 客户端回传的 `CUSTOM(name: 'action_response')` | 它不在这条流里——它是**反向**的一条消息，由 `verifyActionResponse` 校验 |
+
+这不是对白皮书的背离，而是把"一个类型三个用途"拆成"一个类型一个用途 + 一个快照字段"——后者让 13/10/4 成立，也让协商的时机更早。白皮书相应段落已在 `TECH-DESIGN` 注明。

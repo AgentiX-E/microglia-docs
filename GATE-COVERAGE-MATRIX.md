@@ -682,3 +682,67 @@ PG 那一行是这张表里最值得读的一行：`$1` 被 SQLite 当命名参�
 | effects（折叠计数） | 10 put / 1 del / 13 event / 2 gate |
 
 **为什么是字节而不是字段。** 字段级比较会同时放过三种失败：被序列化丢掉的 `undefined` 字段（两边都少一个 key）、key 顺序变化（对象相等）、`int8` 以字符串回来（只有类型检查抓得到）。比较 `JSON.stringify(receipt)` 与响应体，三种都会失败。
+
+## R305 — 呈现层的四条断言：形状、语义、可迁移、可拒绝
+
+呈现层不产出准确率读数，所以它的验收不能靠"看起来对"。四条断言各对应一种会伪装成成功的错误：
+
+| # | 断言 | 读法 | 会伪装成什么 |
+|---|---|---|---|
+| 1 | **形状** | 13 事件 / 10 类型 / 4 条 `TEXT_MESSAGE_CONTENT` | 把 4 行塞进一个 delta 也能"渲染"，计数看不见 |
+| 2 | **语义** | `sameTree(bundled, custom) = true` | 两个编码今天一致、永不比较，就会在某一版分歧 |
+| 3 | **可迁移** | 同一周期经 `Map` 与真 SQLite 产出同一 `sha` | 流依赖存储层，`/agui` 就成了存储的渲染而非测量的 |
+| 4 | **可拒绝** | `verifyActionResponse` 重算 proposal 哈希 | "批准 A、执行 B" 没有症状 |
+
+### 事件的形状，逐条对到"什么时候该到"
+
+| # | 类型 | 抵达时机 | 若放到别处会怎样 |
+|---|---|---|---|
+| 1 | `RUN_STARTED` | run 存在 | — |
+| 2 | `STATE_SNAPSHOT` | 不变的部分（cycle / revision / 协商目录 / 案例数） | 把读数也放进来，delta 变成装饰 |
+| 3 | `STEP_STARTED` | 测量开始 | — |
+| 4 | `STATE_DELTA` | 测量产出（delta / 区间 / 成本 / 污染率 / 阻塞项） | 读数失去唯一通路，丢 delta 也能"看起来对" |
+| 5 | `STEP_FINISHED` | 测量结束 | — |
+| 6 | `TEXT_MESSAGE_START` | 文本开始 | — |
+| 7–10 | `TEXT_MESSAGE_CONTENT` ×4 | 屏幕的 4 行 | 合并成 1 条则计数断言失效 |
+| 11 | `TEXT_MESSAGE_END` | 文本结束 | 不匹配的 END 若关掉当前消息，"未关闭"永不报（本轮缺陷 C） |
+| 12 | `CUSTOM`（interrupt） | 下一步要人批准 | 形状随 verdict 变 → 客户端两种形状，一种很少被走 |
+| 13 | `RUN_FINISHED` | 流结束 | 无此事件则一律报"流未结束" |
+
+### 目录 × 两种渲染 × 六种变异
+
+| 变异 | bundled | custom | 期望 |
+|---|---|---|---|
+| 正常 4 行 | 4 节点 | 4 节点 | 相等 |
+| 改 `Metric` 一位数字 | 4 节点 | 4 节点 | **不等**（反同义反复） |
+| 未注册组件 `Sparkline` | 4 节点 | `null` + 1 条问题 | 拒绝，不是画歪 |
+| 少一个 prop | 4 节点 | `null` + 1 条问题 | 拒绝 |
+| 空行 / 无 `root` / 环 / 悬空引用 | 4 节点 | `null` + 各自问题 | 拒绝 |
+| 同一节点被引用两次 | 4 节点 | 3 个引用 2 个对象 | 解析成同一节点（DAG 不是树的重写） |
+
+### 解码器的 12 类拒绝（全部有用例）
+
+| # | 输入 | 输出 |
+|---|---|---|
+| 1 | 第二个 `RUN_STARTED` | `a second RUN_STARTED for b` |
+| 2 | 第二个 `STATE_SNAPSHOT` | `a second STATE_SNAPSHOT; a stream has one` |
+| 3 | `STATE_DELTA` 先于 snapshot | `a STATE_DELTA before any STATE_SNAPSHOT` |
+| 4 | 第二个 message 打开 | `a second message while m1 is open` |
+| 5 | content 不属于打开的 message | `content for m2, which is not the open message` |
+| 6 | END 不属于打开的 message | `m1 ended while m3 was open` |
+| 7 | 流结束仍有打开的 message | `m3 was never ended` |
+| 8 | 第二个 interrupt | `a second interrupt in one run` |
+| 9 | 第二个 `RUN_FINISHED` | `a second RUN_FINISHED` |
+| 10 | 无 path 的 delta | `a delta with no path` |
+| 11 | 非索引的数组段 | `/list/x is not an array index` |
+| 12 | 穿过标量 | `/a/b/c writes into a number` |
+
+### 覆盖率（v8，逐维度 ≥95%）
+
+| 范围 | stmts | branch | funcs | lines |
+|---|---|---|---|---|
+| `ui/src` | 100 | **98.51** | 100 | 100 |
+| `ui/src/agui.ts` | 100 | 96.03 | 100 | 100 |
+| `server/src/agui.ts` | 100 | **100** | 100 | 100 |
+| `server/src/surface.ts` | 100 | 100 | 100 | 100 |
+| `packages/ui` 用例 | **83** 条（catalog 18 / openui 26 / render 10 / agui 29）；`server/src/agui.ts` 另 21 条 | | | |
