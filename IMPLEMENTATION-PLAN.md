@@ -571,3 +571,8 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 ### R307 状态（三臂网格）
 
 > **M7b 已拆成两步**：三臂网格（`held` 臂 + 分解）本轮落地并跑通；「宿主净增益的区间下界 > 0」这一步需要更大样本或公开矩阵，记为 M8 的前置。M7 的结论仍不是 `SOTA` 或 `BENEFIT`，而是**分解后的三项读数**——它们各自带着自己的 verdict，不允许合并成一句话。
+
+
+### R309 状态（store 快照 + revert 样本下限）
+
+> **机制已就位，读数未买。** R309 是 ¥0 轮：`store-snapshot.ts` / `store-source.ts` 两个模块、驱动接线、`check-arm-store.py` 门禁化、revert 规则加样本下限与重新注册。下一次 `host-arms` 派发（≈¥4.5）才是快照的第一次真跑；随后把上传的 `store.json` 提交为 `eval/stores/r309-retail.json`，R310 注册 `store_file` 让两个臂都不蒸馏。

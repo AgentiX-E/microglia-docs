@@ -33209,3 +33209,82 @@ R308b 恰好落在 **−5.00pp**：规则写的是「低于 −5pp」，所以�
 | 7 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | 5 | 1 轮 | ¥0 |
 
 **为什么下一步是 store 快照而不是加样本。** 加样本只能把区间变窄；而这一轮已经量到：**同一份学习清单、同一批任务，换一次蒸馏，`selection` 就动 5pp**。在把这个 5pp 钉死之前，任何「selection 是多少」的结论都只是又一次抽样。
+
+## R309 — 把 store 变成文件：一个 digest、两臂同一份，以及 revert 规则的样本下限（2026-12-14，¥0）
+
+**一句话**：R308 量到同一份钉住清单下 `selection` 在两次派发间摆动 5pp，原因是**两次都在重抽 store**（16 vs 17 条）。这一轮把 store 本身钉住：`TAU_STORE_WRITE` 写快照、`TAU_STORE_FILE` 读快照，两份快照由 **sha256(canonical items)** 这一条字符串认领；同时把 R307/R308 共同暴露的缺陷——**revert 规则只看点估计、没有样本下限**——改成「区间上界 < 0，或 n ≥ 40」。本轮**零派发、¥0**：改动全部在 ¥0 可测的层次，下一次付费派发（R309b）才买读数。
+
+![R309](figures/r309-revert-floor.png)
+
+### 做了什么
+
+1. **`eval/store-snapshot.ts`（新，225 行）**：store → 文件。`snapshotOf` 按 id 排序、拒绝空 store 与重复 id；`digestOf` 取**规范化 JSON**（键排序、数组保序、`undefined` 省略、非有限数写 `null`）的 sha256；`restoreInto` **先重算 digest 再写第一条**——被改过的文件留下的是空 store，不是半满 store。`validUntil/systemUntil = Infinity` 经 `rehydrateKnowledge`（既有的唯一解码器）还原，不写第二个解码器。
+2. **`eval/store-source.ts`（新，108 行）**：`storeSourceOf` 的**五条拒绝**——同时读写、读 + pin、读 + 归并 pass、读 + 支持度下限、读 + 声明空 store arm。每条都是「一次派发描述了两个实验」，在第一次模型调用前拒绝，且不依赖 τ² checkout 就能测。
+3. **驱动接线（`tau2-driver.ts`）**：`RESTORES` 时跳过学习半程与蒸馏预检（不买、不做无谓调用）、读快照并打印 digest 前 16 位；`WRITES_STORE` 时在**支持度下限之后、评测之前**写快照（写的是 recall 路径真正打开的那个 store）；artifact 新增 `learning.restored = {file, count, digest, source}` 与 `learning.storeDigest`。
+4. **`l4-revert.ts` / `paired-verdict.ts` / `three-arm.ts` / `l4-pair.ts`**：`REVERT_SAMPLE_FLOOR = 40`；below-bar 分支改为「`ciHighPp < 0` 或 `paired ≥ 40`」，否则落到**新分支 `below-bar-under-powered`（fires=false，读数保留）**；显著负分支**一字未改**（p 值本身就是样本对自身精度的陈述）。`ciHighPp` 是可选字段：没有区间是「未解析」，不是「解析为零」。
+5. **`scripts/check-arm-store.py` 重写（294 行）+ `--self-test`（9 例）**：从「测量两臂是否同一」变成**门禁**——两臂的 digest 必须是同一条字符串、来源文件必须相同；没有 digest 时回落到 R308 的 pin 模式（兼容历史产物）；`--require-one-store` 再把样本层一致性提为失败。
+6. **`host-arms.yml`**：新增 `store_file` 输入；两种形状（提交快照 / held 写 + memory 读）；预算门按形状（有快照 40 题，否则 24）；把 `store_pin` 与 `store_file` 同时给出拒到 exit 14；guard 步骤带上 `--require-one-store`；上传 `store.json`。
+7. **`prereg.ts` 新增 `storeFile` 头**（限 `eval/stores/*.json`，与 `storePin` 互斥）+ 4 例测试；**`prereg/R309-one-store-served-twice.md`** 注册快照、规则修订、预测与五条反驳。
+8. **`three-arm.ts --rewrite`（新）+ 2 例测试**：读数由行数据重算，规则变了就**重算**而不是手改。R307 的 `selection` 由 **HARM → UNRESOLVED**（−8.33pp / n=24 / 区间含 0），R308a 与 R308b 不动——这正是修订所针对的那一条；`--check` 依旧拒绝任何与自身行数据不符的记录（重算后三份都自洽）。
+9. **文档**：microglia README（三臂章节 + `--record` 后的第二段机制）、`docs/USER-GUIDE.md`（如何用快照、两条命令、规则的新分支）、`docs/GLOSSARY.md`（`Store snapshot`、`below-bar-under-powered`）、`docs/BENCHMARKS.md` 同步；分图层表 206/61,693 → **208/62,163**（测试会走源码树核对，漂移即失败）。
+
+### 本轮抓到的缺陷
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | `readSnapshot('[]')` 报「schema 'undefined'」而不是「不是对象」 | `typeof [] === 'object'`，数组走到 schema 分支 | 显式 `Array.isArray` 拒绝；测试改断言「not an object」 |
+| B | `l4-revert.ts` 分支覆盖率 94.28% 且有**不可达分支** | `(ciHighPp ?? 0)` 里 `?? 0` 在 `resolvedNegative` 为真时永远取不到（此时 `ciHighPp` 必已定义） | 把区间文本算成 `upper` 一次（`'not estimated'` 或数值），删掉不可达的 `??`；回到 100/100/100/100 |
+| C | `pnpm check` 在 `coupling` 步骤失败 | 新增两个 eval 模块 → 账本的层模块数/行数与源码树不一致（门禁正常工作） | 重生成 `eval/results/poc-coupling.json`（11 行层计数变化），`check-coupling-ledger` 12 项通过 |
+| D | README 分图层表漂移（206/61,693 vs 208/62,163） | 表是手写的，靠 `readme-layers.test.ts` 走树核对才被抓到 | 更新表；测试从 2 失败回到全绿 |
+| F | 预注册初稿写「规则修订不改任何已提交读数」 | 只从 fixture 推断，漏了三臂记录也用 `pairedVerdict` 评级 | `--check` 在 `pnpm check` 里直接拒绝了 R307 记录；改写成「恰好移动一条、就是它为之写的那条」，并用 `--rewrite` 从行数据重算；修订说明留在预注册末尾 | **被门禁抓到并改写的预测，比没被抓到的预测有价值**——记录在案而非悄悄改掉 |
+| E | 本地仓库 `.git` 无提交、工作树对不上远端 | 上一会话结束后沙盒被回收，`.git/refs` 丢失；且本地残留 `experiments/r293/packaging/node_modules` **指向沙盒绝对路径的符号链接** | 用 Git Data API 重建基线（tree 与 master `37e5cc0` 逐文件核对，1535 文件里只有 1 个被 `.gitignore` 的产物不同）；删除泄露绝对路径的符号链接；**本地树与远端 tip 完全一致后**才开始提交 |
+
+### 四处设计判断
+
+**为什么 digest 要由读者重算，而不是相信文件。** 文件不能是自己的证人。写者存 digest、读者**在写入第一条 item 之前**重算并拒绝不一致——与 `--check` 从行数据重算读数是同一条规则。否则「两臂读了同一个 store」就只是关于文件名的断言。
+
+**为什么规范化 JSON 要排序键。** `JSON.stringify` 保插入顺序：`held` 臂写的对象、`memory` 臂还原回来的对象、以及下次再快照的对象，键序可以不同。对顺序取 digest，会先报告两个同样的 store 不同。排序键之后 digest 只是**值的函数**。
+
+**为什么 `Infinity` 不在快照层另写解码器。** store 已有 `rehydrateKnowledge`（`null → Infinity`）——把 `validUntil` 变成 `null` 会经 `validityDecay` 传播成 `NaN`，让每条重启后的规则失活。快照层直接调它：一个格式一个解码器。测试断言的是 `validUntil === Infinity`，而文件里确实是 `"validUntil":null`。
+
+**为什么规则修订必须随本轮一起注册。** R308b 恰好 −5.00pp、R307 的 −8.33pp 在 n=24 上触发 HARM——0.01pp 决定功能存废。修订只做一件事：**在没有能力解析该 bar 的样本上不 revert**，且它**只能撤回 revert、不能新增 revert**；被撤回的那一档有独立分支名（`below-bar-under-powered`），读数不被丢弃。已提交的每一条真实配对（fixture）在新规则下落在同一分支上——测试断言了这一点。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test` | **444** 文件 / **8,448** 通过 / 3 skipped（合计 8,451，0 失败） |
+| 覆盖率（v8） | 全仓 **99.83 / 99.48 / 99.92 / 99.83**；本轮四个模块 `store-snapshot` / `store-source` / `l4-revert` / `paired-verdict` 均 **100/100/100/100** |
+| `eval:prereg` | 全部通过，新增 R309 一份（`storeFile` 头 + 4 例校验） |
+| `scripts/check-arm-store.py` | `--self-test` **9/9**；对 R308b 真产物复跑：`15 vs 17`、共同语句 4，与 R308 记录一致 |
+| `check-coupling-ledger.mjs` | 12 项通过，337 模块 |
+| `check-workflows.py` | 14 文件通过 |
+| `pnpm check` 全链 | EXIT=0（57 条命令，含 `--rewrite` 后的三份 `--check`） |
+| 付费派发 | 本轮 **¥0**（未派发） |
+
+### 九问
+
+1. **子包结构是否最优？** 是向前一步：快照是**通用机制**（一个 JSON + 一个 digest），放在 `eval/` 层，与 τ² 无关；`store-source.ts` 把「一次派发描述两个实验」的拒绝从 3200 行驱动里搬出来，可脱离 τ² 测试。代价是 eval 层 +2 模块 / +470 行。
+2. **领域与测评集是否完备？** 领域不变（「通过提取总结记忆和经验提高任务成功率」）。测评集仍缺**双折交叉 74+40**（`official` + `official-swapped`）把 selection 收到 ±5pp——那是下一步的付费读数。
+3. **准确率 × 成本同图？** 本轮无新读数、无成本；图是**规则决策图**（n × delta 平面上的 fires / under-powered / clear），不是 frontier——把 ¥0 的规则修订画成 frontier 会伪造权衡。
+4. **是否学尽竞品？** 本轮学到的仍是竞品没有的：**迭代内重放一个 store** 这件事，Mem0/Zep/ExpeL 的公开评测都是单次构建、单次报告；我们量到了自己的 build 方差（5pp）并把它钉成了文件。
+5. **还能夺 SOTA 吗？** 能。障碍依旧是**分辨率**：40 题区间 ±10pp。下一步双折交叉（≈¥12）把区间收到 ±5pp，再谈超过 67.5%。
+6. **机制是否 100% 稳妥？** 更稳两格：store 身份变成**两条 digest 的相等**（门禁化）；revert 规则不再被小样本的点估计触发。**仍不闭合**：产品侧「自动采用测评最优配置」的开关仍未做（M8 之后）。
+7. **nl2sql / text2charts / data2charts**：不属 microglia，未碰。
+8. **作为 nl2charts 放大器且不耦合**：是。快照是通用记忆层机制（JSON + digest），不含任何图表/SQL 语义。
+9. **最新 cortex + 评估对象**：仍是 `EmbeddedMemory`。快照格式刻意只依赖 `MemoryPort`（`putKnowledge` / `listKnowledge`）与 `KnowledgeItem`，因此换成 `CortexJournal` 时快照**不用改格式**——这就是把换层排在快照之后的原因。
+
+### 剩余步骤（最优路径，R309 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **R309 派发**：`host-arms` 跑一次 40 题（held 写快照、memory 读快照） | R309 ✅ | 1 轮 | ≈ ¥4.5 |
+| 2 | 把派发上传的 `store.json` 提交为 `eval/stores/r309-retail.json`，注册 R310 用 `store_file`（两臂都读、都不蒸馏） | 1 | 同轮 | ¥0 |
+| 3 | 把 `external_evidence` 双折交叉 74+40 跑起来（`official` + `official-swapped`），把 selection 收到 ±5pp | 2 | 1 轮 | ≈ ¥12 |
+| 4 | 记忆层换 `CortexJournal`（快照即其投影；格式不变） | 2 | 1 轮 | ¥0 |
+| 5 | **M8** 公开矩阵：60 维度 → 准确率×成本 | 3,4 | 1–2 轮 | ≤ ¥40 |
+| 6 | 门槛一：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 7 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | 5 | 1 轮 | ¥0 |
+
+**为什么下一步是「先派发一次」而不是「直接跑双折」。** 快照机制还没在真实派发里被跑过：R309 的价值是把「两臂读到同一份 store」从推断变成**两条 digest**。先用 40 题验证（≈¥4.5），再用被验证过的机制买双折的 ±5pp。

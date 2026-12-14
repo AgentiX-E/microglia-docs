@@ -15377,3 +15377,52 @@ R93 到 R306 的所有 τ² 对照，都是两个**对象**之差：`memory` 对
 ### 同一个读数，两种出口
 
 `threeArmReading` 同时返回三个对照**和**一个 `/hostArms` 的 `STATE_DELTA` patch。patch 类型声明在 `eval` 而不是从 `ui` 导入——层序是 `protocol → core → sql → eval → browser → ui → node`，eval 向上引 ui 是本仓账本唯一禁止的边；两个形状由 `packages/ui` 的测试钉住（ui 允许向下引），解码后断言数字仍在。
+
+## R309 — store 快照：一个文件、一条 digest、两条独立见证
+
+### 为什么存在
+
+R308 量到：同一份钉住的学习清单、同一批任务、同一模型，两次派发的 `selection` 差 **5pp**。原因不是网格，是**两个臂各自蒸馏了一个 store**（16 vs 17 条）。三臂分解的唯一主张是「同一份 store，两种用法」——那就必须先有**同一份 store**，而不是两份按同样配方做的 store。
+
+### 分层与接口
+
+- `eval/store-snapshot.ts`（eval 层）：`snapshotOf` / `digestOf` / `readSnapshot` / `restoreInto` / `snapshotLine`。只依赖 `MemoryPort`（`putKnowledge`）与 `KnowledgeItem`，**不依赖 τ²、不依赖 `EmbeddedMemory`**，因此换成 `CortexJournal` 时格式不变。
+- `eval/store-source.ts`（eval 层）：`storeSourceOf(env)` 的纯解析，五条拒绝。放在 eval 而不是驱动里，是为了脱离 τ² checkout 可测（与 `tau2-arm-kind.ts` 同一理由）。
+- `eval/bin/tau2-driver.ts`：`RESTORES` 跳过学习半程 / 蒸馏预检；`WRITES_STORE` 在支持度下限之后、评测之前写快照；artifact 新增 `learning.restored` 与 `learning.storeDigest`。
+- `eval/l4-revert.ts`：`REVERT_SAMPLE_FLOOR = 40`、`ciHighPp`、新分支 `below-bar-under-powered`。
+
+### 文件格式
+
+```json
+{ "schema": "microglia.store-snapshot/1",
+  "source": { "domain": "retail", "pin": "…", "arm": "held" },
+  "count": 15,
+  "digest": "sha256(canonicalJson(items))",
+  "items": [ … ] }
+```
+
+**规范化**：键排序（数组保序）、`undefined` 省略、非有限数写 `null`。digest 是**值的函数**，不是构造顺序的函数。
+
+**两个不变量**：
+
+1. **读者先重算 digest 再写第一条**——不一致留下空 store 而不是半满 store；半满会被服务，且「一个臂拿到另一个臂 store 的子集」是没有任何变量记录的差异。
+2. **`Infinity` 由 store 自己的 `rehydrateKnowledge` 还原**——`validUntil: null` → `Infinity` 只有一个解码器；否则 `validityDecay` 把 `NaN` 传进 `confidence`，store 能加载、能计数、一条都服务不出去。
+
+### 两条见证，一个门禁
+
+| 见证 | 写者/读者 | 字段 |
+|---|---|---|
+| 写时 | 写快照的臂 | `learning.storeDigest` |
+| 读时 | 还原快照的臂 | `learning.restored.digest`（读时已被校验过） |
+
+`scripts/check-arm-store.py --require-one-store` 断言两者**字符串相等**（以及来源文件相同）。缺任一方时回落到 R308 的 pin 模式（兼容历史产物），不会把「未测」当成「同一」。
+
+### revert 规则修订（同一轮注册）
+
+```
+below -5pp && servedPacks > 0:
+    fires  iff  ciHighPp < 0  ||  paired >= 40
+    else   -> below-bar-under-powered (fires=false，读数保留)
+```
+
+显著负分支不变（p 值本身就是样本对自身精度的陈述）。修订方向只能撤回 revert、不能新增；`ciHighPp` 是可选字段，缺失 = 「未解析」而不是「解析为零」；已提交的每条真实配对测试断言落在同一分支。

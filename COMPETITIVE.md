@@ -12739,3 +12739,17 @@ R307 不改变任何对外准确率读数：它产出的是**机制分解**，�
 这不是一条 leaderboard 行，而是一条**别人没有的读数**：同四十道题、同十五条失败教两个臂、同一模型，只重抽一次蒸馏器，`selection` 就动了 5pp。任何竞品的单次 delta 都可能是这个量级的抽样——他们无从知道，因为他们没跑第二次。
 
 microglia 的位置因此更清楚：**它不是 SOTA 分数的持有者，它是唯一能说出自己分数方差的那一个**。要夺 SOTA，下一步不是把 pass⁴ 推高，而是把这个 5pp 钉死（store 快照），再把区间收到 ±5pp（74+40 双折）——那时才有资格谈与 ALTK-Evolve 的 67.5% 比。
+
+## R309 — 竞品的 store 是服务端的黑盒，我们把它变成了一行 digest
+
+| | store 可快照 / 可重放 | 两臂是否被证明读到同一份 store | 规则是否带样本下限 | 结论来源 |
+|---|---|---|---|---|
+| Mem0 | 否（云侧存储，导出不等于服务态） | 否 | 否（未公布 revert 规则） | 文档 / OSS 读取 |
+| Zep / Graphiti | 部分（图快照，非 serving 装配） | 否 | 否 | OSS 读取 |
+| Letta | 部分（块文件，非检索态） | 否 | 否 | OSS 读取 |
+| ExpeL（复刻于 ALFWorld lane） | 规则库有 checkpoint | 否 | 否 | 论文 / 复刻 |
+| **microglia（R309）** | **是**：`eval/stores/*.json`，sha256(canonical) | **是**：两条 digest 字符串相等，CI 门禁 | **是**：`ciHighPp < 0` 或 `n ≥ 40`，否则 `below-bar-under-powered` | `store-snapshot.ts` + `check-arm-store.py` |
+
+**这一轮得到的仍不是 leaderboard 行，而是「让别人没法复现的那一格」。** 竞品的记忆评测是「跑一次、报一个 delta」：读者无法知道 delta 里有多少是 store 构建的抽样。我们把 store 抽出来做成文件、把两臂的读数绑到同一条 digest 上，于是 `memory − held` 只剩「怎么用」这一个变量。这条能力不直接抬高分数，但它是**唯一**能让下一个分数值得相信的前提——R308 自己已经证明：不钉 store，同一网格的 `selection` 会动 5pp。
+
+**SOTA 归属（本轮不变）**：长程记忆 LoCoMo/LongMemEval 由 Mem0、Zep 等持有；τ²-bench 的公开 SOTA 仍是原始论文与 ALTK-Evolve（retail 67.5%，同 40 题）。microglia 的位置是**有分解仪器、有方差读数、有可快照 store，尚无公开 leaderboard 行**；下一步 74+40 双折（≈¥12）把区间收到 ±5pp，M8 公开矩阵（≤¥40）才有资格与 67.5% 同表比较。

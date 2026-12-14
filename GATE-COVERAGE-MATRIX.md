@@ -816,3 +816,28 @@ held-out tasks per arm, which is the ceiling that keeps the grid inside the roun
 | `eval/tau2-held.ts` | 100 | **100** | 100 | 100 |
 | `eval/three-arm.ts` | 100 | **100** | 100 | 100 |
 | `eval/tau2-arm-kind.ts` | 100 | **100** | 100 | 100 |
+
+## R309 — the store snapshot's six assertions
+
+| # | assertion | where it is computed | what a fake would look like |
+|---|---|---|---|
+| 1 | **The file is the file it says it is.** The reader recomputes `sha256(canonical items)` **before** writing the first item and refuses a mismatch, leaving the store empty rather than half-populated. | `eval/store-snapshot.ts` (`restoreInto`), 23 tests | a snapshot edited after writing would still load, and an arm would serve a subset of the store its pair was served |
+| 2 | **A byte-identical file from a different construction path.** Keys sorted at every depth, arrays keep order, `undefined` members dropped, non-finite numbers written as `null`. | `eval/store-snapshot.ts` (`canonicalJson`, `digestOf`) | digesting insertion order makes two identical stores read as different on the first restore |
+| 3 | **`Infinity` survives JSON.** `validUntil: null` in the file becomes `Infinity` in the store, through the store's own `rehydrateKnowledge` — one decoder, not two. | `restoreInto`, asserted by value in `store-snapshot.test.ts` | a restored store loads, counts, and serves nothing: `validityDecay` subtracts a null into `NaN`, which propagates into `confidence` |
+| 4 | **Two arms, one digest.** `learning.storeDigest` (writer) equals `learning.restored.digest` (reader), and where both restore, the files match. | `scripts/check-arm-store.py`, `--require-one-store` | two stores that merely *look* the same — the R308 boundary — would pass a statement comparison and fail this |
+| 5 | **A dispatch cannot describe two experiments.** Restore+write, restore+pin, restore+pass, restore+support floor, restore on a declared-empty arm are all refused at startup. | `eval/store-source.ts` (`storeSourceOf`), 10 tests; contract job as a process | a pin that changed nothing gets credited with the result; a floor over a snapshot is a subset under a snapshot's name |
+| 6 | **The revert rule needs a sample that could resolve its bar.** Below −5pp with a served pack fires only when `ciHighPp < 0` or `paired ≥ 40`; otherwise `below-bar-under-powered`, fires=false. Every committed pair in the fixture keeps its branch. | `eval/l4-revert.ts`, 23 tests | R308b's −5.00pp on n=40 and R307's −8.33pp on n=24 would be graded by the same point estimate, with 0.01pp deciding a feature's fate |
+
+**Where the six are checked without a provider.** `host-arms.yml`'s `contract` job: the four suites at ≥95/95/95/95
+(`store-snapshot`, `store-source`, `l4-revert`, `paired-verdict` are all at 100), `check-arm-store.py --self-test`
+(9 shapes), and `storeSourceOf`'s five refusals as a process. The paid job then runs the grid with the snapshot:
+held writes, memory restores, guard asserts one digest.
+
+**Coverage of this round's modules.**
+
+| module | stmts | branch | funcs | lines |
+|---|---|---|---|---|
+| `eval/store-snapshot.ts` | 100 | **100** | 100 | 100 |
+| `eval/store-source.ts` | 100 | **100** | 100 | 100 |
+| `eval/l4-revert.ts` | 100 | **100** | 100 | 100 |
+| `eval/paired-verdict.ts` | 100 | **100** | 100 | 100 |

@@ -12940,3 +12940,31 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 5 | M8 公开矩阵 | 3,4 | 1–2 轮 | ≤ ¥40 |
 
 **为什么快照优先于加样本。** 加样本把区间变窄；快照把**摆动**去掉。在一个 5pp 的摆动被钉死之前，`selection` 的每一个点估计都只是又一次抽样——包括 R307 那个后来被写进结论的 −8.33pp。
+
+## R309 之后的状态（2026-12-14）
+
+| 里程碑 | 状态 | 证据 |
+|---|---|---|
+| revert 规则样本下限 | ✅ 完成 | `REVERT_SAMPLE_FLOOR = 40`；新分支 `below-bar-under-powered`；fixture 分支逐一不变 |
+| store 快照（写/读/digest） | ✅ 完成（机制） | `store-snapshot.ts` 23 例、`store-source.ts` 10 例，四维 100% |
+| 两臂同一 store 的门禁 | ✅ 完成（门禁） | `check-arm-store.py --require-one-store` + 9 例自检 |
+| R309 派发（真实读数） | ⏳ **下一步** | 未派发，¥0；≈ ¥4.5 |
+| 提交 `eval/stores/r309-retail.json` | ⏳ | 依赖派发上传的 `store.json` |
+| 双折交叉 74+40 | ⏳ | ≈ ¥12 |
+| `CortexJournal` 换层 | ⏳ | 快照格式不变，1 轮 ¥0 |
+| M8 公开矩阵 | ⏳ | ≤ ¥40 |
+| 门槛一 / 门槛二 | ⏳ | ¥0 / ¥0 |
+
+### 剩余步骤（最优路径，R309 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **R309 派发**：`host-arms` 40 题 + `store_pin`（held 写快照、memory 读快照） | R309 ✅ | 1 轮 | ≈ ¥4.5 |
+| 2 | 提交 `store.json` 为 `eval/stores/r309-retail.json`；注册 R310 用 `store_file` | 1 | 同轮 | ¥0 |
+| 3 | 双折交叉 74+40（`official` + `official-swapped`），selection 收窄到 ±5pp | 2 | 1 轮 | ≈ ¥12 |
+| 4 | 记忆层换 `CortexJournal` | 2 | 1 轮 | ¥0 |
+| 5 | M8 公开矩阵：60 维度 → 准确率×成本 | 3,4 | 1–2 轮 | ≤ ¥40 |
+| 6 | 门槛一：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 7 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | 5 | 1 轮 | ¥0 |
+
+**为什么派发排在双折之前。** 快照机制还没在真实派发里跑过；先花 ¥4.5 把「两臂同一条 digest」从推断变成事实，再用被验证的机制买 ±5pp。
