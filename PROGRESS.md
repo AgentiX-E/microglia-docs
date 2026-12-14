@@ -33387,3 +33387,100 @@ R308b 恰好落在 **−5.00pp**：规则写的是「低于 −5pp」，所以�
 | 6 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 4 | 1 轮 | ¥0 |
 
 **为什么下一步是噪声控制而不是直接花 ¥12 跑双折。** 同 store 两次派发已证明：单次 40 题网格的 reference 臂自己会翻转 9 题，net 从 +12.5 翻到 −10；`detectable.ts` 的公式说 5pp 要 864 对，74+40 双折按当前 discordance 只到 ~12–13pp。先测清并压低单次派发的噪声，再决定把钱花在更多题、多 trial 还是确定性采样上。
+
+## R312 — 噪声底线实测：temperature 0 钉不住 provider，40 题底线 ±7.5pp（2026-12-14，≈¥5.5）
+
+**一句话**：R310 发现同一 store 两次派发读数翻号（reference 臂 9/40 翻转），R312 把「重复派发 + 采样固定」做成一条可校验的链路并实测：三次完全相同的网格（40 题、`store_file=eval/stores/r309-retail.json`、seed 300、`temperature: 0`）在派发 `49289342635` 中跑完，5,889 次调用、$0.7725（≈¥5.5）。**`temperature: 0` + 固定 seed 并没有钉住 provider**：reference 臂三次读数 0.850 / 0.800 / 0.875，两两翻转 8/40、5/40、5/40（均值 6/40=15%，最大 8/40=20%），平均 |delta| 5.00pp、最大 7.50pp，9 题在三份相同抽样间分裂；按预注册分支落入 **Unpinned floor**（≥5/40），即 **n=40 的单次派发无法判 HARM/BENEFIT**，必须同时报告翻转数与噪声记录。三份重复的三臂对比全部 UNRESOLVED（selection −2.50/+2.50/−5.00pp，net +5.00/+7.50/−2.50pp）。
+
+![R312 噪声底线](figures/r312-noise-floor.png)
+
+### 做了什么
+
+1. **采样固定与记录（`eval/drivers/tau2/run_split.py`）**：新增 `TAU_TEMPERATURE`（仅显式命名时生效；须为 [0,2] 有限数，否则 `tau2-temperature-invalid` 退出）；`_llm_args` 仅在命名时加 `temperature` 键；summary 行新增 `sampling: {temperature|null, seed}`，stderr 打印 `[tau2] sampling: temperature=… seed=…`；自检增至 40 cases / 143 assertions。
+2. **投影与臂记录透传**：`tau2-instrument.ts` 新增 `Tau2Sampling` 与 `samplingOf(summary)`（畸形抛错、缺省返回 undefined），`Tau2Raw.sampling`、`PROJECTION.sampling` 携带；`tau2-gates.ts` 定型 `Tau2ArmRecord.sampling?`；driver 的 control / facade / observed 三处均携带。
+3. **噪声底线模块与命令**：新增 `packages/microglia/src/eval/noise-floor.ts`（`noiseFloorOf` 计算两两 flips/delta/CI/p/MDE、均值/最大翻转率与 |delta|、unanimous/split、奇数 R 的 majority pass rate；拒绝 <2 draws、空/重复任务、任务集不一致、重复 label、不同 model 或 sampling）与 `bin/noise-floor.ts`（`--replicate` 多次、`--write`、`--check`，schema `microglia.noise-floor/1`，记录内嵌每份 per_task 行以离线重算）；新增 `eval:noise-floor` 脚本。
+4. **工作流扩展（`.github/workflows/host-arms.yml`）**：新增 `temperature` 与 `replicates` 输入（1..5）；arms 步骤外层循环每个 replicate，产物落入 `replicate-N/{reference,held,memory}/poc-l4.json`；预算上限按 replicate 总数计（有快照时 120 题，¥40 回合内）；新增 noise-floor 步骤（reference 臂跨 replicate）并上传记录；contract 作业加 noise-floor 覆盖率门与 fixture 烟测。
+5. **R312 预注册与派发**：`prereg/R312-noise-floor.md`（3 draws、temperature 0、seed 300、一提交 store，含预测、三分支与结果回填）；派发 `49289342635` 成功，三份重复 9 个臂全部满足：两记忆臂恢复同一 digest `8d3ae4e3…`（12 条）、`rows 0 / distilled 0`、漏斗 `restored 12 -> stored 12 -> servable 12`，所有 9 份 artefact 均记录 `sampling = {temperature: 0, seed: 300}`。
+6. **记录入库并进门禁**：`eval/results/poc-noise-floor.json`（由提交的 history 行本地重算写入，读数与派发产物逐字段相同）；`eval/results/history/r312-rep{1,2,3}-arm-{reference,held,memory}.json`；三份三臂记录 `poc-three-arm-r312{,-rep2,-rep3}.json`；`pnpm check` 链新增 `eval:noise-floor -- --check` 与三条 `--record` 检查。
+7. **文档与图**：microglia README（R312 机制段 + 实测读数 + 分图层 209 模块/62,525 行 + 测试数 8,480）、`docs/USER-GUIDE.md`（replicates/temperature 用法、噪声记录用法、R312 读数）、`docs/GLOSSARY.md`（Noise-floor record）；内部 `figures/plot-r312.py` + `r312-noise-floor.png`。
+
+### 读数
+
+**噪声底线（reference 臂，3 draws × 40 tasks）**
+
+| 对比 | flips/40 | 翻转率 | delta | 95% 区间 | p | MDE |
+|---|---|---|---|---|---|---|
+| replicate-1 vs replicate-2 | **8** | 20.0% | −5.00pp | [−17.50, +7.50] | 0.7266 | 19.81pp |
+| replicate-1 vs replicate-3 | 5 | 12.5% | +2.50pp | [−7.50, +12.50] | 1.0000 | 15.66pp |
+| replicate-2 vs replicate-3 | 5 | 12.5% | +7.50pp | [−2.50, +17.50] | 0.3750 | 15.66pp |
+
+均值 flips 6.00/40（15.0%），最大 8/40（20.0%）；均值 |delta| 5.00pp，最大 7.50pp；31 题一致（29 过 / 2 挂），**9 题分裂**；majority pass rate 85.0%。
+
+**三臂分解（每份重复各自从行数据重算，全部 UNRESOLVED）**
+
+| replicate | reference pass^4 | held | memory | knowledge | selection | net |
+|---|---|---|---|---|---|---|
+| 1 | 0.850 | 0.925 | 0.900 | +7.50pp [−2.50, 17.50] | −2.50pp [−12.50, 5.00] | +5.00pp [0.00, 12.50] |
+| 2 | 0.800 | 0.850 | 0.875 | +5.00pp [−7.50, 17.50] | +2.50pp [−7.50, 12.50] | +7.50pp [−2.50, 17.50] |
+| 3 | 0.875 | 0.900 | 0.850 | +2.50pp [−5.00, 10.00] | −5.00pp [−17.50, 7.50] | −2.50pp [−15.00, 7.50] |
+
+**成本**：9 次臂评测合计 **$0.7725（≈¥5.5）**，5,889 calls；单臂 $0.0798–$0.0954；预测 ≈$0.81/¥5.8 命中。
+
+### 本轮抓到/修补的问题
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | `noise-floor.ts` CLI 在 `pnpm typecheck` 报 TS7006（`replicates.map` 的 `row` 隐式 any） | `record.replicates` 是 `readonly StoredReplicate[]`，`Array.isArray` 展开后丢失元素类型 | 显式标注 `(stored: StoredReplicate)`；`typecheck` / `typecheck:lanes` 重新通过 |
+| B | `noise-floor-bin.test.ts` 最后一例期待 `has no label or no task rows` 却得到 `no replicate rows` | `armsFromRecord` 先检查 `replicates.length < 2`，单元素 fixture 提前命中前一分支 | 改用 2 个 replicate（其一 `tasks: []`）覆盖该分支，保留单 replicate 用例断言前一条消息 |
+| C | `pnpm check` 中 `readme-layers.test.ts` 失败（eval 208→209 模块、62,209→62,525 行） | 新增 `noise-floor.ts` 后 README 分图层表未更新 | 同步 README 计数并重跑门禁 |
+| D | `eval:coupling-check` 失败「committed snapshot still describes the tree it was taken from」 | 新模块进入树后耦合账本快照过期 | 运行 `pnpm eval:coupling` 重生成 `eval/results/poc-coupling.json`，12 项检查通过 |
+| E | 预注册分支写入后需避免 `<...>` 占位符被 `eval:prereg` 误判 | 与 R311 同类 | 正文使用文字/表格而非尖括号占位；`eval:prereg` 150/150 通过 |
+
+### 四处设计判断
+
+**为什么把温度做成可选（empty=provider 默认）而不是强制 0。** R310 的两次读数是默认温度下的噪声基线，任何后续对照都需要回到 control 条件；`temperature: null` 明确表示「派发未指定、provider 默认生效」，而不是伪造一个 0。只有显式命名时才向 litellm 传 `temperature`，并通过 summary 与 projection 一路带到 arm artefact，`noiseFloorOf` 再拒绝混合不同 sampling 的 draws——噪声跨配置测出来的不是噪声，是处理差。
+
+**为什么噪声记录内嵌每份 per_task 行，而不是只存摘要。** `--check` 必须能在没有原始 artifact（CI artifact 会过期）时从记录自身重算；只存 reading 的话，手改一个数字与改一行代码无法区分。内嵌行还让后续分析（哪些任务在重复间分裂）不必重新付费。
+
+**为什么用 reference 臂测噪声底线。** reference 没有 store、没有 facade、没有 retrieval——它是纯 agent + 评测器。它的翻转率是这条 lane 的**地板**，任何 memory 处理只能在它之上增加方差；用处理臂测噪声会把「记忆效应」和「采样噪声」混在一起，正是 R310 的问题。
+
+**为什么不继续按「多买题到 74+40」推进。** 实测把底线钉在 max |delta| 7.5pp、MDE 15.7–19.8pp：5pp bar 仍在噪声里；`detectable.ts` 的 `tasksForDelta(0.05,0.275)=864` 对也说明靠扩题到 114 题不可能到 ±5pp。下一步应换机制（聚合/配对分析，或先完成 ¥0 的 CortexJournal 换层），而不是在同一设计上继续加钱。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test` | **446** 文件 / **8,480** 通过 / 3 skipped（合计 8,483，0 失败） |
+| 覆盖率（v8） | 全仓 **99.83 / 99.48 / 99.92 / 99.83**；新 `noise-floor.ts` **100/100/100/100** |
+| `eval:prereg` | **150/150 valid**（新增 R312） |
+| `eval:noise-floor -- --check` | 通过（读数从记录内嵌行重算，与派发产物一致） |
+| `eval:three-arm -- --check --record r312{,-rep2,-rep3}` | 通过（三份全部自洽、residue 0） |
+| `check-arm-store.py --require-one-store` | 三次重复共 6 个记忆臂产物全部通过，digest `8d3ae4e3…` |
+| CI（push `aa364aa`，run `49287793613`） | 绿（contract + 本机全链） |
+| 付费派发（run `49289342635`） | 成功，**$0.7725 ≈ ¥5.5**，5,889 calls |
+
+### 九问
+
+1. **子包结构是否最优？** 机制放在 `eval/noise-floor.ts`（纯函数、可单测、100% 覆盖）与 `bin/noise-floor.ts`（薄 CLI），采样透传沿既有 `tau2-instrument` projection；没有新增包或跨层依赖。eval 层增至 209 模块 / 62,525 行；`pnpm eval:noise-floor --check` 与三臂记录检查已并入 `pnpm check`。
+2. **领域定位与权威测评集？** 定位不变：提取/使用记忆与经验提升任务成功率。本轮权威测评集仍是 τ²-bench retail v1.0.1 official split（74 learn / 40 held-out），并首次量出该 split 的 run-to-run 噪声底线（max 8/40 翻转，MDE 15.7–19.8pp）；跨域 airline/telecom、LoCoMo 长程记忆仍未接入（缺口照旧）。竞品排行方面，公开记忆系统（Mem0/Zep/Letta/A-Mem/MemoryOS）在各自论文/榜单上报的是单次或聚合精度，未公开同题同 store 的噪声底；microglia 目前不把自己放进这类单次榜单比较，直到测量机制能控制噪声。
+3. **准确率 × 成本同图？开源/闭源？** 本轮图 `figures/r312-noise-floor.png` 同时呈现 3 次重复三臂 pass^4 与 reference 两两 delta/区间，并在图内标注成本 $0.7725 / ¥5.5 / 5,889 calls；它不是 frontier（同一配置的重复抽样），因此不把重复点冒充前沿收益。开源/闭源：microglia 开源（TS 零运行时依赖），评测用的 DeepSeek 为托管 API；竞品多为开源 SDK + 闭源托管服务，无同题同 store 的同口径成本数据。
+4. **是否学尽竞品？** 已吸收的：竞品公开评测缺「重复测量 + 采样声明」，本文用三次相同抽样证明单次 40 题对比的噪声盖过 5pp bar；工具链条（重复派发、采样记录、可重算噪声记录）是公开竞品（MemTrapBench / Memory Tax / Harness the Memory / Skill2Mem 等）未见提供的。仍缺：向量/图/跨语言检索（我们 BM25+scope）、Python 绑定、托管服务、更大规模多域评测。
+5. **夺 SOTA 的路径、时间、金钱？** 先让测量能分辨 5pp：要么用重复聚合/配对模型压低方差，要么换成能提供更大样本的权威集（按 `tasksForDelta` 需要 ~864 对）；随后 `CortexJournal` 换层（¥0）→ M8 公开矩阵（带重复测量与噪声标记，≤¥40）→ 门槛一/二（¥0）。在噪声底线降到 5pp 以下之前不宣称击败公开 SOTA 行。
+6. **机制 100% 稳妥？** 新增三门：采样字段全链路透传并由 `noiseFloorOf` 拒绝混配、噪声记录 `--check` 从内嵌行重算、工作流按 replicate 总数计预算（防多花）。**未闭合**：provider 不保证 temperature/seed 确定性（9 题分裂）；单次 n=40 不能判 HARM/BENEFIT；产品侧自动采用最优配置开关未做；记忆层仍 `EmbeddedMemory`；三条 lane 断网、M4 回流污染审计未做。
+7. **nl2sql / text2charts / data2charts 属 nl2charts？** 属，且本轮未触碰，不计入 microglia scope。
+8. **作为 nl2charts 通用放大器且不耦合？** 是：噪声底线模块只消费 `{id, passed_all}` 与 `sampling`，不依赖任何图表/SQL 语义；重复派发机制对任意任务集通用。
+9. **最新 cortex 依赖与评估对象？** `eval:cortex-memory -- --check` 在 `pnpm check` 中通过；评估对象仍是 `EmbeddedMemory` + 提交快照。R312 未改记忆层；下一步换 `CortexJournal` 时快照格式与噪声记录均无需改动（`MemoryPort` 抽象只依赖 items/digest）。
+
+### 剩余步骤（最优路径，R312 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **R312 噪声底线测量与机制** | — | 完成 | ≈ ¥5.5 |
+| 2 | **记忆层换 `CortexJournal`**（最新 cortex 代码，快照格式不变，评估对象变为给 cortex 的增益） | 1 | 1 轮 | ¥0 |
+| 3 | **噪声处理机制**：重复聚合/配对分析（把 n=40 单次判定换成多抽取聚合，先证明它是否真的降低方差） | 1 | 1 轮设计 + 1 轮实测 | ≤ ¥10 |
+| 4 | **M8 公开矩阵**：60 维度 → 准确率 × 成本（带重复测量/噪声标记） | 2,3 | 1–2 轮 | ≤ ¥40 |
+| 5 | **门槛一**：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 6 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 4 | 1 轮 | ¥0 |
+
+**为什么第 2 步是 ¥0 的 `CortexJournal` 而不是马上再花钱买派发。** R312 已证实：在 n=40 上重复采样不会把噪声降到 5pp 以下，继续买单次派发只是重复购买同一个不可分辨的读数；先做零成本的记忆层切换与聚合机制设计，再用 M8 的钱一次性买带噪声标记的体系读数。

@@ -12785,3 +12785,20 @@ R309 把 store 钉成文件之后，R310 用同一份提交快照再跑一次网
 | net | +12.50pp | −10.00pp | 22.5pp 摆幅 |
 
 reference 臂两次派发之间有 **9/40 题翻转**（同 seed、同模型、无记忆）；按 `detectable.ts`，5pp bar 在 0.275 discordance 下要 864 对，n=40 的 MDE 是 ~17–22pp。外部证据（MemTrapBench / Memory Tax / Harness the Memory / Obsolete Facts / Skill2Mem）都把「净效应」折成一个数报告；这次实测说明这个数在 40 题单次采样的噪声里会**翻号**。microglia 的位置因此进一步：不只是「能分解净效应」，还能量出**分解本身的分辨率底线**，并据此拒绝在 n=40 上靠点估计 revert（R311）。
+
+
+## R312 — 噪声底线实测：把「采样不确定性」从隐性成本变成可测资产
+
+R312 用同一提交快照 `eval/stores/r309-retail.json` 做了三次完全相同抽样（40 题、seed 300、`temperature: 0`，5,889 calls、$0.7725 ≈ ¥5.5）：
+
+| 对比（reference 臂） | flips / 40 | delta | 区间 | MDE |
+|---|---|---|---|---|
+| rep1 vs rep2 | 8 (20%) | −5.00pp | [−17.5, +7.5] | 19.81pp |
+| rep1 vs rep3 | 5 (12.5%) | +2.50pp | [−7.5, +12.5] | 15.66pp |
+| rep2 vs rep3 | 5 (12.5%) | +7.50pp | [−2.5, +17.5] | 15.66pp |
+
+均值 |delta| 5.00pp、最大 7.50pp；9 题在三次相同抽样中分裂；majority pass 85.0%。三份重复的三臂对比全部 UNRESOLVED（selection −2.5/+2.5/−5.0pp，net +5/+7.5/−2.5pp）。
+
+**对竞品的位置判断**：Mem0/Zep/Letta/A-Mem/MemoryOS 以及 MemTrapBench、Memory Tax、Harness the Memory、Skill2Mem 等 2026 文献都报告单次或聚合的净效应/准确率，未公开同题同 store 的重复抽样噪声底；本轮的实测说明：在 ~40 题规模、托管模型默认或零温度采样下，**单次对比的摆幅（最大 7.5pp）本身就能吞掉 5pp 的效应**。microglia 的差异不是再报一个更高的准确率，而是把「测量分辨率」做成产品/评测契约：采样配置随 artefact 记录、不同采样拒绝配对、噪声记录内嵌行可离线重算、重复派发预算受控。这仍是 nl2charts 等下游的通用放大器——噪声底线只依赖 `{id, passed_all}`，与图表/SQL 语义无关。
+
+仍缺（诚实列出）：向量/图/跨语言召回（我们 BM25+scope）、Python 绑定、托管服务；公开榜单上仍未宣称击败任何 SOTA 行，因为当前 40 题底线的 MDE（15.7–19.8pp）无法支撑 5pp 级别的比较。

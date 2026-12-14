@@ -856,3 +856,19 @@ held writes, memory restores, guard asserts one digest.
 | `eval/paired-verdict.ts` | 100 | 100 | 100 | 100 | R310 形状滞留 / 区间排除 0 触发 |
 
 **全仓覆盖率**：99.83 / 99.48 / 99.92 / 99.83；`pnpm test` 444 文件 / 8,459 通过 / 3 skipped；`eval:prereg` 149/149；CI 全绿。
+
+
+## R312 — 覆盖与门禁
+
+| module | stmts | branch | funcs | lines | 新增/改动测试 |
+|---|---|---|---|---|---|
+| `eval/noise-floor.ts` | 100 | 100 | 100 | 100 | 9 例：两两统计、多数票、拒绝六类输入 |
+| `eval/bin/noise-floor.ts` | —（bin 不入覆盖账本） | — | — | — | 7 例 CLI：写入/重算/拒绝手改与缺行 |
+| `eval/tau2-instrument.ts` | 100 | 100 | 100 | 100 | `samplingOf` 5 例 + projection 携带 |
+| `eval/tau2-gates.ts` | 100 | 100 | 100 | 100 | 类型 + 透传 |
+| `eval/bin/tau2-driver.ts` | —（bin 不入覆盖账本） | — | — | — | reference/memory 采样断言（含 `TAU_TEMPERATURE=0`） |
+| `eval/drivers/tau2/run_split.py` | 自检 40 cases / 143 assertions | — | — | — | `sampling_temperature_is_opt_in_and_pinned_when_named`、`the_summary_line_carries_the_sampling_that_was_run` |
+
+**门禁新增**：`pnpm check` 增加 `eval:noise-floor -- --check` 与 `eval:three-arm -- --check --record poc-three-arm-r312{,-rep2,-rep3}`；`host-arms.yml` contract 增加 noise-floor 95/95/95/95 与 fixture 烟测；`Size the grid` 校验 temperature/replicates 并按 replicate 总数限预算。
+
+**全仓覆盖率**：99.83 / 99.48 / 99.92 / 99.83；`pnpm test` 446 文件 / 8,480 通过 / 3 skipped；`eval:prereg` 150/150；CI 全绿（`aa364aa`，run `49287793613`）。

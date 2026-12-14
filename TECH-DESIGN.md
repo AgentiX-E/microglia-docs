@@ -15455,3 +15455,27 @@ else: clear
 ```
 
 significant 分支不要求区间；below-bar 分支两个条件都是必要条件；不估计区间 = 未解析 = 滞留。`--rewrite` 用于规则变化后从行数据重算已提交记录（R307 在 R309，R310 在 R311）。
+
+
+## R312 技术设计更新 — 采样记录与噪声底线
+
+### 采样配置（`tau2.sampling`）
+
+- `run_split.py`：`TAU_TEMPERATURE` 缺省为空（provider 默认，summary 写 `temperature: null`），显式值须为 [0,2] 有限数否则 `tau2-temperature-invalid` 退出；`_llm_args(retries, temperature)` 仅在命名时加 `temperature` 键；summary 行带 `sampling: {temperature, seed}`。
+- `tau2-instrument.ts`：`Tau2Sampling = {temperature: number|null; seed: number}`；`samplingOf(summary)` 对缺失返回 `undefined`、对畸形抛错（null 或 [0,2] 有限数以外的 temperature、非有限 seed 均拒）；`PROJECTION.sampling = 'carried'`；driver 的 control/facade/observed 三处与 `Tau2ArmRecord.sampling?` 携带。
+
+### 噪声底线（`eval/noise-floor.ts`）
+
+- `noiseFloorOf(replicates, options?)` 输入 ≥2 份 `{label, model?, sampling?, source?, tasks:[{id, passedAll}]}`，输出 `NoiseFloorReading`：
+  - 两两配对：`paired`、`flips`、`flipRate`、`deltaPp`、`ciLowPp/ciHighPp`、`p`、`lost/gained`、`detectablePp`（复用 paired 统计）；
+  - 汇总：`meanFlips/maxFlips/meanFlipRate/maxFlipRate/meanAbsDeltaPp/maxAbsDeltaPp`、`unanimousPass/unanimousFail/splitTasks`、奇数 R 的 `majorityPassRate`、`sampling`、`model`；
+  - 拒绝：<2 draws、某 draw 无任务、重复任务 id、任务集不一致、重复 label、不同 model、不同 sampling（`undefined` 归一为 `none`，`temperature: null` 归一为 `default|seed`）。
+- `bin/noise-floor.ts`：`--replicate` 多次（或 `--check`）；`--write` 写 `$POC_RESULT_DIR/poc-noise-floor.json`（schema `microglia.noise-floor/1`），内嵌每份 `{label, source, model, sampling, pass4, costUsd, calls, tasks:[{id, passed_all}]}` 与 reading；`--check` 用内嵌行重算 reading 并要求逐字段相等，拒绝缺文件、非本 schema、少于 2 份、缺 label/tasks、行无 id 或 passed_all、任务集不一致。
+- `--check` 已加入 `pnpm check`；三份 R312 三臂记录加入 `--check --record` 链。
+
+### 工作流（`host-arms.yml`）
+
+- 输入 `temperature`（空=默认）与 `replicates`（1..5，整数校验）；预算 `test_tasks × replicates ≤ ceiling`（快照/pin 120，否则 24）。
+- arms 步骤对 `r in 1..replicates` 顺序跑 reference → held → memory，目录 `replicate-N/<arm>/poc-l4.json`；store 路径按 replicate 隔离；`check-arm-store.py --require-one-store` 逐 replicate 执行。
+- 分解用 `replicate-1`；`replicates != 1` 时对 reference 臂跨 replicate 调 `noise-floor --write` 并 `--check`，上传 `noise/poc-noise-floor.json`。
+- contract 作业增加 `noise-floor.ts` 95/95/95/95 覆盖率门与一个 2-draw/5-task fixture 的命令烟测（flips=1/5、--write、--check）。

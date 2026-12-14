@@ -21005,3 +21005,23 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **单次派发的 agent 采样噪声未控制**：同参 reference 臂两次派发 9/40 题翻转，net ±20pp 摆动；任何单次 40 题的 HARM/BENEFIT 都不能作为产品决策依据。
 - **5pp bar 的测量代价**：按 `tasksForDelta` 需 ~864 对；当前 retail 114 题远不足，74+40 双折最多 ~12–13pp。下一步先做噪声控制设计，再谈扩题。
 - **仍然未做**：`CortexJournal` 换层、M8 公开矩阵、三条 lane 断网全跑、M4 回流污染审计（双向门 + 污染审计自动拦截）。
+
+
+## R312（2026-12-14）— 噪声底线实测：审计边界更新
+
+### 被实证/加固的边界
+
+- **采样配置进入每条臂 artefact 并参与配对门禁。** `TAU_TEMPERATURE` 仅显式命名时注入 litellm 参数；summary 与投影携带 `sampling: {temperature|null, seed}`；`noiseFloorOf` 拒绝不同 sampling/model 的 draws——跨配置的差不是噪声而是处理差。R312 派发中 9/9 臂均为 `{temperature: 0, seed: 300}`。
+- **噪声记录可离线重算。** `poc-noise-floor.json` 内嵌每份 draw 的 per_task 行；`eval:noise-floor --check` 从嵌入行重算 reading 并拒绝手改或缺失行，已并入 `pnpm check`。派发产物与本地由提交 history 重算的记录 reading 逐字段相同。
+- **重复派发预算上限由 replicate 总数约束。** workflow 的 `Size the grid` 按 `test_tasks × replicates` 与上限（有快照 120 题）比较，temperature 与 replicates 在启动前校验，避免越界花钱。
+- **同一快照跨三份重复仍成立。** 6 个记忆臂全部恢复 digest `8d3ae4e3…`（12 条）、`rows 0 / distilled 0`、漏斗 `restored 12 -> stored 12 -> servable 12`；`check-arm-store.py --require-one-store` 三次重复全过。
+
+### 被证伪的假设
+
+- **「temperature 0 + 固定 seed 等于确定性」被证伪。** 三份相同抽样（5,889 calls、$0.7725）下 reference 臂 pass^4 为 0.850 / 0.800 / 0.875，两两翻转 8/40、5/40、5/40（max 20%），平均 |delta| 5.00pp、最大 7.50pp，9/40 题在三份抽样中分裂，MDE 15.7–19.8pp；按 R312 预注册落入 Unpinned floor 分支。结论：n=40 单次派发的 HARM/BENEFIT 不可作为产品决策依据，必须附翻转数与噪声记录（或改为多抽取聚合）。
+- **「双折 74+40 能把 selection 收到 ±5pp」继续不成立。** R312 噪声底线上界 7.5pp > 5pp bar；`detectable.ts` 的 `tasksForDelta(0.05, 0.275)=864` 对仍成立。
+
+### 未闭合
+
+- **降噪机制未做**：temperature/seed 不能钉住 provider，重复聚合/配对分析是否能降低 n=40 方差尚未设计验证。
+- **产品与流程门槛未变**：`CortexJournal` 换层、M8 公开矩阵（带噪声标记）、三条 lane 断网全跑、M4 回流双向门与污染审计自动拦截仍未完成。
