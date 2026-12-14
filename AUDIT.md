@@ -20908,7 +20908,7 @@ R294 的四格（aggregate × premise）是本项目唯一一个「内容层面�
 - **`cortex` workflow 未在本轮运行**：它每周一 + 手动触发。本轮把 journal 序列接进去了（`CORTEX_REQUIRE_JOURNAL=1`），但真正确认要等它跑过——这是待验证项，不是已完成项。
 
 
-## R307 — 审计：五处修正、两处边界、一处未闭合
+## R307 — 审计：六处修正、两处边界、一处未闭合
 
 ### 修正
 
@@ -20917,6 +20917,7 @@ R294 的四格（aggregate × premise）是本项目唯一一个「内容层面�
 | A | `--check` 永远失败（读的是仓库路径，写的是 `POC_RESULT_DIR`） | 同一个产物有两个「路径来源」：`writeJson` 读环境变量，`--check` 写死 `repoRoot` | `RECORD` 与 `writeJson` 读同一个变量 | 「一个产物两个读者两个答案」已经是本仓第三次；这次在第一次跑 `--check` 时就被自家测试抓住 |
 | B | `audit:repo` 失败：`tau2-driver.ts` 读 `TAU_FROZEN`，没有工作流能设置它 | 改名（frozen → held）改了代码与文档，漏了驱动里的一句注释；审计把注释里的变量名也当作读取 | 注释改成 `TAU_HELD` | 审计读的是文本而不是 AST：这是它的强度，也要求改名时把注释当代码 |
 | C | `tau2-instrument` 的「每个 carried 字段都真的被携带」测试失败 | 新字段进了 `PROJECTION` 表，但 `armRecordFromDriver` 的映射没加，夹具也没写 | 三处一起补：类型、映射、夹具 | 这张表的价值正在于此：漏一处，测试说的就是「表里有个决定没人执行」 |
+| F | `eval:three-arm --check` 加进 `pnpm check` 之后，CI 从不跑它——顺着查，**chain 里 57 条命令有 22 条不在任何工作流里**（含 `parity` / `agui` / `cortex-memory` 与十八个更早的） | `ci.yml` 是 chain 的手抄镜像（每 step 自带夹具与顺序），抄写时漏了；**没有任何东西比较两份清单** | ①`ci.yml` 一个 step 跑这 22 条（本地 36 秒、产物零改动）；②`check-chain.test.ts` 比较两份清单（注释行先剥离）；③变异探针：删掉一行则测试指名失败 | 「加进 check 链」不等于「CI 会跑」——判据声明了没人执行，这次发生在流水线自己身上，而且是我写进 commit message 的那句话 |
 | E | 三臂图画出 **28 行**给 24 道题，`retail/55` 出现两次 | 分类用的四个谓词互不排斥：`retail/55` 同时满足「held 丢了、memory 找回来」与「两臂互换」，被 `recovered` 和 `swap` 各收一次 | `swap` 先取、余下再分，并断言「这些带是 24 题的一个划分」 | 分类不是分类，就是一张有重复行的表——与 A 同族：**两处判断同一件事**。这次是看图看出来的，不是测试 |
 | D | `typecheck` 在 `l4.ts:536` 报错：`'frozen'` 不能赋给 `'memory' \| 'reference' \| 'scaffold'` | `sampleGates` 的 arm 联合类型比臂的种类窄——**判据的输入域比名字窄**，与前两轮同一类 | 扩联合，并为 held 写自己的句子（它既不是 treatment 也无 published 行，更不是「memory-free」的 control） | 新增一种臂必须让类型拒绝编译，而不是让句子说谎；这里两件事都发生了，且都被抓住 |
 

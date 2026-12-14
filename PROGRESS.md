@@ -33075,15 +33075,31 @@ projection: 1 row, 6 tags, reads=3
 | 门 | 结果 |
 |---|---|
 | `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
-| `pnpm test` | 440 文件 / **8,391** 通过 / 3 skipped（合计 8,394，0 失败） |
+| `pnpm test` | **441** 文件 / **8,393** 通过 / 3 skipped（合计 8,396，0 失败；新增 `check-chain.test.ts` 两例） |
 | 覆盖率（v8） | 全仓 **99.83 / 99.48 / 99.92 / 99.83**；新模块 `tau2-held` **100/100/100/100**、`three-arm` **100/100/100/100** |
 | `eval:three-arm --check` | `r307: the three-arm reading recomputes to itself`（已进 `pnpm check` 链尾） |
 | `eval:coupling-check` | 12 检查通过 / **335** 模块 / 7 adapter / 38 deferral / core 耦合 **0** |
 | `audit:repo` / `bundle:size` | `audit: ok`；browser 3,009 / 3,200 B，core 67,317 / 67,600 B |
 | `scripts/check-workflows.py` | **14** 文件通过 |
 | `host-arms` 工作流 | run 49227831949：`contract` + `arms` 两作业 success |
+| `ci` 工作流（含新加的 22 条读数 step） | run 49231330092：`build, test, audit, study` success |
+| `check-chain.test.ts` 变异探针 | 从 `ci.yml` 删一条命令 → 测试失败并指名 `eval:three-arm`；恢复 → 绿 |
 
 层表随之下移：`eval` 204 → **206** 模块、61,286 → **61,693** 行（`tau2-held` + `three-arm`）。README 的 `**8,394 tests**` 与层表由测试强制同步，改代码不改表会失败。
+
+### 收尾时发现的第六处：22 条读数只有笔记本会跑
+
+**症状**：把 `eval:three-arm --check` 加进 `pnpm check` 之后，翻 CI 的步骤列表找不到它。顺着查，`eval:parity`、`eval:agui`、`eval:cortex-memory` 也不在；再查全量——**chain 里 57 条命令，22 条从未出现在任何工作流里**（parity / AGUI / cortex-journal / three-arm，加上十八个更早的）。
+
+**根因**：`ci.yml` 是 `pnpm check` 的**手抄镜像**（每个 step 有自己的夹具与顺序，不能直接调 chain），抄写时漏了；没有任何东西比较两份清单。于是这些读数的唯一读者是「记得跑 chain 的人」。
+
+**修法**：
+
+1. `ci.yml` 加一个 step，把那 22 条按 chain 顺序跑一遍。本地实测 **36 秒全绿**，且**产物零改动**（`find eval/results -newermt` 为空——`--check` 只重算，其余命令写入的是同一份字节）。
+2. `check-chain.test.ts`（2 例）：从 `package.json` 抽出 chain 里的每个 `pnpm <script>`，从全部 14 个工作流抽出文本（**先去掉注释行**，因为注释里的名字不会执行），断言每个命令都被某个工作流命名；另一例断言「确实读到了东西」，防止空列表让断言真空通过。
+3. **变异探针**：从 `ci.yml` 删掉 `pnpm eval:three-arm -- --check` 那一行，测试报 `expected [ 'eval:three-arm' ] to deeply equal []`；恢复后绿。一个不会拒绝的守卫不算守卫。
+
+**教训**：**「我把它加进 check 链」不等于「CI 会跑它」**。这是本仓审计过多次的形状——判据声明了、却没有人执行——这次发生在流水线自己身上，而且是我刚刚写进 commit message 的那句话（「CI recomputes the split on every push」）。现在这句话由测试兜住。
 
 ### 九问
 

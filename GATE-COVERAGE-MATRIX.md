@@ -778,7 +778,7 @@ The last file's remaining arms are chained optional calls (`tables.get(t)?.get(k
 accounting artefact recorded for `app.ts:275`; the behaviour behind each is tested.
 
 
-## R307 — the three-arm grid's four assertions
+## R307 — the three-arm grid's five assertions
 
 | # | assertion | where it is computed | what a fake would look like |
 |---|---|---|---|
@@ -786,6 +786,8 @@ accounting artefact recorded for `app.ts:275`; the behaviour behind each is test
 | 2 | **The mechanism ran.** `tau2.held.asked == 1`, and `asked + replayed` equals the requests the facade served; a held arm that asked per turn is a live arm with a label. | `tau2-held.ts` (the wrapper) and the driver's census, carried into `tau2.held` | a facade wrapped after the counter, or a dispatch whose variable never reached `arm`: both produce a score |
 | 3 | **The three arms are one experiment.** Same task ids on all three; the reading refuses otherwise. | `eval/three-arm.ts` | three deltas over three denominators still add up, and mean nothing |
 | 4 | **The decomposition is the sum.** `knowledge + selection − net = 0`, carried as `additivityPp` beside the three deltas rather than asserted (the task-set refusal is what makes it exact). | `eval/three-arm.ts`, printed by `bin/three-arm.ts` | an arm order swapped in the CLI would show +20/−20 against the doc's +20/+20 |
+
+| 5 | **The chain runs where the merge happens.** Every `pnpm <script>` in `package.json#scripts.check` is named by some workflow, with comment lines removed before the comparison. | `eval/__tests__/check-chain.test.ts` | a reading added to the chain and nowhere else is green on the laptop that ran it and absent from the merge that breaks it — which was true of 22 commands, including this round's, until the test existed |
 
 **Where the four are checked without a provider.** `host-arms.yml`'s `contract` job: the four suites at
 ≥95/95/95/95 (the two new modules are at 100), the CLI over a 100-question fixture whose three deltas are
