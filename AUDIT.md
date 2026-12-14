@@ -20782,3 +20782,53 @@ R294 的四格（aggregate × premise）是本项目唯一一个「内容层面�
 **C 的证据不是覆盖率数字而是语义**：三路比较器的第三支代表「两键相等」，而键来自 `Map`，相等不可能。留着一个不可能发生的分支，比删掉它更危险——它让「这个函数比较了什么」看起来比实际更全。
 
 **顺带记录一处自我修正**：`deterministic.test.ts` 第一次运行时报 `shell.ts: reads the clock`。命中的是注释里那句「调用方写一次 `clock: () => Date.now()`」。检查本身没错，是检查的**输入**包含了注释。修法不是改注释，而是像 `coupling.ts` 一样先剥注释再扫描：文档不该被它描述的禁令判罪。
+
+## R304 审计 — 一个把 500 当 400 的默认分支，和四处「测试从没被类型检查过」
+
+本轮把 `tsconfig.tests.json` 加进 `pnpm check`（`typecheck:tests`）。这不是一场重构，而是一次**从未做过的检查**：测试文件在此之前只被 vitest 转译过，转译会剥掉类型、不会报错。第一次运行就暴露出四处真实的不一致。
+
+| # | 缺陷 | 症状（不修会怎样） | 根因 | 修法 |
+|---|---|---|---|---|
+| A | `app.test.ts` 的状态映射缺 `MG_E_DEADLINE: 503` | 一个把错误码映射成 HTTP 状态的表，缺一项时 `undefined` 会被当作「无状态」，测试仍会通过 | 表是手写的，测试只遍历它自己列出的项 | 补齐并纳入 `Record<MicrogliaErrorCode, number>` 的穷举类型 |
+| B | `e2e.test.ts` 有一个未读参数 | 一个「这条请求应该被拒」的用例可能根本没校验拒绝原因 | 参数签名为历史遗留 | 读它或删它，不能留着 |
+| C | `mcp.test.ts` 从包根导入 `Interpreter` | 包根没有这个导出；运行期 vitest 因 `undefined` 构造而失败，被当成「MCP 有点脆」 | 该类型搬去 `./distill` 时测试没跟上 | 改从 `@agentix-e/microglia/distill` 导入 |
+| D | `adapter.test.ts`：`payload: undefined`、`createKnowledgeItem` 参数数不对、`FakeCortexStorage` 缺 `transaction`/`close` | 一个手写的假 store 没有实现端口的两个方法，于是「适配器符合端口」这件事从来没有被真正检查过 | 端口在 R303 加宽，假实现没跟着加 | 补齐两个方法；每次端口加方法，假实现跟着加 |
+
+**A 与 D 是同一类证据：一个「符合契约」的断言，其输入是自己写的。** A 的表由测试自己列举，D 的假 store 由测试自己定义；两者都能通过，而通过的幅度由它们的作者决定。类型检查在这里的作用不是抓 bug 而是抓**缺口**——`Record<Code, number>` 少一项就是编译错误，`interface` 少一个方法也是。
+
+### 一个把「不可能」变成「发生了但没人命名」的默认分支
+
+`normaliseCommand` 以 `default: return input as Command` 收尾。于是任何未知 `kind` 穿透到 `applyCommand` 的穷举 switch，命中不到分支，返回 `undefined`，在下一行被解引用 → `TypeError` → HTTP **500**。对一个显然是 400 的输入（客户端发了个拼错的命令名）回 500，会让调用方去查服务端的日志，而答案在它自己的请求里。
+
+| 项 | 内容 |
+|---|---|
+| 症状 | `POST /commands {"kind":"nope"}` → 500，消息是一个与输入无关的 `TypeError` |
+| 根因 | 一个 `default` 分支把「类型系统已穷举」的假设，转成了「运行期我不检查」的行为 |
+| 修法 | 前置 `isCommandKind(input.kind)`，抛 `MG_E_CONFIG: unknown command kind: …` |
+| 回归 | `surface.test.ts` 新增一例：未知 kind → 400 + `MG_E_CONFIG` |
+
+**为什么它和 R303 那条「看不见连字符」同属一类**：两者都是**判据的输入域比名字窄**。前者叫「子路径」，实现是「小写字母组成的子路径」；后者叫 `Command`，实现是「调用方说它是 command 它就是」。
+
+### 覆盖率门抓到的第三件事：`createServer` 的 control 面
+
+补齐前面两条后，`server.ts` 仍停在 **83.87% / 90% / 66.66%**，未覆盖行 94–103 —— 也就是「宿主传入了一个 plane 时返回 `control`」那一段。这不是风格问题：**M5 的第二个退出条件恰好就是这一段**。`serverMatchesSdk` 由 `parity.ts` 直接构造路由来测，于是「`createServer` 会不会把 plane 挂上去」从来没有被测过——一个用户真正会走的入口，覆盖率缺口就在那里。
+
+修法是四条真实用例（不是加 `/* v8 ignore */`）：无 plane 时 `control` 为 `undefined`；有 plane 时 `describe()` 报 13 命令 / 4 路由 / 6 适配器、`forward()` 返回 receipt；带 `controlToken` 时无 token 401、有 token 200 且 `state` 与 `plane.state()` 相等；`close()` **不**关闭借来的 store（关闭后 plane 仍能 apply）。补齐后 `server.ts` 四维度 **100/100/100/100**。
+
+### 写下来而不是藏起来的四处未测边界
+
+| 边界 | 为什么没测 | 写在哪 |
+|---|---|---|
+| Postgres 类型系统 / `C` 排序 / 并发 `on conflict` | 本机没有 Postgres；凭一个 SQLite 引擎宣称测过 Postgres 是撒谎 | `pg.ts` 顶部注释 |
+| 网络分区、超时重试的真实分布 | `remoteStack` 走的是本机 socket，本机不会分区 | `remote.ts` 顶部注释 |
+| 单个 callback 内的一致快照 | remote store 的读语义**构造上**弱于本地事务，是设计而非缺陷 | `remote.ts` 顶部注释 + `USER-GUIDE` |
+| `cortex` 自身事务实现 | 测的是「cortexStore 对着一个真 Storage 实现」，不是 cortex | `stores/index.ts` 适配器表 |
+
+**这份清单的目的不是记账，而是划界。** 一个适配器声称支持的范围，等于它写下来的边界加上它跑过的测试；把未测说成未测，比把未测说成测过要重要——因为前者让下一个接手的人知道该从哪里开始怀疑。
+
+### 两处仍然存在、已判定的覆盖率缺口
+
+| 位置 | 数值 | 判定 |
+|---|---|---|
+| `stores/sql.ts:304` | branch 99.07 | v8 对 `finally` 的记账伪分支：`try` 未抛时 v8 记录一条不存在的分支。真实逻辑 100% |
+| `app.ts:275` | branch 99.57 | R123a 遗留：`pack.decision` 存在时的展开未被 app 层测过。不在本轮范围，记为待办而非「已测」 |

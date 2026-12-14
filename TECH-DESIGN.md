@@ -15040,3 +15040,121 @@ export type Command = Normalised<CommandInput>;
 
 - 增补 `appendEvent` / `listEvents` 与 `StoreTransaction.appendEvent`：能写行不能写日志的存储会提交半条命令，丢掉的正是「状态可恢复」那一半；
 - 差异：`query` 返回**带 key 的行**。cortex 返回 value，而这里每个调用方（一个周期的两个 run、一个 family 的版本）都需要名字。结构副本的意思是「一套后端两用」，不是「逐字段相同」。
+
+## R304 · 六个适配器与「一个 SQL 实现、两个方言」的设计（M5 下半）
+
+### 依赖分层与子包布局（本轮新增部分）
+
+```
+packages/server/src/
+├── app.ts                  ingestion HTTP（R123 起，未改）
+├── server.ts               createServer：journal + facade + app（+ control 面）
+├── surface.ts              描述（describeSurface）+ 转发（forward）+ 4 路由 + 适配器表
+├── parity.ts               verifyParity：两平面、字节比较、折叠计数
+├── bin/parity.ts           写 / --check eval/results/poc-server-parity.json
+└── stores/
+    ├── index.ts            六个适配器与工厂的导出表（宿主的入口）
+    ├── sql.ts              一个实现：schema / upsert / 前缀谓词 / 序号检查 / 事务
+    ├── sqlite.ts           node:sqlite 驱动（唯一自己开句柄的工厂）
+    ├── pg.ts               Postgres 驱动（语句与 sql.ts 同一批，占位符换成 $n）
+    ├── remote.ts           一次 POST 一个 JSON；事务＝一条 ops 请求
+    ├── cortex.ts           cortex Storage 之上的行/标签/日志映射
+    └── fs.ts               LineSink 的文件实现（JSONL 用）
+```
+
+依赖只能向下：`surface → (stores 的类型) → core`、`parity → surface → core`。`stores` 不 import `app.ts`，`parity` 不 import `bin/`。耦合账本里 `node` 层新增一条 `node->protocol`（surface 拿 `COMMAND_KINDS` / `EFFECT_KINDS` 做描述与转发，而不是抄一份）。
+
+### 为什么 SQLite 与 Postgres 共用一个实现
+
+**备选 A：两个适配器文件。** 各自 300 行，各自一套断言。两次机会在「失败的事务是否回滚」「前缀谓词是否大小写敏感」「同一重试是否重复插入」上产生分歧，而两份各自的测试都会通过——分歧只在生产里出现。
+
+**备选 B：一个实现 + 一个 dialect。** 语句一份，dialect 只回答「第 n 个参数怎么写」。SQLite `?`，Postgres `$n`。选 B。
+
+代价是 Postgres 那条路径缺少一个真服务器。**这条代价用「执行」而不是「审阅」来偿还**：SQLite 接受 `$1` 作为命名参数，所以每条 `POSTGRES` 语句都在真引擎上原样跑过。这证明语法与绑定，不证明类型系统、`C` 排序与并发 `on conflict`——后者写在 `pg.ts` 顶部，是边界不是欠账。
+
+```ts
+export const SQLITE:   SqlDialect = { name: 'sqlite',   placeholder: () => '?' };
+export const POSTGRES: SqlDialect = { name: 'postgres', placeholder: (n) => `$${String(n)}` };
+```
+
+`Bound` 让「第几个参数」由调用顺序决定，人不再数位置：
+
+```ts
+const b = new Bound(this.dialect);
+await this.driver.run(
+  `insert into ${ROWS} (tbl, k, v) values (${b.add(table)}, ${b.add(key)}, ${b.add(encoded)}) ` +
+    `on conflict (tbl, k) do update set v = excluded.v`,
+  b.params,
+);
+```
+
+### 三个「看起来是风格、其实是正确性」的取值
+
+| 取值 | 备选 | 为什么备选是错的 |
+|---|---|---|
+| `substr(k, 1, n) = p` | `LIKE p \|\| '%'` | SQLite 折叠 ASCII 大小写，Postgres 不折叠 → 同一段文本两个谓词；`substr` 两边都大小写敏感，且不需要转义 `%` / `_` |
+| `Number(row.seq)` | 直接用 `row.seq` | node-postgres 把 `int8` 返成字符串，`"1"` 与 `1` 的第一次比较会给出与问题无关的报错 |
+| `NO_LIMIT = Number.MAX_SAFE_INTEGER` 写成 SQL 文本 | 绑 2^63−1 | 超过 2^53 在 JS 里不可表示，绑一个下去就是 SQLite 的 "datatype mismatch" |
+
+### 事务：连接状态，不是语句状态
+
+`BEGIN`/`COMMIT` 属于连接。因此：
+
+- 单位工作进**队列**串行化（`this.queue`），不交错；
+- `depth` 被跟踪，`ensureOutside` 让「事务外到达的写」抛 `MG_E_STORE_IO: … use the handle the callback was given`；
+- 每次写在事务外到达时自己开一个事务：tag 在单独表里，写完行、写 tag 失败会留下一个挂在它已不拥有名字下的行。
+
+```ts
+private unit<T>(fn: () => Promise<T>): Promise<T> {
+  const result = this.queue.then(async () => {
+    await this.driver.exec('begin');
+    this.depth = 1;
+    try { const value = await fn(); await this.driver.exec('commit'); return value; }
+    catch (error) { await this.driver.exec('rollback'); throw error; }
+    finally { this.depth = 0; }
+  });
+  this.queue = result.then(() => undefined, () => undefined);
+  return result;
+}
+```
+
+`this.queue` 用 `then(noop, noop)` 续接，所以一次失败不会毒化后续单位工作——同时 `result` 本身仍然把错误交给调用方。
+
+### remote：把 callback 变成一段脚本
+
+callback 不能过 socket。因此 callback 在本地对 `PendingWrites` 执行，写入被记录，然后作为一条 `{op:'tx', ops:[…]}` 发送，peer 在一个事务里应用。
+
+| 属性 | 本地事务 | remote 事务 |
+|---|---|---|
+| 原子性 | 有 | 有（移动到了唯一能提供它的地方） |
+| callback 内读 | 一份快照 | 自己的 overlay + peer 已提交状态 |
+| 重试 | 不需要 | 需要每个写幂等（`on conflict`；相同 event 视为 retry） |
+
+`handleStoreRpc` 刻意不依赖任何框架：宿主挂在它已经在跑的东西上，本仓库的测试挂在真 `node:http` 上。
+
+### Cortex：四条映射规则
+
+| 概念 | 落点 |
+|---|---|
+| 行 | `cp:row` 表，值 `{k, v}` |
+| 标签 | `t:<table>`（索引）与 `g:<tag>`（反查）两张视图下的行 |
+| 事件 | `ev:<seq>`，序号补零到 12 位（字典序＝数值序） |
+| 日志头 | `control_meta#log-head`，**与事件同事务写入** |
+
+「同事务」是这四条里唯一不能商量的：两行必须一致而分开写，就是两行迟早不一致；而日志头与最后一条事件不一致，意味着半提交的命令，store 会拒绝在其上继续 append。
+
+### parity：为什么是两个平面、为什么是字节
+
+```ts
+const direct = await makePlane();
+const served = await makePlane();     // 不是同一个
+const app = createControlRouter({ plane: served });
+```
+
+一个平面跑两遍的写法，第二遍的 receipt 与第一遍比，而第二遍从第一遍产出的状态开始——比较的是「receipt 与它的续集」。两个平面还必须共用**常量时钟**：receipt 带 state hash，state hash 带时钟读数。
+
+比较用 `JSON.stringify(receipt) === responseBody` 而不是对象相等，因为后者会同时放过：被丢掉的 `undefined` 字段、变化的 key 顺序、以字符串回来的 `int8`。
+
+三条附加断言（缺一条都不足以说「同一个实现」）：两平面 `stateHash` 相等；各自 `rehydrate` 复现该状态（日志不只相等，而且足够）；effects 由折叠脚本计数（10/1/13/2），不是从文档抄的。
+
+`verifyParity({ script, makePlane? })` 导出，因为宿主自己的 wrapper（队列、gRPC 网关、serverless handler）有同一个问题要回答。

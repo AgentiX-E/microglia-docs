@@ -12784,7 +12784,7 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 
 **一句话**：`./store`（端口 + 内存 + JSONL 两个独立实现）与 `./control-plane`（13 命令、纯 `transition`、可验证重放）落地，13 条命令产出 **26** 个 effects（10 put / 1 del / 13 event / 2 gate），新代码覆盖率 100/100/100/100。M5 只完成 SDK 半：`server/stores` 四适配器、`createServer` 描述符与 `serverMatchesSdk` 留给 R304。
 
-![R303](../figures/r303-effect-composition.png)
+![R303](figures/r303-effect-composition.png)
 
 | 里程碑 | 状态 | 证据 |
 |---|---|---|
@@ -12807,3 +12807,32 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 4 | M8 公开矩阵（60 决定性维度投影到准确率×成本） | 1,2 | 1–2 轮 | ≤ ¥40 追加 |
 
 **为什么把 `serverMatchesSdk` 单独列成一步而不是顺手做掉**：它不是「再写一个路由」，而是「证明两个入口是同一个函数」。要么 server 的转发句柄是 `createControlPlane` 的薄包装并被字节级比对过，要么这个控制面就只活在一台进程里——而那样它就不配叫控制面。
+
+## R304 — M5 完成：六个适配器、一个端口、一条以字节计的等价
+
+**一句话**：`server/stores` 四适配器（SQLite / Postgres / remote / Cortex）落地，`createServer` 得到「描述 + 转发句柄 + 不监听」的形态，`serverMatchesSdk` 由可复算的字节比较给出 **true**（13/13 receipt 一致，两平面同 `stateHash 8d9e99b0b99af232`，各自重放复现，成本 ¥0）。M5 的两个退出条件全部达成。
+
+![R304](figures/r304-store-matrix.png)
+
+| 里程碑 | 状态 | 证据 |
+|---|---|---|
+| M5 `./store` 端口 + 两适配器（SDK） | ✅ 完成 | 16 用例 conformance，3 实例同哈希（R303） |
+| M5 `./control-plane` 13 命令 / 4 effects | ✅ 完成 | 26 = 10+1+13+2 由测试累加（R303） |
+| M5 事件重放完备 | ✅ 完成 | 每条事件两枚哈希；缺口 / 乱序 / 篡改三类拒绝（R303） |
+| M5 `server/stores` 四适配器 | ✅ 完成 | 同一套 conformance：SQLite 真引擎、PG 语句在真引擎上执行、HTTP 真 socket、Cortex 真 `Storage` |
+| M5 `createServer` 不监听 + `serverMatchesSdk` | ✅ 完成 | `eval:parity`：13/13 字节一致；`control` 面 100% 覆盖 |
+| M6 `agui` + `ui` | 待做 | 可并行，约 2 轮，¥0 |
+| M7 宿主级配对读数 | 待批准 | ≤ ¥40 |
+| M8 公开矩阵 | 待批准 | ≤ ¥40 追加 |
+
+### 剩余步骤（最优路径，M5 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | M6 `server/agui` + `ui/*`：13 事件 / 10 类型 / 两种 UI 同语义 | — | 2 轮 | ¥0 |
+| 2 | M7 宿主级配对读数（cortex 作记忆层，三层隔离） | 1 | 1 轮 | ≤ ¥40 |
+| 3 | M8 公开矩阵（60 决定性维度投影到准确率×成本） | 1,2 | 1–2 轮 | ≤ ¥40 追加 |
+
+**M5 为什么可以宣告完成。** M5 的退出条件有两条：控制面在 SDK 里成立（R303），以及**同一个控制面在 HTTP 之上给出同样的答案**（R304）。第二条不是「再写一个路由」，它是「证明两个入口是同一个函数」——`forward()` 是路由调用的那一个，`parity.ts` 拿它和直调平面比字节，并且比两个平面留下的状态与各自重放的结果。三条都成立，M5 才不是「差不多完成」。
+
+**这一轮没有做的，以及为什么。** 没有 Postgres 服务器、没有网络分区、没有并发写者、没有既有 schema 的迁移故事。`pg.ts` 把「测到」与「测不到」的界线写在文件里，`remote.ts` 把弱于本地事务的读语义写下来。这不是欠账清单，这是这套适配器**声称**的边界——把未测说成未测，比把未测说成测过要重要。

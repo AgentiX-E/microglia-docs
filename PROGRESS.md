@@ -32663,3 +32663,123 @@ bootstrap 的种子取自两个 runId 的 content key，因此同一个比较今
 **M5 完成度：SDK 半（约 60%）。** 已达成退出条件里属于 SDK 的部分：禁用符号 0（由 `deterministic.test.ts` 扫描 control-plane 与 store 全部生产模块，并对每条规则做植入自检）、13→26、三 store 同哈希、JSONL 重启不变、`contaminationRate` / `rollbackReady` 由重放恢复、`REGRESSION` 自动置 `rollbackReady = true`。**尚未做**：`server/stores` 的 SQLite / PG / 外部 HTTP / Cortex 四个适配器、`createServer({ sdk, store })` 的「只返回描述与转发句柄、不监听端口」形态，以及 `serverMatchesSdk = true`（同一命令序列经 server 转发与直接调 SDK 字节级一致）——这条是 M5 的第二个退出条件，留给 R304。
 
 **为什么不是「M5 差不多完成」**：`serverMatchesSdk` 是 M5 存在的理由——一个只在 SDK 里成立的控制面，正是本轮想消灭的那种「产品与测评两张皮」。它没被测过，M5 就没完成。
+
+## R304 · M5 下半：六个适配器、一个端口、一条以字节计的等价（2026-12-14，¥0）
+
+**一句话**：`server/stores` 的四个适配器（SQLite / Postgres / remote / Cortex）落地，`createServer` 长出「描述 + 转发句柄 + 不监听端口」的形态，`serverMatchesSdk` 从断言变成可复算——13/13 receipt **字节级**一致、两平面同 `stateHash 8d9e99b0b99af232`、各自重放复现。M5 的第二个退出条件达成，M5 完成。
+
+### 为什么 `serverMatchesSdk` 必须按字节比
+
+「同一命令序列经 server 转发与直调 SDK 一致」听起来像一个断言，写起来像一次 `toEqual`。但字段级比较会同时放过三种失败：
+
+| 失败 | 字段级比较 | 字节级比较 |
+|---|---|---|
+| 序列化丢掉了 `undefined` 字段 | 通过（key 消失，两边都消失） | 失败（缺失就是少一个 key） |
+| key 顺序变化 | 通过（对象相等） | 失败（`JSON.stringify` 按插入序） |
+| `int8` 列以字符串回来 | 通过（`"1"` 与 `1` 在 `toEqual` 里不同……只有类型检查抓得到） | 失败 |
+
+所以比较的是 `JSON.stringify(receipt)` 与响应体。产物 `eval/results/poc-server-parity.json`：
+
+| 读数 | 值 |
+|---|---|
+| 比较的命令 | **13**（seed 2 条不计入） |
+| 字节一致的 receipt | **13 / 13** |
+| 被比较的响应体大小 | 最小 **112 B** / 最大 **358 B** / 合计 **2,016 B** |
+| 折叠出的 effects | `store.put` 10 / `store.del` 1 / `event` 13 / `gate` 2 = **26** |
+| `stateHash`（直调 / 转发） | `8d9e99b0b99af232` / `8d9e99b0b99af232`（相等） |
+| 各自重放复现 | 是 |
+| `serverMatchesSdk` | **true** |
+| 模型调用 / 成本 | 0 / ¥0 |
+
+**两个平面，不是一个。** 最初版本用一个平面跑两遍——第二遍的 receipt 与第一遍比，而第二遍是从第一遍产出的状态开始的，于是这项检查在比较「一个 receipt 与它的续集」。改成两个平面，且共用一个**常量时钟**：receipt 带 state hash，state hash 带时钟读数，两个平面各读一次墙钟就可能因为与线缆无关的原因不一致。
+
+**三条附加断言，因为字节一致还不够。** 两个实现可以答对每一道题而在留下的状态上不同：所以还比 `stateHash` 相等，并要求各平面 `rehydrate` 能从自己的日志复现该状态——「日志相等」与「日志足够」是两件事。
+
+### 六个适配器，一个端口，一套 conformance
+
+| 适配器 | 引擎 | 验证方式 | 明确未测 |
+|---|---|---|---|
+| `MemoryStore`（SDK） | 无 | conformance 16 用例 | — |
+| `JsonlStore`（SDK） | 两方法 `LineSink` | 同上，内存 sink + 真文件各一遍 | 并发写者 |
+| `sqliteStore` | `node:sqlite` | 同上，对着真引擎 | — |
+| `pgStore` | Postgres | 同上，且**同一批语句以 `$n` 命名参数在真 SQLite 引擎上执行** | Postgres 类型系统、`C` 排序、并发 `on conflict` |
+| `remoteStore` | HTTP | 同上，`handleStoreRpc` 挂在真 `node:http` 上 | 网络分区、超时重试的真实分布 |
+| `cortexStore` | cortex `Storage` | 同上，对着一个真 `Storage` 实现 | cortex 自身的事务实现 |
+
+**这套 conformance 不是为适配器新写的。** 它原本就存在，用来测 SDK 的两个 store；四个新适配器复用同一份。为适配器另写一套断言等于有二个「正确」的定义。
+
+**一个 SQL 实现 + 两个方言，而不是两个适配器。** SQLite 与 Postgres 在本 store 关心的范围内只差一件事：参数怎么写（`?` 与 `$1`）。两个文件就是两次机会去在「失败的事务是否回滚」上产生分歧，而两份各自的测试都会通过。于是 `sql.ts` 存语句，`SqlDialect` 只存占位符拼写。
+
+**更强的说法是：Postgres 那套语句是被执行过的。** SQLite 接受 `$1` 作为命名参数，所以每条 `POSTGRES` 语句都在真实引擎上原样跑过。这证明语法与绑定；它**不**证明 Postgres 的类型系统、排序规则与并发语义——`pg.ts` 在读者会看到的地方写下了这条界线，因为「写成测过但其实没测」比「写清楚没测」更坏。
+
+三处不是风格的细节：
+
+1. **前缀谓词是 `substr(k, 1, n) = p`，从不是 `LIKE p || '%'`。** SQLite 的 `LIKE` 折叠 ASCII 大小写，Postgres 的 `LIKE` 不折叠——同一段文本就是两个谓词。
+2. **`seq` 与 `at` 是 `bigint` 列，读回时过 `Number`。** node-postgres 把 `int8` 返成字符串；不过一道转换，第一次与数字比较就会给出一个与问题无关的报错。
+3. **无上界分页用 `Number.MAX_SAFE_INTEGER` 并以 SQL 文本写入**，不是把 2^63−1 绑成参数：超过 2^53 的值在 JS 里不可表示，绑一个下去就是 SQLite 用 "datatype mismatch" 回答一次「有 offset 无 limit」的分页。
+
+### 事务是连接状态，所以「写」必须被选择
+
+`BEGIN`/`COMMIT` 属于连接而不属于语句。于是：单位工作进队列串行化，`depth` 被跟踪，**事务外到达的写被拒绝**（`use the handle the callback was given`），而不是被静默并入别人的事务。反过来，每次写如果不在事务里就自己开一个——tag 在单独的表里，一个写完行、写 tag 失败而留下的行，会挂在它已经不拥有的名字下。
+
+### 回调不能过 socket
+
+这是 `remoteStore` 全部难点的来源。callback 在本地对一个 buffer 执行，buffer 作为一条 `ops` 请求发送，peer 在一个事务里应用；末尾之前抛出则什么都不发。两条后果写下来而不是藏起来：
+
+- **callback 内的读看见自己的写与 peer 的已提交状态，但不是一份快照。** 这比本地事务弱，而 `tx.get` 先查 buffer 保证调用者自己的序列自洽。
+- **callback 不被重放。** 重试会把 peer 可能已经应用过的 buffer 再发一次，所以每个写必须幂等（`insert … on conflict` 是），相同的 event 再 append 被当作 retry 而不是错误。
+
+### Cortex：行、标签、以及一条「日志的头」
+
+行是 `{k, v}` 挂在 `cp:row` 下，标签挂在 `t:<table>` / `g:<tag>` 下，事件挂在 `ev:<seq>`（序号补零到 12 位，于是字典序等于数值序）下。日志头存在 `control_meta#log-head`，**与事件同一事务写入**：两行必须一致而分开写，就是两行迟早不一致。
+
+### 本轮抓到的一个真实缺陷
+
+`normaliseCommand` 以 `default: return input as Command` 收尾，于是未知 `kind` 穿透到 `applyCommand` 的穷举 switch，返回 `undefined`，变成 `TypeError`——对一个显然是 400 的输入回了 **500**。修法是前置 `isCommandKind` 判定并抛 `MG_E_CONFIG: unknown command kind: …`。它与层表漂移属同一类：一个「这不可能发生」的默认分支，把「不可能」变成了「发生了但没人命名」。
+
+### 耦合账本的形状变了：`node` 层不再要求 0
+
+R304 让 server 包从「必须零耦合」变成「每个带场景词的模块都是带书面理由的 deferral」，`EXPECTED_EDGES` 6 → **7**（新增 `node->protocol`）。
+
+| 层 | 模块 | 行 | 命名场景的模块 |
+|---|---|---|---|
+| `protocol` | 20 | 5,960 | **0** |
+| `core` | 80 | 22,397 | **0** |
+| `sql`（适配器） | 7 | 1,956 | 5 |
+| `eval` | 202 | 61,105 | 34（各带理由） |
+| `browser` | 2 | 280 | 0 |
+| `node` | 13 | 2,982 | **4（各带理由）** |
+
+四条理由是同一类：`sql.ts` 是方言无关的 store（由宿主传进来的连接驱动）、`sqlite.ts` 为它打开一个 `node:sqlite` 句柄、`pg.ts` 在 Postgres 线协议上渲染占位符、`surface.ts` 列出它出货的六个工厂。它们**从不看见问题、schema 或列**——这正是 `bird-data` 划的同一条线，也是门检查的那条线：`node` 层里第五个为了**回答一个问题**而去碰 `sqlite` 的模块，没有理由可写，会照旧失败。
+
+### 门禁与位置
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` | EXIT=0（含新增 `typecheck:tests`，`tsconfig.tests.json` 纳入 `pnpm check`） |
+| `pnpm test` | 428 文件 / **8,220** 通过 / 3 skipped（覆盖率见下） |
+| `pnpm audit:repo` | ok |
+| `pnpm bundle:size` | browser 3,009/3,200 B；core 67,317/67,600 B（gzip 22,646/22,800） |
+| `eval:coupling-check` | 12 检查通过 / 324 模块 / 7 边 / 38 deferral / core 耦合 0 |
+| `eval:parity --check` | `r304: serverMatchesSdk recomputes to itself` |
+
+**新代码覆盖率（v8，逐维度 ≥95%）**
+
+| 范围 | stmts | branch | funcs | lines | 说明 |
+|---|---|---|---|---|---|
+| `server/src/stores` | 100 | 99.70 | 100 | 100 | `sql.ts:304` 的 `finally` 是 v8 记账伪分支 |
+| `server/src/surface.ts` | 100 | 100 | 100 | 100 | 4 路由 + 6 适配器 + 描述生成 |
+| `server/src/parity.ts` | 100 | 100 | 100 | 100 | 两平面 + 折叠计数 |
+| `server/src/server.ts` | 100 | 100 | 100 | 100 | control 面补齐（本轮从 83.87 → 100） |
+
+`server/src` 合计 **100 / 99.74 / 100 / 100**；`app.ts:275` 是 R123a 遗留的一支（`decision` 存在时的展开），不在本轮范围，记在 `AUDIT.md`。
+
+### 剩余步骤（最优路径）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **M6** `server/agui` + `ui/*`：13 事件 / 10 类型 / 两种 UI 同语义 | — | 2 轮 | ¥0 |
+| 2 | **M7** 宿主级配对读数（cortex 作记忆层，三层隔离） | M6 | 1 轮 | ≤ ¥40 |
+| 3 | **M8** 公开矩阵（60 决定性维度投影到准确率×成本） | M6/M7 | 1–2 轮 | ≤ ¥40 追加 |
+
+**为什么 M6 不能跳过直接做 M7**：M7 的读数是「宿主把 cortex 当记忆层时的净增益」，而 M6 是「飞轮的事件流能被一个宿主消费」——一个没有消费者的协议在 M7 里只会变成一段没人看的 JSON，配对读数就退化成「我们自己相信的数字」。
