@@ -778,6 +778,16 @@ The last file's remaining arms are chained optional calls (`tables.get(t)?.get(k
 accounting artefact recorded for `app.ts:275`; the behaviour behind each is tested.
 
 
+## R308 — the guard that has to be runnable outside the run
+
+| # | assertion | where it is computed | what a fake would look like |
+|---|---|---|---|
+| 1 | **Both memory arms rebuilt from one list.** Each carries `learning.pin`; the two blocks name the same failure count. | `scripts/check-arm-store.py` | one pinned arm against one that ran its learn half scores fine and measures two things |
+| 2 | **Neither store is empty.** A store that served nothing while the pass rates differ is a different defect. | same | an empty store reads as "selection helped" |
+| 3 | **The stores are compared, not asserted equal.** Item count, character totals, shared statements and the first differing pairs are printed; a difference does not fail the dispatch. | same | a hard gate here turns a measured boundary into a dispatch that can never be read |
+| 4 | **The guard runs without a provider.** Four cases in the suite: the pin's path, an unpinned arm, two different lists, an empty store. | `arm-store-guard.test.ts` | the first version lived in a YAML heredoc, so the only way to exercise it was to pay ¥4.2 — and it failed there |
+| 5 | **Every committed reading recomputes.** Three records (`poc-three-arm`, `-r308`, `-r308b`), each named by `--record`. | `pnpm check` | one file, two grids: the check validates whichever ran last |
+
 ## R307 — the three-arm grid's five assertions
 
 | # | assertion | where it is computed | what a fake would look like |
