@@ -14984,3 +14984,59 @@ R300b 读回：`full-one` 是 **−1.75pp [−3.38, −0.13]**（28 坏 / 14 好
 - 没有删掉 `rejectAggregates`：它的价格是零，保留为尺寸杠杆比删掉更有用（宿主可以为了省 token 打开它）。
 - 没有把宽判据做成默认：宽判据只有观察性读数，而观察性读数在本轮被证明不足以支撑默认值——这正是它自己的反例。
 - 没有在 `full-one` 上追加读数：−1.75pp 已经足够支撑「不要截断到一条」，再测一次不会改变那个决定。
+
+## R303 · `./store` 与 `./control-plane` 的设计（M5 上半）
+
+### 子包布局与依赖分层
+
+```
+packages/microglia/src/
+  store/            port.ts      ControlPlaneStore / StoreEvent / StorePredicate（仅类型）
+                    memory.ts    MemoryStore
+                    jsonl.ts     JsonlStore + LineSink（零 node:）
+                    index.ts     条目
+  control-plane/    commands.ts  13 条命令 + Normalised<T> + normaliseCommand + parseCommand
+                    state.ts     记录类型 + ControlState + EMPTY_STATE + TABLES + latestCycle
+                    verdict.ts   compareRuns / decide / decisionOf / rateOf
+                    core.ts      Effect / transition / 13 个 applyCommand 分支
+                    events.ts    ControlEvent（topic 收窄）+ parseEvent
+                    rehydrate.ts fold / rehydrate（两枚哈希的比对）
+                    shell.ts     applyEffects / createControlPlane（时钟、队列、事务）
+                    index.ts     条目
+```
+
+依赖方向：`control-plane → store → protocol`，`control-plane → protocol`。三层都向下，没有环。两个目录都在 `core` 层之下（与 `apply`/`capture`/`memory` 同级），因此 `coupling` 的 `LAYER_ORDER` 不需要新增层——它们是**核心层的两个子路径**，不是两个新层。
+
+### 三个被否掉的对立面
+
+| 决策 | 采用 | 否掉 | 否掉的理由 |
+|---|---|---|---|
+| 周期报告存哪 | 只存事件 `outcome` | 再写一张 `cycle` 表 | 同一事实两份表示，行与重放迟早漂移；第一版就是 27 而非 26 |
+| 事件带什么 | `stateHash` + `effectHash` | 只带 seq 与 command | 只带命令时「日志完备」无法验证，截断/乱序/编辑三种损坏都无法与正常区分 |
+| 两适配器关系 | 各自独立实现 + 同一 conformance 套件 | Jsonl 继承 Memory | 子类一致是构造性的，不构成证据 |
+
+### 类型层：`Normalised<T>`
+
+输入命令的字段是可选的（调用方不该被迫写 `draws: 2000`），记录进日志的命令不是。手写 13 个「已归一化」的同构类型 = 13 处可能漏字段；用一个分配式映射类型剥掉可选性：
+
+```ts
+export type Normalised<T> = T extends unknown ? { readonly [K in keyof T]-?: T[K] } : never;
+export type Command = Normalised<CommandInput>;
+```
+
+`normaliseCommand` 的 switch 对 `CommandKind` 穷举——加第 14 条命令时，落点只有一处。
+
+### 效果与事务
+
+`transition` 只**返回** effects，从不执行；`applyEffects` 把一条命令的全部 effects 放进一个事务，**事件行最后写**。顺序不是风格：一条命令的行写成功而事件丢失，是一个日志无法解释的状态；反过来（事件成功、行丢失）可以由重放修复。JSONL 适配器把同样的顺序写进磁盘：批次先 `event` 后 `put`。
+
+### 确定性
+
+`./control-plane` 的全部生产模块被 `deterministic.test.ts` 扫描七个符号（`Date.now` / `Math.random` / `crypto.randomUUID` / `process.env` / `from 'node:` / `fetch(` / 加一条植入自检）。`createControlPlane` 的 `clock` 因此是**必填**而不是默认 `Date.now`：一个默认值就是扫描会命中的那一个表达式。bootstrap 的种子取自两个 runId 的 content key，所以同一个比较今天算和重放算逐位相同。
+
+### 与 cortex 的关系
+
+`ControlPlaneStore` 是 cortex `Storage` 的**结构副本**（`(table, key, value)` + 前缀/标签谓词 + 事务回调 + `close`），并有两处增补、一处有意的差异：
+
+- 增补 `appendEvent` / `listEvents` 与 `StoreTransaction.appendEvent`：能写行不能写日志的存储会提交半条命令，丢掉的正是「状态可恢复」那一半；
+- 差异：`query` 返回**带 key 的行**。cortex 返回 value，而这里每个调用方（一个周期的两个 run、一个 family 的版本）都需要名字。结构副本的意思是「一套后端两用」，不是「逐字段相同」。

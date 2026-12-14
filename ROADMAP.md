@@ -12779,3 +12779,31 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 4 | M8 公开矩阵：把 60 个决定性维度投影到准确率×成本 | 1,2 | 1–2 轮 | ≤ ¥40 追加 |
 
 **M4 为什么可以宣告完成而不是「差不多」**：`GATE-COVERAGE-MATRIX` 里那句「25 门全覆盖」过去是断言，现在是算术——表内 24 + 切片 1 = 25，且切片的读数（泄漏 0.95→0、保留 1.00→1.00、弃答 0→1）由 H2 校验。剩下没有做的不是「门」，而是**矩阵的用途**：把 63 个维度里哪些真正带增益投影到端到端读数上，那是 M7/M8 的事。
+
+## R303 — M5 上半：控制面与存储端口（13 命令 → 26 effects）
+
+**一句话**：`./store`（端口 + 内存 + JSONL 两个独立实现）与 `./control-plane`（13 命令、纯 `transition`、可验证重放）落地，13 条命令产出 **26** 个 effects（10 put / 1 del / 13 event / 2 gate），新代码覆盖率 100/100/100/100。M5 只完成 SDK 半：`server/stores` 四适配器、`createServer` 描述符与 `serverMatchesSdk` 留给 R304。
+
+![R303](../figures/r303-effect-composition.png)
+
+| 里程碑 | 状态 | 证据 |
+|---|---|---|
+| M5 `./store` 端口 + 两适配器 | ✅ 完成 | 3 实例同 `stateHash`/`effectHash`；conformance 套件 40 用例 |
+| M5 `./control-plane` 13 命令 / 4 effects | ✅ 完成 | 26 = 10+1+13+2 由测试累加；禁用符号 0（含植入自检） |
+| M5 事件重放完备 | ✅ 完成 | 每条事件两枚哈希；缺口 / 乱序 / 篡改 / 未知 topic 四类拒绝 |
+| M5 `server/stores` 四适配器 | 待做 | SQLite / PG / 外部 HTTP / Cortex，可选 peer |
+| M5 `createServer` 不监听 + `serverMatchesSdk` | 待做 | 同序列经 server 转发与直调 SDK 字节级一致 |
+| M6 `agui` + `ui` | 待做 | 可并行，约 2 轮，¥0 |
+| M7 宿主级配对读数 | 待批准 | ≤ ¥40 |
+| M8 公开矩阵 | 待批准 | ≤ ¥40 追加 |
+
+### 剩余步骤（最优路径，M5 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | M5b `server/stores`（4）+ `createServer` 描述符 + `serverMatchesSdk` | R303 | 1 轮 | ¥0 |
+| 2 | M6 `server/agui` + `ui/*`：13 事件 / 10 类型 / 两种 UI 同语义 | — | 2 轮 | ¥0 |
+| 3 | M7 宿主级配对读数（cortex 作记忆层，三层隔离） | 1,2 | 1 轮 | ≤ ¥40 |
+| 4 | M8 公开矩阵（60 决定性维度投影到准确率×成本） | 1,2 | 1–2 轮 | ≤ ¥40 追加 |
+
+**为什么把 `serverMatchesSdk` 单独列成一步而不是顺手做掉**：它不是「再写一个路由」，而是「证明两个入口是同一个函数」。要么 server 的转发句柄是 `createControlPlane` 的薄包装并被字节级比对过，要么这个控制面就只活在一台进程里——而那样它就不配叫控制面。

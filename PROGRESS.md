@@ -32593,3 +32593,73 @@ H2 也随之扩展：切片门必须在切片上把伤害降到零。否则「�
 ### 门禁
 
 412 文件 / 7,951 用例（7,948 通过，3 skipped），覆盖率 99.82 / 99.48 / 99.91 / 99.82（TS 源码本轮未改）。回放器分支覆盖率 **99.74%**（0 未覆盖行），自检 120 → **162** 断言。schema `@16`，成本 CNY 0。
+
+## R303 · M5 上半：控制面与存储端口——把「门链的读数」变成「产品自述」（2026-12-14，¥0）
+
+**一句话**：新增两个发布条目 `./store`（端口 + 内存 + JSONL 两个**独立实现**的适配器）与 `./control-plane`（13 条命令、一个纯函数 `transition`、一个可验证的重放日志）。13 条命令产出 **26 个 effects**：`store.put` 10、`store.del` 1、`event` 13、`gate` 2 —— 这个组合由测试逐条累加得出，而不是由设计文档声明。新增 10 个模块、9 个测试文件、116 个用例，**新代码覆盖率 100 / 100 / 100 / 100**。
+
+| 项 | 数值 | 怎么测的 |
+|---|---|---|
+| 命令 | **13** | `COMMAND_KINDS` 长度与去重；`normaliseCommand` 的 switch 穷举 |
+| effects | **26**（10 put / 1 del / 13 event / 2 gate） | 参考脚本逐命令折叠后按类型计数 |
+| 读出型命令写行数 | **0**（compare / assess / evaluate） | 同一计数：三者的 effects 里没有 `store.put` |
+| 存储实现 | **3 实例 / 2 实现** | 内存、JSONL(内存 sink)、JSONL(文件 sink) 的 `stateHash` 与 `effectHash` 相等 |
+| 重启 | 状态不变 | 关闭后重新 `open` 文件日志 → `rehydrate` → 与在线状态深等 |
+| 重放自检 | 每条事件两枚哈希 | 篡改 state/effect 哈希、抽掉一条、改 topic 均被拒并报 seq |
+| 新模块覆盖率 | **100 / 100 / 100 / 100** | v8，逐文件 |
+| 全量门禁 | 421 文件 / 8,067 用例（8,064 通过 / 3 skipped） | `pnpm test` |
+| 全量覆盖率 | 99.83 / 99.49 / 99.91 / 99.83 | 同上（此前 99.82 / 99.48 / 99.91 / 99.82） |
+| 根包体积 | core 67,317 raw / 22,646 gzip（**未变**） | 新条目不在根 bundle 里，`bundle:size` 两行 PASS |
+| 耦合账本 | 317 模块（+10）/ 11 检查通过 / core coupled=0 | `eval:coupling-check` |
+
+### 三个设计决策，每个都有一个被否掉的对立面
+
+**一、读数不写行。** `experiment.compare`、`cycle.assess`、`gate.evaluate` 只发射 event 与 gate，不写任何一行。第一版给 `cycle.assess` 写了 `cycle` 表，于是 26 变成了 27，而且更糟的是：周期报告同时存在于「行」和「事件 outcome」两处，两个表示迟早会漂移。删掉那一行的代价是「查询某周期要读日志」，收益是**一份事实只有一个产地**——这正是 R301b 在 `proposerGateReadingOf` 上做过的同一件事。
+
+**二、每条事件带两枚哈希。** `stateHash`（它产出的状态）与 `effectHash`（它要求的 effects）。重放时两个都重算并比对，于是「日志是完备的」从断言变成算术：截断在 seq 缺口上失败、乱序在第一条 state 哈希上失败、被编辑的那条在它自己的哈希上失败。失败信息带 seq，因为「日志重放不了」和「第 812 条重放不了」是两种量级的帮助。
+
+**三、两个适配器各自独立实现。** `MemoryStore` 与 `JsonlStore` 不共享基类，各自写了一遍表与查询语义，再用**同一个 conformance 套件**跑。理由与 R301b 的三读者同源：两个子类互相一致不构成证据，两个独立实现给出同一个 `stateHash` 才是。
+
+### 26 = 10 + 1 + 13 + 2 的构成（命令级）
+
+| # | 命令 | put | del | event | gate |
+|---|---|---|---|---|---|
+| 1 | `dataset.create` | 1 | | 1 | |
+| 2 | `dataset.fromTraces` | 1 | | 1 | |
+| 3 | `evaluator.register` | 1 | | 1 | |
+| 4 | `online.rule` | 1 | | 1 | |
+| 5 | `experiment.record` | 1 | | 1 | |
+| 6 | `experiment.compare` | | | 1 | 1 |
+| 7 | `prompt.version` | 1 | | 1 | |
+| 8 | `prompt.promote` | 1（pointer） | | 1 | |
+| 9 | `label.attach` | 1 | | 1 | |
+| 10 | `ablation.record` | 1 | | 1 | |
+| 11 | `cycle.assess` | | | 1 | 1 |
+| 12 | `rollback.prepare` | 1 | 1（pointer） | 1 | |
+| 13 | `gate.evaluate` | | | 1 | |
+
+`store.del` 落在撤回「活指针」上，而且**必须是删而不是写墓碑**：apply 侧把「没有这一行」读作「没有东西是活的」，写一行说「没有」是同一个人为的事实的第二个表示。
+
+### 判决规则：四态里有一个是「说不了」
+
+`PASS` 的含义是**两臂逐例一致**，不是「点估计为正」。区间严格大于零是 `IMPROVEMENT`，严格小于零是 `REGRESSION`，区间跨零一律 `INCONCLUSIVE` 并记录 blocker（`dataset-revision` / `harness-hash` / `no-paired-cases` / `contamination` / `interval-spans-zero`）。两条纪律值得单独写下来：
+
+- **两把尺子不能比。** 数据集 revision 或 harness 不同的两臂，delta 照算照打印（有人问了），但不据此出判决。
+- **污染是阻断项，不是折扣。** 从被测臂进入数据集的用例会按构造抬高该臂，超过政策上限时读数不可采信，而不可采信的读数不是「小一点」。
+
+bootstrap 的种子取自两个 runId 的 content key，因此同一个比较今天算和重放算，区间逐位相同。
+
+### 本轮暴露的两个真实缺陷，都在「门」自己身上
+
+1. **`release-units.test.ts` 的子路径清单看不见连字符。** 它用 `/([a-z]+(?:\/[a-z]+)?)/` 收集 barrel 文档里广告的子路径，于是 `./control-plane` 对这条「专门用来发现清单漂移」的检查是**不可见**的——它会静默通过一个漏登记的条目。改为 `[a-z-]` 并写下原因。
+2. **`coupling.ts` 的 import 扫描器同样看不见。** `@agentix-e/microglia/control-plane` 这个说明符用 `([a-z/]+)` 匹配不到，整条边被丢弃，于是**「刚长出跨层 import 的包」会得到一份干净的账本**。改为 `[a-z/-]`，并给 `SUBPATH_LAYER` 补上 `store` / `control-plane`（都是 `core`）。
+
+顺带修掉一处「不会触发的分支」：`MemoryStore` 的三路比较器里 `a > b ? 1 : 0` 的等值支永远不可能到达（`Map` 的键唯一），于是它读起来像排序、行为上像注释。改成两路比较器。
+
+### 门禁与位置
+
+`pnpm typecheck` EXIT=0；`pnpm test` 421 文件 / 8,064 通过；`pnpm audit:repo` ok；`pnpm bundle:size` 两行 PASS；`eval:coupling-check` 11 检查通过。README 层表随树更新（core 70 → **80** 模块，20,456 → **22,374** 行），并由 `readme-layers.test.ts` 拦住漂移。
+
+**M5 完成度：SDK 半（约 60%）。** 已达成退出条件里属于 SDK 的部分：禁用符号 0（由 `deterministic.test.ts` 扫描 control-plane 与 store 全部生产模块，并对每条规则做植入自检）、13→26、三 store 同哈希、JSONL 重启不变、`contaminationRate` / `rollbackReady` 由重放恢复、`REGRESSION` 自动置 `rollbackReady = true`。**尚未做**：`server/stores` 的 SQLite / PG / 外部 HTTP / Cortex 四个适配器、`createServer({ sdk, store })` 的「只返回描述与转发句柄、不监听端口」形态，以及 `serverMatchesSdk = true`（同一命令序列经 server 转发与直接调 SDK 字节级一致）——这条是 M5 的第二个退出条件，留给 R304。
+
+**为什么不是「M5 差不多完成」**：`serverMatchesSdk` 是 M5 存在的理由——一个只在 SDK 里成立的控制面，正是本轮想消灭的那种「产品与测评两张皮」。它没被测过，M5 就没完成。

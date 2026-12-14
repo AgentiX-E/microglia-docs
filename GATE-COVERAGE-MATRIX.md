@@ -598,3 +598,29 @@ H3 只要求每门**至少有一次**翻转。一门有 1 个响亮信号 + 3 �
 ### 成本
 
 零 LLM、零 embedding、零网络、CNY 0。`eval/tools/negative_effect_replay.py` 分支覆盖率 **99.74%**（0 未覆盖行）。
+
+## R303 — 控制面的 13 条命令：每个命令写什么、读什么、发什么
+
+这张表补的是「注入门」之外的另一半：一个飞轮**做过什么决定**。列的读法同前：`写行` 是 `store.put`
+/ `store.del`，`发射` 是 `event` / `gate`，`拒绝` 是该命令在什么条件下抛 `MG_E_CONFIG`。总数
+**26 = 10 + 1 + 13 + 2**，由测试逐命令累加，不是设计意图。
+
+| 命令 | 写行 | 发射 | 拒绝（可测的边界） |
+|---|---|---|---|
+| `dataset.create` | put dataset | event | 0 例 / 非整数例 |
+| `dataset.fromTraces` | put dataset | event | 零 trace |
+| `evaluator.register` | put evaluator | event | κ ∉ [0,1]（两侧各一例） |
+| `online.rule` | put rule | event | 未注册的 evaluator；rate ∉ (0,1] |
+| `experiment.record` | put run | event | 空 outcomes；未知 revision；同 case 出现两次 |
+| `experiment.compare` | — | **gate** + event | 未录制的 run（两侧各一例） |
+| `prompt.version` | put prompt | event | — |
+| `prompt.promote` | put pointer | event | 未知版本；rollback 未准备 |
+| `label.attach` | put label | event | —（id 由内容派生） |
+| `ablation.record` | put ablation | event | cases ≤ 0 / 非整数；passes 越界（两种） |
+| `cycle.assess` | — | **gate** + event | 未录制的 run |
+| `rollback.prepare` | put rollback + **del pointer** | event | 未知 cycle；非回归且未 force |
+| `gate.evaluate` | — | event | 未知 cycle；未知 prompt；**报告与重算不一致**（`MG_E_STORE_CORRUPT`） |
+
+三条读命令（compare / assess / evaluate）写行数为 **0**，这是设计判断而不是省事：周期报告若同时存在于行与事件 outcome，两个表示迟早漂移。
+
+判决四态的另一半在这张表里也有位置：`PASS` = 两臂逐例一致；区间严格为正 = `IMPROVEMENT`；严格为负 = `REGRESSION`；跨零或任一 blocker = `INCONCLUSIVE`。`rollbackReady` 由 `REGRESSION` 置真、由 `rollback.prepare` 置假，重放后与在线值相同。
