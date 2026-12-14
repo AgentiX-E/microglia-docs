@@ -221,6 +221,8 @@ python3 eval/tools/negative_effect_replay.py --check
 
 ### M7 · 宿主净增益复评（cortex 协同）
 
+> **R306 状态**：拆成 M7a / M7b。**M7a（记忆层）已完成**——`CortexJournal` 让 cortex 成为记忆层，两 journal 的读数逐对象相同（`eval:cortex-memory --check`）。**M7b（宿主三臂配对读数）待批准**，它才是 M7 的验收条目，在此之前 M7 的结论是 `undecided`。
+
 **做什么**
 
 1. 用最新 cortex 作记忆层（本地 link 或结构化注入），跑「有 microglia 门 / 无门」的配对对照；被测对象是**宿主任务成功率**，不是召回率。
