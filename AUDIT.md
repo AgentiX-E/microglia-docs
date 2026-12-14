@@ -20990,3 +20990,18 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **快照机制尚未在真实派发中跑过**（本轮 ¥0）。R309 派发（≈¥4.5）就是它的第一次真跑。
 - **双折交叉 74+40** 未做；selection 的区间仍是 ±10pp。
 - **记忆层仍是 `EmbeddedMemory`**；切换 `CortexJournal` 时快照格式不变（只依赖 `MemoryPort` + `KnowledgeItem`），这是把切换排在快照之后的原因。
+
+## R309b / R310 / R311（2026-12-14）— 同一 store 两次派发：审计边界更新
+
+### 被实证的机制
+
+- **快照机制在真实派发里成立。** R309 `49274217373`：held 写 12 条、digest `8d3ae4e3…`；memory 还原同一条 digest，`rows 0 / distilled 0`，漏斗 `restored 12 -> stored 12 -> servable 12`。R310 `49276392671`：两臂都从提交的 `eval/stores/r309-retail.json` 还原，digest 与文件一致、两臂一致，均零蒸馏。`check-arm-store.py --require-one-store` 在两次派发中都通过。
+- **`restoredVerdict` 挡住了一个错误的「零」。** 首次 R309 派发在 memory 臂被 `funnelVerdict` 的 `stored <= admitted` 判成 no-measurement，restore 本身已成功。现在 restored arm 的漏斗带 `restored: N`，判定要求 learning 阶段全 0、`stored === restored`、≥1 servable。
+- **learning 字段投影的缺口被补上。** `restored`/`storeDigest`/`storeCount` 经 spread 进 driver 记录、绕过 TS 检查，被手写 projection 静默丢弃；现在在 `Tau2Raw["learning"]` 定型、进 `LEARNING_FIELDS`、由 `record` 携带。同类缺陷（R123）的防线再加一道：测试断言往返全等。
+- **revert 规则的「count 代理 resolution」被证伪。** R310 `net −10.00pp`、区间 `[−22.5, +2.5]` 经 R309 的 `paired ≥ 40` 条款判 HARM。同一 store 在 R309 是 `+12.50pp`；reference 臂无处理翻转 9/40 题（0.750 → 0.875）；`detectablePp 19.81pp`，`tasksForDelta(0.05, 0.275) = 864`。R311 收紧为「区间上界 < 0 且 n ≥ 40」，`--rewrite` 把 R310 net 重算为 UNRESOLVED；只撤回 revert、不新增；R48（无区间）fixture 滞留为 under-powered。
+
+### 未闭合
+
+- **单次派发的 agent 采样噪声未控制**：同参 reference 臂两次派发 9/40 题翻转，net ±20pp 摆动；任何单次 40 题的 HARM/BENEFIT 都不能作为产品决策依据。
+- **5pp bar 的测量代价**：按 `tasksForDelta` 需 ~864 对；当前 retail 114 题远不足，74+40 双折最多 ~12–13pp。下一步先做噪声控制设计，再谈扩题。
+- **仍然未做**：`CortexJournal` 换层、M8 公开矩阵、三条 lane 断网全跑、M4 回流污染审计（双向门 + 污染审计自动拦截）。

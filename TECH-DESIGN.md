@@ -15426,3 +15426,32 @@ below -5pp && servedPacks > 0:
 ```
 
 显著负分支不变（p 值本身就是样本对自身精度的陈述）。修订方向只能撤回 revert、不能新增；`ciHighPp` 是可选字段，缺失 = 「未解析」而不是「解析为零」；已提交的每条真实配对测试断言落在同一分支。
+
+## R309b / R310 / R311 技术设计更新
+
+### restored arm 的漏斗判定
+
+- `FunnelInput` 新增 `restored?: number`（仅 restore 派发有）。
+- `restoredVerdict(funnel)`：
+  1. 没有 `restored` 计数 → 拒；
+  2. `corrections / asked`（缺省 0）`/ candidates / admitted` 任一非 0 → 拒（restore 不能同时学习）；
+  3. `stored !== restored` 或 `servable > stored` → 拒（两套计数来自不同总体）；
+  4. `servable === 0` → 拒（快照无一条可达 recall scope）；
+  5. 否则 ready：`every restored item is stored and a servable one is reachable`。
+- `funnelReading` 在 restored 时读作 `restored N item(s) -> stored -> servable`；V0 门禁按 funnel 形状在 `declaredEmptyVerdict` / `restoredVerdict` / `funnelVerdict` 三者间分派，criterion 同步。
+
+### learning 记录的三字段
+
+`Tau2Raw.learning` 与 `Tau2ArmRecord.learning` 定型 `restored?: { file, count, digest, source }`、`storeDigest?: string`、`storeCount?: number`；`LEARNING_FIELDS` 列入三者；`armRecordFromDriver` 逐项条件投影。三者经 spread 进入记录时不会触发 TS excess-property 检查，因此编译期映射 + 运行时往返测试是唯一防线。
+
+### revert 规则的最终形状（R311）
+
+```
+if delta < 0 && p < 0.05: fires = significantly-negative      # unchanged
+elif servedPacks > 0 && delta < -5:
+    fires iff ciHighPp is defined && ciHighPp < 0 && paired >= REVERT_SAMPLE_FLOOR (40)
+    else  -> below-bar-under-powered (fires=false, reading kept)
+else: clear
+```
+
+significant 分支不要求区间；below-bar 分支两个条件都是必要条件；不估计区间 = 未解析 = 滞留。`--rewrite` 用于规则变化后从行数据重算已提交记录（R307 在 R309，R310 在 R311）。

@@ -576,3 +576,7 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 ### R309 状态（store 快照 + revert 样本下限）
 
 > **机制已就位，读数未买。** R309 是 ¥0 轮：`store-snapshot.ts` / `store-source.ts` 两个模块、驱动接线、`check-arm-store.py` 门禁化、revert 规则加样本下限与重新注册。下一次 `host-arms` 派发（≈¥4.5）才是快照的第一次真跑；随后把上传的 `store.json` 提交为 `eval/stores/r309-retail.json`，R310 注册 `store_file` 让两个臂都不蒸馏。
+
+### R310 / R311 状态（同一 store 两次派发 + 规则收紧）
+
+> **快照机制已真跑并验证，单次网格噪声已量化。** R309 派发（`49274217373`）两臂同一条 digest（12 条、零蒸馏）；R310（`49276392671`）从 `eval/stores/r309-retail.json` 还原，同样两臂一条 digest、零蒸馏。同一 store 两次读数 net +12.50pp → −10.00pp，reference 臂独自翻转 9/40 题；R311 把 below-bar 分支改为「区间上界 < 0 且 n ≥ 40」，R310 net 用 `--rewrite` 重算 HARM → UNRESOLVED。**下一步：噪声底线测量与控制（重复派发 / 多 trial / 确定性）**，然后才是 `CortexJournal` 与 M8。

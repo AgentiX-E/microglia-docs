@@ -841,3 +841,18 @@ held writes, memory restores, guard asserts one digest.
 | `eval/store-source.ts` | 100 | **100** | 100 | 100 |
 | `eval/l4-revert.ts` | 100 | **100** | 100 | 100 |
 | `eval/paired-verdict.ts` | 100 | **100** | 100 | 100 |
+
+## R309b / R310 / R311 — 覆盖与门禁
+
+**本轮没有新模块；改动模块全部保持 100/100/100/100。**
+
+| module | stmts | branch | funcs | lines | 新增/改动测试 |
+|---|---|---|---|---|---|
+| `protocol/gates.ts` | 100 | 100 | 100 | 100 | `restoredVerdict` / restored V0 / `funnelReading` restored 句（8 例） |
+| `eval/tau2-instrument.ts` | 100 | 100 | 100 | 100 | learning 三字段投影往返 + 省略 |
+| `eval/tau2-gates.ts` | 100 | 100 | 100 | 100 | 类型 + 透传 |
+| `eval/bin/tau2-driver.ts` | —（bin 不入覆盖账本） | — | — | — | 端到端 restore（0 模型调用），断言 `restored` 块与漏斗 |
+| `eval/l4-revert.ts` | 100 | 100 | 100 | 100 | AND 规则 + 三种滞留原因（24 例） |
+| `eval/paired-verdict.ts` | 100 | 100 | 100 | 100 | R310 形状滞留 / 区间排除 0 触发 |
+
+**全仓覆盖率**：99.83 / 99.48 / 99.92 / 99.83；`pnpm test` 444 文件 / 8,459 通过 / 3 skipped；`eval:prereg` 149/149；CI 全绿。

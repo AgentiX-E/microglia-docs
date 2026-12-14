@@ -33288,3 +33288,102 @@ R308b 恰好落在 **−5.00pp**：规则写的是「低于 −5pp」，所以�
 | 7 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | 5 | 1 轮 | ¥0 |
 
 **为什么下一步是「先派发一次」而不是「直接跑双折」。** 快照机制还没在真实派发里被跑过：R309 的价值是把「两臂读到同一份 store」从推断变成**两条 digest**。先用 40 题验证（≈¥4.5），再用被验证过的机制买双折的 ±5pp。
+
+## R309b / R310 / R311 — 同一份 store 派发两次：读到的是 agent 自己的噪声（2026-12-14，≈¥3.8）
+
+**一句话**：R309 的快照机制第一次真跑时被自己的漏斗门禁拦下（restored arm 没有 learning chain，却被 `funnelVerdict` 按 `0 admitted -> 1 stored` 判死）；修复后 R309 与 R310 两次派发都成功，**两臂还原同一条 digest `8d3ae4e3…`、12 条、零蒸馏**。但同一份 store 两次派发给出 `selection 0.00pp → −5.00pp`、`net +12.50pp → −10.00pp`，而**完全没有记忆的 reference 臂自己就从 0.750 翻到 0.875（9/40 题翻转）**——R308 那 5pp 的摆动不是 store 抽样的错，是单次 40 题 agent 采样的噪声；R310 的 `net −10.00pp` 经由 R309 规则的 `paired ≥ 40` 条款被判 HARM（区间 `[−22.5, +2.5]` 含 0），于是 R311 把 below-bar 分支收紧为「区间上界 < 0 **且** n ≥ 40」，`--rewrite` 把该读数重算为 UNRESOLVED。
+
+![R309b/R310/R311](figures/r310-two-dispatch-swing.png)
+
+### 做了什么
+
+1. **R309b 机制修复（`protocol/gates.ts`、`tau2-driver.ts`）**：`FunnelInput` 新增 `restored?: number`；新增 `restoredVerdict`——restored arm 的 learning 阶段（`corrections/asked/candidates/admitted`）必须全为 0、`stored` 必须等于 `restored`、至少一条可 servable；`funnelReading` 在 restored 时打印 `restored N item(s) -> stored -> servable`；V0 门禁按 funnel 的形状选用三个判定之一。`declaredEmptyVerdict` 与 `funnelVerdict` 未动。
+2. **`tau2-instrument.ts` / `tau2-gates.ts` 字段补齐**：`learning.restored`、`learning.storeDigest`、`learning.storeCount` 此前经 spread 进入 driver 记录、绕过了 TS 的 excess-property 检查，又被手写的 learning projection 静默丢弃（与 R123 同一类缺陷）。现在三者声明在 `Tau2Raw["learning"]`、列入 `LEARNING_FIELDS`、由 `armRecordFromDriver` 携带并在 `Tau2ArmRecord` 上定型；单测覆盖三字段的携带与省略。
+3. **R309 派发 `49274217373`（成功）**：`test_tasks=40, train_tasks=74, store_pin=eval/pins/r92-retail.json`。held 臂从 15 条 failure 蒸馏出 15 corrections → 30 candidates → 12 admitted → store 12 条，写快照 `8d3ae4e35b3e7645…`；memory 臂 `rows 0 / distilled 0 / events 0`，`restored 12 -> stored 12 -> servable 12`；`check-arm-store.py --require-one-store` 断言两臂 digest 相等、样本一致。三臂成本 $0.0883 / $0.0878 / $0.0889（合计 $0.265 ≈ ¥1.9）。
+4. **提交快照 + R310 注册 + 派发 `49276392671`（成功）**：上传的 `store.json` 提交为 `eval/stores/r309-retail.json`（12 条，digest `8d3ae4e3…`，无路径/无密钥）；`prereg/R310-one-store-repeated.md` 用 `storeFile` 注册同 store 第二次读数；两臂（held 与 memory）**都**从提交文件恢复、都不蒸馏（`rows 0`、`distilled 0`、`events 0`），digest 与文件一致、两臂一致。三臂成本 $0.0885 / $0.0874 / $0.0895（合计 $0.2654 ≈ ¥1.9）。
+5. **两份三臂读数入库**：`eval/results/poc-three-arm-r309.json`、`poc-three-arm-r310.json` 与 `eval/results/history/{r309,r310}-arm-{reference,held,memory}.json` 提交；两者加入 `pnpm check` 的 `--check --record` 链。
+6. **R311 规则修订**：`prereg/R311-below-bar-needs-interval.md` 注册并实现——below-bar 分支要求 `ciHighPp < 0` **且** `paired >= REVERT_SAMPLE_FLOOR`（R309 是「或」）；显著负分支（`p < 0.05`）一字未改；相对 R309 只能撤回 revert、不能新增。理由：R310 的同一 store 两次读数、reference 臂 9/40 翻转、`detectablePp 19.81pp`，以及 `detectable.ts` 早已写明的 `tasksForDelta(0.05, 0.275) = 864` 对——40 题单次网格离 5pp bar 的代价差 21 倍。
+7. **诚实记录 HARM 再重算**：R310 读数先按 R309 规则提交为 HARM（`poc-three-arm-r310.json` 初始提交 `e1fe9e7`），随后 R311 用 `--rewrite` 从自身行数据重算为 UNRESOLVED（`1d6e751`）；R309、R308、R308b 与 base 记录全部不动。
+8. **fixture 与测试**：`eval/fixtures/tau2-l4-paired-readings.json` 的 R48（−6pp、n=50、无区间）按新规则被滞留为 `below-bar-under-powered`；R47/R49 不动。`l4-revert` 24 例、`paired-verdict` 新增「区间含 0 被滞留」与「区间排除 0 才触发」；`gates` 新增 restored 8 例；driver 新增端到端 restore（不调模型）；tau2-instrument 学习字段投影扩展。
+9. **文档**：microglia README（规则 AND 化、R309/R310 读数段、测试数 8,459）、`docs/USER-GUIDE.md`（restored funnel、train_tasks 默认值提醒、规则新要求）、`docs/GLOSSARY.md`（`Restored funnel`、`below-bar-under-powered` 更新）、`prereg/R309` 追加第二次更正（train_tasks 默认 8 使 pin 只命中 1 条；restored funnel 缺陷；未从被拦下的派发读 selection）。
+
+### 读数
+
+**每臂 `pass^4`（40 题，official split，单次 trial）**
+
+| 臂 | R309（pin 建 store） | R310（提交快照） | 跨派发翻转题数 |
+|---|---|---|---|
+| reference（无记忆） | 0.750 | 0.875 | **9/40**（7 升 2 降） |
+| held（固定 pack） | 0.875 | 0.825 | 8/40（3 升 5 降） |
+| memory（逐请求重排） | 0.875 | 0.775 | 8/40（2 升 6 降） |
+
+**三臂分解（R310 的 `net` 在 R309 规则下为 HARM，R311 `--rewrite` 后为 UNRESOLVED）**
+
+| 对比 | 派发 | delta | 95% 区间 | p | detectablePp | verdict |
+|---|---|---|---|---|---|---|
+| knowledge | R309 | +12.50pp | [−2.50, +27.50] | 0.1797 | 21.02 | UNRESOLVED |
+| selection | R309 | 0.00pp | [−12.50, +12.50] | 1.0000 | 17.16 | UNRESOLVED |
+| net | R309 | +12.50pp | [0.00, +25.00] | 0.1250 | 18.53 | UNRESOLVED |
+| knowledge | R310 | −5.00pp | [−20.00, +7.50] | 0.7266 | 19.81 | UNRESOLVED |
+| selection | R310 | −5.00pp | [−20.00, +10.00] | 0.7539 | 22.15 | UNRESOLVED |
+| net | R310 | −10.00pp | [−22.50, +2.50] | 0.2891 | 19.81 | **HARM（旧规则）→ UNRESOLVED（R311）** |
+
+**一次派发 vs 一次派发（同一 store，12 条，digest 相同）**：knowledge −5pp、selection −5pp、net −10pp 的全部差异都落在单次 40 题的分辨率（±17–22pp）以内；reference 臂无需任何处理就翻转了 9 题。**单次 40 题网格无法判定 5pp bar 的方向。**
+
+### 本轮抓到的缺陷
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | R309 派发 memory 臂写入 not-run（`status_no_measurement`），日志 `0 admitted -> 1 stored` | restored arm 没有 learn chain，`funnelVerdict` 要求 `stored <= admitted` | 新增 `restored` 字段与 `restoredVerdict`；V0 按 funnel 形状分派；driver 端到端 restore 测试 |
+| B | R309 派发 store 只有 1 条（预注册写 15 条） | workflow 的 `train_tasks` 默认 8，`eval/pins/r92-retail.json` 的 15 条 failure 只与 8 题 learn half 相交 1 条 | 重新派发带 `train_tasks=74` → 15 corrections / 12 items；在 `prereg/R309` 追加更正并在 USER-GUIDE 注明 pin 与 learn half 的交集语义 |
+| C | `restored`/`storeDigest`/`storeCount` 进了 driver 记录却未进 artefact | 通过 spread 进入 `Tau2Raw.learning` 绕过类型检查，`armRecordFromDriver` 的 learning projection 未声明它们 | 在 `Tau2Raw["learning"]` 声明、加入 `LEARNING_FIELDS`、投影携带、`Tau2ArmRecord` 定型；测试断言往返相等；否则 `check-arm-store.py` 会在花钱后才发现 digest 缺失 |
+| D | R310 `net` 被判 HARM，但区间 `[−22.5, +2.5]` 含 0，且 R309 同 store 为 +12.5 | R309 规则让 `paired ≥ 40` 单独触发 below-bar 分支，把 n=40 当作「能解析 5pp」——实际 `detectablePp 19.81pp`，`tasksForDelta(0.05, 0.275)=864` | R311 注册并收紧为「区间上界 < 0 且 n ≥ 40」；`--rewrite` 重算 R310 记录；R48 fixture 同步；先提交 HARM 记录再重算，保留审计轨迹 |
+| E | 预注册 R311 初稿被 `eval:prereg` 拒（placeholder 检测把 `< 0 ... >` 当成未填占位符） | 文本中有 `<...>` 跨两段代码记号 | 改写成文字描述；149/149 通过 |
+
+### 四处设计判断
+
+**为什么 restored arm 需要一个独立的漏斗判定，而不是放宽 `funnelVerdict`。** restored arm 的 store 是**整体来自文件**的：学习链（correction → candidate → admitted）根本没有运行。放宽 `funnelVerdict` 会让「学习链断了」与「本来就不学习」共用一条判据；`restoredVerdict` 反而多出两条更硬的约束：学习阶段必须全为 0（否则 store 是两半）、`stored` 必须严格等于 `restored`（否则快照不是 servable 的那个 store）。
+
+**为什么 R310 的 HARM 不能直接当成「记忆有害」。** 规则判的是 within-run memory vs reference，但两次派发同一 store 的 net 从 +12.5 翻到 −10，reference 臂独自翻转 9/40 题——单次派发的 net 是 agent 采样与 memory 效果的混合。R311 只做了一件事：**在区间不排除 0 时不 revert**，方向与 R309 相同（只能撤回 revert，不能新增），显著分支保持不变。
+
+**为什么先提交 HARM、再 `--rewrite`。** 规则改动前的那条判定是真实的（旧规则确实说 HARM）；把它先落盘再按 R311 重算，审计轨迹能看出规则何时移动、移动了哪一条，而不是把不利读数直接从记录里抹掉。
+
+**为什么不按原计划花 ¥12 买「双折交叉 ±5pp」。** `detectable.ts` 自己写明 5pp bar 在零售的 discordance（0.275）下需要 **864 对**；114 题（74+40）按 R310 的 discordance 也只能到 ~12–13pp，不是 ±5pp。在把 agent 采样噪声（同一 reference 臂 9/40 翻转）处理掉之前，多买题只是以更高成本得到同样的噪声。下一步应先量化并压低**单次派发的噪声底线**（固定温度/多 trial 的聚合方式/重复派发），再谈把区间收窄。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test` | **444** 文件 / **8,459** 通过 / 3 skipped（合计 8,462，0 失败） |
+| 覆盖率（v8） | 全仓 **99.83 / 99.48 / 99.92 / 99.83**；`gates.ts`、`tau2-gates.ts`、`tau2-instrument.ts`、`l4-revert.ts` 均 **100/100/100/100** |
+| `eval:prereg` | **149/149 valid**（新增 R310、R311） |
+| `check-arm-store.py` | R309 与 R310 真实产物均通过 `--require-one-store`（两条 digest 一条字符串） |
+| `eval:three-arm -- --check --record r309/r310` | 通过（R310 `--rewrite` 后自洽） |
+| CI（push `1d6e751` 等） | 绿 |
+| 付费派发 | R309b 首次失败派发（reference+held 已跑，memory 未评测）≈ $0.18；R309 `49274217373` $0.265；R310 `49276392671` $0.265；合计 ≈ **$0.71 ≈ ¥5.1** |
+
+### 九问
+
+1. **子包结构是否最优？** 机制不变、更硬：`restoredVerdict` 放在 `protocol/gates.ts`（与 `funnelVerdict`/`declaredEmptyVerdict` 同处，驱动与门禁共用一个判定）；`learning.restored/storeDigest/storeCount` 在 `Tau2Raw` 定型并经 `LEARNING_FIELDS` + projection 双保险。没有新模块，eval 层维持 208 模块 / 62,209 行。
+2. **领域与测评集是否已尽可能穷举？** 领域不变（「提取总结记忆与经验提高任务成功率」）。测评集：τ² retail official split（74 learn / 40 held out）已能零采样地复用 store；但本轮量到单次 40 题网格的分辨率只有 ±17–22pp，且 reference 臂 9/40 题在两次派发间翻转——**测评集是充足的，不足的是重复次数/噪声控制**。跨域（airline/telecom）与 LoCoMo 类长程记忆仍未接入（现有路线图的缺口未变）。
+3. **准确率 × 成本同图？能否区分开源/闭源？** 图：本轮 `figures/r310-two-dispatch-swing.png` 把三臂 pass^4 与三个对比的区间画在同一张图（同一 store 两次派发的摆动），另给出 R309/R310 成本（$0.088/arm，¥1.9/三臂网格；每次对话 $0.0022）。开源/闭源：microglia 自身开源（TS 零运行时依赖），评测用的 DeepSeek 模型经 API 调用（权重开放但服务为托管）；竞品 Mem0/Zep/Letta 为开源 SDK + 闭源托管服务，没有可比的同题、同 store 配对读数。
+4. **是否已学尽竞品？** 新增外部证据（COMPETITIVE.md）：MemTrapBench（5 框架 × 2 模型族，无框架赢过无记忆）、Memory Tax、Harness the Memory（arXiv 2608.15008）、Obsolete Facts、Skill2Mem——它们都把「净效应」当一个数报；我们用同一快照的两次派发证明**这个数在 40 题上会翻号**。仍缺：图/向量/跨语言召回（我们有 BM25+scope）、Python 绑定、托管服务。
+5. **夺取 SOTA 的路径、时间与金钱？** 不虚报：先解决**测量噪声**（同一 reference 臂 9/40 翻转；先量化再压低），否则任何 SOTA 比较都是掷硬币。按 `tasksForDelta`，5pp bar 要 864 对；当前零售语料 114 题远不够，必须通过降噪（确定性/多 trial 聚合）或换更大测评集。路径：噪声控制 → `CortexJournal` 换层（¥0）→ M8 公开矩阵（带重复测量，≤¥40）；在噪声底线低于 5pp 之前不宣称超过 67.5% 的公开行。
+6. **机制是否 100% 稳妥？** 本轮把三处不确定性钉成门禁：两臂 store 同一 digest（CI 断言，真实派发已验证）、restored arm 由独立 `restoredVerdict` 判定（不再把 restore 当归零）、below-bar revert 必须区间排除 0 且 n≥40（`--rewrite` 重算记录）。**仍不闭合**：单次派发 agent 采样噪声未控制（9/40 翻转）；产品侧自动采用最优配置开关未做；记忆层仍 `EmbeddedMemory`；三条 lane 断网端到端、M4 回流污染审计未做。
+7. **nl2sql / text2charts / data2charts 是否属 nl2charts？** 属，且仍不在 microglia scope；本轮未触碰这三类任务或计数。
+8. **作为 nl2charts 通用放大器且不耦合？** 是：快照格式只依赖 `MemoryPort` 与 `KnowledgeItem`；`restoredVerdict` 只读 funnel 数字，不含任何图表/SQL 语义。
+9. **最新 cortex 依赖与评估对象？** 依赖未变（`eval:cortex-memory --check` 通过，cortex journal 仍是可选层）；评估对象仍是 `EmbeddedMemory` + 快照，换 `CortexJournal` 时快照与 restored 机制均无需改格式。
+
+### 剩余步骤（最优路径，R311 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **R309b / R310 / R311 机制与读数** | — | 完成 | ≈ ¥5.1（含被拦派发） |
+| 2 | **噪声底线测量**：同一 reference 臂重复派发 / 多 trial 聚合 / agent 温度-种子控制，量化 run-to-run 摆动并设计能把 MDE 压到 ≤5pp 的机制 | 1 | 1 轮设计 + 1 轮实测 | 设计 ¥0，实测 ≤ ¥10 |
+| 3 | **记忆层换 `CortexJournal`**（快照格式不变） | 1 | 1 轮 | ¥0 |
+| 4 | **M8 公开矩阵**：60 维度 → 准确率 × 成本（先带重复测量/噪声标记，不虚报 ±5pp） | 2,3 | 1–2 轮 | ≤ ¥40 |
+| 5 | **门槛一**：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 6 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 4 | 1 轮 | ¥0 |
+
+**为什么下一步是噪声控制而不是直接花 ¥12 跑双折。** 同 store 两次派发已证明：单次 40 题网格的 reference 臂自己会翻转 9 题，net 从 +12.5 翻到 −10；`detectable.ts` 的公式说 5pp 要 864 对，74+40 双折按当前 discordance 只到 ~12–13pp。先测清并压低单次派发的噪声，再决定把钱花在更多题、多 trial 还是确定性采样上。
