@@ -12835,3 +12835,22 @@ R314 在派发 `49331595834` 中跑四个相同网格（temperature 0、`memory_
 **对竞品的位置判断**：Mem0 / Zep / Letta / A-Mem / MemoryOS 等公开结果多为单次点估计，未报告 run-to-run 方差、采样声明、任务聚类区间或精确随机化检验；评测基准（τ²-bench、MemoryAgentBench、LoCoMo、LongMemEval、ALFWorld、SWE-bench 等）各自报告准确率/成功率，但「同一 40 题网格的 MDE 与重复聚合系数」不是其产物的一部分。microglia 现在把测量分辨率写进契约：每个对比带任务聚类 95% 区间、精确双侧符号翻转 p、SE、MDE、方差增益与配对增益，记录内嵌行可离线重算（`--check`），并给出 5pp 分辨率的实测价格（40 题上 R≈9–16，¥16–29）。SOTA 排名：microglia 仍不宣称任何公开榜单名次（无排行榜提交），本轮的位置是「测量方法学上的前置基础设施」而非分数领先。
 
 仍缺（诚实列出）：向量/图/跨语言召回、Python 绑定、托管服务；跨 LLM provider / judge 方差分解尚未纳入估计器；M8 60 维度公开矩阵尚未产出。
+
+
+## R315 — 114 题 cross-fit：把两方向合并成完整 benchmark 覆盖，microglia 的位置
+
+R315 在两个付费派发（official `49402638202` 40 题×4 trials、$0.9992；swapped `49408190538` 74 题×4 trials + 40 题 learn 半区、$2.0993；合计 22,647 calls、$3.0985 ≈ ¥22.3）上各跑一次三臂网格，并用 `eval:crossfit-arms` 合并为 τ² retail 全部 114 题的 pooled 读数：
+
+| contrast | pooled delta | 95% 区间 | p | MDE | official fold | swapped fold | agree in sign | verdict |
+|---|---|---|---|---|---|---|---|---|
+| knowledge | +4.39pp | [−2.63, 11.40] | 0.3323 | 10.13pp | −5.00pp | +9.46pp | 否 | UNRESOLVED |
+| selection | +0.88pp | [−7.02, 8.77] | 1.0000 | 10.71pp | +2.50pp | 0.00pp | 是 | UNRESOLVED |
+| net | +5.26pp | [−3.51, 13.16] | 0.3075 | 12.04pp | −2.50pp | +9.46pp | 否 | UNRESOLVED |
+
+pooled pass^4：reference 0.693、held 0.737、memory 0.746（114/114 complete、learned 114、unseen 0；additivity 0）。official fold 恢复 digest `8d3ae4e3…`（12 条）、pass^4 0.775/0.725/0.750；swapped fold 由 held 写入 8 条 store（digest `6f991323…`）由 memory 恢复、pass^4 0.6486/0.7432/0.7432。
+
+**文献与竞品对照**：基准发布方（τ²-bench）报告 114 题上的 pass^k，但公开记忆/agent 系统很少报告「每个对比的配对区间 + 精确随机化检验 + 双向 cross-fit census」；Mem0 / Zep / Letta / A-Mem / MemoryOS 等多为单次点估计或单方向 split，未把「每任务只被未见过的 store 回答一次、两 fold 互补覆盖、leak/重题/语料不一致拒绝」做成可重算记录。microglia 的 cross-fit 沿用与单网格同一 `threeArmReading` 口径，记录内嵌行可离线 `--check`。
+
+**SOTA 排名与位置**：microglia 仍不宣称公开榜单名次（无排行榜提交，τ² 2.0 榜 8/48 retail 有成本）；位置是「测量方法学 + 可复算 cross-fit 基础设施」：现在能在 benchmark 自己的 114 题、4-trial 尺度上给出带区间、MDE 与符号一致性标记的完整覆盖读数。pooled 三对比均 `UNRESOLVED`、MDE 10–12pp，说明距离可判定 5pp 仍有差距，不能宣称领先。
+
+**仍缺（诚实列出）**：向量/图/跨语言召回、Python 绑定、托管服务；M8 60 维度公开矩阵尚未产出；跨 LLM provider / judge 方差分解；两 fold 自动汇总流水线（当前靠本地读两次 artifact 写记录 + CI `--check`）；5pp 分辨率所需的高重复/大样本尚未购买。

@@ -33691,3 +33691,110 @@ R308b 恰好落在 **−5.00pp**：规则写的是「低于 −5pp」，所以�
 | 4 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 2 | 1 轮 | ¥0 |
 
 **为什么下一步是 M8 带噪声标记的公开矩阵而不是先买 R=9–16。** R314 已把「重复能降多少方差」量化为 0.50–0.60×MDE，但 5pp 分辨率在 40 题上仍需 ¥16–29；先让 60 维度读数以「区间 + MDE 标记」的形态公开，能暴露哪些维度本身效应远大于 5pp（无需高重复即可判定），只对真正贴近 5pp 的维度再按本轮单价购买分辨率。
+
+
+## R315 — 114 题 cross-fit：两方向合并 114/114 完整覆盖、MDE 10.1–12.0pp，三对比仍 UNRESOLVED（2026-12-15，≈¥22.3）
+
+**一句话**：R314 证明重复聚合能把 n=40 的 MDE 压到 0.50–0.60×但仍高于 5pp；R315 转向题池轴——把 τ² retail 的 114 题（74 train / 40 test）沿官方边界与反向 `official-swapped` 边界各跑一次 4-trial 三臂网格（40×4 与 74×4，共 22,647 calls、$3.0985 ≈ ¥22.3），让每个任务恰好被一个「从未见过它」的记忆回答一次，并用新的 `eval:crossfit-arms` 把两个 fold 合并为 114/114 完整读数：pooled knowledge +4.39pp [−2.63, 11.40]、selection +0.88pp [−7.02, 8.77]、net +5.26pp [−3.51, 13.16]，全部 `UNRESOLVED`，MDE 10.13 / 10.71 / 12.04pp（预测 8–13pp），两 fold 在 knowledge/net 上符号相反；两份预注册预测逐条成立、分支均 **Pass**。
+
+![R315 114 题 cross-fit](figures/r315-crossfit.png)
+
+### 做了什么
+
+1. **cross-fit 聚合模块（`eval/crossfit-arms.ts`，新，275 行）**：`crossfitArmReading(folds, {seed?, resamples?})` 接受 ≥2 个 `CrossfitArmGrid {label, learned, reference, held, live}`，先拒绝：<2 folds、重复 label、臂名不是 reference/held/live、缺少 learned、fold 内任务重复、学习半区与评测半区相交（leak，含 `and N more` 省略）、同一任务出现在两个 fold、跨 fold 语料不一致；随后每 fold 与 pool 均调用既有 `threeArmReading`，输出 `CrossfitArmReading`（fold 读数、tasks/universe/complete/learned/unseen、pooled knowledge/selection/net、additivityPp、agreeInSign）与 `crossfitArmLines` 文本行。模块覆盖率 **100/100/100/100**。
+2. **CLI（`eval/bin/crossfit-arms.ts`，新）**：`--fold label=<dir|prefix>`（≥2）、`--record`（默认 `poc-crossfit-arms`）、`--write`、`--check`；schema `microglia.crossfit-arms/1`；每 fold 读三臂 `per_task`（id/passed_all）、`tau2.recall.served`（held/live 必需）、`tau2.sampling`、`tau2.memoryLayer`（embedded `MemoryJournal` admit null 或 cortex `SqliteStorage` admit∈[0,1]）、`tau2.split.{train,test}` 且评分任务集必须等于 test 半区；同 fold model/sampling/learned/层一致、reference 无层、跨 fold 配置一致；记录内嵌每 fold 行与配置，`--check` 从记录自身重算比对。
+3. **真实 artifact 暴露并修复的读取缺陷**：driver 在无 store 的 reference 臂写空 `tau2.split.train`（真实产物如此），初版 CLI 要求三臂 train 非空且相等，会在付费后才拒绝 official fold；修复（`930c5c7e`）允许 reference 空 train、fold learned 取记忆臂（held 必须等于 live）、reference 携带非空 train 且不同时仍拒绝；补 1 例测试。
+4. **预算与工作流（`.github/workflows/host-arms.yml`）**：`eval/grid-budget.ts`（已推 `f65d1a3e`）把预算修为 `test_tasks × replicates × trials`（此前漏乘 trials）、新增 `task_split` 输入与校验（official|official-swapped）、swapped 74×4=296 对 320 ceiling 放行、畸形计数拒绝；Size 步骤改由 build 后调用模块；contract include `grid-budget.ts` 与 `crossfit-arms.ts` 及测试（95/95/95/95 门）并新增两个 CLI 烟测（trials 计费、8 题 2-fold cross-fit +25pp/+50pp 与 `--check`）；`TAU_TASK_SPLIT` 接入。
+5. **预注册**：`prereg/R315-crossfit-official.md`（40 题×4 trials、cortex、恢复 digest 8d3ae4e3…、成本 $1.01±0.25）与 `prereg/R315-crossfit-swapped.md`（74 题×4 trials、train 40/test 74、held 写 store 由 memory 恢复、成本 $1.95±0.65、pooled MDE 8–13pp），均含 Prediction / Refutation / Outcome。
+6. **两次付费派发**：official run `49402638202`（contract+arms 绿，7,809 calls、$0.9992 ≈ ¥7.2）；swapped run `49408190538`（contract+arms 绿，14,838 calls、$2.0993 ≈ ¥15.1；40 题 learn 半区、7 edited、8 distilled）。两 fold 共 22,647 calls、$3.0985 ≈ ¥22.3。
+7. **记录入库并进门禁**：六份历史臂 `eval/results/history/r315-{official,swapped}-arm-{reference,held,memory}.json`、`r315-swapped-store.json`（8 条、digest `6f991323…`）、`eval/results/poc-crossfit-arms-r315.json`；`package.json` check 链新增 `eval:crossfit-arms -- --check --record poc-crossfit-arms-r315`；`eval:crossfit-arms` 脚本与 `eval/index.ts` 导出。
+8. **文档与图**：microglia README（R315 机制段 + “What R315 measured.” 实测段 + 分图层表 213 模块 / 63,516 行 / 35 coupled / 39 deferred + 测试数 8,532）、USER-GUIDE（cross-fit 用法与读数）、GLOSSARY（`poc-crossfit-arms.json` 词条）、耦合账本重生成（342 模块、39 deferred）；内部 `figures/plot-r315.py` + `r315-crossfit.png`。
+
+### 读数
+
+**official fold（dispatch `49402638202`，40 题 × 4 trials × 3 arms，7,809 calls，$0.9992 ≈ ¥7.2）**
+
+| arm | pass^4（四试全过） | 成功/40 | R314 单次 pass^4 |
+|---|---|---|---|
+| reference | 0.775 | 31 | 0.900 |
+| held | 0.725 | 29 | 0.875 |
+| memory | 0.750 | 30 | 0.925 |
+
+三臂均 `trials:4`、`sampling={temperature:0, seed:300}`、model `deepseek/deepseek-flash`；每行 4 个 outcomes 且 `passed_all` 为四者合取；两记忆臂 `memoryLayer={kind:cortex, storage:SqliteStorage, admit:0.5}` 并恢复 digest `8d3ae4e3…`（12 条、rows 0、distilled 0、漏斗 12→12→12）；reference 无层。fold 对比：knowledge −5.00pp [−15.00, 5.00] p=0.6250 MDE 14.01pp；selection +2.50pp [−7.50, 12.50] p=1.0000 MDE 15.66pp；net −2.50pp [−15.00, 10.00] p=1.0000 MDE 18.53pp，全 `UNRESOLVED`。
+
+**swapped fold（dispatch `49408190538`，74 题 × 4 trials × 3 arms + 40 题 learn 半区，14,838 calls，$2.0993 ≈ ¥15.1）**
+
+| arm | pass^4 | 成功/74 | 备注 |
+|---|---|---|---|
+| reference | 0.6486 | 48 | 无 store |
+| held | 0.7432 | 55 | 写 store，8 条 |
+| memory | 0.7432 | 55 | 恢复同一 store |
+
+两记忆臂 digest `6f991323b5fa249e5faf020da81ff0b6dc31ad7322c2403905821d36a0afc46d`（held `storeDigest` 与 memory `restored.digest` 一致，`store.json` digest 一致、8 条；40 题读入、7 edited、8 distilled）；split `train=40 / test=74`。fold 对比：knowledge +9.46pp [0.00, 18.92] p=0.0923 MDE 13.65pp；selection 0.00pp [−9.46, 9.46] p=1.0000 MDE 14.17pp；net +9.46pp [−1.35, 20.27] p=0.1435 MDE 15.61pp，全 `UNRESOLVED`。
+
+**pooled cross-fit（`--check --record poc-crossfit-arms-r315` 重算自洽，additivity 0.00e+0pp）**
+
+| contrast | delta | 95% 区间 | p | MDE | 两 fold 符号一致 | verdict |
+|---|---|---|---|---|---|---|
+| knowledge (reference -> held) | +4.39pp | [−2.63, 11.40] | 0.3323 | 10.13pp | 否（−5.00 / +9.46） | UNRESOLVED |
+| selection (held -> memory) | +0.88pp | [−7.02, 8.77] | 1.0000 | 10.71pp | 是（+2.50 / 0.00） | UNRESOLVED |
+| net (reference -> memory) | +5.26pp | [−3.51, 13.16] | 0.3075 | 12.04pp | 否（−2.50 / +9.46） | UNRESOLVED |
+
+census：2 folds、**114/114 tasks complete**、learned 114、unseen 0；两 fold test 半区 40+74 不相交，每任务恰好被一个未见过它的 store 回答。**预测逐条打分**：配置与 4 trials ✓；pass^4 为全四且不高于 R314 单次 ✓；one store 两臂 digest 一致 ✓（8 条）；成本 official $0.9992（预测 $1.01±0.25）✓、swapped $2.0993（预测 $1.95±0.65）✓；pooled 114/114、MDE 8–13pp ✓、无判定 ✓。分支：Void 否、Mechanism fails 否、Partial 否、**Pass**。
+
+### 本轮抓到/修补的问题
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | 首个真实 official fold 会被 `crossfit-arms` 拒绝 | driver 在无 store 的 reference 臂写 `tau2.split.train = []`，初版 `splitOf` 要求三臂 train 非空且相等 | `splitOf(..., allowEmptyTrain)` 仅对 reference 放宽；fold learned 取 memory arms（held=live）；reference 非空且不同仍拒绝；补测试（`930c5c7e`） |
+| B | CI f65d1a3e 失败 readme-layers 2 例 | 新增 `grid-budget.ts` 后未同步 README 分图层表 | 重算耦合账本并更新 README 为 213 模块 / 63,516 行 / 35 coupled；后续含 crossfit 的提交 `61470751` CI 绿 |
+| C | `crossfit-arms.ts` bin 类型报 TS7006 | `Array.isArray(stored.learned)` 窄化后 `some` 回调参数隐式 any | 标注 `(id: unknown)` |
+| D | 测试夹具与真实 artifact 形状不一致 | 夹具给 reference 也写非空 train，掩盖了 A | 夹具默认 reference train 为空、memory 臂为 learned；新增 reference 不同 learned 拒绝用例 |
+| E | README 测试数滞后 | 新增 2 个测试文件、+17 例 | 实跑 `pnpm check` 后更新为 452 文件 / 8,532 通过 / 3 skipped、覆盖率 99.83/99.48/99.92/99.83 |
+
+### 设计判断
+
+**为什么把两个方向合并而不是继续在 40 题上堆重复。** R314 已把重复的方差收益定到 0.50–0.60×MDE，5pp 分辨率仍需 R≈9–16（¥16–29）；τ² 自身发布 114 题并把 `pass^4` 报告在全部 114 题、四次尝试上。沿 benchmark 自己的边界跑两 fold 恰好覆盖全部 114 题且每题只被未见过的 store 回答一次，成本 $3.10（≈¥22.3）就买到 2.85 倍题量，单题成本远低于重复购买。
+
+**为什么拒绝优先于算术。** cross-fit 的错误是静默利好：leak 让 delta 变好、重复任务让区间变窄、语言不一致的 fold 拼出假的「完整」。因此模块先做全量拒绝（含跨 fold 语料一致性与同一个任务只答一次），再把每 fold 与 pool 交给同一个 `threeArmReading`——不重写任何区间/p 值/MDE 逻辑，保证 cross-fit 与单网格读数同一口径。
+
+**为什么报告 `agreeInSign` 和 `unseen`。** 两个 fold 方向相反时，pooled delta 只是平均而非发现；本轮 knowledge 与 net 恰好符号相反，`agreeInSign=false` 直接标出「合并值 +4.39pp 不能读成单向效应」。`unseen=0` 与 `complete=yes` 则证明覆盖完整性，避免 `learned` 被空 train 误读（见问题 A）。
+
+**为什么 reference 臂的空 train 应被接受而不是让 driver 改。** reference 臂没有 store、不学习任何任务，空 train 是真实语义；把 fold learned 定义为记忆臂的半区并校验三臂（reference 非空时须与之一致）既保留 leak 检查又兼容真实产物，无需改写已付费 artifact 或变更 driver 契约。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test` | **452** 文件 / **8,532** 通过 / 3 skipped（0 失败） |
+| 覆盖率（v8） | 全仓 **99.83 / 99.48 / 99.92 / 99.83**；`crossfit-arms.ts`、`grid-budget.ts` **100/100/100/100** |
+| `audit:repo` / `check-workflows.py` | ok / 14 files parse ok |
+| `eval:prereg` | **154/154 valid**（新增 R315×2） |
+| `eval:crossfit-arms -- --check --record poc-crossfit-arms-r315` | 通过（记录自洽 114/114） |
+| CI（`61470751` run `49403556664`；`930c5c7e` run `49408491192`） | 绿 |
+| 付费派发 official `49402638202` / swapped `49408190538` | 均成功；$0.9992 + $2.0993 = $3.0985 ≈ ¥22.3 |
+| 结果提交 | 已推送 master |
+
+### 九问
+
+1. **子包结构是否最优？** `eval/crossfit-arms.ts` 纯模块 + `eval/bin/crossfit-arms.ts` 薄 CLI；`eval/grid-budget.ts` 承载工作流预算；复用 `threeArmReading`、`samplingOf` 与层类型，不新增包或跨层依赖。eval 层 213 模块 / 63,516 行 / 35 coupled / 39 deferred；`pnpm eval:crossfit-arms -- --check` 一条命令离线重算。
+2. **领域定位与权威测评集？** 定位不变：通过提取总结记忆与经验提高任务成功率。权威集为 τ²-bench retail v1.0.1 官方 114 题（74/40）与反向 fold，按 benchmark 自己的 `pass^4`（四次全过）尺度报告；其他权威集/榜单对照见 COMPETITIVE.md（τ²-bench、MemoryAgentBench、LoCoMo、LongMemEval、AlfWorld、SWE-bench；LLM 用量 DeepSeek API，指标 pass^4 / task success / F1 等）。
+3. **准确率 × 成本同图？开源/闭源？** 图 `figures/r315-crossfit.png` 左图为 114 题 pooled pass^4（0.693 / 0.737 / 0.746）与两 fold 散点；右图为 pooled 三对比 delta + 95% 区间与两 fold 点，标注 22,647 calls / $3.0985 / ¥22.3 与 ±5pp 带。microglia 开源（MIT）、被测 LLM 为闭源 DeepSeek API、cortex 为开源记忆层。图链：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r315-crossfit.png`。
+4. **是否学尽竞品？** 已吸收：竞品公开评测普遍缺「配对区间 + 精确检验 + 噪声标记」，且少有把官方 split 双向合并成 114 题 cross-fit 的可复算报告；R312–R315 连成完整测量链（噪声底线 → 聚合 → 114 题 cross-fit 与完整 census）。记忆负效应方向持续跟踪：arXiv 2608.21230、2601.05504、2606.29279、2607.06595 AM-Sentry、MIND。尚未做到：judge 方差分解、跨 LLM provider 重复、把 60 维度矩阵全部投影。
+5. **夺 SOTA 路径、时间、金钱？** 测量基础已设备化：114 题 pooled MDE 10.1–12.0pp 仍高于 5pp，但两 fold 符号不一致，说明效应弱于噪声；下一步 M8 把 60 决定性维度以「准确率 × 成本 + 95% 区间 + MDE 噪声标记」投影公开（≤¥40、1–2 轮），只对效应远大于噪声的维度做判定；门槛一三 lane 断网全跑 ¥0、门槛二 M4 污染审计拦截 ¥0。
+6. **机制 100% 稳妥？** 新增门：cross-fit 全量拒绝（leak/重复/跨 fold 重题/语料不一致/混配/reference 带层或半区不一致/缺 served/split 不匹配）；记录内嵌行可 `--check` 离线重算；`grid-budget` 修复 trials 漏乘并对畸形计数退出码拒绝；contract 双烟测。**未闭合**：两个 fold 无法在同一 run 自动汇总（需下载两次 artifact 后本地写记录，CI 用 `--check` 守门）；50/50 的「完整 114 题」依赖两侧 dispatch 都成功；LLM 不保证 temperature 0 确定性（reference 仍翻转）。
+7. **nl2sql / text2charts / data2charts 属 nl2charts？** 属，本轮未触碰，不计入 microglia scope。
+8. **作为 nl2charts 通用放大器且不耦合？** 是：cross-fit 估计器只消费逐题 `{id, passed_all}`、`split`、`sampling`、`layer`、`served` 元数据，不依赖 SQL/图表语义；任何任务集有 train/test 两 fold 与逐题布尔即可复用同一池化与拒绝逻辑。
+9. **最新 cortex 依赖与评估对象？** 评估对象是给 cortex 的增益：四个记忆臂全部 `memory_layer=cortex`（`SqliteStorage`，admit 0.5），official 恢复 digest `8d3ae4e3…`（12 条），swapped 写入并恢复 digest `6f991323…`（8 条）；两 fold 共用同一配置（deepseek/deepseek-flash、temperature 0、cortex）。
+
+### 剩余步骤（最优路径，R315 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **R315 114 题 cross-fit 机制 + 两 fold 实测** | — | 完成 | ≈ ¥22.3 |
+| 2 | **M8 公开矩阵**：60 决定性维度 → 准确率 × 成本，每个读数带 95% 区间与 MDE 噪声标记（按 R315 的 114 题尺度与 10pp MDE 定位哪些维度可判定） | 1 | 1–2 轮 | ≤ ¥40 |
+| 3 | **门槛一**：三条 lane 断网全跑一次（BIRD / τ² / ALFWorld，输出 Harness Card 与配对区间） | 2 | 1 轮 | ¥0 |
+| 4 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 2 | 1 轮 | ¥0 |
+
+**为什么下一步是 M8 带噪声标记的公开矩阵。** R315 把题池扩到 benchmark 全部 114 题后，pooled MDE 为 10.13 / 10.71 / 12.04pp，且两 fold 在 knowledge/net 上符号相反——继续追加重复或折数的边际收益已很薄；下一步应把 60 个决定性维度各自的效应与成本投影到同一张「准确率 × 成本」表，每个读数带区间与 MDE，优先判定效应本身远大于噪声的维度，再为少数接近 5pp 的维度购买分辨率。

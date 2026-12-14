@@ -15537,3 +15537,38 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - `host-arms.yml`：CEILING 160；contract include 加 `replicate-aggregate.ts` 与测试；新 CLI 烟测；arms 在噪声底线步骤后聚合 `replicate-*`；上传 `aggregate/poc-replicate-aggregate.json`。
 - `eval/index.ts` 导出 `aggregateLines, replicateAggregateReading, signFlipExactP` 与相关类型。
 - 测试：`replicate-aggregate.test.ts`（10）、`replicate-aggregate-bin.test.ts`（8）、`noise-floor-bin.test.ts`（+1，共 17 含 noise-floor 测试）。
+
+
+## R315 技术设计更新 — 114 题 cross-fit（`crossfit-arms.ts`、`grid-budget.ts`）
+
+### 聚合模块（`packages/microglia/src/eval/crossfit-arms.ts`，275 行）
+
+- 输入 `CrossfitArmGrid {label, learned, reference, held, live: ThreeArmArm}`（≥2 folds）；`crossfitArmReading(folds, {seed?, resamples?})` 默认 seed 7、resamples 10,000，先做全量拒绝：
+  - <2 folds（`a cross-fit needs at least two folds`）、重复 label、臂名非 reference/held/live、`learned` 非数组、fold 内任务 id 重复；
+  - leak：`learned ∩ testIds` 非空（消息列出前 5 个并 `and N more`）；
+  - 跨 fold 同一任务出现在两个 fold 的 test 半区；跨 fold 语料（`learned ∪ test` 排序集合）不一致；
+- 每 fold 与 pool（按臂拼接 tasks 与 servedPacks 求和）调用同一 `threeArmReading`；输出 `CrossfitArmFoldReading`（label/tasks/served/knowledge/selection/net）与 `CrossfitArmReading`（folds、tasks、universe、complete = tasks===universe、learned = union(learned).size、unseen = 被回答但未被任何 fold 学习过的任务数、pooled knowledge/selection/net、additivityPp = k+s−n、agreeInSign 每对比全 ≥0 或全 ≤0）。
+- `CrossfitArmContrast` 投影自 `ThreeArmContrast`（deltaPp/ciLowPp/ciHighPp/p/lost/gained/paired/detectablePp/verdict）；`crossfitArmLines` 输出汇总行、每 fold 行与三行 pooled 文本（零方差 MDE 打印 `inf`）。
+
+### CLI（`packages/microglia/src/eval/bin/crossfit-arms.ts`）
+
+- `--fold label=<dir|prefix>`（≥2，目录布局 `<dir>/{reference,held,memory}/poc-l4.json` 或 history 前缀 `<prefix>{reference,held,memory}.json`）、`--record`（默认 `poc-crossfit-arms`）、`--write`、`--check`；schema `microglia.crossfit-arms/1`。
+- `readDocument`：`per_task` 每行 `{id: string, passed_all: boolean}`；`tau2.recall.served` held/live 必需且非负有限；`model` 非空字符串或 null；`samplingOf` 解析 `tau2.sampling`；`parseLayer` 解析 `tau2.memoryLayer`（embedded `MemoryJournal` admit null 或 cortex `SqliteStorage` admit∈[0,1]）；`splitOf(tau2, path, allowEmptyTrain)`：reference 允许空 `train`（driver 无 store 的真实形状，R315 修复 `930c5c7e`），held/live 必须非空；`split.test` 必须非空且等于 `per_task` id 集合。
+- `buildFold`：同 fold model/sampling 一致；held 与 live learned 相等；reference learned 为空或与 held 相等（否则拒绝 `the reference arm states a different learned half than the memory arms`）；reference 无层；held/live 同层；stored fold 的 `learned` 取 held。
+- `configurationOf`：跨 fold model/sampling/memoryLayer 一致；`foldsFromRecord` 校验记录内 fold 字段畸形（label/learned/arms/servedPacks/tasks/layers/model/sampling）并在 `--check` 重算 `{configuration, reading}` 与记录比对。
+- 记录结构 `{schema, id, source: Paths[], configuration: {model, sampling, memoryLayer}, folds: StoredFold[], reading: CrossfitArmReading}`。
+
+### 预算模块（`packages/microglia/src/eval/grid-budget.ts`）
+
+- `sizeGrid(input)`：预算 `test_tasks × replicates × trials`（修复此前漏乘 trials）；`GRID_CEILINGS = {restoredStore:160, pinnedStore:120, swappedFold:320, default:24}`；`GRID_LIMITS = {minReplicates:1, maxReplicates:5, minTrials:1, maxTrials:4}`；`GridBudgetError(exitCode)`：11 超预算、14 两 store 来源、15 replicates/trials 非法、16 memoryLayer 非 embedded|cortex、17 temperature 越界、18 taskSplit 非 official|official-swapped、19 test/train 计数非法（含 0）；返回 `{budget, ceiling, ledger, summary, episodes}`。
+
+### 工作流（`.github/workflows/host-arms.yml`）
+
+- 新输入 `task_split`（default `official`），`TAU_TASK_SPLIT` 接入；Size 步骤移到 Build 之后调用编译后的 `dist/eval/grid-budget.js`；随后校验 store_pin/store_file 存在（exit 12/13）。
+- contract 覆盖率 include 加 `grid-budget.ts`、`crossfit-arms.ts` 与对应测试；新增两条 CLI 烟测：grid-budget 预算/畸形断言、crossfit 8 题 2-fold（+25pp knowledge / +50pp net、complete=yes、`--check`）。
+
+### 其他改动
+
+- `eval/index.ts` 导出 `crossfitArmReading, crossfitArmLines` 及相关类型；`package.json` 加 `eval:crossfit-arms` 脚本并纳入 check 链 `--check --record poc-crossfit-arms-r315`。
+- 测试：`grid-budget.test.ts`（5）、`crossfit-arms.test.ts`（10）、`crossfit-arms-bin.test.ts`（7，含 reference 空 train 与不同 learned 拒绝）。
+- 图：`microglia-docs/figures/plot-r315.py` → `r315-crossfit.png`。

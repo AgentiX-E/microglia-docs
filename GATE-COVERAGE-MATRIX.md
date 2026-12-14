@@ -899,3 +899,16 @@ held writes, memory restores, guard asserts one digest.
 **门禁新增**：`pnpm check` 增加 `eval:replicate-aggregate -- --check --record poc-replicate-aggregate-r312`、`...-r314`、`eval:noise-floor -- --check --record poc-noise-floor-r314`；`host-arms.yml` contract 增加 `replicate-aggregate.ts` 95/95/95/95 门、CLI 烟测与 CEILING 160；arms 聚合 replicate 网格并上传 `aggregate/poc-replicate-aggregate.json`；耦合账本重生成（340 模块、39 deferred）。
 
 **全仓覆盖率**：99.83 / 99.48 / 99.92 / 99.83；`pnpm test` 449 文件 / 8,510 通过 / 3 skipped；`eval:prereg` 152/152；CI 全绿（机制提交 `5c53454e`，run `49331581064`）；付费派发 `49331595834` 成功（$1.0129，7,955 calls）；cortex conformance `49335737669` 绿。
+
+
+## R315 — 覆盖与门禁
+
+| module | stmts | branch | funcs | lines | 新增/改动测试 |
+|---|---|---|---|---|---|
+| `eval/crossfit-arms.ts` | 100 | 100 | 100 | 100 | 10 例：两 fold pooling 值/区间/p/MDE、默认与显式选项确定性、反向两 fold、零方差 inf、文本行、<2/重复 label/臂名/缺 learned/重复 id/leak（含省略）/跨 fold 重题/语料不同/不完整 cross-fit/三臂任务集 |
+| `eval/bin/crossfit-arms.ts` | —（bin 不入覆盖账本） | — | — | — | 7 例：目录/前缀布局、cortex/embedded 层、无元数据、`--check` 篡改/缺失/畸形/schema/无 folds、存储 fold 畸形、混配与坏文档、参数/读文件拒绝、reference 空 train 与不同 learned |
+| `eval/grid-budget.ts` | 100 | 100 | 100 | 100 | 5 例：40×1、×4 replicates、×4 trials、swapped 74×4=296（888 episodes）、41×4 拒、各 ceiling、全部畸形退出码 |
+
+**门禁新增**：`pnpm check` 增加 `eval:crossfit-arms -- --check --record poc-crossfit-arms-r315`；`host-arms.yml` contract 增加 `crossfit-arms.ts`、`grid-budget.ts` 95/95/95/95 门、两条 CLI 烟测（trials 计费与 2-fold +25/+50pp）；Size 步骤改用 `grid-budget.ts` 并接入 `task_split`；耦合账本重生成（342 模块、39 deferred）。
+
+**全仓覆盖率**：99.83 / 99.48 / 99.92 / 99.83；`pnpm test` 452 文件 / 8,532 通过 / 3 skipped；`eval:prereg` 154/154；CI 全绿（`61470751` run `49403556664`；`930c5c7e` run `49408491192`）；付费派发 `49402638202`（official，$0.9992）与 `49408190538`（swapped，$2.0993）成功。

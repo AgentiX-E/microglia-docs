@@ -21066,3 +21066,27 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **5pp 分辨率成本仍高**：40 题上 R≈9–16（¥16–29）；更大题池的每 pp 成本尚未实测。
 - **产品与流程门槛未变**：M8 公开矩阵（带噪声标记、记忆层=cortex）、三条 lane 断网全跑、M4 回流双向门与污染审计自动拦截仍未完成。
 - **统计边界**：符号翻转 DP 复杂度 O(k·n) 在 k>40 指数增长；judge 方差分解、跨 LLM provider 重复尚未纳入估计器。
+
+
+## R315（2026-12-15）— 114 题 cross-fit 与预算修复：审计边界更新
+
+### 被实证/加固的边界
+
+- **cross-fit 拒绝成为契约。** `crossfit-arms.ts` 先拒绝 <2 folds、重复 label、臂名不符、缺 learned、fold 内重复任务、learned/test 相交（leak）、跨 fold 同一任务重复、跨 fold 语料不一致；每 fold 与 pool 复用 `threeArmReading`（同一区间/精确 p/MDE/verdict 口径），输出 `complete/learned/unseen/additivityPp/agreeInSign`。
+- **真实 artifact 兼容修复。** driver 无 store 的 reference 臂写空 `tau2.split.train`；CLI 仅对 reference 放宽空 train，fold learned 取记忆臂（held=live），reference 携带非空且不一致仍拒绝（`930c5c7e`）。
+- **预算审计修复。** `grid-budget.ts` 把预算修为 `test_tasks × replicates × trials`（此前漏乘 trials），新增 `task_split`（official|official-swapped）校验，swapped 74×4=296 放行于 320 ceiling，畸形/0 计数以退出码拒绝；contract 烟测断言 40×1=40、40×4=160、trials 4→160、swapped 296 admitted 与五种畸形拒绝。
+- **记录可离线重算。** `poc-crossfit-arms-r315.json` 内嵌两 fold 各臂行与配置，`--check` 重算与记录一致（114/114、MDE 10.13/10.71/12.04pp）；`package.json` check 链纳入。
+- **cortex 仍为评估对象。** 四份记忆臂全部 `memory_layer=cortex`（`SqliteStorage`、admit 0.5），official 恢复 digest `8d3ae4e3…`（12 条），swapped 写入/恢复 digest `6f991323…`（8 条）。
+
+### 被证伪 / 被否定的假设
+
+- **「扩大题池到 114 题会让三臂差异越过 5pp」被否定。** pooled knowledge +4.39pp [−2.63, 11.40]、selection +0.88pp [−7.02, 8.77]、net +5.26pp [−3.51, 13.16]，全部 `UNRESOLVED`（MDE 10.13/10.71/12.04pp）；两 fold 在 knowledge/net 上符号相反（official −5.00/−2.50，swapped +9.46/+9.46），pooled 均值不是单向发现。
+- **「官方 fold 与反向 fold 应给出同向效应」不再预设。** 反向 fold `pass^4` 0.6486 / 0.7432 / 0.7432（held 与 memory 相同、selection 0.00pp），说明两 fold 的 store 内容与题难度分布不同；只有 pooled 与 `agreeInSign` 可读。
+- **「reference 臂也携带完整 split.train」被真实 artifact 否定。** reference 无 store、train 为空；初版 CLI 会在付款后拒绝，已修复并补回归测试。
+
+### 未闭合
+
+- **5pp 判定仍未达成**：114 题 4-trial 下 MDE 仍有 10–12pp；若某维度效应接近 5pp 仍需更高样本/更低噪声（重复、更多题池或 judge 方差分解）。
+- **两 fold 记录非单 run 自动生成**：需两次 dispatch artifact 后本地写记录，CI 以 `--check` 守门；自动收集两 artifact 的流水线未做。
+- **产品与流程门槛未变**：M8 60 维度公开矩阵（带噪声标记、cortex）、门槛一三 lane 断网全跑、门槛二 M4 污染审计自动拦截尚未完成。
+- **统计边界**：LLM provider 不保证 temperature/seed 确定性；无跨 LLM provider/judge 方差分解。
