@@ -32986,3 +32986,125 @@ projection: 1 row, 6 tags, reads=3
 | 4 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | M7b | 1 轮 | ¥0 |
 
 **为什么 M7b 现在才做。** 宿主臂要注入的 pack 必须来自「产品真会用的那个 store」。R306 之前，那个 store 是进程内 journal；现在可以是 cortex 的库。先有层，再有臂——顺序反了的话，三臂读数描述的是一个产品不会部署的配置。
+
+## R307 — M7b 前置：三臂网格把「知道什么」与「何时说」分开（2026-12-14，¥2.61）
+
+**一句话**：`held` 臂落地，付费网格跑通。同一 store、同一 wrapper、同一渲染路径，只把 pack 固定在**第一次请求的答案**上（1 次询问、23 次重放、819 字符固定）。于是 `memory − reference` 这个一直以来的「净效应」第一次被拆成两半：**`knowledge` +16.67pp（UNRESOLVED）**、**`selection` −8.33pp（HARM）**，净 +8.33pp（UNRESOLVED），可加性残差 **0.0pp**；三臂合计 **$0.3626 ≈ ¥2.61**。
+
+![R307](figures/r307-three-arms.png)
+
+| 里程碑 | 状态 | 证据 |
+|---|---|---|
+| `held` 臂机制（`holdServe`） | ✅ 完成 | `tau2-held.ts` **100/100/100/100**；artefact 带 `tau2.held = {asked:1, replayed:23, renderedChars:819}` |
+| 三臂分解（`knowledge` / `selection` / `net`） | ✅ 完成 | `eval/results/poc-three-arm.json`；`pnpm eval:three-arm --check` 从自身行重算 |
+| `host-arms` 付费派发（¥0 contract → 花钱 arms） | ✅ 跑通 | run **49227831949** success，两作业均绿 |
+| M7 宿主净增益（区间下界 > 0） | ⏳ **未达成** | 净 +8.33pp 的区间 `[−12.50, +29.17]` 含 0；样本不够，见剩余步骤 |
+| M8 公开矩阵 | 待做 | ≤ ¥40 追加 |
+
+### 读数（run 49227831949 · 24 题 retail · 16 题学习 · `TAU_THINKING=disabled` · `deepseek/deepseek-flash`）
+
+| 臂 | pass⁴ | 服务 pack | 蒸馏条数 | 调用 | 成本 |
+|---|---|---|---|---|---|
+| `reference`（无记忆） | **75.00%** (18/24) | 0 | 0 | 413 | $0.1240 |
+| `held`（首答固定） | **91.67%** (22/24) | 1 | 3 | 429 | $0.1168 |
+| `memory`（每轮重排） | **83.33%** (20/24) | 24 | 4 | 427 | $0.1218 |
+
+| 读数 | Δ | 95% CI | p | 得 / 失 | MDE | 判定 |
+|---|---|---|---|---|---|---|
+| `knowledge`：`reference → held` | **+16.67pp** | [0.00, 37.50] | 0.2187 | 5 / 1 | 28.60pp | **UNRESOLVED** |
+| `selection`：`held → memory` | **−8.33pp** | [−29.17, 12.50] | 0.6875 | 2 / 4 | 28.60pp | **HARM** |
+| `net`：`reference → memory` | **+8.33pp** | [−12.50, 29.17] | 0.7266 | 5 / 3 | 33.02pp | **UNRESOLVED** |
+
+`knowledge + selection − net = 0.0pp`，不是因为舍入，是因为三个差值共用同一个均值向量——它是**读数**，不是断言（见下）。
+
+逐题看，24 题里只有 10 题动过：
+
+| 类别 | 题 | 含义 |
+|---|---|---|
+| 知道并说了出来（4） | `retail/5`、`38`、`45`、`108` | 无记忆时失败，两个有记忆的臂都过 |
+| 知道却丢了（3） | `retail/36`、`100`、`111` | `held` 过、`memory` 折——**重排把答案换掉了** |
+| 什么都没学到、但选得更好（1） | `retail/27` | 两个臂都没有的那条，`memory` 在恰当时刻补上了 |
+| 两个方向互相抵消（2） | `retail/39`（知识得、选择失）、`retail/55`（知识失、选择得） | 同一题在两个读数里符号相反，净为 0 |
+| 无变化（14） | 其余 | — |
+
+**这张表是本轮唯一值得记住的东西**：净 +8.33pp 与「有两题互相抵消、有四题一增一减」是同一个数字的两种描述，而用户报告的症状几乎总是后一种。
+
+### 做了什么
+
+1. **`packages/microglia/src/eval/tau2-held.ts`**：`holdServe(recall)` 包住一个 `FacadeRecall`。第一次调用转给活的宿主并把答案连同渲染字符数记下；此后每条请求重放它。空答案算「答过了」（`''` 不等于「还没答」）；第一次就抛错则什么都没固定，`asked` 不 +1。census 三字段 `asked` / `replayed` / `renderedChars` 写进 artefact。
+2. **`packages/microglia/src/eval/three-arm.ts`**：`threeArmReading(input)` 读三份 `per_task`，返回 `knowledge` / `selection` / `net` 三个 `PairedReading` 加 `additivityPp` 与一条 `stateDelta`（`{op:'add', path:'/hostArms', value: StateReading}`）。判定沿用 `pairedVerdict` + `revertRule` + `detectableDelta`——三处调用同一份实现，不是三份复制。
+3. **`packages/microglia/src/eval/bin/three-arm.ts`**：`--reference/--held/--live` + `--write` + `--check`。`--check` 从记录里的 `arms` 重算全部数字并与记录比较；缺 `tau2.recall.served` 的臂直接拒绝（那不是「有记忆的臂」）。
+4. **`packages/microglia/src/eval/tau2-arm-kind.ts`**：`Tau2ArmKind` 加 `'held'`，`HELD_FIRST_PACK='first-pack'` 是唯一合法拼写，`holdsAnswerFixed(kind)` 供驱动与门禁共用；`resolveArmKind` 对 `TAU_HELD` / `TAU_MEMORY=false` / `TAU_SCAFFOLD` 三者冲突**抛错**，不静默取优先级。
+5. **`packages/microglia/src/eval/bin/tau2-driver.ts`**：`const HELD = holdsAnswerFixed(ARM)`；graded recall 提成命名常量后包一层 `holdServe`；`finally` 之后写 `HELD_CENSUS` 并打一行 `[tau2] held: 1 asked, 23 replayed, 819 char(s) fixed`——**这行是「机制跑起来了」的证据**，`asked=0` 说明它退化成了普通臂。
+6. **`.github/workflows/host-arms.yml`**（第 14 个工作流）：`contract` 作业先跑 ¥0（4 个覆盖率套件 95/95/95/95、新模块 100、CLI 夹具、`--check`、resolver 拒绝），`arms` 作业才花钱；`run_arm` 每臂回读 artefact，`status_*` 或没有 `per_task` 即失败（因为 `l4.ts` 对 not-run 退出 0）。
+7. **文档**：README 新增 *What the memory is worth, split into knowing and choosing*；`USER-GUIDE.md` 加三臂使用节与「什么时候三个数字会吵架」；`GLOSSARY.md` 加 5 个词条（Arm / Held arm / Knowledge effect / Selection effect / Host-arms reading）；`ARCHITECTURE.md` 加一节层序说明。
+
+### 三处设计判断
+
+**为什么叫 `held`，不叫 `frozen`。** 本仓 `frozen store` 已经指「评估期停止学习的 store」（R2xx 的冻结臂）。再让 `frozen` 表示「答案固定」会造出两个同名词，而这正是本轮第一类缺陷的温床（见下表 D）。（注：原稿此处曾用 `frozen-pack`，改名发生在实现中途，把注释也算作代码。）
+
+**为什么 `held` 是「首答重放」而不是「把 pack 文本钉住」。** 钉文本会绕开渲染、预算、`serveBody`、空包判定——那些恰恰是「选择」会发生的地方。重放**首答**意味着两臂走完全相同的代码路径，唯一变量是「这条请求有没有机会换一个答案」。
+
+**为什么 `knowledge + selection = net` 不做 throw。** 三个差值共用同一个均值向量，残差恒为 0；写一条不可达的守卫会变成覆盖率里的死分支（R307 初版即如此，见下表 B）。真正承重的守卫是另一条：**三臂的任务集必须相同**——那一条在 `threeArmReading` 里抛错，且有测试。
+
+### 本轮抓到的五处缺陷
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | `--check` 每次都失败，而 `--write` 看起来成功 | `RECORD` 用 `repoRoot()` 拼路径，`writeJson` 读 `POC_RESULT_DIR`——**一个产物两个读者两个答案** | 两处都从 `POC_RESULT_DIR` 取；bin 自测（子进程跑真 CLI）第一次跑就抓住 |
+| B | `three-arm.ts` 190–196 行覆盖率不到 | 可加性 `throw` 无输入可达 | 改成纯读数 `additivityPp`；承重守卫换成任务集相同 |
+| C | `typecheck:tests` 在 `l4.ts:536` 失败 | `sampleGates` 的 arm 联合比它的名字窄——**判据的输入域比名字窄** | 联合加 `'held'`，并给 `held` 自己的句子（它既不是 treatment 也不是 memory-free control） |
+| D | `audit:repo` 失败：驱动里仍在读 `TAU_FROZEN` | 改名把注释当注释，审计把注释当代码 | 注释改 `TAU_HELD`；教训：**改名时把注释当代码** |
+| E | 图里 24 题画出 28 行，`retail/55` 出现两次 | 四个分类谓词互不排斥，`recovered` 与 `swap` 都收了它 | `swap` 先取、余下再分，并断言「这些带是 24 题的一个划分」 |
+
+派发侧还有两处，代价是一条失败运行：
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| F | run 49226174933 第一次派发即失败 | `TAU_DRIVER` 指向 `dist/eval/bin/tau2-driver.js`，而 `tsconfig` 排除 `bin/`，`dist` 里没有这个文件 | 指源文件 `.ts`（`l4.ts` 用 `tsx` 动态 import） |
+| G | not-run 的臂退出 0，工作流看起来成功 | `l4.ts` 对 not-run 不失败 | `run_arm` 回读 artefact，`status_*` 或无 `per_task` 即失败 |
+
+另有一次冒烟派发（run 49227302600）：2 个 train 任务都没失败 → 学习半程产出 0 条 correction → `no measurement`。**教训：`held` 臂的对照要靠「有东西可记」，样本太小学不到东西时，三臂里有两臂是同一个臂**。这次之后才把门槛提到 16 题学习 / 24 题评测。
+
+### 边界（写下来，而不是留给读者发现）
+
+**两臂的 store 不是同一个。** `held` 蒸馏出 3 条（1,200 字符预算、819 字符固定），`memory` 蒸馏出 4 条（每请求均值 1,110 字符）。因为学习半程是**每臂各跑一次**，而采样模型每次写的措辞与条数都不完全一样。于是 `selection` 里混进了一点「store 更好」的成分——这一点在 24 题上无法与「重排更差」分开。解法已定：`TAU_PIN_FILE` 让两臂共享一份固定学习产物；下一轮做。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test` | 440 文件 / **8,391** 通过 / 3 skipped（合计 8,394，0 失败） |
+| 覆盖率（v8） | 全仓 **99.83 / 99.48 / 99.92 / 99.83**；新模块 `tau2-held` **100/100/100/100**、`three-arm` **100/100/100/100** |
+| `eval:three-arm --check` | `r307: the three-arm reading recomputes to itself`（已进 `pnpm check` 链尾） |
+| `eval:coupling-check` | 12 检查通过 / **335** 模块 / 7 adapter / 38 deferral / core 耦合 **0** |
+| `audit:repo` / `bundle:size` | `audit: ok`；browser 3,009 / 3,200 B，core 67,317 / 67,600 B |
+| `scripts/check-workflows.py` | **14** 文件通过 |
+| `host-arms` 工作流 | run 49227831949：`contract` + `arms` 两作业 success |
+
+层表随之下移：`eval` 204 → **206** 模块、61,286 → **61,693** 行（`tau2-held` + `three-arm`）。README 的 `**8,394 tests**` 与层表由测试强制同步，改代码不改表会失败。
+
+### 九问
+
+1. **子包结构是否已最优？** 不是。本轮把三臂读数放在 `eval` 而不是 `core`，理由是它是**仪器**不是算法：`holdServe` 是纯函数（一个 `FacadeRecall` 进、一个 `HeldServe` 出），但它只在评估里被调用，放进 `core` 会让 SDK 的公开面多一个没人用的导出。代价是 `eval` 又多两个模块；收益是 `core` 的公开面不变。
+2. **领域定位与测评集是否完备？** 领域不变（用提取的经验提高任务成功率）。测评集仍是 τ²-bench retail，24 题评测 / 16 题学习，配对统计沿用仓库的 bootstrap + discordance 口径。**不完备**：24 题只能分辨 28.60pp 以上的效应，而本轮两个真效应都比它小——这就是 `UNRESOLVED` 的全部含义。
+3. **准确率 × 成本同图？** 本轮第一次把成本放进同一张图（`figures/r307-three-arms.png` 中间栏：75.00% / $0.1240、91.67% / $0.1168、83.33% / $0.1218）。**三臂成本几乎相同**，这本身是结论：记忆的价钱不在 token，在「说不说」。竞品对照仍是 R300 的 frontier 图。
+4. **是否学尽竞品？** 没有。「净效应」是所有竞品共同的对外口径（Mem0 / Zep / Letta 的评测都是 memory-on vs memory-off）。本轮核过的三类实现里**没有一家做 selection 与 knowledge 的分解**——写进 COMPETITIVE.md。真正的差距不在论文里，在「用户报告帮倒忙时，你能不能指出是哪一半」。
+5. **还能夺 SOTA 吗？** 能，但路径变了：不是把净效应再推高几个 pp，而是先把 `selection` 从 HARM 拉回 0。当前 24 题上「固定 pack」比「每轮重排」高 8.33pp——如果这在 40 题 × 4 trials 上成立，它就否掉了「per-request 重排」这条产品默认，代价是产品少一个卖点、多一条诚实的读数。
+6. **机制是否 100% 稳妥？** 机制的边界都有测试（空答案、首次抛错、副本、census 计数、互斥 flag、任务集不同）。**不稳妥的是读数**：store 不同（3 vs 4 条），且 24 题的分辨率低于效应。两条都写进边界与下一步。
+7. **nl2sql / text2charts / data2charts 不属于 microglia。** 本轮未碰。`./sql` 仍只作 host lane。
+8. **是否作为 nl2charts 的通用放大器且不耦合？** 是。`holdServe` 不含任何图表/SQL 词汇，`core` 耦合仍为 0。
+9. **是否用最新 cortex 并守住目标？** 本轮**没有**在 cortex journal 上跑三臂——store 是 `EmbeddedMemory`。这是诚实的选择：先把「分解」这件事在对的算术上做对，再换记忆层，否则两个变量一起动，读数无法归因。评估对象仍是「给宿主带来的增益」，只是这次增益被拆成了两半。
+
+### 剩余步骤（最优路径，R307 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **扩大三臂样本**：official 40 题全量 + `trials=4`，把 `selection` 的区间收到可判（目标 MDE ≤ 12pp） | R307 ✅ | 1 轮 | ≤ ¥40 |
+| 2 | **`TAU_PIN_FILE`**：两臂共享一份固定学习产物，消掉 store 措辞差异 | 步骤 1 | 同轮 | ¥0 增量 |
+| 3 | **M8** 公开矩阵：60 决定性维度 → 准确率×成本同图 | 步骤 1 | 1–2 轮 | ≤ ¥40 |
+| 4 | 门槛一：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 5 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | 3 | 1 轮 | ¥0 |
+
+**为什么下一步是扩样本而不是先上 cortex。** `selection = HARM` 是三条读数里唯一越过门槛的（−8.33pp < −5pp），但它同时也是唯一一条**可能被 store 差异解释**的。先把 store 钉死、把样本放大，这条读数才有资格进产品决策；否则我们等于拿一个混了两个变量的 −8.33pp 去砍掉一个功能。

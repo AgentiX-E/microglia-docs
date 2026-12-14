@@ -12890,3 +12890,27 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 **M7 为什么可以只算「完成一半」而不算「差不多」。** M7 的验收是**宿主任务成功率**上的配对区间下界 > 0，那需要一个付费的 τ² 三臂读数，本轮没有跑，所以 M7 的结论仍是 `undecided`。本轮完成的是它的前提：**产品真会用的那个 store 存在了**。此前 `EmbeddedMemory` 只能活在进程里，宿主臂注入的 pack 来自一个不会部署的配置。
 
 **这一轮没有做的，以及为什么。** 没有在真实 cortex 引擎上跑（本地无构建，`cortex` workflow 每周 clone+build 后跑，且 `CORTEX_REQUIRE_JOURNAL=1` 使缺路径变成失败）；没有做跨进程并发（journal 的队列只保证单进程写序，多写者要靠 cortex 的事务，已在模块文档里写明边界）；没有把 `memories` 的读做成 per-request（那会把一次往返塞进 `search`，`search` 今天是纯函数）。
+
+
+## R307 — M7b 的前置：三臂网格与分解
+
+**一句话**：`held` 臂落地——同一 store、同一 wrapper，只把 pack 固定在第一次请求的答案上。于是 `memory − reference` 这个「净效应」第一次被拆成 `knowledge`（store 知道什么）与 `selection`（何时说）两半，各自带区间与 HARD/BENEFIT/UNRESOLVED 判定；派发走 `host-arms` 工作流，先跑 ¥0 的 contract 作业再花钱。
+
+| 里程碑 | 状态 | 证据 |
+|---|---|---|
+| 三臂分解（`knowledge` / `selection` / `net`） | ✅ 完成 | `eval/results/poc-three-arm.json`，`pnpm eval:three-arm --check` |
+| `held` 臂机制 | ✅ 完成 | `tau2-held.ts` 100/100/100/100；artefact 带 `tau2.held`（`asked=1`） |
+| `host-arms` 付费派发 | ✅ 跑通（读数见 PROGRESS R307） | run **49227831949** success：`contract` + `arms` 两作业绿 |
+| M7 宿主净增益验收（区间下界 > 0） | ⏳ 未达 | 本网格给的是分解；要判「增益」还需 M8 的公开矩阵与更大样本 |
+| M8 公开矩阵 | 待做 | ≤ ¥40 追加 |
+
+### 剩余步骤（最优路径，R307 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **M8** 公开矩阵：60 决定性维度 → 准确率×成本同图 | R307 ✅ | 1–2 轮 | ≤ ¥40 |
+| 2 | 扩大三臂样本（official 40 题全量，`trials=4`），把 `selection` 的区间收到可判 | R307 ✅ | 1 轮 | ≤ ¥40 |
+| 3 | 门槛一：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 4 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | M8 | 1 轮 | ¥0 |
+
+**为什么先分解、再扩样本。** 扩样本只把区间收窄；分解改变问题。在没有 `held` 臂之前，即使样本足够，`memory − reference` 显著为正也只能说明「这套包装整体有用」，无法回答用户最常报告的症状——「记忆帮倒忙」到底是记错了，还是说错了。

@@ -20906,3 +20906,27 @@ R294 的四格（aggregate × premise）是本项目唯一一个「内容层面�
 
 - **M7b 宿主级读数未跑**：M7 的验收（任务成功率上的配对区间下界 > 0）没有证据，结论必须是 `undecided`。本轮只交付了它的前提（产品真会用的 store）。
 - **`cortex` workflow 未在本轮运行**：它每周一 + 手动触发。本轮把 journal 序列接进去了（`CORTEX_REQUIRE_JOURNAL=1`），但真正确认要等它跑过——这是待验证项，不是已完成项。
+
+
+## R307 — 审计：五处修正、两处边界、一处未闭合
+
+### 修正
+
+| # | 症状 | 根因 | 修法 | 教训 |
+|---|---|---|---|---|
+| A | `--check` 永远失败（读的是仓库路径，写的是 `POC_RESULT_DIR`） | 同一个产物有两个「路径来源」：`writeJson` 读环境变量，`--check` 写死 `repoRoot` | `RECORD` 与 `writeJson` 读同一个变量 | 「一个产物两个读者两个答案」已经是本仓第三次；这次在第一次跑 `--check` 时就被自家测试抓住 |
+| B | `audit:repo` 失败：`tau2-driver.ts` 读 `TAU_FROZEN`，没有工作流能设置它 | 改名（frozen → held）改了代码与文档，漏了驱动里的一句注释；审计把注释里的变量名也当作读取 | 注释改成 `TAU_HELD` | 审计读的是文本而不是 AST：这是它的强度，也要求改名时把注释当代码 |
+| C | `tau2-instrument` 的「每个 carried 字段都真的被携带」测试失败 | 新字段进了 `PROJECTION` 表，但 `armRecordFromDriver` 的映射没加，夹具也没写 | 三处一起补：类型、映射、夹具 | 这张表的价值正在于此：漏一处，测试说的就是「表里有个决定没人执行」 |
+| E | 三臂图画出 **28 行**给 24 道题，`retail/55` 出现两次 | 分类用的四个谓词互不排斥：`retail/55` 同时满足「held 丢了、memory 找回来」与「两臂互换」，被 `recovered` 和 `swap` 各收一次 | `swap` 先取、余下再分，并断言「这些带是 24 题的一个划分」 | 分类不是分类，就是一张有重复行的表——与 A 同族：**两处判断同一件事**。这次是看图看出来的，不是测试 |
+| D | `typecheck` 在 `l4.ts:536` 报错：`'frozen'` 不能赋给 `'memory' \| 'reference' \| 'scaffold'` | `sampleGates` 的 arm 联合类型比臂的种类窄——**判据的输入域比名字窄**，与前两轮同一类 | 扩联合，并为 held 写自己的句子（它既不是 treatment 也无 published 行，更不是「memory-free」的 control） | 新增一种臂必须让类型拒绝编译，而不是让句子说谎；这里两件事都发生了，且都被抓住 |
+
+### 边界（写进模块文档）
+
+1. **一个 store，两次蒸馏。** `held` 与 `memory` 各自从同一批 train 任务蒸馏一次；蒸馏是采样模型，两份 store 的措辞可能不同。工作流在读数之前打印两条臂的 `distilled`/`rows`，差值写进报告而不是留给 delta 去背锅。要彻底消掉，用 `TAU_PIN_FILE` 固定学习半程的失败清单（下一轮可做）。
+2. **`held` 与 rehearsal 互斥。** rehearsal 问的是 store 自己的案例，而 held 对每个问题都答同一句，rehearsal 会测到处理而不是 store。在模块载入时拒绝，而不是静默跳过——跳过会让 `rehearsal` 块缺席，而缺席在本 lane 的语义里是「没买」。
+
+### 未闭合
+
+- ~~**付费网格是否跑通、读数是否可解**~~：已闭合。run **49227831949** 两作业 success，读数落 `eval/results/poc-three-arm.json` 并进 `pnpm check`：`knowledge` +16.67pp（UNRESOLVED）、`selection` −8.33pp（**HARM**）、`net` +8.33pp（UNRESOLVED），可加性残差 0.0pp，$0.3626。**「可解」的程度要说清**：24 题只能分辨 28.60pp，两个真效应都比它小；唯一越过门槛的是 selection 的 −8.33pp，而它恰好是最可能被「两臂 store 不同」解释的那条。
+- **`held` 臂的第二个种子**：一次派发只能给一条读数；两臂同种子是配对的前提，跨种子的稳定性要下一轮才谈得上。
+- **两臂 store 不同（3 vs 4 条）**：与上一条合起来，是 `selection = HARM` 还不能进产品决策的全部理由。`TAU_PIN_FILE` 是解法，下一轮做。

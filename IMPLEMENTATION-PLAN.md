@@ -566,3 +566,8 @@ microglia 不提交 LongMemEval / LoCoMo 的榜单成绩：那是记忆系统（
 **新增门禁**：`experiments/r300/aggregate-readback.json` + `aggregate-readback.test.ts`（8 例，算术校验：`delta = (gained − lost) / n`、区间含点估计、子组划分、形状求和、五折符号、观察值落在因果区间之外、disposition 永久性）。
 
 **下一步（M3b）**：第 25 门已接线（`MicrogliaOptions.proposer` → `pack.proposerGate`，10 例）。缺三读者绑定（TS / 独立 Python reader / 认证 manifest）与两个消融（`proposer-blind` / `proposer-floor`），以及回放第 21 门。
+
+
+### R307 状态（三臂网格）
+
+> **M7b 已拆成两步**：三臂网格（`held` 臂 + 分解）本轮落地并跑通；「宿主净增益的区间下界 > 0」这一步需要更大样本或公开矩阵，记为 M8 的前置。M7 的结论仍不是 `SOTA` 或 `BENEFIT`，而是**分解后的三项读数**——它们各自带着自己的 verdict，不允许合并成一句话。

@@ -776,3 +776,31 @@ arithmetic over records the repository owns.
 
 The last file's remaining arms are chained optional calls (`tables.get(t)?.get(k)?.value`), the same v8
 accounting artefact recorded for `app.ts:275`; the behaviour behind each is tested.
+
+
+## R307 — the three-arm grid's four assertions
+
+| # | assertion | where it is computed | what a fake would look like |
+|---|---|---|---|
+| 1 | **The arm ran.** Each arm's artefact carries `per_task` rows and no `status_*` metric, so a dispatch that reached no driver fails before the next arm pays. | `.github/workflows/host-arms.yml`, `run_arm` | `l4.ts` exits zero on `not-run`, so a workflow that took the exit code for success is green on nothing — which is exactly what R307's first dispatch did |
+| 2 | **The mechanism ran.** `tau2.held.asked == 1`, and `asked + replayed` equals the requests the facade served; a held arm that asked per turn is a live arm with a label. | `tau2-held.ts` (the wrapper) and the driver's census, carried into `tau2.held` | a facade wrapped after the counter, or a dispatch whose variable never reached `arm`: both produce a score |
+| 3 | **The three arms are one experiment.** Same task ids on all three; the reading refuses otherwise. | `eval/three-arm.ts` | three deltas over three denominators still add up, and mean nothing |
+| 4 | **The decomposition is the sum.** `knowledge + selection − net = 0`, carried as `additivityPp` beside the three deltas rather than asserted (the task-set refusal is what makes it exact). | `eval/three-arm.ts`, printed by `bin/three-arm.ts` | an arm order swapped in the CLI would show +20/−20 against the doc's +20/+20 |
+
+**Where the four are checked without a provider.** `host-arms.yml`'s `contract` job: the four suites at
+≥95/95/95/95 (the two new modules are at 100), the CLI over a 100-question fixture whose three deltas are
+known (+20 / +20 / +40, residue zero), then `--check` on the file it just wrote, then the resolver's refusals
+as a process. It runs before the paid job, so a dispatch that spends money starts from a green chain.
+
+**Cost.** The grid is three arms over `test_tasks` at one trial plus the learn half on the two arms that have a
+store. The reference arm measured **$0.0178 for 3 episodes** ($0.0059/episode at the peak band), so a
+24-task grid with a 16-task learn half is ≈ 104 episodes ≈ **¥4–5**. The dispatch refuses more than 24
+held-out tasks per arm, which is the ceiling that keeps the grid inside the round's ¥40.
+
+**Coverage of the new modules.**
+
+| module | stmts | branch | funcs | lines |
+|---|---|---|---|---|
+| `eval/tau2-held.ts` | 100 | **100** | 100 | 100 |
+| `eval/three-arm.ts` | 100 | **100** | 100 | 100 |
+| `eval/tau2-arm-kind.ts` | 100 | **100** | 100 | 100 |
