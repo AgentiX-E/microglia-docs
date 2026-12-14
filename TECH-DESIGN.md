@@ -15281,3 +15281,53 @@ eval/sources.ts: collectLayerSources(root)
 ```
 
 "记得改两处"不是工程约束，"只有一处"才是。
+
+
+## R306 — 为什么记忆层是一个 journal，而不是第二个实现
+
+### 缝的位置
+
+产品的能力是**决策算术**：哪条经验成为知识、哪条知识在哪个时刻被说出口、说错了怎么办。它需要存储，且必须不变成存储。把它们分开的是 `Journal` 端口（load / append / rewrite），而算术全在 `EmbeddedMemory` 一处：
+
+```
+MemoryPort
+   └── EmbeddedMemory         scope 作索引 · BM25 归一化 · 置信度权重 · 特异性加成
+          └── Journal          排除跳过 · 遗忘重算 · 双时间戳
+               ├── MemoryJournal / JsonlJournal   进程内 / 目录
+               └── CortexJournal                  cortex 的 Storage
+```
+
+### 判定：为什么不是 `CortexMemory implements MemoryPort`
+
+| 方案 | 代价 | 结论 |
+|---|---|---|
+| A. 第二个 `MemoryPort` 实现 | 选择算术重推一遍；必然在 tie-break、归一化分母、排除语义上分叉；两条实现都"看起来对" | 拒绝 |
+| B. `Journal` 适配器（选中） | 需要在 cortex 的 KV 语义上表达 rewrite（删除无 patch）与事务（两行一次写） | 采用 |
+| C. 把 cortex 当纯 KV，不写 `memories` 行 | 实现最简单 | 拒绝：那样 cortex 的门禁、调度、矛盾消解全都看不到知识，"cortex 是记忆层"变成空话 |
+
+方案 A 的失败模式在本仓已有两次先例（R303 两个 walker、R304 硬编码边数）——同一个契约两个读者，答案分叉且无人重算。方案 B 的记账成本是 `rewrite` 必须显式删除（cortex 的 `Storage` 没有"按谓词删"），这正是 `Journal.rewrite` 存在的理由。
+
+### 两条行，第二条是规则
+
+| 行 | 键 | 谁写 | 谁读 |
+|---|---|---|---|
+| 微积自己的条目 | `microglia_knowledge` / `k:<id>` | journal | journal，`load()` 时 |
+| cortex 的记忆 | `memories` / `<id>` | journal 与 `CortexProjection` | cortex 的价值门 / FSRS 调度 / 矛盾消解 |
+
+`load()` 只在「`memories` 行存在且 `value ≥ 0.5`」时加载条目。因此：
+
+- **准入**是宿主的决定：宿主在 cortex 里降权、矛盾或删除，注入就停；
+- **驱逐**不需要写微积的表，也不产生「两份账对不上」的第二真相；
+- **重写**（`forget`）在同一事务里同时删两行——被删的规则不能继续被 cortex 调度。
+
+### 一致性是读数，不是断言
+
+`eval:cortex-memory` 把一段序列写成 `MemoryPort` 的函数，两个后端各跑一次，比较**对象**：目录、每个 pack 的 id 顺序、保留 6 位的分数、遗忘报告。两侧摘要写进 artefact（323 B / 323 B，`equal: true`）。`--check` 每次重算，因此文档里的数字不可能比代码活得久。
+
+### 契约下沉一次
+
+`CortexStorage` / `MemoryValue` / `Fact` / 表名 / 投影函数原本住在 `server/stores/cortex.ts`。journal 成为第二个读者后，它们下沉到 `memory/cortex-contract.ts`（可移植入口，无 `node:`），`server/stores` 再导出。副作用是层表变化：`core` +2 模块 +445 行，`node` −135 行（被搬走的那段）。一致性 lane 与真实构建比对，是本仓唯一能发现结构副本过期的地方。
+
+### 边界（写下来而不是留给发现）
+
+门槛在 `open()` 读，所以会话中途被降权的记忆在本会话剩余时间仍被服务。理由：宿主每周期开一次记忆、算一次 pack；per-request 重读会把一次往返塞进 `search`，而 `search` 是纯函数，可缓存、可 diff、可重放。长驻进程需要更严的规则时，应当换一个会重读的 journal，`admit` 就是它要说话的地方。

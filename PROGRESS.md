@@ -32895,3 +32895,94 @@ A 与 R303/R304 的层表漂移同源：**两个读者，两个答案**。区别
 | 4 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | M7 | 1 轮 | ¥0 |
 
 **为什么 M7 现在可以做**：M6 之前，"宿主把 cortex 当记忆层"的读数只能落在报表里；现在它有一个消费者——宿主能看见一次周期汇报，也就能看见"记忆开关"在两个 arm 上的差别。一个没有消费者的协议，在 M7 里只会变成一段没人看的 JSON。
+
+
+## R306 — M7 前半：cortex 成为记忆层，而记忆层仍只是一个实现
+
+**一句话**：`CortexJournal` 落地。同一段脚本（2 事件 / 2 运行 / 3 条知识 / 3 次检索 / 1 次遗忘）在两个 journal 上产出**逐对象相同**的读数——目录相同、pack 相同且**顺序与分数逐个相同**、遗忘报告相同；门禁在 `open()` 时读 cortex 的 `value`，宿主删掉一行 `memories` 就少一条注入（且只少那一条）；成本 **¥0**。
+
+![R306](figures/r306-cortex-memory.png)
+
+| 里程碑 | 状态 | 证据 |
+|---|---|---|
+| M7「cortex 作记忆层」 | ✅ **完成（产品侧）** | `eval:cortex-memory --check`：两 journal 读数相等 `parity.equal = true` |
+| 三层隔离之 `frozen-pack` / `no-recall` | ✅ 语义就位 | `admit` 参数：阈值门 / 全开；`no-recall` 即不注入（宿主臂，非库内） |
+| 三层隔离之 `live` | 待做（M7b 付费臂） | 需要真实宿主的写回路径，本轮不做假 |
+| M7 宿主级配对读数（τ² 三臂） | 待批准 | ≤ ¥40，见下方剩余步骤 |
+| M8 公开矩阵 | 待批准 | ≤ ¥40 追加 |
+
+### 做了什么
+
+1. **`packages/microglia/src/memory/cortex-journal.ts`**：`CortexJournal implements Journal`。它写四张自己的表（`microglia_events` / `microglia_runs` / `microglia_knowledge` / `microglia_erasures`）以及 cortex 的 `memories` 行。`load()` 只加载「`memories` 行存在且 `value ≥ 门槛`」的条目。
+2. **`packages/microglia/src/memory/cortex-contract.ts`**：把 `CortexStorage` / `MemoryValue` / `Fact` / 表名 / 投影函数从 `server/stores/cortex.ts` 下沉到可移植入口。**一份结构副本，两个读者，一个一致性 lane**。
+3. **`packages/microglia/src/eval/in-memory-cortex-storage.ts`**：cortex `Storage` 的内存实现，从两个测试文件里各一份的 stand-in 提取成一份（R303/R304 的老毛病，这次在发生前就掐掉）。
+4. **`packages/microglia/src/eval/bin/cortex-memory.ts` + `eval/results/poc-cortex-memory.json`**：读数从端口算出，`--check` 每次重算。
+5. **`scripts/cortex-conformance.mjs` + `.github/workflows/cortex.yml`**：一致性 lane 从「只比投影字段」扩到「**在 cortex 自己的 SQLite 引擎上跑完整个 journal 序列并重开**」，且 `CORTEX_REQUIRE_JOURNAL=1` 让缺路径变成失败而不是静默跳过。
+
+### 三个设计判断
+
+**为什么是 journal，而不是第二个 `MemoryPort` 实现。** 选择算术（scope 作为索引、BM25 归一化、置信度权重、特异性加成、排除跳过、遗忘重算）全在 `EmbeddedMemory` 里，只有一处。写一个 `CortexMemory implements MemoryPort` 会把这套算术重推一遍，且必然在 tie-break 上分叉——这正是 R303（层表两个 walker）与 R304（边数写死）两次缺陷的同一种形状。测试的写法也随之确定：**一段脚本，作为 `MemoryPort` 的函数**，两个后端各跑一次，比较对象相等。
+
+**为什么一行知识写两次。** `k:<id>` 是微积自己的账（证据、scope、payload、血缘），`memories`/`<id>` 是 cortex 的记忆。第二行不是缓存，是**准入规则**：宿主在 cortex 里驱逐、矛盾、删除，注入就停，而微积的表一行没动。这才是「cortex 是记忆层」与「cortex 是恰好被用到的 KV」的区别。
+
+**为什么门禁只在 `open()` 读。** 会话中途被 cortex 降权的记忆，在本会话剩余时间里仍会被服务。这是取舍不是疏漏：宿主每个飞轮周期开一次记忆、每周期算一次 pack，per-request 重读会把一次网络/DB 往返塞进 `search`——而 `search` 今天是纯函数。边界写进模块文档、写进用户指南，并由一条测试钉住（「本会话写的、低于门槛的条目在本会话仍可见」）。
+
+### 本轮的三处修正
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | 断言「低于门槛的条目在同会话不可见」失败 | 门禁在 `load()`，不在写路径；我把「重开后」的规则写成了「写入时」的规则 | 断言改为「重开后不可见、同会话可见」，并把边界写成测试 |
+| B | `projection.reads_carried = -1` | 读数在序列末尾取，而序列以遗忘+驱逐结尾，被问的那条已被删 | 投影改用独立的存储与独立的一次写入测量 |
+| C | 三份 `StandInCortexStorage` 的苗头 | 新 journal 也要一个 storage，最省事的写法是再抄一份 | 提取为 `eval/in-memory-cortex-storage.ts`，两处测试 + 读数共用 |
+
+A 是这一轮最值得记的一条：**缺陷不总是在代码里，也在判据的名字里**。「门槛」听起来像写入门，实际是读取门；只要名字比输入域宽，测试就会替错误的那一半背书。
+
+### 读数（可复算）
+
+```text
+parity:   memory 323 B / cortex 323 B equal
+packs:    trend=k_cancel+k_line cancellations=k_cancel scope-only=k_cancel+k_line
+admission: 1 of 2 served (withheld k_weak)
+eviction: 2 -> 1 (removed k_cancel)
+projection: 1 row, 6 tags, reads=3
+```
+
+`parity` 两侧是同一段序列的完整读数（含每个 pack 的 id 顺序与保留 6 位的分数）的 JSON 摘要；`equal = true` 是对象相等，不是「长度相同」。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test` | 436 文件 / **8,365** 通过 / 3 skipped（合计 8,368，0 失败） |
+| 覆盖率（v8） | 全仓 **99.83 / 99.48 / 99.92 / 99.83**；新模块 `cortex-journal` **100/100/100/100**、`cortex-contract` **100/100/100/100**、`in-memory-cortex-storage` **100/96.96/100/100** |
+| `eval:cortex-memory --check` | `r306: the cortex journal recomputes to itself` |
+| `eval:coupling-check` | 12 检查通过 / **333** 模块 / 9 边 / 38 deferral / core 耦合 0 |
+| `eval:agui --check` / `eval:parity --check` | 通过（未受本轮影响） |
+| `audit:repo` / `bundle:size` | `audit: ok`；browser 3,009 / 3,200 B，core 67,317 / 67,600 B |
+| `scripts/check-workflows.py` | 13 文件通过 |
+
+层表随之下移：`core` 80 → **82** 模块、22,397 → **22,842** 行；`eval` 203 → **204**、61,177 → **61,286**；`node` 14 模块、3,214 → **3,079**（`server/stores/cortex.ts` 少了被下沉的 135 行）。README 的层表由测试强制同步。
+
+### 九问
+
+1. **子包结构是否已最优？** 不是「最优」，但这一轮消掉了一个真实的重复：cortex 契约原本只有 `server/stores` 一个读者，现在是两个，于是它下沉到 `./memory`、由 `server/stores` 再导出。代价是 `./memory` 多了 2 个模块（+445 行），收益是「一份外来契约副本」。剩下未收敛的仍是那五条未实现子路径（`./factory`、`./grader`、`./runner` + `ui` 的两条），它们只在有实现时才建。
+2. **领域定位与测评集是否完备？** 领域仍是「用提取的经验提高任务成功率」。本轮不新增测评集：M7 用的宿主是 τ²-bench（retail/airline），配对统计沿用仓库既有的 bootstrap + discordance 口径。权威集清单与 LLM/技术栈/成本标注在 COMPETITIVE.md，本轮补了「记忆层可迁移性」一列，因为这是本轮唯一动到的东西。
+3. **准确率 × 成本同图？** 本轮无付费读数，图仍是 R300 的 frontier 图（`figures/r300-frontier.png`）。新增的 R306 图是**机制图**不是成绩图——这是诚实的：把一个 ¥0 的可迁移性读数画成准确率图就是伪造。位置：microglia 在「记忆层可插拔」这一维度上等于竞品最好水平（Mem0/Zep 也都是自带 store），在「评估对象是给 cortex 的增益」这一维度上仍是唯一。
+4. **是否学尽竞品？** 本轮专门核了三类实现：Mem0 的 `vector_store` 抽象、Zep/Graphiti 的驱动层、Letta 的 `StorageBackend`。结论写进 COMPETITIVE.md：它们的可插拔点都在**存储驱动**，而 microglia 的可插拔点在**决策算术之下的 journal**，比它们低一层——这正是能接 cortex 而它们不能的原因。
+5. **还能夺 SOTA 吗？** 能，但不在这一轮。缺的是 M7b 的宿主级配对读数（3 臂 × 12 任务，≤ ¥40），以及 M8 的公开矩阵（≤ ¥40 追加）。见下表。
+6. **机制是否 100% 稳妥？** 本轮把「产品会用测评侧最优配置」这件事又推进一格：`CortexJournal` 让产品与测评用**同一个 store 语义**（同一段序列、同一套门禁），不存在「测评用 A 存储、产品用 B 存储」的割裂。仍未闭合的是 M7b：宿主读数还没跑，所以「最优配置」还没有宿主级证据。
+7. **nl2sql / text2charts / data2charts 不属于 microglia。** 本轮没有碰这些领域；`./sql` 仍只作 host lane，不作目标。
+8. **是否作为 nl2charts 的放大器且不耦合？** 是。`CortexJournal` 是通用 journal，不含任何图表/SQL 词汇（层表 core 耦合仍为 0 是证据）。
+9. **是否用最新 cortex 并守住目标？** 契约以「结构化副本 + 每週一致性 lane 对着真实构建比对 + 在真实 SQLite 引擎上跑 journal」三条守住最新性；评估对象仍是「给 cortex 带来的增益」——`admission`/`eviction` 两条读数衡量的正是这个。
+
+### 剩余步骤（最优路径，M7 前半之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **M7b** 宿主级配对读数：τ² 三臂（`no-recall` / `frozen-pack` / `live`），`CortexJournal` 作记忆层 | R306 ✅ | 1 轮 | ≤ ¥40 |
+| 2 | **M8** 公开矩阵（60 决定性维度 → 准确率×成本） | M7b | 1–2 轮 | ≤ ¥40 追加 |
+| 3 | 门槛一：三条 lane 断网全跑一次 | — | 1 轮 | ¥0 |
+| 4 | 门槛二：M4 回流数据被双向门与污染审计自动拦截 | M7b | 1 轮 | ¥0 |
+
+**为什么 M7b 现在才做。** 宿主臂要注入的 pack 必须来自「产品真会用的那个 store」。R306 之前，那个 store 是进程内 journal；现在可以是 cortex 的库。先有层，再有臂——顺序反了的话，三臂读数描述的是一个产品不会部署的配置。

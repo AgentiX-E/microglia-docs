@@ -746,3 +746,33 @@ PG 那一行是这张表里最值得读的一行：`$1` 被 SQLite 当命名参�
 | `server/src/agui.ts` | 100 | **100** | 100 | 100 |
 | `server/src/surface.ts` | 100 | 100 | 100 | 100 |
 | `packages/ui` 用例 | **83** 条（catalog 18 / openui 26 / render 10 / agui 29）；`server/src/agui.ts` 另 21 条 | | | |
+
+
+## R306 — the cortex journal's four assertions
+
+| # | assertion | where it is computed | what a fake would look like |
+|---|---|---|---|
+| 1 | **Parity.** One scripted sequence over two journals produces equal readings: listings, packs in order with scores to six places, erasure report. | `eval/bin/cortex-memory.ts` (`parity.equal`), `memory/__tests__/cortex-journal.test.ts` | two backends agreeing on counts but differing on tie-breaks — invisible to any aggregate, caught by comparing the objects |
+| 2 | **Admission.** An item is served only while its `memories` row exists and `value ≥ threshold`; the difference between `admit: 0` and the threshold is exactly the withheld item. | same, `admission` block | a gate applied to the *pack* instead of to the load: the withheld rule keeps its slot and the pack is one rule shorter |
+| 3 | **Eviction.** Deleting one `memories` row in cortex removes exactly that item from the next open, with no write to microglia's tables. | same, `eviction` block | a journal that copies cortex's rows once and never re-reads: eviction would be invisible |
+| 4 | **Projection.** Each write lands a `MemoryValue` with the namespace/task/kind/status tags a `QueryPredicate` can filter on, and `reads` carrying microglia's applied count. | `projection` block, `cortex-contract.test.ts` | `reads` reset to the factory's zero — the defect the `cortex` lane caught against the real build |
+
+**Where the four are checked against a real engine.** `scripts/cortex-conformance.mjs` builds the journal over
+cortex's own `SqliteStorage`, runs the same sequence, compares against the in-memory journal, and reopens the
+store to prove the rows survived. `CORTEX_REQUIRE_JOURNAL=1` makes an unset path a failure rather than a
+silent skip, because a lane whose only real-engine evidence can vanish with one env var reports green on
+nothing.
+
+**Cost.** Zero. No model call, no network: the storage is an object with real state and the sequences are
+arithmetic over records the repository owns.
+
+**Coverage of the new modules.**
+
+| module | stmts | branch | funcs | lines |
+|---|---|---|---|---|
+| `memory/cortex-journal.ts` | 100 | **100** | 100 | 100 |
+| `memory/cortex-contract.ts` | 100 | **100** | 100 | 100 |
+| `eval/in-memory-cortex-storage.ts` | 100 | **96.96** | 100 | 100 |
+
+The last file's remaining arms are chained optional calls (`tables.get(t)?.get(k)?.value`), the same v8
+accounting artefact recorded for `app.ts:275`; the behaviour behind each is tested.
