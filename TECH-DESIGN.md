@@ -15684,3 +15684,29 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - 根 `package.json` check 链、`ci.yml`、`host-arms.yml` contract 全部改至 r319；contract 离线步骤 grep `contrasts=10` 与 `bird-dev-full/full-vs-none`。
 - 测试：`lane-eval.test.ts`（r319 记录：contrasts=10 cards=5 qcri=13/13 cost=$5.1891、bird-dev 4/2、bird-dev-full 行）、`command.test.ts`（默认名与 `contrasts=10`）、`public-matrix-bin.test.ts`（新增 `birdFull` fixture；汇总 `contrasts=8 qcri=11/11 noise=1/4/3 gaps=6 cost=$1.2 (CNY 8.64) calls=1600`；新增 10 个拒绝分支）。
 - 图：`microglia-docs/figures/plot-r319.py` → `r319-bird-full-dev.png`（左：四个 BIRD dev 配对区间与 ±5pp 线；右：每问题 calls/USD 对比与矩阵摘要）。
+
+
+## R320 技术设计更新
+
+**预注册与来源。** `prereg/R320-harm-audit.md`（159/159 valid）在命令存在前注册 P1–P7 与反证规则，声明为 analysis registration；唯一输入是 `eval/results/poc-sota-bird-dev-R319-bird-dev-bill.json`（1,534 per_case）。
+
+**纯模块 `eval/harm-audit.ts`（`microglia.harm-audit/1`）。**
+
+- `HarmAuditCase` 只读 10 个字段：`id/dbId/correct/withoutMemoryCorrect/predictedSql/baselineSql/parseOk/execOk/coverage/servedRules`。
+- `normalizedSql` 折叠空白并去首尾，不改大小写；`mutated` 由两份 SQL 规范化后不等定义。
+- `cellOf`：统计 n/mutated/gained/lost，调用共享 `pairedWidths`（1.96·SE、MDE 2.802）、`signTestP`（精确 McNemar）与 `pairedVerdict`（BENEFIT/HARM/UNRESOLVED）；空层返回 null 字段而非 0。
+- `harmAuditOf` 输出：classes、mutation（mutated/unchanged/rate/flipped/precision + Wilson）、byServedRules（按服务规则数排序）、byCoverage（4 个预注册带 `[0,0.2)` `[0.2,0.33)` `[0.33,0.5)` `[0.5,1]`，空带保留 n=0）、execution（lost/parseFailures/execFailures/breakages/share + Wilson）、byDatabase（按 dbId 排序）、rules（served/hurt/helped/hurtOnly/hurtAndHelped/lossLinks/topTenShare）。
+- 拒绝：空 cases、coverage 非有限或越界、未改写却正确性翻转。
+- 导出：`eval/index.ts` 增 `HARM_AUDIT_SCHEMA/COVERAGE_BANDS/harmAuditOf/harmAuditLines/normalizedSql` 与 7 个类型。
+
+**命令 `eval/bin/harm-audit.ts`。**
+
+- `pnpm eval:harm-audit -- --record poc-harm-audit-r320 --write|--check`；默认记录名 `poc-harm-audit-r320`；`POC_RESULT_DIR` / `POC_HARM_AUDIT_SOURCE_ROOT` 供夹具重定向。
+- 源校验：对象、id=`poc-sota-bird-dev-R319-bird-dev-bill`、dataset=`BIRD dev`、`n.eval` 正整数且等于 `per_case.length`、每行字段类型与 `packIdList` 为非空字符串列表；逐项拒绝。
+- 记录：`schema/id/source/prereg/command/report`；`--check` 重建并 JSON 逐字节比较。
+
+**读数与口径。** 1,534 行 → 902 mutated（58.80%）/ 632 unchanged；precision 49.09% [41.57%, 56.65%]；rules=1 +0.29pp、rules=2 −1.18pp 均 UNRESOLVED；coverage 最低带 −2.24pp [−5.21, +0.74]；breakage 3/84 = 3.57% [1.22%, 9.98%]；规则 919 served / 97 hurt / 99 helped / 92 hurtOnly / 5 both / 113 lossLinks / topTen 19.47%。审计区间由 `pairedWidths` 重算（整体 [−1.84, +1.45]），与 R319 打印区块 [−1.83, +1.43] 差 0.01pp，记录声明以重算为准。
+
+**耦合账本与 README。** `harm-audit.ts` 在 `eval/coupling.ts` 的 `DEFERRALS` 增加裁决条目；`poc-coupling.json` 重生成（349 模块、40 deferred、core coupled=0）；README 图层表 eval 行更新为 219 模块 / 65,174 行 / 36 coupled，延迟句更新为 40 / 41th（`readme-layers.test.ts` 校验）。
+
+**门禁、测试、文档、图。** 新模块覆盖率 100/100/100/100；`harm-audit.test.ts`（6 例：手工夹具、空层、拒绝）+ `harm-audit-bin.test.ts`（6 例：默认/命名记录、真实记录 `--check`、读/解析/身份/样本/行/记录拒绝）；`package.json` check 链、`ci.yml`、`host-arms.yml`（grep 两行读数）接入；README / USER-GUIDE / GLOSSARY 增 R320 段；分辨率账本不增行（记录无 arms）；图：`figures/plot-r320.py` → `r320-harm-audit.png`（左：7 层森林图 + MDE + ±5pp 带；右：11 数据库描述性扫描），`figures/plot-r320-matrix.py` → `r320-public-matrix.png`（左：准确率×成本 3 tau² + 4 BIRD cell + 5 ALFWorld；右：10 对比 + MDE + ±5pp 带）。

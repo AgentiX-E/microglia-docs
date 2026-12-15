@@ -13097,3 +13097,18 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 8 | 门槛三（M6 前）：第二团队共用同一 Suite | 待外部确认 | 外部 | ¥0 |
 
 **R319 对路线图的确认**：成本类缺口已清零（6 gaps 全为 `not-implemented`），门槛一/二闭合，BIRD dev 两个样本（800 / 1,534）均带可重算账单与 QCRI 9/9。剩余最高 ROI 是补齐 6 条权威 lane adapter（覆盖 LongMemEval-S / LoCoMo / JudgeBench / RM-Bench / SWE-bench Pro V2 / τ² interactive），随后做 2×2 模型×harness 与跨 provider/judge 方差，再考虑公开子榜提交。
+
+
+## R320 之后（2026-12-15 更新）
+
+| # | 步骤 | 状态 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | R317 门槛一 + R318 门槛二 + R319 BIRD full dev 账单 + R320 机制审计与同图刷新 | 完成（本轮 ¥0） | — | ¥0 |
+| 2 | **基于 R320 的确认性实验**：把"低覆盖禁注 / 单规则上限 / 改写精确率门控"做成独立臂，预注册后付费验证 | 下一步（优先） | 1 轮 | ≤ ¥20 |
+| 3 | **6 条缺失 lane adapter**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive（本轮探测 HuggingFace 超时，数据集需可达环境） | 待做 | 3–5 轮 | ≤ ¥40/轮 |
+| 4 | **2×2 模型×harness 矩阵**：HV/MV、排名翻转数、RR(k)、judge 方差分解 | 待做 | 2–4 轮 | ≤ ¥40/轮 |
+| 5 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 轮 | ≤ ¥40/轮 |
+| 6 | 门槛三（M6 前）：第二团队共用同一 Suite | 待外部确认 | 外部 | ¥0 |
+| 7 | 准确率×成本同图刷新 | **完成（R320，r320-public-matrix.png）** | — | ¥0 |
+
+**R320 对路线图的确认**：机制层证据指向"改写高频（58.80%）且改写精确率 49.09%"；伤害不是执行破坏（3.57%）也不是少数毒规则（top-10 19.47%），而是分散在全库的语义改写。下一笔钱应买一个**确认性实验**：把"禁止在低 coverage 注入 / 单规则上限"作为处理臂，在已有 1,534 题口径下以配对 MDE ≤2.5pp 检验改写率与净 delta；随后再补 6 条 lane adapter 与 2×2 模型×harness。

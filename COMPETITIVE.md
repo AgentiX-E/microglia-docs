@@ -12928,3 +12928,19 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **本轮文献复核**：检索 2026 年记忆负效应方向，ConsistencyGate（arXiv 2607.22962，写入门自洽准入）已由 R291 `consistency-admission` gate 覆盖，TEPA（arXiv 2608.07429，可撤销过期记忆，MPI 指数）已由 R289 `stale-revocation` 覆盖；未发现需要新增 gate 的未覆盖机制，下一轮 lane adapter 期间继续跟踪。
 
 **仍缺（诚实列出）**：6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive）；2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；跨 LLM provider 重复与 judge 方差分解；公开榜单提交；门槛三待外部确认。
+
+
+## R320 — 改写率、改写精确率与伤害分散：负效应文献缺的三列（2026-12-15）
+
+本轮把"记忆负效应"从总量拆成可审计四量：改写率（902/1,534 = 58.80%）、改写精确率（49.09% [41.57%, 56.65%]）、执行破坏份额（3/84 = 3.57% [1.22%, 9.98%]）、规则集中度（top-10 19.47% of 113 loss links）。对比表：
+
+| 竞品/文献 | 公布的记忆负效应量 | 技术栈 / LLM | 我们独有的量 |
+|---|---|---|---|
+| Mem0 / Zep / Letta / A-Mem / MemoryOS | 自报提升为主；少报负向 | Python / 需 LLM | 配对区间 + MDE + 改写率 + 改写精确率 + 规则账本 |
+| LongMemEval（paper） | 准确率；有审计报告指出 bookkeeping 单项 −40.54pp | Python / LLM-in-loop | 我们不猜 bookkeeping：直接量 SQL 改写与执行破坏份额 |
+| LoCoMo / MemoryAgentBench / MEME / MemTrapBench | 准确率或编辑率 | Python / LLM-in-loop | 按 coverage 分带、按规则数分层的伤害分布 |
+| 我们的 R319 读数 | −0.20pp [−1.83, +1.43] | TypeScript harness + 闭源 DeepSeek API | 本轮新增机制分解（R320） |
+
+**SOTA 位置与仍缺。** 不宣称任何公开榜单名次；唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT / significant）。矩阵刷新至 `r320-public-matrix.png`：3 arms / 10 contrasts / 5 cards / 13/13 QCRI / 60/63 decisive dims / 6 gaps / noise 1-3-6 / $5.1891 ≈ ¥37.3617 / 58,967 calls。仍缺：确认性臂的付费验证（R321 候选）、6 条 lane adapter、2×2 模型×harness、公开榜单提交。
+
+**本轮文献复核（negative effect 机理方向）。** 重点检索"memory rewriting / memory corruption / memory poisoning / stale memory"类工作；当前主流系统仍以整体准确率报告，未提供改写率与改写精确率；我们把两者做成可重算记录并进门禁。未发现需要新增门禁的未覆盖机制。

@@ -972,3 +972,19 @@ held writes, memory restores, guard asserts one digest.
 | `bundle:size` / `--probe` | 无新增生产字节；71,740/71,900 raw，24,175/24,300 gzip，通过 |
 | 完整 `pnpm check` | EXIT=0 |
 | 本轮模型调用 / 新增花费 | 5,173 calls / **USD 0.4603 ≈ CNY 3.3130**（单次 dispatch） |
+
+
+## R320 — 覆盖与门禁
+
+| 项 | 结果 |
+|---|---|
+| 新纯模块 `eval/harm-audit.ts` 覆盖率 | 100 stmts / 100 branch / 100 funcs / 100 lines |
+| 新测试 | `harm-audit.test.ts` 7 例 + `harm-audit-bin.test.ts` 6 例（共 13 例） |
+| `eval:harm-audit --check --record poc-harm-audit-r320` | 通过：逐字节重算 |
+| `eval:prereg` | 159/159 valid |
+| `check-workflows.py` | 14 files parse ok |
+| 分辨率账本 | 109 行 / 23 产物（新记录无 arms，按 schema 跳过，无漂移） |
+| `bundle:size` / `--probe` | 无新增发布字节，通过 |
+| 耦合账本 | 349 模块、7 adapter、40 deferred、core coupled=0；`DEFERRALS` 增 `harm-audit` 裁决；12 checks pass |
+| 完整 `pnpm check` | EXIT=0 |
+| 本轮模型调用 / 新增花费 | 0 calls / ¥0 |

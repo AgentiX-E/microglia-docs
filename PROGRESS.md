@@ -34216,3 +34216,66 @@ BIRD 基线 `accuracy_without_memory` = 0.60875；处理臂准确率 full 0.6137
 | 5 | 门槛三（M6 前）：第二团队共用同一 Suite（外部确认） | — | 外部 | ¥0 |
 
 **为什么下一步做 lane adapter。** 矩阵的成本类缺口已经清零（6 gaps 全为 `not-implemented`）；成本透明与离线门禁已完整，继续提高 SOTA 主张的覆盖度只能靠接入更多权威测评集，每轮不超过 ¥40。
+
+
+## R320 — BIRD full dev（1,534）的记忆伤害机制审计：改写 58.80%、precision 49.09%、伤害分散（2026-12-15，¥0 新增）
+
+![R320 记忆伤害机制审计](figures/r320-harm-audit.png)
+
+![R320 准确率×成本同屏刷新（10 对比 / 13/13 QCRI / 6 gaps）](figures/r320-public-matrix.png)
+
+**问题。** R319 给出 −0.20pp [−1.83, +1.43]、81 gained / 84 lost，但总量把四种结局平均成一个数字，无法回答用户反复提出的问题：负面效果是**记忆的东西不对**，还是**使用记忆的方式不对**？R319 每条 per_case 同时带 `predictedSql` 与 `baselineSql`、被服务的规则 id、coverage 与执行标记，因此无需一次新调用即可重算。
+
+**本轮做了什么（全部零模型调用）。**
+
+1. 预注册 `prereg/R320-harm-audit.md`：P1–P7 与逐条反证规则，明确标注为 analysis registration（在命令存在前写入，记录中携带该声明）。
+2. 新增纯模块 `packages/microglia/src/eval/harm-audit.ts`（`microglia.harm-audit/1`，零 `node:` 导入）：SQL 空白规范化判定 mutated；change precision 与 Wilson 区间；按服务规则数、4 个预注册 coverage 带、11 个数据库分层（`pairedWidths` + `signTestP` + `pairedVerdict`）；执行破坏份额；规则级 hurt/helped 账本与 top-10 集中度；空层输出 null 而非 0。
+3. 新增命令 `pnpm eval:harm-audit`（`eval/bin/harm-audit.ts`）：严格校验 R319 源（id/dataset/n.eval/per_case 字段），`--write` 写 `eval/results/poc-harm-audit-r320.json`，`--check` 逐字节重算；拒绝空记录、coverage 越界、未改写却正确性翻转的记录。
+4. 接入 `pnpm check`、`ci.yml`、`host-arms.yml`（grep `n=1534 mutated=902 rate=0.5880 precision=0.4909` 与 `coverage [0, 0.2) n=447 mutated=272 delta=-2.24pp`）。
+5. 更新英文文档 README / USER-GUIDE / GLOSSARY；新增测试 `harm-audit.test.ts` 与 `harm-audit-bin.test.ts`（13 例，模块覆盖率 100/100/100/100）。
+6. 同步路线图第 6 步（准确率×成本同图刷新）：`figures/plot-r320-matrix.py` → `r320-public-matrix.png`，用 R319 完整矩阵重绘（3 tau² 臂 + 4 个 BIRD cell（含 full dev 1,534）+ 5 ALFWorld 臂；右图 10 对比），`figures/plot-r320.py` → `r320-harm-audit.png`。
+
+**读数（`poc-harm-audit-r320.json`，1,534 行）。**
+
+| 读数 | 值 |
+|---|---|
+| 结局分类 | stable-correct 764 / stable-wrong 605 / gained 81 / lost 84 |
+| 记忆改写 SQL | **902 / 1,534（58.80%）**；632 行未改写且翻转 0（定义性） |
+| 改写精确率 gained/(gained+lost) | **49.09% [41.57%, 56.65%]**（Wilson 区间含 50%） |
+| 服务规则数 1 vs 2 | +0.29pp [−1.74, +2.32] MDE 2.90 p=0.8509 vs −1.18pp [−3.96, +1.60] MDE 3.98 p=0.4885，均 UNRESOLVED |
+| coverage [0, 0.20) | −2.24pp [−5.21, +0.74] MDE 4.25 p=0.1839（点估计为负但区间含 0） |
+| coverage [0.20, 0.33) | +1.24pp [−1.64, +4.11] MDE 4.11 p=0.4704 |
+| coverage [0.33, 0.50) | +0.27pp [−2.94, +3.47] MDE 4.58 p=1.0000 |
+| coverage [0.50, 1] | −0.67pp [−5.41, +4.07] MDE 6.78 p=1.0000 |
+| 执行破坏（lost 中） | **3 / 84 = 3.57% [1.22%, 9.98%]**（parse 0，exec 3）——伤害是语义改写而非查询跑不起来 |
+| 规则账本 | 919 条规则被服务；97 伤过、99 帮过、92 只伤不帮、5 既伤又帮；113 条 loss link，top-10 占 19.47% |
+| 数据库扫描（描述性） | superhero −6.98pp [−12.45, −1.50] p=0.0225（11 个未校正区间，Bonferroni 0.247，列为候选而非发现） |
+
+**预注册判定。** P1 held（未改写行翻转 0，违者拒绝）；P2 held（49.09% 落在 [0.40, 0.60]，Wilson 含 0.50）；P3 held（两规则层与单规则层均 UNRESOLVED，未达 HARM）；P4 held（最低 coverage 带为负但仍 UNRESOLVED，[0.20, 0.33) 为正）；P5 held（破坏份额 3.57%，上界 9.98% < 10%）；P6 held（top-10 19.47% < 35%，hurt-only 92 > both 5）；P7 按预注册仅报告描述性扫描。
+
+**门禁。** 新模块覆盖率 100/100/100/100；全仓测试 461 文件 / 8,608 例（新增 13 例）；`eval:prereg` 159/159；`check-workflows` 14 files parse ok；分辨率账本不受影响（新记录无 arms 行，仍 109 行 / 23 产物）；`pnpm check` EXIT=0；本轮 **0 调用、¥0**。
+
+**联动修正。** 新模块含 SQL 文本字段触发耦合账本 V72：为 `harm-audit` 在 `eval/coupling.ts` 的 `DEFERRALS` 写入裁决（只读已完成运行记录的两段 SQL 字符串与执行标记，不开库、不执行），重生成 `poc-coupling.json`（349 模块 / 7 adapter / 40 deferred / core coupled=0，12 checks pass）；README 图层表随 walker 更新为 eval 219 模块 / 65,174 行 / 36 coupled，延迟计数句改为 40 / 41th。
+
+**九问（R320）。**
+
+1. 子包结构：纯模块在 `eval` 层并导出，命令在 `eval/bin`，不进入 core 发布 bundle；CLI 入口仍只有 `microglia eval|backflow`，分析类命令由 `pnpm eval:*` 提供，与既有 15+ 分析命令一致。
+2. 领域与权威测评集：目标仍是"通过提取总结记忆和经验提高任务成功率"；已接 BIRD dev（800/1,534）、τ² retail（114）、ALFWorld（274）；未接 6 条 gap（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive）；各集均为 LLM-in-loop、Python 参考栈、microglia 为 TypeScript。
+3. 准确率×成本同图：本轮已刷新为 `https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r320-public-matrix.png`（3 tau² 臂 + 4 BIRD cell + 5 ALFWorld 臂；10 对比；$5.1891 ≈ ¥37.3617 / 58,967 calls；开源 harness MIT + cortex，闭源 DeepSeek API）。伤害机制图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r320-harm-audit.png`。
+4. 是否学尽竞品：负效应机制层新增"改写率 / 改写精确率 / 执行破坏份额 / 规则集中度"四项可审计读数；文献与竞品（Mem0/Zep/Letta/A-Mem/MemoryOS）仍不发布这些量。
+5. 夺 SOTA 路径：先确认性实验验证"低覆盖禁注 / 单规则上限"等候选策略（预注册 + 付费 ≤¥20），再补齐 6 条 lane adapter（3–5 轮，≤¥40/轮），随后 2×2 模型×harness（2–4 轮），公开榜单提交。
+6. 稳妥机制：审计记录由 `--check` 逐字节重算并进门禁；源记录 id/dataset/n/per_case 严格校验，未改写翻转即拒绝；产品与测评共用同一记录口径。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，不是 microglia 的竞争领域。
+8. microglia 是 nl2charts 的通用经验记忆放大器；本审计只读记忆层行为，不耦合任何 SQL/图表领域实现（SQL 文本只作为行为轨迹证据）。
+9. 依赖最新 cortex 作为记忆层；本轮未改 cortex，评估对象仍是记忆给任务带来的配对增益（本审计为其机制分解）。
+
+**R320 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | 6 条缺失 lane adapter（LongMemEval-S / LoCoMo / JudgeBench / RM-Bench / SWE-bench Pro V2 / τ² interactive） | 待做（数据集网络不可达，需环境支持后接入） | 3–5 轮 | ≤ ¥40/轮 |
+| 2 | 基于 R320 的确认性实验：低覆盖禁注 / 单规则上限的预注册与付费验证 | 下一步（优先） | 1 轮 | ≤ ¥20 |
+| 3 | 2×2 模型×harness（HV/MV、排名翻转、RR(k)） | 待做 | 2–4 轮 | ≤ ¥40/轮 |
+| 4 | 公开榜单提交 + judge 方差分解 | 待做 | 1–2 轮 | ≤ ¥40/轮 |
+| 5 | 门槛三（外部团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
+| 6 | 准确率×成本同图刷新 | **完成（R320）** | — | ¥0 |
