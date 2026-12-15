@@ -12996,3 +12996,9 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **本轮文献复核结论。** 记忆负效应方向 2026 年新证据集中在"持久 guidance 会伤害已成功策略、需按需合成/复用门控"（Anti-Persistence、MCMA）与"高层抽象才跨模型迁移"（Memory Transfer Learning）；本轮实测与之互补：同一持久 pack 在两个 backbone 上均正增益，但弱 backbone 更容易被 pack 伤害 easy 局面。未发现公开竞品给出同一 pack 跨 backbone 的配对精度/成本 2×2 读数，故该格仍无可比竞品数。
 
 **SOTA 位置与仍缺。** 不宣称公开榜单名次；唯一全额资格显著增益仍是 ALFWorld 同 pack 对比：flash +24.45pp，现补 pro +37.96pp（Held，但 R1 band miss / R3 call cap miss 如实记录）。矩阵 r319 记录不变（3 arms / 10 contrasts / 5 cards / 13-13 QCRI / 6 gaps / $5.1891 ≈ ¥37.3617 / 58,967 calls），R323 读数已入库、待后续矩阵重投影。仍缺：easy 层策略、6 条 lane adapter、2×2 模型×harness 完整矩阵、新信息机制、公开提交；用法/内容门控付费实验仍关闭。
+
+## R323.1 — 成本 SOTA 定位与路线修订（2026-12-15，¥0）
+
+**SOTA 定位修正。** 不以不同 harness 的 vendor 自报分数做比较；可复核的差异化定位是：**执行评分 lane 上 QCRI 9/9、配对区间、明确噪声与最低每局成本的已验证记忆增益**。ALFWorld flash 处理臂成本 $0.2085/274 局（≈¥0.0055/局），+24.45pp（96.35% vs 71.90%）；跨 backbone 证明在 pro 上 +37.96pp（5.84%→43.80%），但 pro 成本 7.24× 且绝对率低 52.55pp，故冻结其新付费调用。BIRD full dev 实测 ¥3.31/1,534 题（≈¥0.0022/题），是每元信息量最高的机制试错台；τ² 单臂 ≈¥0.06/题。
+
+**替代原 ¥200–280 计划。** 下一份 SOTA 证据包 2–4 轮、预期 ¥0–10、硬上限 ¥25：P0 全零调用（矩阵离线投影 HV/MV/翻转/RR(k)、easy-harm 审计、ALFWorld QCRI 9/9 公开提交包）；P1 仅在公开对照要求时用 flash 单臂小样本顺序检验（≤¥10）；P2 过门槛才确认（≤¥15）；6 条 lane adapter 仅环境解锁后按 ≤¥3/lane 小样本筛选（合计期望 ¥15–30、硬上限 ≤¥60）。不做：pro 新跑、easy 付费诊断、执行评分 lane 的 judge 方差付费、nl2charts 领域任务。
