@@ -13082,3 +13082,18 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 9 | 门槛三（M6 前）：第二团队是否共用同一 Suite | 待外部确认（无则控制面保持进程内函数） | 外部 | ¥0 |
 
 **R318 对路线图的确认**：门槛二以纯模块 `capture/backflow.ts` + `microglia backflow` + 记录 `poc-backflow-r318.json` 闭合：双向门与污染审计的六级优先级、拦截率与 Wilson 区间可查，16 条真实 R300 切片全部准入、16 个注入探针全部拦截且 0 误拒；门槛一（R317 三 lane 离线）+ 门槛二均零新增成本完成。下一步按 ROI 做 BIRD full dev 账单回填（≤¥40，1 轮），随后补齐 6 条缺失 lane 与 2×2 模型×harness 矩阵。
+
+## R319 之后（2026-12-15 更新）
+
+| # | 步骤 | 状态 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | R317 门槛一：ALFWorld 真实读数接入、离线三 lane eval | 完成（复用已付 $4.7288） | 1 轮 | ¥0 新增 |
+| 2 | R318 门槛二：回流双向门 + 污染审计 + 拦截率可查 | 完成（0 调用） | 1 轮 | ¥0 |
+| 3 | **R319 BIRD full dev 账单回填**：1,534 题带 usage 重跑（5,173 calls、$0.4603 ≈ ¥3.3130），`gap/bird-full-dev` 闭合（7→6），矩阵 `poc-public-matrix-r319`（3 arms / 10 contrasts / 13/13 QCRI / 6 gaps / $5.1891） | **完成** | 1 轮 | ≈ ¥3.31 |
+| 4 | **6 条缺失 lane adapter**：LongMemEval-S、LoCoMo、JudgeBench/RM-Bench、SWE-bench Pro V2、τ² interactive（逐 lane 接入 + 记录 + QCRI + 离线 eval） | 下一步（优先） | 3–5 轮 | ≤ ¥40/轮 |
+| 5 | **2×2 模型×harness 矩阵**：HV/MV、排名翻转数、RR(k)，含跨 provider 与 judge 方差分解 | 待做 | 2–4 轮 | ≤ ¥40/轮 |
+| 6 | **准确率×成本同图刷新**：用 R319 完整矩阵重绘（区分开闭源） | 待做 | 1 轮 | ¥0 |
+| 7 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 轮 | ≤ ¥40/轮 |
+| 8 | 门槛三（M6 前）：第二团队共用同一 Suite | 待外部确认 | 外部 | ¥0 |
+
+**R319 对路线图的确认**：成本类缺口已清零（6 gaps 全为 `not-implemented`），门槛一/二闭合，BIRD dev 两个样本（800 / 1,534）均带可重算账单与 QCRI 9/9。剩余最高 ROI 是补齐 6 条权威 lane adapter（覆盖 LongMemEval-S / LoCoMo / JudgeBench / RM-Bench / SWE-bench Pro V2 / τ² interactive），随后做 2×2 模型×harness 与跨 provider/judge 方差，再考虑公开子榜提交。

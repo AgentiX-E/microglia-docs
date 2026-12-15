@@ -955,3 +955,20 @@ held writes, memory restores, guard asserts one digest.
 **门禁新增**：根 `package.json` 增 `eval:backflow`；check 链追加 `eval:backflow -- --check --record poc-backflow-r318 && pnpm microglia backflow --record poc-backflow-r318`；`ci.yml` 镜像同步；`host-arms.yml` contract include 增 `capture/backflow.ts`、`eval/command.ts`，测试清单增对应测试，离线步骤 grep `candidates=32 admitted=16 rejected=16 interception=0.5000`、`reasons holdout-leak=4 eval-contamination=4 lineage-broken=2 oracle-failed=2`、`reject bf-p01 holdout-leak`；耦合账本 348 模块 / 100,379 行 / 39 deferred（core 83 / 23,202、eval 218 / 64,840），V72/V73/V74 全通过；README 更新测试数 8,598 与分图层表；`bundle:size` 因 `capture/backflow.ts` 进入 core bundle 实测 71,740 raw / 24,175 gzip，越过旧 ceiling 67,600 / 22,800，按实测抬升为 71,900 raw / 24,300 gzip（理由写入 `scripts/bundle-size.mjs`），`--probe` 仍拒绝减半预算。
 
 **全仓覆盖率与测试**：99.84 / 99.49 / 99.92 / 99.84；`pnpm test` 459 文件全部通过 / 8,595 通过 + 3 skipped（共 8,598）；`eval:prereg` 157/157；`pnpm check` EXIT=0；本轮 0 模型调用 / ¥0 新增花费。
+
+## R319 — 覆盖与门禁
+
+| 项 | 结果 |
+|---|---|
+| 新增生产模块 | 无（仅 `eval/bin/public-matrix.ts` 新投影函数与 `eval/command.ts` 默认名常量；均不在覆盖率统计范围外的新增逻辑分支均被 bin/command 测试覆盖） |
+| 测试文件 | 459 文件 / 8,595 通过 + 3 skipped（共 8,598），与 R318 相同；相关 5 文件 270 例通过 |
+| 覆盖率（v8） | 99.84 / 99.49 / 99.92 / 99.84 |
+| `eval:prereg` | **158/158 valid**（+R319） |
+| `eval:public-matrix -- --check --record poc-public-matrix-r319` | 通过，逐字节重算 |
+| `microglia eval --record poc-public-matrix-r319` | 通过：`lanes=3 arms=3 contrasts=10 cards=5 qcri=13/13 cost=$5.1891 (CNY 37.3617) calls=58967` |
+| 矩阵记录 | 3 arms / 10 contrasts / 5 cards / 13/13 QCRI / 60/63 dims / 6 gaps（7→6）/ noise 1/3/6 / $5.1891 ≈ ¥37.3617 / 58,967 calls |
+| 分辨率账本 | `poc-resolution.json` 109 行 / 23 产物；`check-resolution-ledger` 15/15 与 self-test 通过 |
+| `check-workflows.py` | 14 files parse ok |
+| `bundle:size` / `--probe` | 无新增生产字节；71,740/71,900 raw，24,175/24,300 gzip，通过 |
+| 完整 `pnpm check` | EXIT=0 |
+| 本轮模型调用 / 新增花费 | 5,173 calls / **USD 0.4603 ≈ CNY 3.3130**（单次 dispatch） |

@@ -15657,3 +15657,30 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - 测试基础设施：`backflow-bin.test.ts`（8 例）与 `public-matrix-bin.test.ts` 以 `node_modules/.bin/tsx` 替代 `npx tsx` 降低子进程启动开销；长用例拆分使单例耗时 ≤4.6s / ≤11.4s，规避 20s testTimeout 与 worker RPC 心跳超时。
 - 图：`microglia-docs/figures/plot-r318.py` → `r318-backflow.png`。
 - Bundle 预算：`capture/backflow.ts` 经 capture barrel 进入 core 发布 bundle，实测 71,740 raw / 24,175 gzip（旧上限 67,600 / 22,800），按 `scripts/bundle-size.mjs` 既有惯例刻意上调至 71,900 raw / 24,300 gzip，并在数字旁写明机制理由（准入决定必须随产品发布，不能只留在脚本里）；README 的 bundle 读数同步为实测值。
+
+## R319 技术设计更新 — BIRD full dev（1,534 题）usage 账单与矩阵投影
+
+### 预注册与派发（`prereg/R319-bird-dev-bill.md`，新）
+
+- 头字段：`id: R319-bird-dev-bill`、`step: R319`、`opened: 2026-12-15`、`arms: none`（仅两个基线）、`sample: 1534`、`split: dev`、`gates: V1,V2,V3,V4,V5,V6,V7,V8,V12,V32,V44,V48,V77`（与两臂运行实际发射的 13 gate 一一对应）。
+- 预测/反驳与回读：P1 1,534/1,534 无泄漏评估、P2 13 gate 全通过、P3 usage.usd ∈ (0,2]、calls ≤12,000、P4 仅记录区间；回读记录 run `49471373835`、5,173 calls、0 失败、USD 0.4603 ≈ CNY 3.3130、71.21% cache hit、−0.20pp [−1.83,+1.43] p=0.8763 MDE 2.35pp resolved-null。
+- 派发命令（GitHub API workflow_dispatch，`sota.yml`）：`split=dev`、`prereg=R319-bird-dev-bill`、`folds=5`、`deadline_min=200`、`max_calls=8000`、`ceiling_calls=12000`、`distill_concurrency=8`、`concurrency=6`；产物 artifact `sota-bird` 下载为 `eval/results/poc-sota-bird-dev-R319-bird-dev-bill.json`（5.9 MB，1,534 per-case）。
+
+### 公开矩阵投影（`packages/microglia/src/eval/bin/public-matrix.ts`）
+
+- 新增 `BIRD_FULL_PATH='eval/results/poc-sota-bird-dev-R319-bird-dev-bill.json'` 与 `BIRD_FULL_COMMAND`；新增 `buildBirdFull(raw, sources)`：
+  - 校验：对象；`id === 'poc-sota-bird-dev-R319-bird-dev-bill'` 且 `dataset === 'BIRD dev'`；`dataset_pinned === true`；`config.split === 'dev'`；`n.eval === 1534`；存在对象 `usage` 且 `usage.usd` 有限正数；`calls` 非负整数；`arms` 中 `arm === 'full'` 恰一行。
+  - 投影：`cost = costLine(usage.usd, calls, 1534)` 并 push `sources`；`harnessCard` lane `bird-dev`、benchmark `BIRD dev`、datasetVersion `${dataset}@${dataset_digest}`、split `dev (${folds}-fold cross-fit, full learning)`、sample 1534、arms `config.arms`、model、promptVersion、scorer execution/scored_by、sampling temperature null/seed/trials 1/k null、memoryLayer `microglia sota rule store`、command `BIRD_FULL_COMMAND`；用 `detectableDelta` + `pairedVerdict` 计算 MDE/verdict；输出单条 contrast `bird-dev-full/full-vs-none`（baseline none，candidate full，rawTrajectoryRef `${BIRD_FULL_PATH}#per_case`）。
+- 移除 `GAPS` 中 `gap/bird-full-dev`；`buildRecord` 中 R300 与 R319 两源并行加入 contrasts，顺序为 tau → R300 → R319 → ALFWorld。
+- 记录 `eval/results/poc-public-matrix-r319.json`（重建写入）：
+  - `[matrix] poc-public-matrix-r319 arms=3 contrasts=10 qcri=13/13 noise=1/3/6 dimensions=60/63 gaps=6 cost=$5.1891 (CNY 37.3617) calls=58967`
+  - `bird-dev-full/full-vs-none delta=-0.20pp [-1.83, 1.43] p=0.8763 mde=2.35pp UNRESOLVED noise=resolved-null`
+  - `bird-dev` lane 现 4 对比 2 卡（R300 sample 800 与 R319 sample 1534）。
+
+- 分辨率账本：`eval/results/poc-resolution.json` 重生成（109 行 / 23 产物 / 18 decided / 23 次 full−none / 1534 题中位 MDE 2.0986pp）；`scripts/check-resolution-ledger.mjs` 字面量与变异标签同步更新（15/15、self-test 15 claims / 8 mutations）。
+### CLI、门禁与测试
+
+- `eval/command.ts`：`DEFAULT_EVAL_RECORD='poc-public-matrix-r319'`。
+- 根 `package.json` check 链、`ci.yml`、`host-arms.yml` contract 全部改至 r319；contract 离线步骤 grep `contrasts=10` 与 `bird-dev-full/full-vs-none`。
+- 测试：`lane-eval.test.ts`（r319 记录：contrasts=10 cards=5 qcri=13/13 cost=$5.1891、bird-dev 4/2、bird-dev-full 行）、`command.test.ts`（默认名与 `contrasts=10`）、`public-matrix-bin.test.ts`（新增 `birdFull` fixture；汇总 `contrasts=8 qcri=11/11 noise=1/4/3 gaps=6 cost=$1.2 (CNY 8.64) calls=1600`；新增 10 个拒绝分支）。
+- 图：`microglia-docs/figures/plot-r319.py` → `r319-bird-full-dev.png`（左：四个 BIRD dev 配对区间与 ±5pp 线；右：每问题 calls/USD 对比与矩阵摘要）。

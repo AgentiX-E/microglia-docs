@@ -21162,3 +21162,25 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **7 条 gaps**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive `not-implemented`；BIRD full dev `cost-missing`。
 - **M8 剩余验收**：2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；跨 LLM provider 重复与 judge 方差分解；公开榜单提交未做，不宣称名次。
 - **统计与口径**：LLM temperature 0 非确定性未消除；L1 生产流量拦截率先验需真实生产数据；门槛三（第二团队共用 Suite）待外部确认。
+
+## R319（2026-12-15）— BIRD full dev 全量账单闭合
+
+### 被实证/加固的边界
+
+- **用法账单可重算**：`poc-sota-bird-dev-R319-bird-dev-bill.json`（run 49471373835，1,534 题、5 fold、11 库、5,173 calls）携带完整 `usage`（prompt 5,128,461 / cached 3,651,977 / completion 379,714 / reasoning 0 / 71.21% cache hit / USD 0.4603 ≈ ¥3.3130），13/13 注册 gate 全部通过；记录写入仓库后 `public-matrix --check` 可离线重算。
+- **矩阵缺口闭合**：`gap/bird-full-dev` 从 7 条降至 6 条（剩余全为 `not-implemented`）；`buildBirdFull` 校验 id、dataset、pinned digest、split=dev、n.eval=1534、usage.usd>0、calls 非负整数、恰一条 `full` 行；新增 Harness Card（sample=1534、split 标注 full learning）进入 `bird-dev` lane；`poc-public-matrix-r319.json`：arms=3 contrasts=10 cards=5 qcri=13/13 noise=1/3/6 gaps=6 cost=$5.1891 (CNY 37.3617) calls=58967。
+- **精度读数为诚实 null**：`full` 相对 `none` 为 −0.20pp [−1.83, +1.43]，p=0.8763，MDE 2.35pp，81 gained / 84 lost，`UNRESOLVED` / `resolved-null`；本轮只要求成本可核算，不做确认性精度声明。
+- **门禁全链同步**：check 链、ci.yml、host-arms contract 切至 `poc-public-matrix-r319` 并 grep 新对比行；prereg 158/158；相关 5 个测试文件 270 例通过（含新增 10 个 `buildBirdFull` 拒绝用例）。
+
+- **分辨率账本随新产物更新。** 新记录进入 `eval:resolution` 扫描后，`poc-resolution.json` 从 108 行/22 产物变为 **109 行/23 产物**，18 decided、`full − none` 23 次（19 负 / 4 正）、1534 题中位 MDE 2.0986pp；`scripts/check-resolution-ledger.mjs` 的 15 条断言与 8 个变异同步更新并通过，未放宽任何检查。
+### 被证伪 / 被否定的假设
+
+- **「旧 dev 记录可用 per-case tokens 重建账单」被否定。** 旧记录每行只有单一 `tokens` 总数，缺 prompt/cached/completion 拆分；按单价外推会把估计包装成测量，因此重新带 usage 运行才是闭合路径。
+- **「重跑成本可能接近预算上限」被实测收窄。** 注册上限 USD 2.00；实测 USD 0.4603（off-peak），5,173 calls 远低于 12,000 ceiling；每问题成本 $0.00030，低于 R300 的 $0.00044。
+- **「R319 会复现旧 dev 点估计显著性」不成立**：旧 `poc-sota-bird-dev.json` 的 −1.37pp 来自 `deepseek-chat` 与旧管线；本次 `deepseek-flash` 全学习为 −0.20pp，且 MDE 2.35pp 仍为 resolved-null——不同模型/管线不可直接合并。
+
+### 未闭合
+
+- **6 条 gaps**（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive）全部 `not-implemented`。
+- **M8 剩余**：2×2 模型×harness（HV/MV、排名翻转、RR(k)）、跨 provider 重复、judge 方差分解、公开榜单提交未做。
+- **口径**：temperature 0 非确定性未消除；R319 未评估 cortex 记忆层在该 lane 的增益（沿用微胶质规则库）；门槛三待外部确认。

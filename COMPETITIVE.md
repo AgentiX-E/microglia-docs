@@ -12909,3 +12909,22 @@ R318 零新增模型调用（¥0），交付 `capture/backflow.ts`、`microglia 
 **SOTA 排名与位置**：不宣称公开排行榜名次（无榜单提交）。当前定位：记忆增益测量层——门槛一（离线三 lane + Harness Card + 配对区间）与门槛二（回流双向门 + 污染审计 + 拦截率可查）均已闭环，唯一全额资格显著增益仍为 ALFWorld +24.45pp（BENEFIT/significant，MDE 8.97pp，QCRI 9/9）。
 
 **仍缺（诚实列出）**：7 条 gap（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive 未实现；BIRD full dev 账单缺失）；2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；跨 LLM provider 重复与 judge 方差分解；公开榜单提交；门槛三待外部确认。
+
+## R319 — BIRD full dev 账单闭合：成本透明的满量 dev cell（2026-12-15）
+
+R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49471373835`（dev 1,534 题、5 folds、11 库、arms none/full、deepseek-flash off-peak）：5,173 calls、0 失败、**USD 0.4603 ≈ CNY 3.3130**、71.21% cache hit，13/13 gate 通过；accuracy 55.08% vs 55.28%，Δ **−0.20pp [−1.83, +1.43]**，p=0.8763，MDE 2.35pp → `UNRESOLVED` / `resolved-null`。`public-matrix` 将其投影为 `bird-dev-full/full-vs-none` 并移除 `gap/bird-full-dev`，矩阵 `poc-public-matrix-r319.json`：3 arms / 10 contrasts / 5 cards / 13/13 QCRI / 60 决定性维度 / 6 gaps / noise 1 significant / 3 unresolved / 6 resolved-null / $5.1891 ≈ ¥37.3617 / 58,967 calls。
+
+| 系统 / 榜单 | BIRD dev 覆盖 | 带 usage 账单可重算 | 区间 / MDE / 噪声标记 | Harness Card / QCRI | 成本透明度 | microglia 相对位置 |
+|---|---|---|---|---|---|---|
+| **microglia R319** | 800 + **1,534 全量** dev | 是（prompt/cached/completion/reasoning/rate card） | 四个对比全 resolved-null（R319 −0.20pp，MDE 2.35pp） | 是（两卡分别标注 800 与 1,534） | $0.00030/题（1,534 题 $0.4603） | 以「可离线重算的全量 dev 账单 + QCRI 9/9 + resolved-null 诚实标记」为方法学差异 |
+| BIRD 官方 dev 榜（各公开提交） | 1,534 | 否（通常只报 EX） | 榜行点估计 | 否 | 极少披露 | microglia 不宣称榜单名次；本轮补上全量 dev 的成本可审计行 |
+| DAIL-SQL / CHESS / XiYan / RSL-SQL 等 BIRD 文献基线 | 1,534 | 否 | 论文均值 | 否（多为准确率表 + token 成本估计） | 论文估算，不可按提交重算 | 同 dev 1,534 尺度，microglia 记录每行 usage 字段与 rate card 绑定，可逐题重算 |
+| Mem0 / Zep / Letta / A-Mem / MemoryOS | 不适用（LoCoMo/自报 QA） | 否 | 单次点估计 | 否 | 商业定价/部分自付 | 不比较分数；microglia 的成本透明与 QCRI 门为差异 |
+| LongMemEval / LoCoMo 评测生态 | 不适用 | 否 | 论文均值 | 否 | 未逐行 | 仍为 6 条 not-implemented gaps，下一轮优先补齐 |
+| 记忆负效应文献（MemoryBench、STALE、TEPA、Leaderboard Illusion 等） | 不适用 | — | — | — | — | 已吸收到 24 gate + 63 维消融 + 回流入门（R318）；本轮以 resolved-null 如实记录 BIRD dev 的零效应 |
+
+**SOTA 排名与位置**：不宣称公开排行榜名次（无榜单提交）。当前矩阵唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT/significant，MDE 8.97pp，QCRI 9/9）；BIRD dev 全量 1,534 题与 R300 800 题均如实标为 resolved-null；τ² 三对比仍 unresolved。本轮把「BIRD dev 成本类缺口」清零，使 6 条剩余缺口全部转为 lane 未实现，下一步以 lane adapter 扩张覆盖面、再以 2×2 模型×harness 与跨 provider/judge 方差寻找可判定效应。
+
+**本轮文献复核**：检索 2026 年记忆负效应方向，ConsistencyGate（arXiv 2607.22962，写入门自洽准入）已由 R291 `consistency-admission` gate 覆盖，TEPA（arXiv 2608.07429，可撤销过期记忆，MPI 指数）已由 R289 `stale-revocation` 覆盖；未发现需要新增 gate 的未覆盖机制，下一轮 lane adapter 期间继续跟踪。
+
+**仍缺（诚实列出）**：6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive）；2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；跨 LLM provider 重复与 judge 方差分解；公开榜单提交；门槛三待外部确认。

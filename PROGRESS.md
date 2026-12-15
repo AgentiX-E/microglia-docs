@@ -34147,3 +34147,72 @@ BIRD 基线 `accuracy_without_memory` = 0.60875；处理臂准确率 full 0.6137
 | 5 | 门槛三（M6 前）：是否有第二个团队共用同一套 Suite（外部确认；无则控制面保持进程内函数） | — | 外部 | ¥0 |
 
 **为什么下一步先做 BIRD full dev 账单。** 门槛一和门槛二都已零成本闭合；当前公开矩阵唯一 `cost-missing` gap 是 BIRD full dev 1,534 题，补上后 7 条 gaps 中成本类缺口清零，剩余 6 条均为 lane 未实现；成本硬上限 ≤¥40，符合预算纪律。
+
+## R319 — BIRD full dev（1,534 题）带 usage 账单闭合 `gap/bird-full-dev`（2026-12-15，≈¥3.31）
+
+`poc-sota-bird-dev.json`（1,534 题、`deepseek-chat`）有配对区间但没有 usage，账单不可重建，形成公开矩阵唯一 `cost-missing` gap。本轮按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49471373835`（`split=dev`，arms `none/full` 两基线，5 fold，11 库，`deadline_min=200`，`ceiling_calls=12000`）：**5,173 calls、0 失败、USD 0.4603 ≈ CNY 3.3130（off-peak）、71.21% prompt cache hit**，13/13 注册 gate 全部通过。该记录携带完整 `usage`（prompt 5,128,461、cached 3,651,977、completion 379,714、reasoning 0），账单可从产物重算，gap 闭合（7 → 6）。
+
+![R319 BIRD full dev 的配对区间与成本](figures/r319-bird-full-dev.png)
+
+**做了什么**
+1. **预注册**：`prereg/R319-bird-dev-bill.md`（`id: R319-bird-dev-bill`、`step: R319`、`opened: 2026-12-15`、`arms: none`（仅两基线）、`sample: 1534`、`split: dev`、`gates: V1,V2,V3,V4,V5,V6,V7,V8,V12,V32,V44,V48,V77`）；预测 P1 全量 1,534 题每题恰被未见过的内存评估一次、P2 13 gate 通过、P3 `usage.usd ∈ (0, 2]` 且 calls ≤ 12,000、P4 只记录区间不做确认性精度声明；dispatch 前推送至 master。
+2. **派发与产物**：通过 GitHub API `workflow_dispatch` 运行 `sota.yml`（run `49471373835`，job "BIRD dev (cross-fitted, memory on/off)" success）；下载 artifact `sota-bird` 得到 `eval/results/poc-sota-bird-dev-R319-bird-dev-bill.json`（5.9 MB，1,534 条 per-case）。
+3. **读数**：无记忆 55.28%（848/1534），有记忆 55.08%（845/1534），paired delta **−0.20pp [−1.83, +1.43]**，p=0.8763，MDE 2.35pp，gained 81 / lost 84，`UNRESOLVED` / `resolved-null`（MDE ≤ 5pp）；parse 100%，exec 99.22%，gold exec 100%；learn_mean 1227.2。
+4. **矩阵投影**：`eval/bin/public-matrix.ts` 增 `BIRD_FULL_PATH`/`BIRD_FULL_COMMAND` 与 `buildBirdFull`（校验 id/dataset/pinned/split/n.eval===1534/usage.usd>0/calls 非负整数/恰一条 `full` 行，按 `detectableDelta`+`pairedVerdict` 推导 verdict，生成独立 Harness Card）；移除 `gap/bird-full-dev`；重建并写入 `poc-public-matrix-r319.json`：**arms=3 contrasts=10 qcri=13/13 cards=5 noise=1/3/6 dimensions=60/63 gaps=6 cost=$5.1891 (CNY 37.3617) calls=58967**。
+5. **CLI 默认名**：`eval/command.ts` `DEFAULT_EVAL_RECORD = 'poc-public-matrix-r319'`；`microglia eval --record poc-public-matrix-r319` 输出 `lanes=3 arms=3 contrasts=10 cards=5 qcri=13/13 cost=$5.1891 (CNY 37.3617) calls=58967`，`bird-dev` lane 4 对比 2 卡。
+6. **门禁**：根 `package.json` check 链、`.github/workflows/ci.yml` 与 `.github/workflows/host-arms.yml` 全部切至 `poc-public-matrix-r319`（contract grep `contrasts=10` 与 `bird-dev-full/full-vs-none`）；`eval:prereg` **158/158 valid**；`check-workflows.py` 14 files parse ok。
+7. **测试**：更新 `lane-eval.test.ts`、`command.test.ts`、`public-matrix-bin.test.ts`（新增 `birdFull` fixture、10 个 `buildBirdFull` 拒绝分支：错 id/dataset、未 pin、非 dev、非 1,534、缺 usage、usd≤0、calls 非整数、无/多 `full` 行）；相关 5 文件 270 例全通过。
+8. **文档与图**：外部 README（矩阵章节改五源 + R319 新章节 + eval 示例刷新）、`docs/USER-GUIDE.md`（新增 R319 段与 R319 记录读数）、`docs/GLOSSARY.md`（Public matrix 词条更新）、`prereg/R319-bird-dev-bill.md` 回读；内部 `figures/plot-r319.py` → `r319-bird-full-dev.png`（左：BIRD dev 四个配对区间与 ±5pp 线；右：每问题 calls/USD 对比与矩阵摘要）。
+
+### 读数
+
+| 项目 | 值 |
+|---|---|
+| 产物 | `eval/results/poc-sota-bird-dev-R319-bird-dev-bill.json`（run 49471373835） |
+| 样本 / 折数 / 库 | 1,534 题 / 5 folds / 11 databases |
+| 模型 / 协议 | `deepseek-flash`（off-peak，thinking off）/ `cross-fitted-kfold/5` |
+| calls / retries / 失败 | 5,173 / 0 / 0 |
+| usage | prompt 5,128,461 · cached 3,651,977 · completion 379,714 · reasoning 0 · cache hit 71.21% |
+| 账单 | **USD 0.4603 ≈ CNY 3.3130**（≥¥0，≤¥40 预算） |
+| 精度 | none 55.28% → full 55.08%，Δ −0.20pp [−1.83, +1.43]，p=0.8763，MDE 2.35pp，resolved-null |
+| gates | V1,V2,V3,V4,V5,V6,V7,V8,V12,V32,V44,V48,V77 全通过 |
+| 矩阵 | 3 arms · 10 contrasts · 5 cards · 13/13 QCRI · 60/63 dims · **6 gaps** · noise 1/3/6 · $5.1891 ≈ ¥37.3617 · 58,967 calls |
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test`（含覆盖率） | 459 文件 / 8,595 通过 + 3 skipped（8,598）；覆盖率 **99.84 / 99.49 / 99.92 / 99.84** |
+| `eval:prereg` | **158/158 valid**（新增 R319） |
+| `eval:public-matrix -- --check --record poc-public-matrix-r319` | 通过（`the public matrix recomputes to itself`） |
+| `microglia eval --record poc-public-matrix-r319` | 通过（13/13 QCRI、10 contrasts、5 cards；退出码 0） |
+| `bundle:size` / `--probe` | 未新增生产代码，core 71,740/71,900 raw 与 24,175/24,300 gzip 不变，`bundle:size ok` |
+| 完整 `pnpm check` | EXIT=0（全链绿色） |
+| `check-workflows.py` / `audit:repo` | 14 files parse ok / ok |
+| docs gates | 10 files, all checks passed |
+| 本轮新增花费 | **USD 0.4603 ≈ ¥3.3130**（1 次 dispatch，5,173 calls） |
+
+### 九问
+
+1. **子包结构**：无新包/新子路径；`eval/bin/public-matrix.ts` 增一个数据源投影，`eval/command.ts` 默认记录名更新；耦合账本仍 348 模块 / 39 deferred（无生产模块新增，core 83 / 23,202 行、eval 218 / 64,840 行）。
+2. **领域定位与权威测评集**：定位不变（通过提取总结经验记忆提高任务成功率）。本轮补全 BIRD dev 1,534 题全量带账单读数；权威矩阵仍为 τ² retail v1.0.1 114 题（pass^4）、BIRD dev 800（R300，EX）与 1,534（R319，EX）、ALFWorld json_2.1.1 274 局（success@1）；6 条 gap 为 LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive。
+3. **准确率×成本同图与开闭源**：本轮图 `figures/r319-bird-full-dev.png` 为 BIRD dev 配对区间与每问题成本对比；准确率×成本矩阵同图仍为 `figures/r317-public-matrix.png`（R319 记录已并入 R319 读数，下轮可重绘为 r319 版本）。microglia（MIT）与 cortex 开源；被测 LLM `deepseek-flash` 闭源。图链：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r319-bird-full-dev.png` 与 `https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r317-public-matrix.png`。
+4. **是否学尽竞品**：本轮无新机制借鉴；仍缺 6 条 lane adapter、2×2 模型×harness（HV/MV/翻转/RR(k)）、跨 provider 与 judge 方差、公开榜单提交；记忆负效应方向的文献机制已在既有 24 gate 与 63 维消融中覆盖，下一轮继续跟踪新文献。
+5. **夺 SOTA 路径/时间/金钱**：下一步优先 6 条缺失 lane adapter（3–5 轮、≤¥40/轮），随后 2×2 模型×harness（1–2 轮、≤¥40/轮）与跨 provider/judge 方差（1–2 轮），公开榜单提交需要真实子榜口径；门槛三待外部确认。当前唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT/significant，MDE 8.97pp，QCRI 9/9）。
+6. **100% 稳妥与产品-测评一致**：R319 记录带完整 usage 与 13 gate 全通过，`buildBirdFull` 对 id/dataset/pinned/split/1,534/usage>0/calls/唯一 full 行全字段拒绝、`--check` 逐字节重算、`microglia eval` 离线重审每张 Harness Card 与 QCRI；check 链与 CI/contract 同步。**未闭合**：6 条 gaps；2×2 矩阵/RR(k)；judge 方差与跨 provider；公开榜单提交；temperature 0 非确定性未消除；R319 只证明成本可核算，未证明 memory 增益显著（Δ −0.20pp 为 resolved-null）。
+7. **nl2sql / text2charts / data2charts 属 nl2charts**：属，本轮未触碰，不计入 microglia scope。
+8. **作为 nl2charts 通用放大器且不耦合**：是：本轮仅校验 BIRD 记录的 usage/dataset/split/arms 并投影为通用对比行；核心代码无 SQL 语义（`public-matrix.ts` 只消费通用字段）；nl2charts 任何评测只要产出同形记录即可进入同一可审计矩阵。
+9. **最新 cortex 依赖与评估对象**：评估对象仍是给 cortex 的增益。本轮 BIRD lane 使用微胶质规则库（`memoryLayer='microglia sota rule store'`），未切换/重跑 cortex 网格；cortex 记录（R315 三臂 `cortex:SqliteStorage:admit=0.5`）保持为 τ² lane 的已认证来源，下一轮 lane 补齐或 2×2 时继续以 cortex 为记忆层并只评估其增益。
+
+### 剩余步骤（最优路径，R319 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **6 条缺失 lane adapter**：LongMemEval-S、LoCoMo、JudgeBench/RM-Bench、SWE-bench Pro V2、τ² interactive（逐 lane 接入 + 记录 + QCRI + 离线 eval） | — | 3–5 轮 | ≤ ¥40/轮 |
+| 2 | **2×2 模型×harness 矩阵**：HV/MV、排名翻转数、RR(k)，含跨 provider 与 judge 方差分解 | 1 | 2–4 轮 | ≤ ¥40/轮 |
+| 3 | **准确率×成本同图刷新**：用 R319 完整矩阵重绘含开闭源标注的矩阵图 | — | 1 轮 | ¥0 |
+| 4 | 公开榜单提交（V1–V4 子榜口径、QCRI 9/9） | 1,2 | 1–2 轮 | ≤ ¥40/轮 |
+| 5 | 门槛三（M6 前）：第二团队共用同一 Suite（外部确认） | — | 外部 | ¥0 |
+
+**为什么下一步做 lane adapter。** 矩阵的成本类缺口已经清零（6 gaps 全为 `not-implemented`）；成本透明与离线门禁已完整，继续提高 SOTA 主张的覆盖度只能靠接入更多权威测评集，每轮不超过 ¥40。
