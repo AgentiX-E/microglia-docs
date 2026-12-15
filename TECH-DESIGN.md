@@ -15603,3 +15603,30 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - `package.json`：`eval:public-matrix` 脚本；check 链追加 `--check --record poc-public-matrix-r316`。`host-arms.yml`：contract 覆盖率 include 加两模块与三个测试文件；新增提交记录 `--check` 烟测；常量避免 `TAU_` 前缀以满足 audit 扫描。
 - 测试：`harness-card.test.ts` 10 例、`public-matrix.test.ts` 9 例、`public-matrix-bin.test.ts` 6 例（25 次 CLI 运行）；覆盖两模块 100/100/100/100。
 - 图：`microglia-docs/figures/plot-r316.py` → `r316-public-matrix.png`。
+
+
+## R317 技术设计更新 — 离线三 lane 评估命令与 ALFWorld 来源（`lane-eval.ts`、`eval/cli.ts`、`bin/public-matrix.ts`）
+
+### ALFWorld 来源与投影（`packages/microglia/src/eval/bin/public-matrix.ts`）
+
+- 新增常量 `ALFWORLD_R186 = 'eval/results/history/alfworld-r186-reading.json'`、`ALFWORLD_R188 = 'eval/results/history/alfworld-r188-reading.json'`、`ALFWORLD_COMMAND`；类型 `AlfReading` / `AlfDoc` / `AlfEntry`。
+- `buildAlfworld(entries, sources)`：校验 bill.usd 非负 finite、bill.calls 非负整数、readings 非空、treatment/control 非空且不同、games 正整数且跨读数一致、wins 各项为 [0,games] 整数、rate∈[0,1] 且与 wins/games 差 ≤0.00005、paired.delta/ci_low/ci_high/p_two_sided/seed 合规（seed 非负整数且跨读数一致、p∈[0,1]、ci_low≤delta≤ci_high、delta 与胜率差 ≤0.00005）、mde∈(0,1]、discordant 分量非负整数且和等于 total 且 total≤games、每个文件含注册比较对（`ALFWORLD_REQUIRED`）。生成单张卡片 `harnessCard({lane:'alfworld', benchmark:'ALFWorld json_2.1.1', datasetVersion:'json_2.1.1', split:'valid_seen 140 + valid_unseen 134 (274 games)', sample, arms:[...].sort(), model:'deepseek-flash', promptVersion:'ExpeL prompts/alfworld.py@2b2093ef', scorer:{kind:'execution',version:'json_2.1.1'}, sampling:{temperature:0,seed,trials:1,k:null}, memoryLayer:'microglia rule bank (rendered whole per episode)', command: ALFWORLD_COMMAND})`；对比窗口 `pp(fraction)=round(fraction*1e6)/1e4`，verdict 由 `pairedVerdict({deltaPp,p,paired:games,servedPacks:games,detectablePp:mdePp,ciHighPp})` 得出；id 为 `alfworld/<treatment-slug>-vs-<control-slug>`（strip `always-in@`，`@`→`-`）；sources 每个 reading 文件登记一次成本（`costLine(bill.usd,bill.calls,sample)`）。
+- `GAPS` 删除 `gap/alfworld-interval`（余 7 条）；`buildRecord` 读入两份 reading 并合并 ALFWorld 对比。
+
+### 离线三 lane 评估（`packages/microglia/src/eval/lane-eval.ts`，新）
+
+- 常量/类型：`LANE_EVAL_SCHEMA='microglia.lane-eval/1'`、`REQUIRED_LANES=['tau2-retail','bird-dev','alfworld']`、`RequiredLane`、`LaneInterval`、`LaneEvalLane`、`LaneEvalReport`、`CliIo`、`MICROGLIA_CLI_USAGE='usage: microglia eval [--record <name>]'`、`DEFAULT_EVAL_RECORD='poc-public-matrix-r317'`。
+- `evaluateLanes(record)`：schema/对象/数组校验；arms 与 contrasts 数组、sources 非空；census.rows 与 qcri.{rows,complete} 等于总行数；census.cost 的 usd/cny/calls 等于 sources 求和（usd/cny round4）；逐行 `auditRow`：verifyHarnessCard 失败或 qcriCheck 非 9/9 抛 RangeError；arm 检查 accuracy∈[0,1] 与 n 正整数；contrast 检查 p∈[0,1]、mdePp>0 finite、verdict 枚举、noise.state 枚举；必需 lane 缺失或某 lane 无配对区间抛错；按 lane 收集去重卡片（Map by harnessHash）与 intervals，输出 totals 与 cost。
+- `laneEvalLines(report)`：确定性地输出汇总行、每 lane 行、每张卡（含 temp/seed/trials/k/memory 渲染 null 为 default/none/-/none）与每个 paired 行（delta 带符号、区间、p 4 位、mde 2 位、verdict、noise）。
+- `runCli(argv, io)`：仅接受 `eval` 子命令；`--help/-h` 输出用法返回 0；`--record <name>` 缺值/空/以下一 flag 开头报错；未知参数报错并附用法；读 `join(io.resultDir, name+'.json')`，缺失/坏 JSON/`evaluateLanes` 抛错均 stderr 命名原因返回 1；成功输出所有行返回 0。
+- 导出：`eval/index.ts` 追加 `LANE_EVAL_SCHEMA, REQUIRED_LANES, evaluateLanes, laneEvalLines` 与类型 `RequiredLane, LaneInterval, LaneEvalLane, LaneEvalReport`。
+
+### CLI 入口与包集成
+
+- `packages/microglia/src/eval/cli.ts`：shebang + `process.argv.slice(2)` + `POC_RESULT_DIR ?? join(process.cwd(),'eval','results')` + stdout/stderr 透传 + `process.exitCode = runCli(...)`；无逻辑分支。
+- `packages/microglia/package.json`：`"bin": {"microglia": "./dist/eval/cli.js"}`；根 `package.json`：`"microglia": "tsx packages/microglia/src/eval/cli.ts"`；`check` 链替换为 `pnpm eval:public-matrix -- --check --record poc-public-matrix-r317 && pnpm microglia eval --record poc-public-matrix-r317`。
+- `vitest.config.ts`：coverage exclude 增加 `**/cli.ts`（与 `**/bin/**` 同为进程入口；逻辑在 `lane-eval.ts` 100% 覆盖）。
+- 工作流：`host-arms.yml` contract include 增加 `lane-eval.ts` 与 `lane-eval.test.ts`；离线评估步骤运行 public-matrix `--check`（r317）+ `pnpm microglia eval --record poc-public-matrix-r317` 并 grep 断言 `lanes=3 arms=3 contrasts=9`、ALFWorld 对比行、`BENEFIT noise=significant`；`ci.yml` 链镜像追加同一命令。
+- 层归属：入口位于 eval 层（core→eval 为向上依赖，V73 曾拒绝初版 `src/cli.ts` 并由修复闭环）；耦合账本 346 模块 / 39 deferred；README 分图层 eval 217 模块 / 64,808 行、core 82 / 22,842 行。
+- 测试：`lane-eval.test.ts` 10 例覆盖报告、行渲染、合成卡、全部拒绝分支与 CLI 行为；`public-matrix-bin.test.ts` 新增 20 个损坏 ALFWorld 夹具实例并更新四来源期望。
+- 图：`microglia-docs/figures/plot-r317.py` → `r317-public-matrix.png`。

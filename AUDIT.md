@@ -21114,3 +21114,26 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **8 条 gap 仍在**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive、ALFWorld 区间、BIRD full dev 成本。
 - **M8 剩余验收**：2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；门槛一三 lane 断网全跑输出 Harness Card 与配对区间；门槛二 M4 污染审计自动拦截。
 - **统计与产品边界**：LLM temperature 0 非确定性未消除；judge 方差分解与跨 LLM provider 重复未做；公开榜单提交未做，不宣称名次。
+
+
+## R317（2026-12-15）— 门槛一闭合与 ALFWorld 缺口闭合：审计边界更新
+
+### 被实证/加固的边界
+
+- **离线三 lane 评估可执行且自审计。** `microglia eval`（入口 `eval/cli.ts`，逻辑 `eval/lane-eval.ts`）对已提交 `microglia.public-matrix/1` 记录逐行重算 Harness Card 哈希与 QCRI 9 项、核对 arm 范围与 contrast 的 p/mde/verdict/noise 枚举、要求 `tau2-retail`/`bird-dev`/`alfworld` 三 lane 全部存在且各有配对区间、核对 census 行数与账单等于 rows 与 sources 求和；任一不符退出码 1 并命名原因。零网络、零 provider key、零模型调用。
+- **ALFWorld 缺口用真实已付读数和账单闭合。** R186/R188 reading 原件入库（SHA1 校验一致），`buildAlfworld` 校验 bill/readings/wins-rate 一致性/paired delta 与胜率差一致/区间含 delta/mde/seed/discordant 守恒/注册比较对，投影出 3 个对比：+24.45pp BENEFIT significant、+2.55pp resolved-null、−0.73pp resolved-null；R186 账单在 census 只计一次。
+- **平台包结构边界重新被门禁验证。** 初版把 CLI 入口放 core 层 import eval 层触发 V73（upward import）；移入 eval 层后 V72/V73/V74 全通过、核心零耦合；`bin.microglia` 指向构建产物 `dist/eval/cli.js`，进程入口与逻辑分离且逻辑 100% 覆盖。
+- **记录与门禁链一致。** R317 记录由 `--check` 逐字节重算；`pnpm check`、host-arms contract、ci.yml 均运行 `microglia eval --record poc-public-matrix-r317` 并断言三 lane 输出与 BENEFIT 行。
+
+### 被证伪 / 被否定的假设
+
+- **「core 层可以承载 CLI 入口并直接 import eval 逻辑」被否定。** 耦合 V73 明确禁止向上依赖；入口必须属于 eval 层（或纯 bin），否则架构门禁失败。
+- **「ALFWorld 只能列为 interval-missing」被否定。** 既有 R186/R188 读数已带配对 bootstrap 区间与整次派发账单，只需校验并入库即可投影为 QCRI 9/9；旧 `measured-effects.json` 的缺项不是 lane 缺项。
+- **「矩阵全部对比均不显著」被 R317 更新。** ALFWorld `kind+anyline vs none` 以 +24.45pp [18.98, 29.93]、p=0.0000、MDE 8.97pp 成为唯一 BENEFIT/significant；其余 8 个对比保持 UNRESOLVED（3 unresolved + 5 resolved-null）。
+- **「R316 记录仍可被新命令 `--check` 重算」被否定。** 投影扩充后新 CLI 对 r316 会重算出不同 census；r316 保留为历史快照，当前检查与命令均指向 r317。
+
+### 未闭合
+
+- **7 条 gaps**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive `not-implemented`；BIRD full dev `cost-missing`。
+- **M8 剩余验收**：2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；门槛二 M4 污染审计自动拦截率可查。
+- **统计与产品边界**：LLM temperature 0 非确定性未消除；judge 方差分解与跨 LLM provider 重复未做；公开榜单提交未做，不宣称名次。

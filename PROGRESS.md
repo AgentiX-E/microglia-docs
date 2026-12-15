@@ -33922,3 +33922,116 @@ BIRD 基线 `accuracy_without_memory` = 0.60875；处理臂准确率 full 0.6137
 
 **为什么下一步先做门槛一而不是立刻补 6 个付费 lane。** 门槛一要求的正是「断网 CI 用 `microglia eval` 跑完三条 lane，并输出 Harness Card 与配对区间」，且 ALFWorld 的数据已在仓库、BIRD/τ² 来源已认证；先把现有三条 lane 的 QCRI 9/9 与 Harness Card 在断网路径固定下来，成本 ¥0，又直接满足 M8 验收的一半；随后再用有限预算补缺失 lane 与 2×2 矩阵，避免在没有离线门的情况下扩张付费面。
 
+
+
+## R317 — 门槛一：离线三 lane `microglia eval` 与 ALFWorld 缺口闭合（2026-12-15，¥0 新增花费 / 复用 $4.7288 ≈ ¥34.05）
+
+**一句话**：把 R186/R188 两份已有配对的 ALFWorld 派发读数（274 局、配对 bootstrap 区间、整次派发账单）接入公开矩阵源码，`gap/alfworld-interval` 闭合；同时交付 SDK 的 `microglia` 命令（`microglia eval`），在**零网络、零 provider key、零模型调用**下重新审计已提交矩阵记录的每个 Harness Card 哈希与 QCRI 九项，要求三条 lane（τ² retail / BIRD dev / ALFWorld）全部在场且各有配对区间，检查 census 行数与账单同 sources 一致，逐 lane 打印 Harness Card 与配对区间。R317 记录：**3 臂、9 对比、12/12 QCRI、60/63 决定性维度、7 条显式缺口、噪声 1 significant / 3 unresolved / 5 resolved-null**，账单 **$4.7288 ≈ ¥34.0475、53,794 calls**（全部为已付费派发，本轮 0 模型调用）。
+
+![R317 三 lane 离线评估与 ALFWorld 缺口闭合](figures/r317-public-matrix.png)
+
+### 做了什么
+
+1. **ALFWorld 真实读数入库并投影（`eval/results/history/alfworld-r186-reading.json`、`alfworld-r188-reading.json`、`bin/public-matrix.ts`）**：两份读数原样提交（18K / 9.6K，sha1 `f59f1c9100…` / `f00df76a98…`），R186 覆盖 `always-in@kind+anyline vs none@anyline` 与 `always-in@kind+anyline vs always-in@anyline`，R188 覆盖 `always-in@turn vs always-in@turnplacebo`。`buildAlfworld` 逐字段校验 bill（usd 非负、calls 非负整数）、readings、wins/rate 与 wins÷games 一致（±0.00005）、paired delta 与胜率差一致、区间含 delta、mde∈(0,1]、seed 跨读数一致、discordant 分量之和等于 total 且不超 games、已注册比较对必须存在；任何不符即退出码 1。生成 ALFWorld Harness Card（`json_2.1.1`, `valid_seen 140 + valid_unseen 134`, `sample 274`, `deepseek-flash`, `promptVersion ExpeL prompts/alfworld.py@2b2093ef`, `scorer execution/json_2.1.1`, `judge none`, `temp 0 seed 20261120 trials 1 k null`, `memoryLayer microglia rule bank (rendered whole per episode)`, `harnessHash f00632a4ac65c562`）。`GAPS` 删除 `gap/alfworld-interval`（8→7）。
+2. **ALFWorld 三个对比（`pairedVerdict` 真实判定）**：`alfworld/kind+anyline-vs-none-anyline` **+24.45pp [18.98, 29.93] p=0.0000 MDE 8.97pp → BENEFIT / significant**（全矩阵唯一显著对比）；`alfworld/kind+anyline-vs-anyline` +2.55pp [0.00, 5.47] p=0.0806 MDE 3.96pp → UNRESOLVED / resolved-null；`alfworld/turn-vs-turnplacebo` −0.73pp [−3.28, 1.82] p=0.6550 MDE 3.54pp → UNRESOLVED / resolved-null。R186 账单 $0.8575/17,916 calls 被两个对比共享，但 `sources` 按路径唯一计数一次，census 总账为 $4.7288（CNY 34.0475）/ 53,794 calls。
+3. **离线三 lane 评估报告（`eval/lane-eval.ts`，新，100/100/100/100）**：`LANE_EVAL_SCHEMA = 'microglia.lane-eval/1'`；`REQUIRED_LANES = ['tau2-retail','bird-dev','alfworld']`；`evaluateLanes(record)` 校验 schema、arms/contrasts/sources、census 行数与 qcri 完成数一致、census cost 等于 sources 求和（usd/cny/calls）、逐行重新 `verifyHarnessCard` 与 `qcriCheck`（arm 检查 accuracy∈[0,1]、n 正整数；contrast 检查 p∈[0,1]、mdePp>0、verdict 枚举、noise.state 枚举），要求三条必需 lane 全部存在且各至少一个配对区间，按 lane 去重收集 Harness Card 与配对区间并输出 totals；`laneEvalLines(report)` 输出确定性文本（含 reference 卡 `memory=none` 与 memory 卡 `memory=cortex:SqliteStorage:admit=0.5`、temperature/seed/k 渲染、delta 带符号、noise 状态）；`runCli(argv, io)` 解析 `microglia eval [--record <name>]`、`--help`、未知参数、缺值、缺文件、坏 JSON、审计失败全部给出命名原因并返回 1。
+4. **SDK 的 CLI 入口（`eval/cli.ts` + `packages/microglia/package.json` `bin.microglia = ./dist/eval/cli.js` + 根脚本 `microglia`）**：入口仅做进程边界（`POC_RESULT_DIR` 或 cwd 下 `eval/results`，stdout/stderr 透传）；`pnpm microglia eval --record poc-public-matrix-r317` 本地即可运行，`dist/eval/cli.js` 构建产物可直接 `node` 执行；vitest 覆盖率把 `**/cli.ts` 与 `**/bin/**` 同列为进程入口（逻辑全部在 100% 覆盖的 `lane-eval.ts`）。
+5. **真实 bug（层依赖门捕获）**：初版把入口放在 `packages/microglia/src/cli.ts`（core 层）并 import `./eval/lane-eval.js`，耦合账本 V73「no package imports upward」失败（core rank 1 → eval rank 3）；修正为把入口移入 `packages/microglia/src/eval/cli.ts`，core 依赖回到 0 耦合、V72/V73/V74 全通过。这条失败正是耦合门存在的理由，而不是绕过。
+6. **公开记录与门禁**：`eval/results/poc-public-matrix-r317.json` 生成（`--check` 逐字节自洽）；`check` 链换为 `pnpm eval:public-matrix -- --check --record poc-public-matrix-r317 && pnpm microglia eval --record poc-public-matrix-r317`；`host-arms.yml` contract 覆盖率 include 增加 `lane-eval.ts` 与 `lane-eval.test.ts`，并把公开矩阵离线步骤扩展为同时运行 `microglia eval` 并 grep 三条断言；`ci.yml` 的链镜像加入 `pnpm microglia eval --record poc-public-matrix-r317`；`eval/index.ts` 导出 `LANE_EVAL_SCHEMA / REQUIRED_LANES / evaluateLanes / laneEvalLines` 及类型。
+7. **测试**：`lane-eval.test.ts` 10 例（真实记录报告结构/cards/intervals/totals/cost、确定性行渲染、空 seed/temp/k/memory 合成卡、全部 schema/census/source 拒绝分支、篡改卡与 QCRI 行/字段拒绝、缺 lane/无区间拒绝、CLI usage/未知参数/缺记录/坏 JSON/审计失败/默认记录名）；`public-matrix-bin.test.ts` 增 1 个大例（20 个损坏 ALFWorld 夹具实例：缺文件、负账单、非整数 calls、空 readings、空 treatment/control、同臂、games 不一致、胜场超局数、rate 越界/与胜率不符、p 越界、seed 不一致、区间反序/不含 delta、delta 与胜率不符、mde 越界、discordant 不守恒/超局数、缺注册比较对），并更新四来源夹具期望（7 对比/10 行 QCRI/gaps 7/noise 1/4/2/$1/¥7.2/1400 calls）。
+8. **文档与图**：microglia README（R317 机制段 + `microglia eval` 示例输出 + R317 实测段；分图层表 eval 217 模块 / 64,808 行、core 82 / 22,842 行；测试数 8,571）；USER-GUIDE（`microglia eval` 用法/审计语义/ALFWorld 读数）；GLOSSARY（Public matrix 更新 + `microglia eval` 词条）；耦合账本重生成（346 模块、39 deferred）；内部 `figures/plot-r317.py` → `r317-public-matrix.png`（左：三 lane 准确率×成本散点；右：9 对比森林图 + MDE + ±5pp 带 + 噪声图例）；`prereg/R317-offline-eval.md`（156/156 valid）。
+
+### 读数
+
+**离线评估汇总（`pnpm microglia eval --record poc-public-matrix-r317`，退出码 0）**
+
+| 项 | 值 |
+|---|---|
+| lanes / arms / contrasts / cards | **3 / 3 / 9 / 4** |
+| QCRI | **12/12**（每行重新审计 9 项） |
+| census dimensions | 63（60 decisive / 3 declared inert） |
+| gaps | **7**（6 not-implemented、1 cost-missing） |
+| noise | **1 significant / 3 unresolved / 5 resolved-null** |
+| cost | **$4.7288（≈ ¥34.0475）**，**53,794 calls** |
+| 本轮新增模型调用 | **0 calls / ¥0** |
+
+**9 个对比（全量）**
+
+| contrast | delta | 95% 区间 | p | MDE | verdict | noise |
+|---|---|---|---|---|---|---|
+| alfworld/kind+anyline-vs-none-anyline | +24.45pp | [18.98, 29.93] | 0.0000 | 8.97pp | **BENEFIT** | **significant** |
+| alfworld/kind+anyline-vs-anyline | +2.55pp | [0.00, 5.47] | 0.0806 | 3.96pp | UNRESOLVED | resolved-null |
+| alfworld/turn-vs-turnplacebo | −0.73pp | [−3.28, 1.82] | 0.6550 | 3.54pp | UNRESOLVED | resolved-null |
+| tau2-crossfit/knowledge | +4.39pp | [−2.63, 11.40] | 0.3323 | 10.13pp | UNRESOLVED | unresolved |
+| tau2-crossfit/selection | +0.88pp | [−7.02, 8.77] | 1.0000 | 10.71pp | UNRESOLVED | unresolved |
+| tau2-crossfit/net | +5.26pp | [−3.51, 13.16] | 0.3075 | 12.04pp | UNRESOLVED | unresolved |
+| bird-dev/full-vs-none | +0.50pp | [−1.63, 2.63] | 0.7239 | 2.97pp | UNRESOLVED | resolved-null |
+| bird-dev/full-one-vs-none | −1.25pp | [−3.38, 0.75] | 0.2750 | 2.89pp | UNRESOLVED | resolved-null |
+| bird-dev/full-declarative-vs-none | +0.25pp | [−1.88, 2.25] | 0.9050 | 2.93pp | UNRESOLVED | resolved-null |
+
+**每 lane 卡片与区间**：tau2-retail（3 臂、3 对比、2 卡：reference `53526248961e728e` `memory=none`，memory `ff29ae720d515908` `memory=cortex:SqliteStorage:admit=0.5`，`temp 0 seed 300 trials 4 k 4`）；bird-dev（0 臂、3 对比、1 卡 `ff7a7c2ae63b9fac`，`BIRD dev@d98b0e3fd87106e9`，`temp default seed 7 trials 1`，`execution/multiset`，`judge none`）；alfworld（0 臂、3 对比、1 卡 `f00632a4ac65c562`，`json_2.1.1`，`temp 0 seed 20261120 trials 1`，`execution/json_2.1.1`，`judge none`，`memory=microglia rule bank`）。
+
+**7 条显式缺口**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive（not-implemented）；BIRD full dev 1,534 题（cost-missing，无 token usage 不可重建账单）。ALFWorld 缺口已由真实读数闭合。
+
+**预测打分**：ALFWorld 三对比精确命中 ✓；census 3/9/12/12、60/63、7 gaps、noise 1/3/5、$4.7288/¥34.0475/53,794 ✓；`microglia eval` 打印 3 lane/4 卡/12/12 且拒绝分支全部命中 ✓；`lane-eval.ts` 100/100/100/100 ✓；层依赖门捕获并修正 core→eval 向上依赖 ✓；分支 **Pass**。
+
+### 本轮抓到/修补的问题
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | 初版耦合账本 V73 FAIL：`core` imports upward | `src/cli.ts`（core 层）import `eval/lane-eval.ts`（eval 层 rank 更高） | 入口移到 `src/eval/cli.ts`，bin 指向 `dist/eval/cli.js`；V72/V73/V74 恢复通过 |
+| B | README 分图层测试 2 例失败 | 新增 `lane-eval.ts`/`cli.ts` 后表未更新，且入口位置改变层归属 | 实测更新：eval 217 模块 / 64,808 行，core 82 / 22,842；耦合账本重生成 346 模块 / 39 deferred |
+| C | `poc-public-matrix-r316 --check` 语义失效 | R317 投影加入 ALFWorld 后重算产生不同 census；旧记录保留为历史，不参与 `--check` | 新记录 `poc-public-matrix-r317.json`；check 链与 host-arms/ci 工作流改指向 r317 并加 `microglia eval` |
+| D | 测试数/覆盖率引用滞后 | 新增 11 个测试（8560→8571） | README 更新为 8,571 tests；覆盖率保持 99.84/99.49/99.92/99.84 |
+
+### 设计判断
+
+**为什么 ALFWorld 从已有读数投影而不是重跑。** R186/R188 的读数已经携带配对 bootstrap 区间、discordant 计数、wins/rate 与整次派发账单（SHA1 与原件一致入库），重跑只会在同一模型上再买一份噪声；投影并逐字段校验能在 ¥0 新增成本下把一条有意义且显著的 lane（+24.45pp，BENEFIT）纳入 QCRI 9/9 矩阵。只有缺 usage 的 BIRD full dev 仍标 `cost-missing`，不猜账单。
+
+**为什么 `microglia eval` 要重算而不是信任 JSON。** 一个只读记录并打印的命令会让手改过的记录也能“通过”；`evaluateLanes` 重算每个 Harness Card 哈希、重新从行字段评 QCRI 九项、核对 census 行数/账单与 sources 求和、要求三条 lane 且每 lane 有配对区间，才把“离线可复现”变成门禁而不是排版。
+
+**为什么账单按 sources 路径去重。** R186 一次派发（$0.8575 / 17,916 calls）产生两个对比行（对 `none@anyline` 与对 `always-in@anyline`）；若按对比行求和会双计。矩阵的 `sources` 每个派发文件只记一次，census 从 sources 求和，`evaluateLanes` 再独立按 sources 求和并与 census 比对，防止双计或漏计。
+
+**为什么接受 `judge=none` 而保留同源标记。** ALFWorld 与 BIRD 的判分是环境执行（won / EX），没有 LLM judge；QCRI 只要求异源标记“在场且为三态之一”，所以 `none` 合法并在卡片上显式写出，而 τ² 的同源 judge 标为 `same-source` 供需要 disjoint judge 的调用方用 `assertHeterogeneous` 拒绝。
+
+**为什么把 `microglia eval` 放进 SDK 包而不是只在仓库脚本。** 受测方是给 cortex 的增益，产品用户需要在部署环境离线复核任何一份记录；`bin.microglia` 让 `@agentix-e/microglia` 安装后直接获得 `microglia eval`，同时根脚本 `pnpm microglia` 让开发者无需构建即可跑同一命令。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test`（含覆盖率） | **456** 文件全部通过 / **8,568** 通过 + 3 skipped（共 8,571） |
+| 覆盖率（v8） | 全仓 **99.84 / 99.49 / 99.92 / 99.84**；`lane-eval.ts`、`harness-card.ts`、`public-matrix.ts` **100/100/100/100** |
+| `audit:repo` / `check-workflows.py` | ok / 14 files parse ok |
+| `eval:prereg` | **156/156 valid**（新增 R317） |
+| `eval:public-matrix -- --check --record poc-public-matrix-r317` | 通过（逐字节重算） |
+| `pnpm microglia eval --record poc-public-matrix-r317` | 通过（lanes=3 arms=3 contrasts=9 cards=4 qcri=12/12；退出码 0） |
+| 耦合账本 | 346 模块、39 deferred；V72/V73/V74 全通过；`check-coupling-ledger` 通过 |
+| 完整 `pnpm check` | EXIT=0（全链绿色，含 `microglia eval`） |
+| 本轮模型调用 / 新增花费 | **0 calls / ¥0**；矩阵账单复用已付 $4.7288 ≈ ¥34.05 |
+
+### 九问
+
+1. **子包结构是否最优？** SDK 新增 1 个公共模块 `eval/lane-eval.ts`（导出 `evaluateLanes/laneEvalLines` 与类型，进入 `@agentix-e/microglia/eval`）与 1 个进程入口 `eval/cli.ts`（`bin.microglia`），根脚本 `microglia`；不新增包、不增运行时依赖、层依赖保持向下（V73 在初版抓到一次向上依赖并已修正）；eval 层 217 模块 / 64,808 行 / 35 coupled；全仓 346 模块 / 39 deferred。
+2. **领域定位与权威测评集？** 定位不变（通过提取总结记忆与经验提高任务成功率）。本轮把权威集 τ²-bench retail v1.0.1 114 题（pass^4）、BIRD dev 800 题（EX）、ALFWorld json_2.1.1 274 局（success@1）三条 lane 全部纳入可离线复算的 QCRI 9/9 矩阵；其余权威集/榜单（τ² 2.0 榜、LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive）以 7 条显式 gap 保留在记录中。
+3. **准确率 × 成本同图 & 开源/闭源？** 图 `figures/r317-public-matrix.png`：左图为 3 条 lane 的准确率×账单散点（τ² 三臂 pass^4 0.6930/0.7368/0.7456；BIRD dev none 0.6088 与三处理臂 0.6138/0.5963/0.6113；ALFWorld 五臂 0.7190/0.9380/0.9635/0.9635/0.9708，账单 $0.42/$0.86；标注 53,794 calls、$4.7288、¥34.05）；右图为 9 个对比 delta+95% 区间+MDE 灰条+±5pp 带，标出 1 significant / 3 unresolved / 5 resolved-null、QCRI 12/12、60/63、7 gaps。microglia（MIT 开源）、cortex（开源记忆层）、被测 LLM 为闭源 DeepSeek API。图链：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r317-public-matrix.png`。
+4. **是否学尽竞品？** 已吸收：Harness Card（arXiv 2605.23950）、QCRI 九项（《When the Benchmark Measures the Pipeline》）、噪声三态、显式 gaps，现在进一步把「离线可复核的发布读数」做成可执行命令与 CI 门（重算哈希/QCRI/账单、缺 lane 拒绝）；公开矩阵现在能区分真实显著（ALFWorld +24.45pp BENEFIT）与样本分辨率不足（τ² MDE 10–12pp）与真实零效应（BIRD/ALFWorld 次级对比 resolved-null）。仍缺：6 条未实现 lane（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive）、BIRD full dev 账单、2×2 模型×harness 的 HV/MV/排名翻转/RR(k)、judge 方差分解与跨 LLM provider 重复。
+5. **夺 SOTA 路径、时间、金钱？** 门槛一已闭合（断网 CI 三 lane 输出 Harness Card 与配对区间，¥0）。下一步 ROI 排序：门槛二 M4 回溯数据双向门与污染审计自动拦截（¥0，1 轮）；BIRD full dev 补 usage 重跑替换 `gap/bird-full-dev`（≤¥40，1 轮）；补齐 6 条缺失 lane adapter（3–5 轮、按单价 ≤¥40/轮，合计约 ¥120–200）；2×2 模型×harness 矩阵产出 HV/MV/翻转数/RR(k)（1–2 轮、≤¥40/轮）。以「显著 BENEFIT + QCRI 9/9 + 离线可复核 + 成本更低」在子榜建立可复核 SOTA 声明；当前 ALFWorld +24.45pp 是唯一已具备全额资格（显著+MDE 内+9/9）的记忆层增益证据。
+6. **机制 100% 稳妥？** 新增：`evaluateLanes` 重算卡片哈希与 QCRI、census 行数/账单对账、三 lane 必在与每 lane 配对区间必在、行字段范围与枚举校验；`runCli` 全部输入拒绝分支；`buildAlfworld` 对账单/胜率/区间/种子/discordant 守恒/注册比较对的全拒绝；CI contract 与 `pnpm check` 均跑离线记录检查与 CLI。**未闭合**：7 条 gaps；BIRD full dev 账单；2×2 模型×harness 与排名翻转/RR(k)；judge 方差分解；LLM temperature 0 非确定性；公开榜单提交未做，不宣称名次。
+7. **nl2sql / text2charts / data2charts 属 nl2charts？** 属，本轮未触碰，不计入 microglia scope。
+8. **作为 nl2charts 通用放大器且不耦合？** 是：`microglia eval` 与公开矩阵只消费通用的 metric / accuracy / interval / cost / Harness Card 结构，不引入任何 SQL/图表语义；`eval/sql` 仅作为 BIRD 来源的适配层（耦合账本 35 个 deferred 有书面理由，core/sqlite 无新增）。任何 nl2charts 任务只要提供同形行即可复用同一 QCRI 门与离线评估命令。
+9. **最新 cortex 依赖与评估对象？** 评估对象仍是给 cortex 的增益：τ² 六臂来源为 R315 `memory_layer=cortex`（`SqliteStorage`，admit 0.5，两 fold digest `8d3ae4e3…`/`6f991323…`），`microglia eval` 输出中 reference 卡 `memory=none`、memory 卡 `memory=cortex:SqliteStorage:admit=0.5` 明确区分；BIRD 与 ALFWorld 为 microglia rule store/rule bank 并各自在卡片 memoryLayer 写明，便于对照而非混淆。
+
+### 剩余步骤（最优路径，R317 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **门槛二**：M4 回流数据由双向门与污染审计自动拦截，拦截率可查 | — | 1 轮 | ¥0 |
+| 2 | **BIRD full dev 成本回填**：带 usage 重跑 1,534 题（deepseek-chat/deepseek-flash），替换 `gap/bird-full-dev` | — | 1 轮 | ≤ ¥40 |
+| 3 | **缺失 lane adapter**：LongMemEval-S、LoCoMo、JudgeBench/RM-Bench 子集、SWE-bench Pro V2 子集、τ² interactive | — | 3–5 轮 | ≤ ¥40/轮 |
+| 4 | **2×2 模型×harness 矩阵**：HV/MV、排名翻转数、RR(k)，进入 SOTA 排名与成本前沿 | 3 | 1–2 轮 | ≤ ¥40/轮 |
+| 5 | 公开榜单提交与跨 provider 复现（DeepSeek 之外 provider + judge 方差分解） | 3,4 | 1–2 轮 | ≤ ¥40/轮 |
+
+**为什么下一步先做门槛二。** 门槛一已闭环且零成本可验；门槛二（M4 污染审计自动拦截率可查）同样 ¥0 且是把「回流净化」变成可证门禁的关键；之后再用有限预算补 BIRD full dev 账单与缺失 lane，避免在污染审计未闭环前扩大付费面。
+

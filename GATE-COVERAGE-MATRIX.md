@@ -925,3 +925,19 @@ held writes, memory restores, guard asserts one digest.
 **门禁新增**：`pnpm check` 增加 `eval:public-matrix -- --check --record poc-public-matrix-r316`；`host-arms.yml` contract include `harness-card.ts`、`public-matrix.ts` 与 `harness-card.test.ts`、`public-matrix.test.ts`、`public-matrix-bin.test.ts`（95/95/95/95 门）并新增 `pnpm eval:public-matrix -- --check --record poc-public-matrix-r316` 烟测；`bin/resolution.ts` 显式跳过 public-matrix schema（resolution 108/22、V69/V70/V71、15/15 与 self-test 保持）；耦合账本重生成（344 模块、39 deferred）；README 分图层表 215 模块 / 64,453 行 / 35 coupled。
 
 **全仓覆盖率**：99.84 / 99.49 / 99.92 / 99.84；`pnpm test` 455 文件 / 8,557 通过 / 3 skipped（共 8,560）；`eval:prereg` 155/155；`pnpm check` EXIT=0；本轮 0 模型调用 / ¥0 新增花费。
+
+
+## R317 — 覆盖与门禁
+
+| module | stmts | branch | funcs | lines | 新增/改动测试 |
+|---|---|---|---|---|---|
+| `eval/lane-eval.ts` | 100 | 100 | 100 | 100 | 10 例：真实记录报告（3 lane/4 卡/12 行 QCRI/cost）、确定性行渲染、空 seed/temp/k/memory 合成卡、schema/对象/数组/arms/contrasts/sources/census 行与 qcri/census 三币账单拒绝、篡改卡片哈希/QCRI 行/arm accuracy/n/contrast p/mde/verdict/noise 拒绝、缺 lane/无配对区间拒绝、CLI usage/未知参数/缺 record 值/缺文件/坏 JSON/审计失败/默认记录名 |
+| `eval/cli.ts` | 进程边界（coverage exclude，与 `bin/**` 同规则） | — | — | — | 由 `lane-eval.test.ts` 驱动 `runCli`；构建产物 `dist/eval/cli.js` node 直跑验证 |
+| `eval/harness-card.ts` | 100 | 100 | 100 | 100 | 维持 10 例 |
+| `eval/public-matrix.ts` | 100 | 100 | 100 | 100 | 维持 9 例 |
+
+**CLI 测试扩展**：`public-matrix-bin.test.ts` 增至 7 例（新增 20 个 ALFWorld 损坏夹具：缺文件、负账单、非整数 calls、空 readings、空 treatment/control、同臂、games 不一致、胜场超局数、rate 越界/与胜率不符、p 越界、seed 不一致、区间反序/不含 delta、delta 与胜率不符、mde 越界、discordant 不守恒/超局数、缺注册比较对）。
+
+**门禁新增**：`pnpm check` 换为 `eval:public-matrix -- --check --record poc-public-matrix-r317 && pnpm microglia eval --record poc-public-matrix-r317`；`host-arms.yml` contract 覆盖率 include 增 `lane-eval.ts` 与 `lane-eval.test.ts`（95/95/95/95 门），离线步骤断言三 lane 输出与 BENEFIT 行；`ci.yml` 链镜像加 `pnpm microglia eval --record poc-public-matrix-r317`；耦合账本 346 模块 / 39 deferred，V72/V73/V74 全通过（V73 真实捕获并修正过 core→eval 向上依赖）；README 分图层 eval 217 模块 / 64,808 行、core 82 / 22,842 行。
+
+**全仓覆盖率与测试**：99.84 / 99.49 / 99.92 / 99.84；`pnpm test` 456 文件全部通过 / 8,568 通过 + 3 skipped（共 8,571）；`eval:prereg` 156/156；`pnpm check` EXIT=0；本轮 0 模型调用 / ¥0 新增花费。

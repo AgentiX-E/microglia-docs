@@ -13049,3 +13049,20 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 8 | 2×2 模型×harness 矩阵：HV/MV、排名翻转数、RR(k) | 待做 | 1–2 轮 | ≤ ¥40/轮 |
 
 **R316 对路线图的确认**：公开矩阵已把已认证来源以 QCRI 9/9、噪声标记与显式 gap 形式固定下来，且发现 6 个对比零显著（3 unresolved + 3 resolved-null）；下一步 ROI 最高的是零成本闭合门槛一与可达 gap（ALFWorld 区间、BIRD full dev 账单），再以有限预算扩张缺失 lane 与 2×2 模型×harness，全流程满足「每个读数带 Harness Card、QCRI 9/9 与配对区间」。
+
+
+## R317 之后（2026-12-15 更新）
+
+| # | 步骤 | 状态 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | R315 114 题 cross-fit 机制 + 两 fold 实测 | 完成（$3.0985 ≈ ¥22.3） | — | ≈ ¥22.3 |
+| 2 | R316 M8 公开矩阵基座（Harness Card + QCRI 9/9 + 3 源投影 + 8 gaps） | 完成（复用已付账单 $3.4504） | 1 轮 | ¥0 新增 |
+| 3 | **R317 门槛一**：ALFWorld 真实读数接入（缺口 8→7）、`microglia eval` 离线三 lane 审计/输出 Harness Card 与配对区间、CI 门禁 | **完成**（复用已付账单 $4.7288 ≈ ¥34.05；本轮 0 调用） | 1 轮 | ¥0 新增 |
+| 4 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截，拦截率可查 | 下一步（优先，¥0） | 1 轮 | ¥0 |
+| 5 | **BIRD full dev 成本回填**：带 usage 重跑 1,534 题替换 `gap/bird-full-dev` | 待做 | 1 轮 | ≤ ¥40 |
+| 6 | 缺失 lane adapter：LongMemEval-S、LoCoMo、JudgeBench/RM-Bench、SWE-bench Pro V2、τ² interactive | 待做 | 3–5 轮 | ≤ ¥40/轮 |
+| 7 | 2×2 模型×harness 矩阵：HV/MV、排名翻转数、RR(k) | 待做 | 1–2 轮 | ≤ ¥40/轮 |
+| 8 | 公开榜单提交 + 跨 provider 复现与 judge 方差分解 | 待做 | 1–2 轮 | ≤ ¥40/轮 |
+
+**R317 对路线图的确认**：门槛一以 `microglia eval`（离线、零 key、零网络、重算哈希/QCRI/账单）和 ALFWorld 真实读数闭合；矩阵现有 9 对比，其中 1 个真实显著 BENEFIT（ALFWorld +24.45pp），5 个 resolved-null，3 个 unresolved；7 条缺口明确。下一步先零成本闭合门槛二（M4 污染审计拦截），再有限预算补 BIRD full dev 账单与 6 条缺失 lane，最终产出 2×2 模型×harness 的 HV/MV/排名翻转/RR(k)。
+
