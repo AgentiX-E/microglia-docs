@@ -34344,3 +34344,64 @@ BIRD 基线 `accuracy_without_memory` = 0.60875；处理臂准确率 full 0.6137
 | 5 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 轮 | ≤ ¥40/轮 |
 | 6 | 门槛三（外部团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
 | 7 | 低覆盖禁注 / 单规则上限付费确认实验 | **关闭（被 R321 零成本上界取代；单规则已有 3 次实测 null）** | — | ¥0 |
+
+
+## R322 — 记忆内容是否指向问题所需的 schema：内容接地审计（2026-12-15，¥0 新增）
+
+![R322 内容接地审计](figures/r322-content-audit.png)
+
+**问题。** R320 把伤害定位为高频语义改写、改写精确率 49.09%；R321 证明用法侧可观测门控是死路（8 特征 Holm 全 1.0000，最佳策略 +0.46pp）。用户仍坚持"记忆的东西本身不对"。本轮直接量化：**被服务的规则文本是否说出了答案所需的表、列、字面量？** 若是，内容侧门控是否可能？
+
+**本轮做了什么（全部零模型调用）。**
+
+1. 预注册 `prereg/R322-content-grounding.md`（分析型注册，在命令存在前写入）：固定 8 个可部署特征、4 个 oracle 诊断、AUC/Holm、5 折交叉拟合阈值与 `actionable` 判据，以及 P1–P5 与反证规则。
+2. 新增纯模块 `packages/microglia/src/eval/content-audit.ts`（`microglia.content-audit/1`，零 `node:` 导入）：与 schema 名称同规则分词的 `wordTokens/mentionsPhrase`；从同一记录的金 SQL `FROM/JOIN` 构建数据库表词表（schema 知识，不读结果字段）；8 个可部署特征（named-db-table、named-question-table、named-off-question-table、asked-table-share、prescriptive、sql-term、rule-chars、when-present）与 4 个 oracle 诊断（gold-table-hit、gold-column-hit、gold-literal-hit、grounded-share）；复用 `aucOf/nullAucSe/fitThreshold` 与 `pairedWidths/signTestP/pairedVerdict`；空层/无翻转输出 null；拒绝空记录、非整数 fold、空 id/重复 id、空 dbId、空金 SQL。
+3. 新增命令 `pnpm eval:content-audit -- --record poc-content-audit-r322 --write|--check`（`eval/bin/content-audit.ts`）：严格校验 R319 源（id/dataset/n/per_case/items 按 `(fold,id)` 联表及字段类型），`--write` 写 `eval/results/poc-content-audit-r322.json`，`--check` 逐字节重算。
+4. 接入 `pnpm check`、`ci.yml`、`host-arms.yml`（grep 首行、oracle 行、分层行、verdict 行）。
+5. 更新英文 README / USER-GUIDE / GLOSSARY；新增测试 `content-audit.test.ts`（8 例）与 `content-audit-bin.test.ts`（6 例），新模块覆盖率 **100/100/100/100**。
+6. 联动：`content-audit.ts` 读金 SQL 文本，在 `eval/coupling.ts` 的 `DEFERRALS` 增加裁决（只命名表/列/字面量，不开库、不执行）；重生成 `poc-coupling.json`（351 模块 / 7 adapter / 41 deferred / core coupled=0，12 checks pass）；README 图层表 eval 行更新为 221 模块 / 66,219 行 / 37 coupled，延迟句 41 / 42th。
+7. 预注册回读入档：**P1/P2/P3/P4/P5 全部 held**。
+
+**读数（`poc-content-audit-r322.json`，n=1,534）。**
+
+| 读数 | 值 |
+|---|---|
+| 结局 / 准确率 | stable-correct 764 / stable-wrong 605 / gained 81 / lost 84；none 0.5528、memory 0.5508、delta −0.20pp；oracle 上界 +5.28pp；MDE 2.35pp；null SE 0.04509 |
+| 可部署特征 AUC（8） | named-db-table **0.5463**（z +1.03, p 0.3045, Holm 1.0000）、sql-term 0.5196、asked-table-share 0.5184、prescriptive 0.5165、named-question-table 0.5150、when-present 0.5000、named-off-question-table 0.4888、rule-chars **0.4268**（z −1.62, p 0.1045, Holm 0.8363）；**全 clears=false** |
+| oracle 诊断 AUC（4） | grounded-share **0.5873**（z +1.94, p 0.0528, Holm 0.2114）、gold-table-hit **0.5752**（z +1.67, p 0.0955, Holm 0.2864）、gold-column-hit 0.5123、gold-literal-hit 0.5007 |
+| 交叉拟合内容门控 | 最佳 named-db-table **+0.33pp**（kept 1,382，75 g / 70 l，占上界 6.17%）；rule-chars +0.26pp；sql-term +0.13pp；asked-table-share −0.07pp；prescriptive −0.20pp；when-present −0.20pp；named-question-table −0.52pp；named-off-question-table −0.52pp |
+| 分层：gold-table-hit=yes | n=1,280（83.44%），delta **+0.78pp** [−0.98, +2.54]，MDE 2.52pp，p 0.4335，UNRESOLVED |
+| 分层：gold-table-hit=no | n=254（16.56%），delta **−5.12pp** [−9.55, −0.69]，MDE 6.34pp，p 0.0351（6 个未校正分层之一，描述性），verdict HARM |
+| 分层：named-db-table yes/no | 1,382 行 +0.36pp [−1.35, +2.07] MDE 2.44 p 0.7399 vs 152 行 −5.26pp [−11.03, +0.50] MDE 8.24 p 0.1153，均 UNRESOLVED |
+| 分层：prescriptive yes/no | 437 行 +0.46pp vs 1,097 行 −0.46pp，差 0.91pp，均 UNRESOLVED |
+| 判定 | **verdict = `no-gate`，actionable = 0** |
+
+**预注册判定。** P1 held（grounded-share 0.5873 ∈ [0.56, 0.62]、gold-table-hit 0.5752 ∈ [0.55, 0.60]，均未过 Holm）；P2 held（8 个可部署 AUC ⊂ [0.4268, 0.5463]，最大 |z| 1.62，rule-chars 最低 0.4268，无一 clears）；P3 held（最佳策略 +0.33pp < +1.0pp，远低于 MDE 2.35pp，占上界 6.17%，`no-gate`）；P4 held（gold-table-hit=no −5.12pp 落在预测 −4 至 −6pp，yes +0.78pp，prescriptive 差 0.91pp < 1pp）；P5 held（1,280/1,534 = 83.44% 行至少有一条规则命名金 SQL 的表，高于 75% 下限）。
+
+**结论。** "记忆内容指向了错的表"不是总体 −0.20pp 的主要解释：83.44% 的行其规则确实命名了金查询需要的表（+0.78pp，UNRESOLVED）；确实存在一个**内容错配小角落**——16.56% 的行规则从未命名任何金表的表，那里损失集中（−5.12pp，原始 p 0.035，但 6 个未校正分层之一）。然而可部署代理（规则是否命名某个库表）无区分力（named-db-table AUC 0.5463，最佳门控 +0.33pp），因此内容侧同样**不能靠阈值挽回**；下一笔钱只能买新信息（episodic 原始轨迹、决策时仲裁、RoMeRL 式降维效用状态）。
+
+**门禁。** 新模块覆盖率 100/100/100/100；新增 14 例测试；`eval:prereg` 161/161；`check-workflows` 14 files parse ok；耦合账本 351 模块 / 41 deferred；`pnpm check` EXIT=0；本轮 **0 调用、¥0**。
+
+**九问（R322）。**
+
+1. 子包结构：新逻辑为 `eval/content-audit.ts` 纯模块（零 `node:` 导入，复用 `eval/gate-headroom.ts` 的 AUC 与阈值拟合辅助），命令在 `eval/bin`；未进 core 发布 bundle；CLI 仍只有 `microglia eval|backflow`，分析命令统一由 `pnpm eval:*` 提供。
+2. 领域与权威测评集：目标仍是"通过提取总结记忆和经验提高任务成功率"；已接 BIRD dev（800/1,534）、τ² retail（114）、ALFWorld（274）；未接 6 条 gap（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive，沙箱网络仍只放行 api.github.com）；各集为 LLM-in-loop、Python 参考栈、microglia 为 TypeScript；指标为准确率、配对区间、MDE、QCRI、USD/CNY。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r320-public-matrix.png`（r319 完整矩阵：3 arms / 10 contrasts / 5 cards / 13-13 QCRI / 6 gaps / $5.1891 ≈ ¥37.3617 / 58,967 calls）；本轮机制图 `https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r322-content-audit.png`。开源 microglia（MIT）+ cortex，闭源 DeepSeek API。
+4. 是否学尽竞品：新增"内容接地"这一竞品未公布的可审计读数（规则命名金表/列/字面量比例与分层）；文献层（MemArbiter / RoMeRL / 2605.12978）结论与 R321 一致：需决策时信息或内容形态改变，而非过滤。
+5. 夺 SOTA 路径：先做 ALFWorld 正向臂跨模型 2×2 复现（2–4 轮，≤¥40/轮），并行等待外部环境补齐 6 条 lane adapter（3–5 轮，≤¥40/轮）；再做新信息机制候选（episodic/仲裁，1–2 轮 ≤¥20）；公开榜单提交（1–2 轮，≤¥40/轮）；内容门控付费实验关闭。
+6. 稳妥机制：记录由 `--check` 逐字节重算并进门禁；源记录字段、`(fold,id)` 联表与金 SQL 全量校验；oracle 与可部署特征物理分离并明确 oracle 永不进 verdict；产品与测评共用同一记录口径（`no-gate` 直接约束后续设计不引入无效阈值）。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，不是 microglia 的竞争领域。
+8. microglia 是 nl2charts 的通用经验记忆放大器；本审计只读记忆层行为（把规则文本与金 SQL 当作行为证据），不耦合任何领域实现。
+9. 依赖最新 cortex 作为记忆层；本轮未改 cortex，评估对象仍是配对增益（本审计为其内容侧边界）。
+
+**R322 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **ALFWorld 正向臂跨模型 2×2**：kind+anyline vs none-anyline 在第二 backbone 复现（GitHub 工作流，需受控预算） | 下一步（优先） | 2–4 轮 | ≤ ¥40/轮 |
+| 2 | 6 条缺失 lane adapter（需外部网络/数据集环境） | 待环境支持 | 3–5 轮 | ≤ ¥40/轮 |
+| 3 | 2×2 模型×harness 完整矩阵（HV/MV、排名翻转、RR(k)、judge 方差分解） | 待做 | 2–4 轮 | ≤ ¥40/轮 |
+| 4 | 新信息机制候选：原始轨迹（episodic）臂 / 决策时仲裁 / RoMeRL 式降维效用状态 | 待设计 | 1–2 轮 | ≤ ¥20 |
+| 5 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 轮 | ≤ ¥40/轮 |
+| 6 | 门槛三（外部团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
+| 7 | 内容侧/用法侧门控付费实验 | **关闭（R322：最佳内容门控 +0.33pp，远低于 MDE 2.35pp）** | — | ¥0 |

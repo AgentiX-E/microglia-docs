@@ -15729,3 +15729,25 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **读数与口径。** n=1,534；none 55.28%，memory 55.08%，delta −0.20pp；oracle 上界 +5.28pp（81 gained，oracle accuracy 60.56%）；MDE 2.35pp；null SE 0.04509；8 个 AUC 0.4572–0.5585（全 Holm 1.0000）；8 个策略 −0.65pp 到 +0.46pp（最佳 when-overlap）；verdict `no-gate`。
 
 **门禁、测试、文档、图。** 新模块覆盖率 100/100/100/100；`gate-headroom.test.ts` 14 例（手算夹具、平局、跨折信用、词法重叠、actionable 切换、无翻转空值、拒绝）+ `gate-headroom-bin.test.ts` 6 例（默认/命名记录、真实记录 `--check`、读/解析/身份/样本/items/行拒绝、篡改拒绝）；`package.json` check 链、`ci.yml`、`host-arms.yml` 接入（grep 4 行）；耦合账本 350 模块 / 40 deferred；README 图层表 eval 220 模块 / 65,632 行；英文 README / USER-GUIDE / GLOSSARY 增 R321 段；图 `figures/plot-r321.py` → `r321-gate-headroom.png`。
+
+
+## R322 技术设计更新
+
+**预注册与来源。** `prereg/R322-content-grounding.md` 在命令存在前注册 8 个可部署特征、4 个 oracle 诊断、统计口径与反证规则；唯一输入是 R319 full-dev 记录（1,534 per_case + 5,055 items，按 `(fold,id)` 联表）。`eval:prereg` 161/161 valid。
+
+**纯模块 `eval/content-audit.ts`（`microglia.content-audit/1`）。**
+
+- `wordTokens(text)`（`[a-z0-9_]+` 小写分词，prose 与标识符同规则）与 `mentionsPhrase(hay, needle)`（连续 token 序列匹配）。
+- 数据库表词表：对同一输入所有 case 的 `sqlShapeOf(goldSql).tables` 按 `dbId` 聚合（schema 知识，不读结果字段）；每个 case 的词表由自身 `dbId` 必然存在，故查表为非可选断言。
+- 8 个可部署特征：`named-db-table`、`named-question-table`（question+evidence 提及该表）、`named-off-question-table`（词表内但问题未提及）、`asked-table-share`、`prescriptive`（must/always/never/avoid/should/ensure/make sure/do not/don't/only）、`sql-term`（join/group/order/limit/distinct/having/union/case/subquery/aggregate/count/sum/avg）、`rule-chars`、`when-present`；无规则时三项连续值取 0。
+- 4 个 oracle 诊断：`gold-table-hit`、`gold-column-hit`、`gold-literal-hit`、`grounded-share`（读 `sqlShapeOf(goldSql)` 的 tables/columns/literals）；与可部署特征分数组各自 Holm（8 / 4），oracle 永不进入 verdict。
+- 复用 `eval/gate-headroom.ts` 导出的 `aucOf`、`nullAucSe`、`fitThreshold`（新增导出 `ThresholdCandidate` 类型），保持与 R321 完全一致的 AUC/阈值口径；`pairedWidths`、`signTestP`、`pairedVerdict` 生成 3 组二分分层（gold-table-hit / named-db-table / prescriptive 的 yes/no，共 6 cell）。
+- 拒绝：空 cases、非整数 fold、空 id、重复 id、空 dbId、空金 SQL。
+
+**命令 `eval/bin/content-audit.ts`。** `pnpm eval:content-audit -- --record poc-content-audit-r322 --write|--check`；默认记录名 `poc-content-audit-r322`；`POC_RESULT_DIR` / `POC_CONTENT_AUDIT_SOURCE_ROOT` 重定向。源校验同 R321：顶层对象、id、dataset、`n.eval == per_case.length`、items `(fold,id)` 唯一、packIdList 同折有 item、`question/evidence/goldSql` 与布尔字段逐项校验。记录：`schema/id/source/prereg/command/report`；`--check` 重建后 JSON 逐字节比较。
+
+**读数与口径。** n=1,534；none 55.28%，memory 55.08%，delta −0.20pp；oracle 上界 +5.28pp；MDE 2.35pp；null SE 0.04509；可部署 AUC 0.4268–0.5463（Holm ≥ 0.8363）；oracle AUC 0.5007–0.5873（Holm ≥ 0.2114）；最佳策略 named-db-table +0.33pp（6.17% 上界）；分层 gold-table-hit yes +0.78pp UNRESOLVED / no −5.12pp [−9.55, −0.69] raw p 0.0351；verdict `no-gate`。
+
+**耦合账本与 README。** `content-audit.ts` 在 `eval/coupling.ts` 的 `DEFERRALS` 增裁决条目；`poc-coupling.json` 重生成（351 模块 / 7 adapter / 41 deferred / core coupled=0）；README 图层表 eval 行更新为 221 模块 / 66,219 行 / 37 coupled，延迟句 41 / 42th（`readme-layers.test.ts` 校验）。
+
+**门禁、测试、文档、图。** 新模块覆盖率 100/100/100/100；`content-audit.test.ts`（8 例：分词/短语、四行夹具、off-question 与多词/下划线名、空规则与无翻转、80 行 actionable 切换、行输出、拒绝）+ `content-audit-bin.test.ts`（6 例：默认/命名记录、真实记录 `--check`、读/解析/身份/样本/items/行拒绝、篡改拒绝）；`package.json` check 链、`ci.yml`、`host-arms.yml` 接入（grep 4 行）；英文 README / USER-GUIDE / GLOSSARY 增 R322 段；图 `figures/plot-r322.py` → `r322-content-audit.png`（左：8 可部署 ∘ + 4 oracle ◇ AUC 对 0.5±2·nullSE 带；右：6 分层 delta + 95% 区间 + n/MDE）。

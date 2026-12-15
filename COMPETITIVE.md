@@ -12960,3 +12960,20 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **本轮新文献复核。** 检索 2026 年记忆负效应与门控方向，新增 RoMeRL（2608.02508）；MemArbiter（2608.02113）与 2605.12978 已在 COMPETITIVE 既有条目，本轮与其结论交叉验证一致：静态阈值/静态过滤不足，需要决策时信息（仲裁/效用状态）或内容形态改变（episodic）。未发现需要新增门禁的未覆盖机制。
 
 **SOTA 位置与仍缺。** 不宣称公开榜单名次；唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT / significant，QCRI 9/9）。矩阵不变（r319 记录）：3 arms / 10 contrasts / 5 cards / 13-13 QCRI / 6 gaps / $5.1891 ≈ ¥37.3617 / 58,967 calls。仍缺：ALFWorld 跨模型复现、6 条 lane adapter、2×2 模型×harness、公开提交；门控路线已关闭。
+
+
+## R322 — 内容接地：竞品未公布的"规则是否说出所需 schema"读数（2026-12-15）
+
+本轮把"记忆的东西不对"量化为内容接地：规则文本是否命名了金 SQL 的表/列/字面量，以及这是否能作为门控。对比外部工作：
+
+| 来源/竞品 | 公布的机制/读数 | 与本轮的对照（技术栈 / LLM） |
+|---|---|---|
+| Mem0 / Zep / Letta / A-Mem / MemoryOS | 检索与存储系统的整体准确率；不公布规则内容与所需 schema 的接地率 | Python / 需 LLM。我们给出可逐字节重算的 8 项内容特征 AUC、4 项 oracle 诊断与 6 个分层 |
+| MemArbiter（2608.02113） | 决策时按功能/信号仲裁重排；ALFWorld 82.8% / 92.5%（+20.9 / +25.4pp 对 flat retrieval） | Python / LLM-in-loop。其结论"需决策时信息"再次被本轮支持：内容过滤（静态）最佳 +0.33pp，远低于 MDE 2.35pp |
+| RoMeRL（2608.02508） | 降维效用状态聚合记忆反馈；冷启动 −80%、池 −84.4%、调用 −21.1% | Python / RL + LLM。我们的可观测/内容特征均为静态量，RoMeRL 指向学习型低维状态而非文本特征 |
+| *Useful Memories Become Faulty When Continuously Updated*（2605.12978） | 持续整合使记忆先涨后跌；episodic 原始轨迹可胜整合 | Python / LLM。我们的"命名了金表的 83.44% 行 +0.78pp UNRESOLVED"与"未命名 16.56% 行 −5.12pp"表明内容质量只有边角差异，整体仍需内容形态改变 |
+| 我们的 R322 读数 | 1,534 行；可部署 AUC 0.4268–0.5463（Holm 全不显著）；oracle grounded-share 0.5873（Holm 0.2114）；最佳内容门控 +0.33pp（6.17% 上界）；verdict `no-gate` | TypeScript harness + 闭源 DeepSeek API；0 调用 ¥0 |
+
+**本轮文献复核。** 2026 年记忆负效应方向复核仍指向"决策时信息/内容形态"（MemArbiter、RoMeRL、2605.12978），与本轮实测一致：静态内容特征（命名表/列/字面量、prescriptive、SQL 术语、规则长度）均无区分力；未发现需要新增 gate 的未覆盖机制。
+
+**SOTA 位置与仍缺。** 不宣称公开榜单名次；唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT / significant，MDE 8.97pp，QCRI 9/9）。矩阵不变（r319 记录）：3 arms / 10 contrasts / 5 cards / 13-13 QCRI / 6 gaps / $5.1891 ≈ ¥37.3617 / 58,967 calls。仍缺：ALFWorld 跨模型复现、6 条 lane adapter、2×2 模型×harness、新信息机制实现、公开提交；用法门控（R321）与内容门控（R322）付费实验均关闭。
