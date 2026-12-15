@@ -34669,3 +34669,46 @@ Void 未触发（所有 slice 有 model/pricing/off_peak、pack 551×1、274 局
 | 7 | 新信息机制：REM/WikiTrace 式证据链门控、MemHarness 式重构、ε-MemEvo 式自适应注入 | 待设计 | 1–2 | 上限 ¥20 |
 | 8 | 6 条缺失 lane adapter | 待环境 | 3–5 | 合计 ≤¥60 |
 | 9 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+## R326 — P0c 零调用 Gain/Regression 双指标投影（2026-12-16，¥0）
+
+**结论先行。** P0c 完成：`pnpm eval:gain-regression -- --record poc-gain-regression-r326 --write` 只读 R324 公开矩阵与逐局审计，**0 模型调用、¥0**，产出 `eval/results/poc-gain-regression-r326.json`（schema `microglia.gain-regression/1`）。它把 memory 臂 `always-in@kind+anyline` 与对照臂 `none@anyline` 按 gamefile 配对（548 局），将一个净 delta 拆成 WikiTrace（arXiv 2611.14320）定义的两个**分母不同**的比率：**Gain** = 对照失败局中被记忆救回的比例（分母=对照失败局数），**Regression** = 对照成功局中被记忆弄失败的比例（分母=对照成功局数），各带 Wilson 95% 区间。它不是平均值换皮，而是把能力带依赖的反伤从平均分里挖出来。
+
+![R326 Gain/Regression 与恢复曲线](figures/r326-gain-regression.png)
+
+**两行可复核读数。**
+
+| backbone | Gain（救回/对照失败） | Regression（弄坏/对照成功） | 净 delta | 恢复 RR(10) |
+|---|---|---|---|---|
+| `deepseek-flash` | 93.51% (72/77) [85.68, 97.19] | 2.54% (5/197) [1.09, 5.80] | +24.45pp | 8/13 |
+| `deepseek-v4-pro` | 42.25% (109/258) [36.38, 48.35] | **31.25% (5/16)** [14.16, 55.60] | +37.96pp | 0/4 |
+
+本轮最有价值的零调用发现是第二行：`deepseek-v4-pro` 的对照臂只赢 16 局，记忆臂弄坏了其中 5 局，Regression 高达 31.25%——这个反伤被头条 +37.96pp 的 BENEFIT **完全掩盖**。按 trace 复核：5 局被弄坏的游戏全部 50 步触顶（4 局预算耗尽、1 局环境 done），全部是 `examine` 类型，且其异常片段 0/4 在 10 步内恢复（flash 为 8/13），因此这是能力带依赖的持续性失败回路，不是随机噪声——正是 WikiTrace/FGSE/Anti-Persistence/MemHarness 文献所指的“跟随错误记忆/无法重构”的现场证据。
+
+**实现与门禁。** 新纯模块 `packages/microglia/src/eval/gain-regression.ts`（schema、配对 2×2 列联表、eligible 分母、Wilson、harm 终端分解、audit 同语义恢复曲线、build/check/lines）与 CLI `bin/gain-regression.ts`；`eval/index.ts` 从 `/eval` 子路径导出。校验包括：两臂 game 集合一致、episode 8 字段与 trace 合法、net delta 与已认证矩阵差 ≤0.01pp、harm helped/harmed 与审计 harm block 逐项一致、eligible 非空、恢复 k 正整数且唯一。`--check` 逐字节重建；CI `host-arms.yml` 加 `--check`、一次打印与 census + pro 行 grep；`package.json` check 链接入。模块 **stmts 100% / branch 97.32% / funcs 100% / lines 100%**（54 例测试：44 模块 + 6 CLI，含真实 r324 smoke；四维均 ≥95%）；耦合账本 354 模块 / 7 adapter / 41 deferred / core coupled=0；README eval 层表 224 模块 / 67,628 行。
+
+**九问（R326 回执）。**
+
+1. 子包结构：新增 `eval/gain-regression.ts` + `bin/gain-regression.ts`，从 `eval` 子路径导出；依赖仅复用 reproduction 的 wilsonInterval 与 public-matrix 的 schema 常量，无新包、无领域耦合。
+2. 领域与权威测评集：目标仍是“通过提取总结记忆和经验提高任务成功率”；ALFWorld 为直接可比经验复用场，WikiTrace 八套件（ALFWorld/ScienceWorld/PlanCraft/τ³/AppWorld 等）为双指标权威来源；竞品榜见 COMPETITIVE R326，聚合数字明确标注未核实。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r326-gain-regression.png`（左：Gain/Regression 双指标 + Wilson 区间 + eligible 分母；右：broken-game 异常恢复曲线 RR(k)）；准确率×成本历史图 `https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r325-submission-accuracy-cost.png`。本轮图为指标分解图而非榜位图，不混入未核实的竞品成本。
+4. 是否学尽竞品：本轮把 WikiTrace 的 Gain/Regression 双指标与 eligible 分母、terminal evidence 下钻思想本地化为零调用投影；尚未复刻其 GRPO 式重构、Thompson 门控、evGate 三触发与 52% 退化归因（需 judge/付费），列为 P1 候选。
+5. 夺 SOTA 路径/时间/金钱：P0a（R324）、P0b（R325）、P0c（本轮）均 ¥0 完成；下一步 P1 条件小样本 ≤¥10、P2 ≤¥15、新机制上限 ¥20；总预期 ¥0–10、硬上限 ¥25 不变（外部 lane 期望 ¥40–60、上限 ¥100）。
+6. 稳妥机制：产品侧 `eval` 子路径导出与 CLI 同源；投影与矩阵/审计同源、CI 逐字节复算；net delta 与矩阵、harm 与审计双重交叉校验；分母按 eligible 而非全 games；不宣称名次，杜绝产品-测评割裂。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，本轮零付费、零耦合。
+8. microglia 通用放大器：投影只声明记忆带来的配对增益/回归与恢复，不含任何领域 schema。
+9. cortex：本轮未改 cortex，评估对象仍是给 cortex 带来的配对增益；投影只读既有审计 trace，不涉及 cortex 代码。
+
+**R326 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a 因子投影 + harm 审计（R324） | 完成 | 1 | ¥0 |
+| 2 | P0b 跨模型公开提交包（R325） | 完成 | 1 | ¥0 |
+| 3 | P0c Gain/Regression 双指标 + eligible 分母（本轮） | **完成** | 1 | ¥0 |
+| 4 | P1（条件）：WikiTrace 式证据链门控 / MemHarness 式重构的可复核小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 5 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 6 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 7 | 新信息机制：evGate 三触发 / GRPO 重构 / ε-MemEvo 自适应注入 | 待设计 | 1–2 | 上限 ¥20 |
+| 8 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 9 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |

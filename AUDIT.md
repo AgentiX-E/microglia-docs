@@ -21316,3 +21316,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **读数。** 2 models / 4 arms / 2 rows / QCRI 6/6 / usd 5.21526 / cny 37.5499 / calls 35,716。flash pack 96.35% [93.41, 98.01] vs none 71.90%，+24.45pp [18.98, 29.93]，p=0.0000，MDE 8.97pp，$0.000761/¥0.005478 每局；pro pack 43.80% [38.05, 49.72] vs none 5.84%，+37.96pp [31.75, 44.16]，p=0.0000，MDE 10.92pp，$0.006517/¥0.046923 每局。flash reading 含第三个未提交 arm，故整轮账单 $0.8575 不等于本包四条 arm 的账单和；本包用 arm 自己的账单并显式写出该限制。
 
 **边界与未闭合。** `officialSubmission:false`：仓库没有 pinned ALFWorld 提交 schema，包不宣称名次，只发布 metric/interval/cost/card。temperature 0 非确定；每 cell 一次运行，无重复种子方差；judge 方差对本执行评分 lane 为零。新增负效应文献（WikiTrace 2611.14320 Gain/Regression、FGSE 2611.14326 写入门控证伪、Anti-Persistence 2610.27406 error reproduction、MemHarness 2607.28272 注入 76.4→70.1 与重构 85.2、ε-MemEvo 2608.12522 门控 5/5 安全、LifeMem 2609.12655 reranker 反伤）都指向“门控/重构/证据链”，尚未在本项目付费复现，不能升级为产品结论。
+
+## R326 — 零调用 Gain/Regression 投影的审计边界（2026-12-16，¥0）
+
+**新增记录 `eval/results/poc-gain-regression-r326.json`（schema `microglia.gain-regression/1`）。** 源为 `poc-public-matrix-r324.json` 与 `alfworld-audit-r324.json`（均带 sha256），0 模型调用。审计断言：两臂 cell 各覆盖 274 局且 gamefile 集合一致；每 episode 必须是 8 字段证据行、won 布尔、trace 仅 0/1、步数/调用非负；2×2 列联表（gain/regression/bothWin/bothLose）按 treatment 行重新计数；net delta = (gain−regression)/games 与已认证矩阵差 ≤0.01pp；harm block 的 helped/harmed 必须分别等于重建的 gain/regression；eligible 分母不得为零；恢复 k 为正整数且唯一；harm 终端分解按被弄坏局的 steps/budget_exhausted 重算；恢复曲线复用 audit.py 的 maximal-run 语义（首个 1 起、首个 0 止、`j−start≤k`）。任何不一致在写出前拒绝。
+
+**读数。** 2 models / 548 games / 181 gains / 10 regressions。flash Gain 93.5065% (72/77) [85.68, 97.19]、Regression 2.5381% (5/197) [1.09, 5.80]、net 24.4526pp（与矩阵 24.45 差 0.0026）、恢复 8/13、harm 5 局全 50 步触顶（4 预算耗尽 + 1 环境 done）、harm_kinds cool1/examine2/heat2。pro Gain 42.2481% (109/258) [36.38, 48.35]、Regression 31.25% (5/16) [14.16, 55.60]、net 37.9562pp（与矩阵 37.96 差 0.0038）、恢复 0/4、harm 5 局全触顶（4+1）、harm_kinds 全 examine。
+
+**分母正确性。** Regression 的分母是对照成功局（flash 197、pro 16），不是全部 274 局，也不是被处理臂成功局。这正是 WikiTrace 对“memory-induced degradation”的定义：只问“原本会赢、加了记忆却输”的任务占原本会赢任务的比例。用全 games 作分母会把 pro 的 5/16 稀释成 5/274≈1.8%，从而把能力带反伤算成噪声——本投影拒绝这种稀释。
+
+**边界与未闭合。** Gain/Regression 基于每 cell 单次 t=0 运行，无重复种子方差；temperature 0 非确定；无 judge 方差（执行评分 lane 为零）；无第二团队 rerun。WikiTrace 的 No-Memory rerun floor（其 Regression 9.7% 基线）与 52% 退化归因需要额外 No-Memory 重跑与 LLM judge，本轮未做、不虚构。恢复曲线只统计已归档 trace 的异常片段，不重新模拟环境。投影不宣称任何榜位（仓库无 pinned ALFWorld 提交 schema）。终局结论：本轮把 R325 头条 BENEFIT 掩盖的 pro 反伤量化为可复核双指标，是负效应证据链的量化补强，不是新机制的产品结论。

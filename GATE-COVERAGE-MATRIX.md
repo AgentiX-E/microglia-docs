@@ -1074,3 +1074,19 @@ held writes, memory restores, guard asserts one digest.
 | README 层表 | eval 223 模块 / 67,158 行（`readme-layers.test.ts` 通过） |
 | docs 门禁 | `node scripts/check-docs.mjs` 通过（10 files） |
 | 本轮模型调用 / 新增花费 | **0 calls / ¥0** |
+
+## R326 门禁与覆盖（2026-12-16，¥0）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | 通过（含 `bin/gain-regression.ts`） |
+| `gain-regression.test.ts` | 44 例通过：列联表/eligible 分母/Wilson/capability-band 不对称/恢复语义/harm 终端/lines/JSON round-trip/check 拒绝/全部输入校验分支 |
+| `gain-regression-bin.test.ts` | 6 例通过：写出/字节复算/空 check/漂移拒绝/harm 与 delta 拒绝/真实 r324 smoke |
+| 新模块覆盖率（v8） | **stmts 100% / branch 97.32% / funcs 100% / lines 100%**（四维 ≥95%，无 mock） |
+| `eval:gain-regression -- --check --record poc-gain-regression-r326` | 通过：2 models / 548 games / 181 gains / 10 regressions；flash 93.51%/2.54%；pro 42.25%/31.25% |
+| `host-arms.yml` | 加 `--check`、一次打印与 2 行 grep（census + pro 双指标行） |
+| `package.json` check 链 | 加 `eval:gain-regression --check r326` |
+| 耦合账本 | 354 模块 / 7 adapter / 41 deferred / core coupled=0；12 checks pass |
+| README 层表 | eval 224 模块 / 67,628 行（`readme-layers.test.ts` 通过） |
+| docs 门禁 | `node scripts/check-docs.mjs` 通过（10 files） |
+| 本轮模型调用 / 新增花费 | **0 calls / ¥0** |

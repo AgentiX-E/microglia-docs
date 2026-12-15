@@ -15787,3 +15787,22 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **分辨率账本。** `bin/resolution.ts` 显式跳过 `microglia.alfworld-submission/1`（和公共矩阵一样属于已扫描源的两臂投影，其 `arms` 无 memory-vs-control discordant counts），避免把四条投影 arm 当作 dropped published arms；`poc-resolution.json` 仍是 109 行 / 23 artefacts / V69-V71 全通过。
 
 **测试与覆盖率。** `alfworld-submission.test.ts` 30 例（含卡/审计/矩阵/源/QCRI 重算的拒绝分支）、`alfworld-submission-bin.test.ts` 5 例（临时 fixture 的写出/字节复算/真实产物/坏源/坏 trace）；新模块 stmts 98.2% / branch 96.9% / funcs 100% / lines 98.2%；耦合账本 353 模块 / 7 adapter / 41 deferred / core coupled=0；README eval 层表 223 模块 / 67,158 行。
+
+## R326 技术设计更新 — Gain/Regression 双指标投影（`gain-regression.ts`、`bin/gain-regression.ts`）
+
+**目标。** 把单个配对 delta 拆成 WikiTrace（arXiv 2611.14320）的两个分母不同的比率，零调用、可逐字节复核，暴露平均分掩盖的能力带反伤。
+
+**数据结构。** schema `microglia.gain-regression/1`。输入 `GainRegressionInput{id, command, sources, audit, certified, recoveryKs?}`；`AuditLike{schema, cells, harm}` 与 R324 审计同形；`CertifiedRow{model, deltaPp, verdict}` 由 CLI 从公开矩阵的两条 BENEFIT contrast 提取。输出 `GainRegressionRecord`：`metric=gain-regression@success@1`、`recoveryKs` 默认 [1,3,5,10]、`pairs[]`、`census`、`notes[]`、`limitations[]`。每个 `GainRegressionPair`：`contingency{gain,regression,bothWin,bothLose,gainEligible,regressionEligible}`、`gain/regression: RateWithInterval{count,eligible,ratePct,ciLowPct,ciHighPct}`、`netDeltaPp/certifiedDeltaPp/deltaGapPp`、`harmBlockHarmed/Helped`、`recovery{anomalyEpisodes,perK[{k,recovered,ratePct}]}`、`harmEndState{broken,endedAtCap,budgetExhausted,envDone}`、`regressionKinds`。
+
+**核心算法。**
+1. 按 model 取 treatment=`always-in@kind+anyline` 与 control=`none@anyline` 两 cell，校验 game 集合相等、无重复、episode 8 字段与 trace 合法。
+2. 逐 game 用 (cWon,tWon) 分四桶：`cWon∧¬tWon→regression`、`¬cWon∧tWon→gain`、`cWon∧tWon→bothWin`、否则 `bothLose`。四桶划分 games（构造性恒等，不写不可达断言）。
+3. `gainEligible=gain+bothLose`（对照失败局）、`regressionEligible=regression+bothWin`（对照成功局）；`ratePct=count/eligible×100`，Wilson 区间复用 `wilsonInterval`（z=1.95996）后 ×100，round 4 位。
+4. `netDeltaPp=round((gain−regression)/games×100,4)`，与 certified delta 差 >0.01pp 拒绝；harm block helped/harmed 与 gain/regression 逐项核对。
+5. 对每个 broken（regression）局，按 audit.py maximal-run 语义算异常片段数与各 k 的恢复数，聚合得 RR(k)=recovered/anomalyEpisodes；同时统计 steps=50 触顶、budget_exhausted 与 kind 分布。
+
+**去不可达分支（de-gamification）。** 移除三条前置校验已保证的恒等式断言（两臂 game 集合 size 必等、列联表必划分 games、eligible 必划分 games）与两处 `Map.get(k) ?? 0`（ks 已初始化 Map）——这些分支真实不可达， removing 而非以假测试覆盖。
+
+**CLI。** `pnpm eval:gain-regression -- --record <name> --write|--check`；`POC_GAIN_REGRESSION_RESULT_DIR`/`POC_RESULT_DIR` 与 `POC_GAIN_REGRESSION_SOURCE_ROOT` 重定向；默认名 `poc-gain-regression`；直接 `writeFileSync` 避免 `.volatile`。certified 由 CLI 按两条 contrast id 从公开矩阵提取（id 唯一、verdict/delta 原样带入）。CI `host-arms.yml` 运行 `--check`、一次打印并 grep census + pro 行；`package.json` check 链加入 `--check`。`eval/index.ts` 从 `/eval` 子路径导出 schema/metric/常量、build/check/lines 与全部类型（重名 ARM 常量加 `GAIN_REGRESSION_` 前缀）。
+
+**测试与覆盖率。** `gain-regression.test.ts` 44 例（2×2 列联、eligible 分母、Wilson、capability-band 不对称、恢复语义、harm 终端、lines、JSON round-trip、check 拒绝，以及覆盖全部输入校验分支的畸形 fixture）+ `gain-regression-bin.test.ts` 6 例（写出/字节复算/空 check/漂移拒绝/harm 与 delta 拒绝/真实 r324 smoke）。新模块 stmts 100% / branch 97.32% / funcs 100% / lines 100%（四维 ≥95%，无 mock）；耦合账本 354 模块 / 7 adapter / 41 deferred / core coupled=0；README eval 层表 224 模块 / 67,628 行。零调用、¥0。

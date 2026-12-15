@@ -13056,3 +13056,20 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | LifeMem（2609.12655） | ALFWorld GPT-4o-mini 58.21%，加 reranker 反降 | 分层技能抽象而非仅优化检索；与 551 字符 pack 的抽象层级有关 |
 
 **SOTA 判断。** 不宣称公开名次；可复核定位仍为“同 harness 配对区间 + 明确噪声 + 最低每局成本的记忆增益”。要冲击报告成功率最高的行，需要先在新信息机制（证据链门控/重构/自适应注入）上取得可复核增益，并补齐 6 条 lane 与真实子榜口径；当前成本规则下 P0 零调用优先，P1 条件上限 ¥10，P2 上限 ¥15。
+
+## R326 — Gain/Regression 双指标可复核投影与竞品量化对照（2026-12-16，¥0）
+
+**本轮零调用把 WikiTrace 的双指标方法本地化。** 与 WikiTrace（arXiv 2611.14320）对照：其 8 suite 平均 90.2 vs No Memory 79.5、Regression 4.5% vs Insights-Only 6.5%、52% 退化源于跟随错误记忆；其 ALFWorld Gain/Regression 为 8.7(87%)/1.7(1%)。我们的 ALFWorld 配对读数（同 harness 执行评分）为 flash Gain 93.51%(72/77)/Regression 2.54%(5/197)、pro Gain 42.25%(109/258)/Regression 31.25%(5/16)。**不可直接排名**：WikiTrace 用 3 次 No-Memory 多数投票 + rerun floor + LLM judge，我们用单次配对 t=0 执行评分，harness/模型/判据均不同；两行均以“同 harness 配对 + 双指标 + 每局成本”的可复核口径发布，不混入对方的聚合成功率为我方榜位。
+
+**竞品方法—本轮对照表（领域：“通过提取总结记忆和经验提高任务成功率”）。**
+
+| 竞品 / 文献 | 已报告关键指标（未核实者标注） | 是否用 LLM | 技术栈 | 本轮借鉴 / 状态 |
+|---|---|---|---|---|
+| WikiTrace（2611.14320，KAIST） | 8 suite 90.2 vs 79.5；Regression 4.5% vs 6.5%；52% 退化跟随错误记忆；ALFWorld 98.7/98.8（未核实同 harness） | 是（insight+evidence+trajectory 三层，judge 归因） | Python（开源 `yukyeongleee/wikitrace`） | **本轮本地化**：Gain/Regression + eligible 分母 + Wilson；evGate 三触发/GRPO 重构未复刻 |
+| FGSE（2611.14326） | WebArena 39.8；门控写入仍回归损伤 1.3% | 是 | Python | 证伪“只写门控”，门控须在使用侧 → P1 候选 |
+| Anti-Persistence（2610.27406） | 9 设置 59.9 vs 轨迹 53.5/抽象 49.0/联合 49.3；ALFWorld 96.0 vs 84.4（另一源 97.3 未核实） | 是 | Python | 按需合成并丢弃持久 guidance → P1 候选 |
+| MemHarness（2607.28272，上海 AI Lab 等） | 原始注入 ALFWorld 76.4→70.1；重构 85.2；OOD 85.9 vs 76.3 | 是（GRPO 重构） | Python（verl，`KnowledgeXLab/MemHarness`） | “重构 > 多写” → P1 上限 ¥20 内优先 |
+| ε-MemEvo（2608.12522） | Thompson 注入门 GPT-5 AUCC +8.7%、早收敛 +9.4%；naive 注入灾难性失败；开销 <1% | 是 | Python | 自适应门控优先于静态 kind 门控（R323.1 已证静态不行）→ P1 候选 |
+| LifeMem（2609.12655） | ALFWorld GPT-4o-mini 58.21%；加 reranker 反降 | 是 | Python | 分层技能抽象；提示 551 字符 pack 的抽象层级 → P1 候选 |
+
+**排名与 SOTA 判断。** 不宣称公开排名。可复核定位仍是“同 harness 配对区间 + 明确噪声 + eligible 分母双指标 + 最低每局成本的记忆增益”。本轮把 pro 的 31.25% Regression 从平均分中挖出，是与竞品负效应文献对齐的**测量能力**补强；要冲击报告成功率最高的行（WikiTrace 90.2 / ALFWorld 98.7 未核实同 harness），须在证据链门控/重构/自适应注入上取得可复核增益并补齐 6 条 lane 与真实子榜口径。成本规则：P0 零调用优先（已连做三轮 R324/R325/R326 均 ¥0），P1 条件上限 ¥10，P2 上限 ¥15，新机制上限 ¥20。图片：`figures/r326-gain-regression.png`（双指标 + 恢复曲线）、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。

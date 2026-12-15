@@ -13229,3 +13229,24 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 10 | 内容/用法门控付费实验 | 关闭（R321/R322） | — | ¥0 |
 
 **总账不变**：下一份 SOTA 证据包 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+
+## R326 — P0c 零调用 Gain/Regression 投影完成（2026-12-16，¥0）
+
+**已完成。** `poc-gain-regression-r326.json`（schema `microglia.gain-regression/1`）：0 调用，2 models / 548 games / 181 gains / 10 regressions；flash Gain 93.51% (72/77) Regression 2.54% (5/197) @ recovery 8/13；pro Gain 42.25% (109/258) Regression **31.25% (5/16)** @ recovery 0/4。分母为 eligible 集（对照失败/对照成功），Wilson 区间，net delta 与公开矩阵双交叉校验、harm 与审计 harm block 双交叉校验。借鉴 WikiTrace 2611.14320 的双指标定义，把 R325 头条 +37.96pp BENEFIT 掩盖的 pro 反伤挖出为可复核读数。模块四维覆盖 100/97.32/100/100，`--check` 入 `pnpm check` 与 `host-arms.yml`。新文献确认：负效应主线是门控/重构/证据链（WikiTrace、FGSE、Anti-Persistence、MemHarness、ε-MemEvo、LifeMem），本轮先做零调用量化，机制复刻留待 P1。
+
+**P0c 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a 因子投影 + harm 审计（R324） | 完成 | 1 | ¥0 |
+| 2 | P0b 跨模型公开提交包（R325） | 完成 | 1 | ¥0 |
+| 3 | P0c Gain/Regression 双指标 + eligible 分母（本轮） | **完成** | 1 | ¥0 |
+| 4 | P1（条件）：WikiTrace 式证据链门控 / MemHarness 式重构小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 5 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 6 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 7 | 新信息机制：evGate 三触发 / GRPO 重构 / ε-MemEvo 自适应注入 | 待设计 | 1–2 | 上限 ¥20 |
+| 8 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 9 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+| 10 | 内容/用法门控付费实验 | 关闭（R321/R322） | — | ¥0 |
+
+**总账不变**：下一份 SOTA 证据包 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
