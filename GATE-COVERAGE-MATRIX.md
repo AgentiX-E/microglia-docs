@@ -1020,3 +1020,18 @@ held writes, memory restores, guard asserts one digest.
 | `bundle:size` / `--probe` | 无新增发布字节，通过 |
 | 完整 `pnpm check` | EXIT=0 |
 | 本轮模型调用 / 新增花费 | 0 calls / ¥0 |
+
+## R323 门禁与覆盖（2026-12-15）
+
+| 项 | 结果 |
+|---|---|
+| 仪器提交 `960fc2d1` | CI run 49545756044 success，先于付费派发 |
+| Python 覆盖率（branch） | agent 99.5% / aggregate 99.0% / cycles 98.7% / distill 99.5% / floor 99.0% / selfcheck 98.1% / alf_dispatch 98.5% / check_split_sizes 100% / score_bank 100%，全部 ≥95% |
+| 新增/修改测试 | `test_agent.py` +5、`test_aggregate.py` +3、`test_cli.py` 契约更新、`test_alf_dispatch.py` +5 |
+| `pnpm check` | EXIT=0（typecheck / tests / audit:repo / eval:* --check / bundle:size） |
+| `check-workflows.py` | 14 files parse ok |
+| 注册先于付费 | `REGISTRATION.md` R323 章在 2 个 sweep 之前提交；`alf_dispatch.py` 要求 master 头 CI success（`green_tree`） |
+| 读数校验 | `aggregate.py --expect 274 --expect-splits eval_out_of_distribution,eval_in_distribution --expect-parsers any-line --expect-caps 50` 通过；16 slice model/pricing/off_peak 一致；0 truncated |
+| 读数入库 | `eval/results/history/alfworld-r323-reading.json`（16 slices，model 字段） |
+| 注册判定 | R1 区间项 miss（+6.16pp 超上界，Held 分支）/ R2 held / R3 calls 项 miss（22,657 > 16,000）/ R4 held / R5 held；Void 未触发 |
+| 本轮模型调用 / 花费 | 22,657 calls / $4.5823 ≈ ¥32.99（¥40 上限内） |

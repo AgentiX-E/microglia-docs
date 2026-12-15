@@ -34405,3 +34405,69 @@ BIRD 基线 `accuracy_without_memory` = 0.60875；处理臂准确率 full 0.6137
 | 5 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 轮 | ≤ ¥40/轮 |
 | 6 | 门槛三（外部团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
 | 7 | 内容侧/用法侧门控付费实验 | **关闭（R322：最佳内容门控 +0.33pp，远低于 MDE 2.35pp）** | — | ¥0 |
+
+
+## R323 — ALFWorld 正向臂第二 backbone：+24.45pp 是否迁移到 `deepseek-v4-pro`？（2026-12-15，$4.5823 ≈ ¥32.99）
+
+![R323 ALFWorld 第二 backbone](figures/r323-alfworld-backbone.png)
+
+**问题。** 全板唯一通过全额资格门禁的增益是 R186 在 `deepseek-flash` 上的 +24.45pp（274 局）。只在单一 backbone 上测得的增益仍只是一个 backbone 的增益；2×2 模型×harness 单元要求同一机制在第二个 backbone 上复现。
+
+**先关闭仪器缺口（¥0，先于付费）。**
+
+1. `eval/drivers/alfworld/agent.py` 的 `bill_of(..., model=None)` 原始终按费率卡 `defaultModel` 计费，对 `deepseek-v4-pro` 少算 4.4× 输入 / 3.3× 输出；现读命名模型自己那一行并输出 `pricing: {card, pricedAs, matches}`（无行模型按默认行计价且 `matches:false`），与 TS 侧 `pricingFor` 同形。
+2. `alfworld.yml` 在 25-input 上限下用 `backbone` 替换 `trace`（`trace` 移至 `vars.ALFWORLD_TRACE`）：空=默认，裸 `<model-id>`=同 host 另一模型；provider 前缀（含 `:`）在 workflow job 内与 `alf_dispatch.py` 派发前均拒绝（该 lane 只有一个 host/key）；无 `--sweep/--games` 的 backbone 也拒绝。
+3. `aggregate.py` 每个 reading 记录 `model`，单臂跨模型拒绝、两臂不同模型拒绝；`test_agent.py` / `test_aggregate.py` / `test_cli.py` / `test_alf_dispatch.py` 补仪器测试；Python 覆盖率门禁全维度 ≥95%（agent 99.5%、aggregate 99.0%、alf_dispatch 98.5%）。
+
+**注册（R323，`REGISTRATION.md`）。** 两臂不动：`always-in@kind+anyline`（bank `a14b8234`、551 字符 × 1 条） vs `none@anyline`，`any-line`、cap 50、seed 20261120、temp 0、max_tokens 256、thinking disabled；双段 134 held-out + 140 seen = 274 局，2 sweeps × 2 arms × 4 shards = 16 jobs；backbone `deepseek-v4-pro`，同 host 同凭证。R1 复制 delta ≥ +10pp 且 CI 排除 0、点估计在 [+9.8, +31.8]pp；R2 控制 ≤70% 且处理 ≤95%；R3 仪器（model、`pricing.matches:true`、off_peak、551×1、0 truncated、calls ≤16,000）；R4 花费 ≤¥40；R5 engagement ≥50%、harm ≤5%。
+
+**派发与读数（run 49547559938 held-out / 49547615511 seen，各 8/8 jobs success）。**
+
+| 臂 | 274 局 | Wilson | held-out 134 | seen 140 | 配对 vs `none@anyline` | MDE |
+|---|---|---|---|---|---|---|
+| **`always-in@kind+anyline` (pro)** | **120/274 (43.80%)** | [38.0, 49.8] | **53/134 (39.55%)** | **67/140 (47.86%)** | **+37.96pp**（109 得 / 5 失） | 10.92pp |
+| `none@anyline` (pro) | 16/274 (5.84%) | [3.6, 9.3] | 8/134 (5.97%) | 8/140 (5.71%) | — | — |
+| R186 flash 处理 | 264/274 (96.35%) | [93.41, 98.01] | 133/134 (99.25%) | 131/140 (93.57%) | +24.45pp | 8.97pp |
+| R186 flash 控制 | 197/274 (71.90%) | [66.3, 76.9] | 97/134 (72.39%) | 100/140 (71.43%) | — | — |
+
+配对 bootstrap 95% CI [+31.75, +44.16]，p=0.0，discordant 109 + 5 = 114；held-out +33.58pp [25.37, 42.54]（48+3，MDE 14.93pp）、seen +42.14pp（61+2，MDE 15.89pp）；engagement 266/274（97.08%），harm share 5/266（1.88%），help share 40.98%。按类型：`heat` +69.23pp（28/39 vs 1/39）、`cool` +50.00pp（24/46 vs 1/46）、`clean` +48.28pp（29/58 vs 1/58）、`put` +23.73pp（14/59 vs 0/59）、`puttwo` +21.95pp（9/41 vs 0/41）、`examine` +9.68pp（16/31 vs 13/31）；分层：hard +42.25pp（109/258 vs 0/258），**easy −31.25pp（11/16 vs 16/16）**——唯一伤害来源，5 个失局全是 easy。拒绝率 0.417 vs 0.4573 /call；recovered 1,404（0.1469/call）vs 1,171（0.0894/call）；rumination 9.66（54 heavy）vs 13.48（95 heavy）。
+
+**读数核对。**
+
+| # | 注册 | 实际 | 判定 |
+|---|---|---|---|
+| 1 | delta ≥ +10pp、CI 排除 0、点估计 ∈ [+9.8, +31.8]pp | **+37.96pp** [+31.75, +44.16]，p=0.0 | **区间项未命中**：点估计高出上界 6.16pp；方向与 CI 满足 **Held** 分支 |
+| 2 | 控制 ≤70%、处理 ≤95% | **5.84%**、**43.80%** | **held**（比 flash 分别低 66.06 / 52.55pp） |
+| 3 | 仪器：model、`pricing.matches:true`、off_peak、551×1、0 truncated、calls ≤16,000 | 16 slice 全 `deepseek-v4-pro`、`matches:true`、off_peak、551×274 vs 0×274、0 truncated、**22,657 calls** | **calls 项未命中**（1.42×上限；pro 控制 47.8 calls/局 vs 处理 34.9） |
+| 4 | 花费 ≤¥40 | **$4.5823 ≈ ¥32.99**（off-peak；¥20 预测的 1.65×） | **held** |
+| 5 | engagement ≥50%、harm ≤5% | **97.08%**、**1.88%** | **held** |
+
+Void 未触发（所有 slice 有 model/pricing/off_peak、pack 551×1、274 局拼接、0 truncated）。两处未命中均如实记录、不圆成 held：R1 注册带的上界来自 R186 的 71.90% 控制，第二个 backbone 的控制只有 5.84%，效应量算术上已不同；R3 的 calls 上限来自 flash 三臂 17,916 calls（65.4 calls/局 pooled），pro 两臂却达 82.7 calls/局。花费明细：cache hit 0.9615，other-band 反事实 $9.1647，prompt 63,553,343 / hit 61,109,120 / miss 2,444,223 / completion 820,587。
+
+**结论。** 记忆机制跨 backbone 迁移：flash +24.45pp（71.90 → 96.35），pro +37.96pp（5.84 → 43.80）；且**最弱 backbone 上增益更大**。但更强名字 `deepseek-v4-pro` 在该语料上是远弱 backbone：处理绝对成功率比 flash 低 52.55pp，两臂在准确率×成本上均不敌任一 flash 臂（pro+pack $1.786 / 43.80% vs flash+pack $0.209 / 96.35%）。跨模型结论不是"pro+记忆更强"，而是"增益在两个 backbone 均为正且弱 backbone 更大，但弱 backbone 的绝对水平仍远低于强 backbone"；easy 层 −31.25pp 是首条跨 backbone 警告：面向失败模式的 pack 会被已成功局面读到并造成伤害，下一步是机制问题（可按局面/难度门控或换新信息机制），而非否认总体增益。2×2 模型×harness 单元已在本对比/本 harness 上补齐两个模型；其余 harness 单元仍在路线图。
+
+**门禁。** 仪器提交 `960fc2d1`（CI run 49545756044 success）先于派发；`pnpm check` EXIT=0（typecheck / tests / audit:repo / eval:* --check / bundle:size）；Python 覆盖率全维度 ≥95%；`check-workflows` 14 files parse ok；读数入库 `eval/results/history/alfworld-r323-reading.json`；两仓推送作者 `Lambertyan`。
+
+**九问（R323）。**
+
+1. 子包结构：改动全在 `eval/drivers/alfworld`（`agent.py` 计费/主流程、`aggregate.py` 模型校验与 reading.model、`scripts/alf_dispatch.py` backbone 校验）与 `.github/workflows/alfworld.yml`、`eval/results/history`；未进 core 发布 bundle，CLI 不变。
+2. 领域与权威测评集：目标仍是"通过提取总结记忆和经验提高任务成功率"；已接 BIRD dev（800/1,534）、τ² retail（114）、ALFWorld（274，现两 backbone）；6 条 gap 仍受沙箱网络限制（仅 api.github.com）；各集 LLM-in-loop、microglia 为 TypeScript；指标为 success@1、配对 bootstrap CI、MDE、QCRI、USD/CNY。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r323-alfworld-backbone.png`（左：2×2 准确率+Wilson；右：准确率×每臂 274 局账单对数轴；四臂均标注）。开源 microglia（MIT）+ cortex，闭源 DeepSeek API；本轮 $4.5823 ≈ ¥32.99 / 22,657 calls。
+4. 是否学尽竞品：本轮复核记忆负效应/迁移文献——MCMA（arXiv 2601.07470，DPO 管 abstract/reuse）、Memory Transfer Learning（EMNLP 2026 main，arXiv 2604.14004，高抽象可迁移、低层轨迹负迁移、跨模型迁移）、XferAgent（2610.19581 跨异构 agent 经验图）、Anti-Persistence（2610.27406，"More Memory, Worse Agents"，只存轨迹+按需合成优于持久 guidance）、Naive RAG beats 12 agentic memory systems（2610.30755）、WikiTrace（退化率 4.5% vs 6.5%）；vendor 自报榜（EverOS LoCoMo 93.05% / LongMemEval 83.00%、Mem0 91.6 / 94.8、Zep 63.8）不可与本项目跨 harness 读数混用。结论：跨模型正增益与"弱模型增益更大"未被公开竞品以可审计 2×2 形式给出；easy 层伤害与持久 guidance 的负效应与 Anti-Persistence 方向一致。
+5. 夺 SOTA 路径：先收口本轮的 easy 层伤害与 pro 绝对水平（可按局面/难度门控或拒绝策略、≤¥20 一轮），再推进 6 条 lane adapter（3–5 轮 ≤¥40/轮，待环境）、2×2 模型×harness 完整矩阵（2–4 轮 ≤¥40/轮）、新信息机制候选（episodic/决策时仲裁/RoMeRL 式，1–2 轮 ≤¥20）、公开榜单提交（1–2 轮 ≤¥40/轮）；时间合计约 8–14 轮，金钱约 ¥200–280（不含外部环境成本）。
+6. 稳妥机制：读数由 `--check`/聚合期望参数逐局强制（`--expect 274`、splits、parsers、caps），每 slice 校验 `pricing.matches` 与 `off_peak`，聚合拒绝跨模型混池；注册先于付费、CI 绿后才派发；产品与测评共用同一 pack/bank/判别口径，未命中项如实记为 band miss/call cap miss。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，不是 microglia 竞争领域。
+8. microglia 是 nl2charts 的通用记忆放大器；本轮只评估记忆层（rule bank）对 backbone 的配对增益，不耦合任何领域实现。
+9. 依赖最新 cortex 作为记忆层；本轮未改 cortex，评估对象仍是给 cortex 的增益（ALFWorld rule-bank 视图的跨 backbone 泛化）。
+
+**R323 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **easy 层伤害诊断与策略**：pro 上 5/16 easy 失局（pack 覆盖已成功策略）；零调用轨迹审计 → 若需派发 ≤¥20 | 下一步（优先） | 1–2 轮 | ≤ ¥20 |
+| 2 | 6 条缺失 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；需外部网络/数据集环境） | 待环境支持 | 3–5 轮 | ≤ ¥40/轮 |
+| 3 | 2×2 模型×harness 完整矩阵（HV/MV、排名翻转、RR(k)、judge 方差分解；本轮补上 ALFWorld 对比的双模型格） | 待做 | 2–4 轮 | ≤ ¥40/轮 |
+| 4 | 新信息机制候选：原始轨迹（episodic）臂 / 决策时仲裁 / RoMeRL 式降维效用状态 | 待设计 | 1–2 轮 | ≤ ¥20 |
+| 5 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 轮 | ≤ ¥40/轮 |
+| 6 | 门槛三（外部团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
+| 7 | 内容侧/用法侧门控付费实验 | **关闭（R321/R322）** | — | ¥0 |

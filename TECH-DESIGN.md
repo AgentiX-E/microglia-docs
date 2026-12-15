@@ -15751,3 +15751,13 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **耦合账本与 README。** `content-audit.ts` 在 `eval/coupling.ts` 的 `DEFERRALS` 增裁决条目；`poc-coupling.json` 重生成（351 模块 / 7 adapter / 41 deferred / core coupled=0）；README 图层表 eval 行更新为 221 模块 / 66,219 行 / 37 coupled，延迟句 41 / 42th（`readme-layers.test.ts` 校验）。
 
 **门禁、测试、文档、图。** 新模块覆盖率 100/100/100/100；`content-audit.test.ts`（8 例：分词/短语、四行夹具、off-question 与多词/下划线名、空规则与无翻转、80 行 actionable 切换、行输出、拒绝）+ `content-audit-bin.test.ts`（6 例：默认/命名记录、真实记录 `--check`、读/解析/身份/样本/items/行拒绝、篡改拒绝）；`package.json` check 链、`ci.yml`、`host-arms.yml` 接入（grep 4 行）；英文 README / USER-GUIDE / GLOSSARY 增 R322 段；图 `figures/plot-r322.py` → `r322-content-audit.png`（左：8 可部署 ∘ + 4 oracle ◇ AUC 对 0.5±2·nullSE 带；右：6 分层 delta + 95% 区间 + n/MDE）。
+
+## R323 — 第二 backbone 仪器与读数（2026-12-15）
+
+**model-aware 计费。** `eval/drivers/alfworld/agent.py:bill_of(card, prompt, cached, completion, now=None, model=None)`：`requested = model or card["defaultModel"]`，`priced = requested if requested in card["prices"] else card["defaultModel"]`，按 `pricing` 返回 `{card, pricedAs, matches}`；无行模型按默认行并 `matches:false`。`pass_summary` 传 `model=header.get("model")`；`--model` 默认 `ALFWORLD_MODEL` 或 `DEFAULT_MODEL`；`distill.py` 同步传 model。费率卡 `eval/manifests/model-rates.json` 已有 `deepseek-flash`（off_peak miss 0.15/hit 0.003/out 0.6）与 `deepseek-v4-pro`（off_peak miss 0.66/hit 0.022/out 1.98；peak 翻倍）。
+
+**backbone 传递与校验。** `alfworld.yml` 的 25 个 input 上限下用 `backbone` 替换 `trace`（`trace`→`vars.ALFWORLD_TRACE || '0'`）；空=默认，裸 `<model-id>`=同 host 另一模型；含 `:` 的 provider 前缀在 job 内与 `alf_dispatch.py check()` 派发前均拒绝，空白/无 `--sweep/--games` 也拒绝。sweep/calibration 两个 job 设置 `ALFWORLD_MODEL: ${{ inputs.backbone }}`。
+
+**聚合防混池。** `aggregate.py` 从每 slice `summary.model` 读模型并校验非空字符串，单臂跨模型与两臂不同模型均 `fail`；reading 增加 `"model"` 字段；新增 `models(grouped)` 辅助按模型汇总。历史读数 `eval/results/history/alfworld-r323-reading.json` 保存 16 slice、274 局、`bill`、`readings`（含 `model:"deepseek-v4-pro"`）。
+
+**读数。** 120/274 vs 16/274，+37.96pp [+31.75, +44.16]，p=0.0，MDE 10.92pp；held-out +33.58pp、seen +42.14pp；engagement 97.08%、harm 1.88%；easy −31.25pp（11/16 vs 16/16）、hard +42.25pp（109/258 vs 0/258）；bill $4.5823 ≈ ¥32.99 / 22,657 calls；16 slice `pricing.matches:true`、`off_peak`、0 truncated。仪器测试：`test_agent.py` BillTest 3 例 + MainTest 2 例；`test_aggregate.py` 模型校验 3 例；`test_cli.py` 契约 `--backbone deepseek-v4-pro`；`test_alf_dispatch.py` 5 例。Python 覆盖率全维度 ≥95%。图 `figures/plot-r323.py` → `r323-alfworld-backbone.png`。

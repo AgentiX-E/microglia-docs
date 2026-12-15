@@ -12977,3 +12977,22 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **本轮文献复核。** 2026 年记忆负效应方向复核仍指向"决策时信息/内容形态"（MemArbiter、RoMeRL、2605.12978），与本轮实测一致：静态内容特征（命名表/列/字面量、prescriptive、SQL 术语、规则长度）均无区分力；未发现需要新增 gate 的未覆盖机制。
 
 **SOTA 位置与仍缺。** 不宣称公开榜单名次；唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT / significant，MDE 8.97pp，QCRI 9/9）。矩阵不变（r319 记录）：3 arms / 10 contrasts / 5 cards / 13-13 QCRI / 6 gaps / $5.1891 ≈ ¥37.3617 / 58,967 calls。仍缺：ALFWorld 跨模型复现、6 条 lane adapter、2×2 模型×harness、新信息机制实现、公开提交；用法门控（R321）与内容门控（R322）付费实验均关闭。
+
+## R323 — 跨 backbone 复现与新文献复核（2026-12-15）
+
+**本轮读数。** ALFWorld `always-in@kind+anyline` vs `none@anyline` 在 `deepseek-v4-pro` 274 局：120/274（43.80%）vs 16/274（5.84%），**+37.96pp** [+31.75, +44.16]，p=0.0，MDE 10.92pp；flash 同对比 +24.45pp（96.35% vs 71.90%）。增益跨模型为正且弱模型更大，但 pro 绝对水平比 flash 低 52.55pp；easy 层 −31.25pp（11/16 vs 16/16）是唯一 harm；$4.5823 ≈ ¥32.99 / 22,657 calls。
+
+| 来源/竞品 | 公布的机制/读数 | 与本轮的对照（技术栈 / LLM） |
+|---|---|---|
+| R186 flash / R323 pro（本项目） | flash +24.45pp（71.90→96.35）；pro +37.96pp（5.84→43.80）；同一 pack、同一 274 局 | TypeScript + Python harness，闭源 DeepSeek API；首次以可审计 2×2 形式给出跨 backbone 增益与 easy 层伤害 |
+| MCMA — Learning How to Remember（arXiv 2601.07470 / ACL 2026 Findings） | DPO 训练的 memory copilot 管理 abstract/reuse；ALFWorld/ScienceWorld/BabyAI 报 OOD 与跨任务迁移 | Python / LLM。未给出同 pack 跨 backbone 的配对区间；其"何时复用"对应本轮 easy 层伤害（pack 被已成功局面读到的滥用） |
+| Memory Transfer Learning（EMNLP 2026 main，arXiv 2604.14004） | 高抽象 insight 可跨模型/跨任务迁移，low-level trajectory 负迁移；self-generated 最佳；LLM rerank/rewrite 不如 embedding 检索 | Python / LLM。与本轮"551 字符抽象 pack 跨 backbone 正迁移"一致；其"高层抽象"解释 flash 高绝对率与 pro 低绝对率下的迁移差 |
+| XferAgent（arXiv 2610.19581） | 跨异构 agent 的经验图迁移 | Python / LLM。尚未公开同 harness 配对区间；我们的 2×2 读数可作其 baseline 对照口径 |
+| Anti-Persistence — More Memory, Worse Agents（arXiv 2610.27406） | error reproduction：只存轨迹+按需合成并丢弃持久 guidance，九设置均 59.9% vs 轨迹 53.5% / 抽象 49.0% / 联合 49.3%；Llama ALFWorld 丢弃 54.7% vs 持久 26.7% | Python / LLM。存在持久 guidance 负效应；本轮 pro 上持久 pack 净增益仍正（+37.96pp），但 easy 层 −31.25pp 与该负效应机制一致，提示下一步按局面合成/门控 |
+| Naive RAG beats 12 agentic memory systems（arXiv 2610.30755） | LoCoMo 等上朴素 RAG 胜过 12 个 agentic memory 系统 | Python / LLM。其评测为长对话 QA，非任务成功/成本配对；提醒我们跨 harness 自报不可直接比较 |
+| WikiTrace | 退化率 4.5% vs 6.5% | 与本项目无同口径可比数；记录为噪声/退化对照 |
+| vendor 自报榜（EverOS / Mem0 / Zep 等） | EverOS LoCoMo 93.05% / LongMemEval 83.00%；Mem0 91.6 / 94.8；Zep 63.8 | Python / 多 LLM；vendor 自报、不同 judge/harness，**不可**与我们的 QCRI 9/9 配对读数混用 |
+
+**本轮文献复核结论。** 记忆负效应方向 2026 年新证据集中在"持久 guidance 会伤害已成功策略、需按需合成/复用门控"（Anti-Persistence、MCMA）与"高层抽象才跨模型迁移"（Memory Transfer Learning）；本轮实测与之互补：同一持久 pack 在两个 backbone 上均正增益，但弱 backbone 更容易被 pack 伤害 easy 局面。未发现公开竞品给出同一 pack 跨 backbone 的配对精度/成本 2×2 读数，故该格仍无可比竞品数。
+
+**SOTA 位置与仍缺。** 不宣称公开榜单名次；唯一全额资格显著增益仍是 ALFWorld 同 pack 对比：flash +24.45pp，现补 pro +37.96pp（Held，但 R1 band miss / R3 call cap miss 如实记录）。矩阵 r319 记录不变（3 arms / 10 contrasts / 5 cards / 13-13 QCRI / 6 gaps / $5.1891 ≈ ¥37.3617 / 58,967 calls），R323 读数已入库、待后续矩阵重投影。仍缺：easy 层策略、6 条 lane adapter、2×2 模型×harness 完整矩阵、新信息机制、公开提交；用法/内容门控付费实验仍关闭。

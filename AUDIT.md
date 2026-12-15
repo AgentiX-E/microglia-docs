@@ -21256,3 +21256,23 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 - 新信息机制（episodic 原始轨迹臂、决策时仲裁 MemArbiter 式重排、RoMeRL 式降维效用状态）尚未实现与测量。
 - 6 条 lane gaps、ALFWorld 跨模型 2×2、2×2 模型×harness、公开榜单提交未做。
+
+## R323 — ALFWorld 正向臂第二 backbone 复现（2026-12-15）
+
+**问题。** R186 的 +24.45pp 只在 `deepseek-flash` 上测过；第二 backbone `deepseek-v4-pro` 是否复现同一增益，2×2 模型×harness 单元需要该读数。
+
+**先修仪器（¥0）。** `bill_of` 改读命名模型自己的费率行并输出 `pricing:{card,pricedAs,matches}`；`alfworld.yml` 以 `backbone` 输入（替换 `trace`，后者移入 vars）传递裸模型 id 并拒绝 provider 前缀；`aggregate.py` 记录并校验 `model`，拒绝跨模型配对；派发脚本在 API 调用前拒绝前缀/空白/无 pass 的 backbone。仪器提交 `960fc2d1`，CI run 49545756044 success，先于付费派发。
+
+**读数（run 49547559938 held-out 134 / 49547615511 seen 140）。** `always-in@kind+anyline` 120/274（43.80%）vs `none@anyline` 16/274（5.84%），配对 **+37.96pp** [+31.75, +44.16]，p=0.0，discordant 109+5=114，MDE 10.92pp；held-out +33.58pp、seen +42.14pp；engagement 97.08%、harm 1.88%；拒绝率 0.417 vs 0.4573；bill $4.5823 ≈ ¥32.99 / 22,657 calls（off-peak, cache hit 0.9615，16 slice 全 `deepseek-v4-pro`、`pricing.matches:true`）。
+
+**未命中项（如实记录）。** R1 点估计高出注册带 [+9.8, +31.8]pp 上界 6.16pp（方向与 CI 满足 Held 分支）；R3 calls 22,657 超 16,000 上限 1.42×（pro 控制 47.8 calls/局 vs 处理 34.9；flash 三臂基线 65.4 pooled）。两处均不触发 Void。
+
+**机制发现。** 增益跨 backbone 为正，且在更弱 backbone 上更大（+37.96 vs +24.45pp），但 pro 处理绝对成功率比 flash 低 52.55pp，准确率×成本上两臂 pro 均不敌任一 flash 臂。唯一伤害集中在 easy 层：pro 控制 16/16 全对，pack 仅 11/16（−31.25pp，5 个失局即全部 harm）；hard 层 +42.25pp（109/258 vs 0/258）。按类型：heat +69.23pp、cool +50.00、clean +48.28、put +23.73、puttwo +21.95、examine +9.68。
+
+**被证伪/收紧的假设。**
+
+- "更强名字（pro）是更强 backbone"——证伪于本语料：pro 控制 5.84% 远低于 flash 71.90%，两臂均低 52.55pp 以上绝对水平。
+- "pack 对已成功局面无影响"——证伪：easy 层 −31.25pp，5/16 失局，是 join 唯一 harm 来源。
+- "R186 的注册带可用于第二 backbone 的效应点估计"——收紧：该带由 flash 71.90% 控制推导，pro 控制 5.84% 使效应量算术不同；后续跨 backbone 注册需按控制率重算带或改为相对倍率。
+
+**未闭合。** easy 层伤害的门控/拒绝策略需零调用轨迹审计；其余 harness 单元（HV/MV、排名翻转、RR(k)、judge 方差分解）、6 条 lane adapter、新信息机制、公开榜单提交仍未做。
