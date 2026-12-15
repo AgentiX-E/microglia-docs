@@ -12944,3 +12944,19 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **SOTA 位置与仍缺。** 不宣称任何公开榜单名次；唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT / significant）。矩阵刷新至 `r320-public-matrix.png`：3 arms / 10 contrasts / 5 cards / 13/13 QCRI / 60/63 decisive dims / 6 gaps / noise 1-3-6 / $5.1891 ≈ ¥37.3617 / 58,967 calls。仍缺：确认性臂的付费验证（R321 候选）、6 条 lane adapter、2×2 模型×harness、公开榜单提交。
 
 **本轮文献复核（negative effect 机理方向）。** 重点检索"memory rewriting / memory corruption / memory poisoning / stale memory"类工作；当前主流系统仍以整体准确率报告，未提供改写率与改写精确率；我们把两者做成可重算记录并进门禁。未发现需要新增门禁的未覆盖机制。
+
+
+## R321 — 门控上界：为什么"少注入/选择性注入"不是答案（2026-12-15）
+
+本轮把"用法侧门控"从候选变成被算术关闭的路线：oracle 上界 +5.28pp，8 个调用前可观测特征对改对/改坏的 AUC 0.457–0.558（Holm 全 1.0000），5 折交叉拟合最佳策略仅 +0.46pp（上界 8.64%），MDE 2.35pp。对比外部工作：
+
+| 来源/竞品 | 机制 | 与本轮的对照（技术栈 / LLM） |
+|---|---|---|
+| **MemArbiter**（arXiv 2608.02113） | 决策时**记忆仲裁**：功能记忆库 + 动态信号 + 时间呈现门，ALFWorld 500/750 token 预算下 82.8% / 92.5%，比最强 flat retrieval 高 20.9 / 25.4pp；消融称三组件均贡献 | Python / LLM-in-loop（ALFWorld）。与我们唯一显著正增益在同一环境（ALFWorld kind+anyline +24.45pp）；它主张的"决策时按功能与信号重排"正是我们 R321 指向的"新信息"方向，而非静态阈值 |
+| **RoMeRL**（arXiv 2608.02508） | 记忆-奖励陷阱：粗粒度轨迹奖励无差别强化被召回的劣质记忆；用 4 个固定语义坐标的降维效用状态聚合反馈，ALFWorld/LifelongAgentBench/AppWorld 超 MemRL，冷启动 −80%、池 −84.4%、调用 −21.1% | Python / RL + LLM。我们的 R321 中跨折 rule-credit 的 AUC 0.5527（几乎无区分力）正对应"单观测效用太稀"；RoMeRL 的解法是降低状态维度而非加阈值 |
+| *Useful Memories Become Faulty When Continuously Updated*（2605.12978） | 持续 LLM 整合让记忆先涨后跌、甚至差于无记忆；原始 episodic 记忆可胜整合方案；建议把整合显式门控 | Python / LLM。我们的 BIRD 路线 R81 已测重建（−0.33pp）与 R83 整合（商店太小、上界 0.39pp 未派发）；raw 轨迹臂仍是可测的新信息方向 |
+| Mem0 / Zep / Letta / A-Mem / MemoryOS | 记忆存储与检索系统，多自报提升、少报负向 | Python / 需 LLM。均不公布门控上界/特征 AUC/交叉拟合阈值回收率；我们本轮给出可逐字节重算的 `no-gate` 记录 |
+
+**本轮新文献复核。** 检索 2026 年记忆负效应与门控方向，新增 RoMeRL（2608.02508）；MemArbiter（2608.02113）与 2605.12978 已在 COMPETITIVE 既有条目，本轮与其结论交叉验证一致：静态阈值/静态过滤不足，需要决策时信息（仲裁/效用状态）或内容形态改变（episodic）。未发现需要新增门禁的未覆盖机制。
+
+**SOTA 位置与仍缺。** 不宣称公开榜单名次；唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT / significant，QCRI 9/9）。矩阵不变（r319 记录）：3 arms / 10 contrasts / 5 cards / 13-13 QCRI / 6 gaps / $5.1891 ≈ ¥37.3617 / 58,967 calls。仍缺：ALFWorld 跨模型复现、6 条 lane adapter、2×2 模型×harness、公开提交；门控路线已关闭。

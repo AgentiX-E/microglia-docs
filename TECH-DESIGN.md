@@ -15710,3 +15710,22 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **耦合账本与 README。** `harm-audit.ts` 在 `eval/coupling.ts` 的 `DEFERRALS` 增加裁决条目；`poc-coupling.json` 重生成（349 模块、40 deferred、core coupled=0）；README 图层表 eval 行更新为 219 模块 / 65,174 行 / 36 coupled，延迟句更新为 40 / 41th（`readme-layers.test.ts` 校验）。
 
 **门禁、测试、文档、图。** 新模块覆盖率 100/100/100/100；`harm-audit.test.ts`（6 例：手工夹具、空层、拒绝）+ `harm-audit-bin.test.ts`（6 例：默认/命名记录、真实记录 `--check`、读/解析/身份/样本/行/记录拒绝）；`package.json` check 链、`ci.yml`、`host-arms.yml`（grep 两行读数）接入；README / USER-GUIDE / GLOSSARY 增 R320 段；分辨率账本不增行（记录无 arms）；图：`figures/plot-r320.py` → `r320-harm-audit.png`（左：7 层森林图 + MDE + ±5pp 带；右：11 数据库描述性扫描），`figures/plot-r320-matrix.py` → `r320-public-matrix.png`（左：准确率×成本 3 tau² + 4 BIRD cell + 5 ALFWorld；右：10 对比 + MDE + ±5pp 带）。
+
+
+## R321 技术设计更新
+
+**预注册与来源。** `prereg/R321-gate-headroom.md`（160/160 valid）在命令存在前注册 8 个特征、统计口径、`actionable` 判据与反证规则；唯一输入是 R319 full-dev 记录（1,534 per_case + 5,055 items）。
+
+**纯模块 `eval/gate-headroom.ts`（`microglia.gate-headroom/1`）。**
+
+- `GateHeadroomCase` 读 10 个字段（id/dbId/fold/difficulty/question/correct/withoutMemoryCorrect/coverage/packChars/servedRules），rule 元数据为 `{domain, statement, when}`。
+- 特征：coverage、pack-chars、rule-count、when-overlap（`|Q∩W|/|W|` 取最大）、statement-overlap、domain-match、rule-credit（按 statement 文本跨折留一：max `(helped−hurt)/(served+1)`）、difficulty（simple/moderate/challenging → 0/1/2）。
+- 统计：`aucOf`（Mann–Whitney，平局计半）、`nullAucSe = sqrt((n1+n0+1)/(12 n1 n0))`、双侧 p、`holmAdjust`；阈值拟合 `fitThreshold` 在两方向（≥/≤）上按训练折最大化 `kept gained − kept lost`，平局优先 ≥ 再取更小阈值；在留出折记录 kept/gained/lost/deltaPp/shareOfCeiling。
+- 判定：`actionable` 需特征 `holm < 0.05` 且其策略 `deltaPp ≥ mdePp`（由 `pairedWidths` 重算，2.35pp）；否则 `no-gate`。
+- 拒绝：空 cases、coverage 越界/NaN、负 packChars、非整数 fold、未知 difficulty、单折导致空训练集。
+
+**命令 `eval/bin/gate-headroom.ts`。** `pnpm eval:gate-headroom -- --record poc-gate-headroom-r321 --write|--check`；默认记录名 `poc-gate-headroom-r321`；`POC_RESULT_DIR` / `POC_GATE_HEADROOM_SOURCE_ROOT` 供夹具重定向。源校验：顶层对象、id=`poc-sota-bird-dev-R319-bird-dev-bill`、dataset=`BIRD dev`、`n.eval` 正整数且等于 per_case 长度、items 非空且 `(fold,id)` 唯一、每条 per_case 的 packIdList 必须在同折 items 中存在、字段类型逐项校验。
+
+**读数与口径。** n=1,534；none 55.28%，memory 55.08%，delta −0.20pp；oracle 上界 +5.28pp（81 gained，oracle accuracy 60.56%）；MDE 2.35pp；null SE 0.04509；8 个 AUC 0.4572–0.5585（全 Holm 1.0000）；8 个策略 −0.65pp 到 +0.46pp（最佳 when-overlap）；verdict `no-gate`。
+
+**门禁、测试、文档、图。** 新模块覆盖率 100/100/100/100；`gate-headroom.test.ts` 14 例（手算夹具、平局、跨折信用、词法重叠、actionable 切换、无翻转空值、拒绝）+ `gate-headroom-bin.test.ts` 6 例（默认/命名记录、真实记录 `--check`、读/解析/身份/样本/items/行拒绝、篡改拒绝）；`package.json` check 链、`ci.yml`、`host-arms.yml` 接入（grep 4 行）；耦合账本 350 模块 / 40 deferred；README 图层表 eval 220 模块 / 65,632 行；英文 README / USER-GUIDE / GLOSSARY 增 R321 段；图 `figures/plot-r321.py` → `r321-gate-headroom.png`。

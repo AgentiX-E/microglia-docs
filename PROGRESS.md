@@ -34279,3 +34279,68 @@ BIRD 基线 `accuracy_without_memory` = 0.60875；处理臂准确率 full 0.6137
 | 4 | 公开榜单提交 + judge 方差分解 | 待做 | 1–2 轮 | ≤ ¥40/轮 |
 | 5 | 门槛三（外部团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
 | 6 | 准确率×成本同图刷新 | **完成（R320）** | — | ¥0 |
+
+
+## R321 — 用法侧门控能否挽回负效应：可观测上界审计（2026-12-15，¥0 新增）
+
+![R321 门控上界审计](figures/r321-gate-headroom.png)
+
+**问题。** R320 把负效应定位到"高频改写（58.80%）× 改写精确率 49.09%（抛硬币）"，伤害分散且语义化。用户反复追问：记忆的东西还是使用方式不对？剩余的操作性问题是：**调用前已有的可观测里，是否存在一个量能把"改对"与"改坏"分开？** 有，则可以做门控臂并付费验证；没有，任何阈值都无法挽回损失，下一笔钱必须买新信息。
+
+**本轮做了什么（全部零模型调用）。**
+
+1. 预注册 `prereg/R321-gate-headroom.md`（分析型注册，在命令存在前写入）：固定 8 个调用前特征、AUC 的分布无关零假设标准误、Holm 校正、5 折交叉拟合阈值策略与 `actionable` 判据（Holm < 0.05 且实现 delta ≥ 记录自身 MDE 2.35pp）。
+2. 新增纯模块 `packages/microglia/src/eval/gate-headroom.ts`（`microglia.gate-headroom/1`，零 `node:` 导入）：oracle 上界（gained/n）、8 特征 Mann–Whitney AUC + 双侧 p + Holm、5 折交叉拟合阈值策略（允许 ≥ 与 ≤ 两个方向，按训练折最大化 kept gained − kept lost，平局优先 ≥ 再取更小阈值）、空层/无翻转样本输出 null。
+3. 数据完整性：items id 在折间复用（5,055 行仅 2,141 个不同 id，同一 id 在不同折指向不同规则），命令按 `(fold, id)` 联表并拒绝缺行；跨折 rule-credit 以规则 `statement` 文本为身份。
+4. 新增命令 `pnpm eval:gate-headroom -- --record poc-gate-headroom-r321 --write|--check`；写入 `eval/results/poc-gate-headroom-r321.json`，`--check` 逐字节重算。
+5. 接入 `pnpm check`、`ci.yml`、`host-arms.yml`（grep 首行、coverage 特征行、when-overlap 策略行、verdict 行）。
+6. 更新英文 README / USER-GUIDE / GLOSSARY；新增测试 `gate-headroom.test.ts`（14 例）与 `gate-headroom-bin.test.ts`（6 例），新模块覆盖率 **100/100/100/100**。
+7. 联动：耦合账本 350 模块 / 7 adapter / 40 deferred / core coupled=0（12 checks pass）；README 图层表 eval 行更新为 220 模块 / 65,632 行 / 36 coupled；`eval:prereg` 160/160；分辨率账本不变（109 行 / 23 产物，本记录无 arms）。
+
+**读数（`poc-gate-headroom-r321.json`，n=1,534）。**
+
+| 读数 | 值 |
+|---|---|
+| 结局 | stable-correct 764 / stable-wrong 605 / gained 81 / lost 84 |
+| 准确率 | none 55.28%，memory 55.08%，delta −0.20pp；MDE 2.35pp |
+| **oracle 上界** | **+5.28pp**（81/1,534，oracle accuracy 60.56%） |
+| 零假设 SE | 0.04509（n1=81, n0=84） |
+| AUC：coverage | 0.5585（z +1.30，p 0.1945，Holm 1.0000） |
+| AUC：rule-credit | 0.5527（z +1.17，p 0.2426，Holm 1.0000） |
+| AUC：statement-overlap | 0.5447（z +0.99，p 0.3217，Holm 1.0000） |
+| AUC：domain-match | 0.5117（z +0.26，p 0.7955，Holm 1.0000） |
+| AUC：pack-chars / rule-count | 0.4572 / 0.4694（均 Holm 1.0000） |
+| AUC：when-overlap / difficulty | 0.4608 / 0.4613（均 Holm 1.0000） |
+| 最佳交叉拟合门控 | when-overlap ≤ 0.263：kept 1,029，gained 58，lost 51，**delta +0.46pp**（上界的 8.64%） |
+| 其余门控 | rule-count ≤1 +0.20pp；statement-overlap +0.13pp；coverage +0.07pp；pack-chars / difficulty 0.00pp；rule-credit −0.33pp；domain-match −0.65pp |
+| 判定 | **verdict = `no-gate`，actionable = 0** |
+
+**预注册判定。** P1 held（oracle 上界 +5.28pp）；P2 held（8 个 AUC 全在 [0.40, 0.60]，最大 |z| 1.30 < 2，Holm 全为 1.0000）；P3 held（最佳策略 +0.46pp < 0.5pp 且远低于 MDE 2.35pp，只捕获上界 8.64%）；P4 拆分：coverage 方向成立（0.5585 > 0.5），rule-credit 落在预测带 [0.46, 0.54] 之外 0.013（0.5527），仍按门控在偶然水平，记录为未命中而非发现。
+
+**结论（回答"记忆内容还是使用方式"）。** 在 BIRD full dev 上，**用法侧的静态/交叉拟合门控是死路**：可观测特征对"改对 vs 改坏"没有区分力，任何阈值最多拿回 +0.46pp（上界的 8.64%），付一次确认性实验也只会得到 UNRESOLVED；因此 R320 路线图中的"低覆盖禁注 / 单规则上限付费验证"被本轮零成本算术取代（其中单规则上限已有 R25/R36/R300 的实测 null：−0.39pp / −0.20pp / −1.25pp）。下一笔钱必须买**新信息**：要么换记忆内容（如原始轨迹 vs 抽象规则，对应 2605.12978），要么引入验证/仲裁步骤（对应 MemArbiter 2608.02113 的决策时仲裁、RoMeRL 2608.02508 的降维效用状态）。
+
+**门禁。** 新模块覆盖率 100/100/100/100；全仓测试 463 文件 / 8,628 例（新增 20 例）；`eval:prereg` 160/160；`check-workflows` 14 files parse ok；耦合账本 350 模块；`pnpm check` EXIT=0；本轮 **0 调用、¥0**。
+
+**九问（R321）。**
+
+1. 子包结构：新逻辑为 `eval/gate-headroom.ts` 纯模块（零 `node:` 导入），命令在 `eval/bin`，未进 core 发布 bundle；CLI 仍只有 `microglia eval|backflow`，分析命令统一由 `pnpm eval:*` 提供。
+2. 领域与权威测评集：目标仍是"通过提取总结记忆和经验提高任务成功率"；已接 BIRD dev（800/1,534）、τ² retail（114）、ALFWorld（274）；未接 6 条 gap（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive，沙箱网络仍只放行 api.github.com）；各集均为 LLM-in-loop、Python 参考栈、microglia 为 TypeScript；指标为准确率、配对区间、MDE、QCRI、USD/CNY。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r320-public-matrix.png`（r319 完整矩阵：3 arms / 10 contrasts / 5 cards / 13-13 QCRI / 6 gaps / $5.1891 ≈ ¥37.3617 / 58,967 calls）；本轮机制图 `https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r321-gate-headroom.png`。开源 microglia（MIT）+ cortex，闭源 DeepSeek API。
+4. 是否学尽竞品：新增复核 RoMeRL（2608.02508，记忆-奖励陷阱 / 降维效用状态）与既有 MemArbiter（2608.02113，决策时仲裁）、2605.12978（持续整合使有用记忆变坏）；本轮证明静态门控无用，与 MemArbiter 诊断一致——下一候选是"决策时按功能/信号重排"而非阈值。
+5. 夺 SOTA 路径：先做 ALFWorld 正向臂（kind+anyline）的跨模型 2×2 复现（2–4 轮，≤¥40/轮；沙箱内可派发 GitHub 工作流），并行等待外部环境补齐 6 条 lane adapter（3–5 轮，≤¥40/轮），再做公开榜单提交（1–2 轮）；静态门控与低覆盖禁注路线关闭。
+6. 稳妥机制：记录由 `--check` 逐字节重算并进门禁；源记录校验 id/dataset/n/items/per_case，缺折内 item 即拒绝；产品与测评共用同一记录口径（`no-gate` 直接约束后续设计不引入无效阈值）。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，不是 microglia 的竞争领域。
+8. microglia 是 nl2charts 的通用经验记忆放大器；本审计只读记忆层行为（把 SQL/规则文本当行为轨迹证据），不耦合任何领域实现。
+9. 依赖最新 cortex 作为记忆层；本轮未改 cortex，评估对象仍是配对增益（本审计为其可操作性边界）。
+
+**R321 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **ALFWorld 正向臂跨模型 2×2**：kind+anyline vs none-anyline 在第二 backbone 复现（GitHub 工作流，需受控预算） | 下一步（优先） | 2–4 轮 | ≤ ¥40/轮 |
+| 2 | 6 条缺失 lane adapter（需外部网络/数据集环境） | 待环境支持 | 3–5 轮 | ≤ ¥40/轮 |
+| 3 | 2×2 模型×harness 完整矩阵（HV/MV、排名翻转、RR(k)、judge 方差分解） | 待做 | 2–4 轮 | ≤ ¥40/轮 |
+| 4 | 新信息机制候选：原始轨迹（episodic）臂 / 决策时仲裁 | 待设计 | 1–2 轮 | ≤ ¥20 |
+| 5 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 轮 | ≤ ¥40/轮 |
+| 6 | 门槛三（外部团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
+| 7 | 低覆盖禁注 / 单规则上限付费确认实验 | **关闭（被 R321 零成本上界取代；单规则已有 3 次实测 null）** | — | ¥0 |

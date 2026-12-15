@@ -988,3 +988,19 @@ held writes, memory restores, guard asserts one digest.
 | 耦合账本 | 349 模块、7 adapter、40 deferred、core coupled=0；`DEFERRALS` 增 `harm-audit` 裁决；12 checks pass |
 | 完整 `pnpm check` | EXIT=0 |
 | 本轮模型调用 / 新增花费 | 0 calls / ¥0 |
+
+
+## R321 — 覆盖与门禁
+
+| 项 | 结果 |
+|---|---|
+| 新纯模块 `eval/gate-headroom.ts` 覆盖率 | 100 stmts / 100 branch / 100 funcs / 100 lines |
+| 新测试 | `gate-headroom.test.ts` 14 例 + `gate-headroom-bin.test.ts` 6 例（共 20 例） |
+| `eval:gate-headroom --check --record poc-gate-headroom-r321` | 通过：逐字节重算 |
+| `eval:prereg` | 160/160 valid |
+| `check-workflows.py` | 14 files parse ok |
+| 耦合账本 | 350 模块 / 7 adapter / 40 deferred / core coupled=0；12 checks pass |
+| 分辨率账本 | 109 行 / 23 产物（新记录无 arms，按 schema 跳过，无漂移） |
+| `bundle:size` / `--probe` | 无新增发布字节，通过 |
+| 完整 `pnpm check` | EXIT=0 |
+| 本轮模型调用 / 新增花费 | 0 calls / ¥0 |
