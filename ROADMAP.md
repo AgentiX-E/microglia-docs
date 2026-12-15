@@ -13250,3 +13250,26 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 10 | 内容/用法门控付费实验 | 关闭（R321/R322） | — | ¥0 |
 
 **总账不变**：下一份 SOTA 证据包 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+
+## R327 — P0d 跨重复方差分解完成（2026-12-16，¥0）
+
+**已完成。** `poc-cross-rep-variance-r327.json`（schema `microglia.cross-rep-variance/1`）：0 调用，7 重复 / 280 局 / 23 gains / 11 regressions / 1 负 net。overall Gain 60.48 ± 7.32pp [42.57,78.38]、Regression 4.54 ± 1.23pp、Net +4.29 ± 1.30pp [1.09,7.48]；分组 r312 Gain 41.11 ± 4.84pp（1 负 net −2.50pp）vs r314 Gain 75.00 ± 3.40pp，配置差 33.89pp，Regression 两组都低（3.90–5.02%）。以重复为观测单位、sample SD + Student-t 区间，填补 R326 明确记录的"无重复种子方差"局限。模块四维覆盖 100/100/100/100，35 例，无 mock；`--check` 入 `pnpm check` 与 `host-arms.yml`。
+
+**P0 零调用路线全部完成。** P0a（R324 因子投影+harm 审计）、P0b（R325 公开提交包）、P0c（R326 Gain/Regression 双指标）、P0d（本轮跨重复方差+配置灵敏度），四轮均 ¥0。新文献确认负效应主线是门控/重构/证据链/稳定性（WikiTrace、FGSE、Anti-Persistence、MemHarness、ε-MemEvo、LifeMem），下一步条件 P1 需付费 API（本地无 key 注入，须在 GitHub 工作流用 Org secrets 执行）。
+
+**R327 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a 因子投影 + harm 审计（R324） | 完成 | 1 | ¥0 |
+| 2 | P0b 跨模型公开提交包（R325） | 完成 | 1 | ¥0 |
+| 3 | P0c Gain/Regression 双指标（R326） | 完成 | 1 | ¥0 |
+| 4 | P0d 跨重复方差分解（本轮） | **完成** | 1 | ¥0 |
+| 5 | P1（条件）：WikiTrace 式证据链门控 / MemHarness 式重构小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 6 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 7 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 8 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 9 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+

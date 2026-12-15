@@ -15806,3 +15806,15 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **CLI。** `pnpm eval:gain-regression -- --record <name> --write|--check`；`POC_GAIN_REGRESSION_RESULT_DIR`/`POC_RESULT_DIR` 与 `POC_GAIN_REGRESSION_SOURCE_ROOT` 重定向；默认名 `poc-gain-regression`；直接 `writeFileSync` 避免 `.volatile`。certified 由 CLI 按两条 contrast id 从公开矩阵提取（id 唯一、verdict/delta 原样带入）。CI `host-arms.yml` 运行 `--check`、一次打印并 grep census + pro 行；`package.json` check 链加入 `--check`。`eval/index.ts` 从 `/eval` 子路径导出 schema/metric/常量、build/check/lines 与全部类型（重名 ARM 常量加 `GAIN_REGRESSION_` 前缀）。
 
 **测试与覆盖率。** `gain-regression.test.ts` 44 例（2×2 列联、eligible 分母、Wilson、capability-band 不对称、恢复语义、harm 终端、lines、JSON round-trip、check 拒绝，以及覆盖全部输入校验分支的畸形 fixture）+ `gain-regression-bin.test.ts` 6 例（写出/字节复算/空 check/漂移拒绝/harm 与 delta 拒绝/真实 r324 smoke）。新模块 stmts 100% / branch 97.32% / funcs 100% / lines 100%（四维 ≥95%，无 mock）；耦合账本 354 模块 / 7 adapter / 41 deferred / core coupled=0；README eval 层表 224 模块 / 67,628 行。零调用、¥0。
+
+## R327 技术设计更新 — 跨重复方差分解（`cross-rep-variance.ts`、`bin/cross-rep-variance.ts`）
+
+**目标。** 回答 R326 局限字段记录的缺口——单例 t=0 运行无重复方差——零调用、可逐字节复核地把 Gain/Regression 扩展为跨重复分布，并量化 store 配置灵敏度。
+
+**数据结构。** schema `microglia.cross-rep-variance/1`。输入 `CrossRepVarianceInput{id,command,sources,controlArm,treatmentArm,reps}`；`RepInput{id,group,control:boolean[],treatment:boolean[]}` 为一对 arm 的逐局胜负（索引对齐）；`RepSource{path,sha256}`。输出 `CrossRepVarianceRecord`：`metric=gain-regression@cross-rep@success@1`、`reps[]`（每 rep 的 `flips`、`gain/regression: CrossRepRate` 含 Wilson、`netDeltaPp`）、`overall/byGroup`（各含 `Summary{gain,regression,net}`）、`signFlips`、`census`、`notes`、`limitations`。
+
+**核心算法。** ① 逐 rep 用 (cWon,tWon) 分四桶，gainEligible=gain+bothLose、regressionEligible=regression+bothWin、速率=count/eligible×100、Wilson 复用 `wilsonInterval`；② 汇总以重复为单位：mean、sample variance=Σ(x−mean)²/(n−1)、sd、se=sd/√n、t=StudentT95(df=n−1)、ci=mean±t·se、min/max，round 4 位；③ 按 `group` 分组各算同款汇总，`signFlips` 统计 net<0/gain=0/regression=0。t 表覆盖 df 1–30，df>30 回退 z=1.95996。
+
+**去不可达分支（de-gamification）。** 不写"列联表必划分 games"等前置已保证的恒等式断言；仅保留可达的防御校验（≥2 rep、每组≥2、id/路径唯一、布尔、等长、hex、game 数一致），并以真实畸形 fixture 逐条触发。覆盖率 stmts/branch/funcs/lines 100/100/100/100，35 例（30 模块 + 5 CLI，含真实 14-arm smoke），无 mock。
+
+**CLI。** `pnpm eval:cross-rep-variance -- --record <name> --write|--check`；14 个 arm 路径由固定 REPLICATES 表生成，sha256 对文件字节计算；`POC_CROSS_REP_VARIANCE_RESULT_DIR`/`POC_RESULT_DIR` 与 `POC_CROSS_REP_VARIANCE_SOURCE_ROOT` 重定向；`--check` 逐字节重建。CI `host-arms.yml` 加 `--check`、一次打印与 3 行 grep（census + 两分组 + overall）；`package.json` check 链接入；`eval/index.ts` 从 `/eval` 导出 schema/metric/常量、build/check/lines 与全部类型（重名 `Rate` 加 `CrossRepRate` 前缀）。零调用、¥0。

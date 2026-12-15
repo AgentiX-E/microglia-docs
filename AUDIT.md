@@ -21326,3 +21326,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **分母正确性。** Regression 的分母是对照成功局（flash 197、pro 16），不是全部 274 局，也不是被处理臂成功局。这正是 WikiTrace 对“memory-induced degradation”的定义：只问“原本会赢、加了记忆却输”的任务占原本会赢任务的比例。用全 games 作分母会把 pro 的 5/16 稀释成 5/274≈1.8%，从而把能力带反伤算成噪声——本投影拒绝这种稀释。
 
 **边界与未闭合。** Gain/Regression 基于每 cell 单次 t=0 运行，无重复种子方差；temperature 0 非确定；无 judge 方差（执行评分 lane 为零）；无第二团队 rerun。WikiTrace 的 No-Memory rerun floor（其 Regression 9.7% 基线）与 52% 退化归因需要额外 No-Memory 重跑与 LLM judge，本轮未做、不虚构。恢复曲线只统计已归档 trace 的异常片段，不重新模拟环境。投影不宣称任何榜位（仓库无 pinned ALFWorld 提交 schema）。终局结论：本轮把 R325 头条 BENEFIT 掩盖的 pro 反伤量化为可复核双指标，是负效应证据链的量化补强，不是新机制的产品结论。
+
+## R327 — 跨重复方差分解的审计边界（2026-12-16，¥0）
+
+**新增记录 `eval/results/poc-cross-rep-variance-r327.json`（schema `microglia.cross-rep-variance/1`）。** 源为 14 个归档 tau2-bench arm 文件（7 重复 × `reference`/`memory`），每个带路径与 sha256，0 模型调用。审计断言：≥2 重复且每分组≥2、rep id 唯一、control/treatment 等长且每元素为布尔、跨重复 game 数一致、source sha256 为 64 位小写 hex 且路径唯一；逐重复按 (cWon,tWon) 重建 2×2 列联，gain/eligible 与 regression/eligible 经 wilsonInterval；汇总以重复为单位，sample SD 用 n−1、SE=sd/√n、Student-t 临界值 df=n−1（df>30 回退 z=1.95996）；符号翻转按逐重复 net<0 / gain=0 / regression=0 计数。`--check` 逐字节重建，任何字段漂移在写出前拒绝。
+
+**读数。** 7 重复 / 280 局 / 23 gains / 11 regressions / 1 个负 net（r312-rep3 −2.50pp）。overall Gain 60.4762% ± 7.3167pp、t95[42.5723,78.3801]，Regression 4.5421% ± 1.2335pp、t95[1.5236,7.5605]，Net 4.2857 ± 1.3041pp、t95[1.0946,7.4769]。分组 r312（n=3）Gain 41.1111 ± 4.8432pp、Net 3.3333 ± 3.0046pp、t95[−9.5956,16.2622]；r314（n=4）Gain 75.00 ± 3.4021pp、Net 5.00 ± 1.0206pp、t95[1.7524,8.2476]。Gain 配置差 33.8889pp。
+
+**观测单位正确性。** 每重复是一整臂 40 局的速率，7 重复是 7 个观测，不是 280 个独立局。若按局计数，SE 会被 √40 缩小、t 区间会虚窄——本投影拒绝这种伪精度。同理，均值区间用 t 而非 z：df=2 时 t=4.303（z=1.96 会低估 2.2×）。
+
+**边界与未闭合。** 七重复共享同一 task 集、同一 backbone（deepseek-flash），无第二 backbone、无第二团队 rerun；重复是 temperature-0 归档运行，非逐位确定，散布是实测而非模拟；无 judge 方差（执行评分为零）；不宣称榜位。t 临界值为 95% 双尾常用表值（df 1–30），df>30 回退正态 z。终局结论：本轮把 R326 单例双指标扩展为可复核的跨重复方差，量化出"增益幅度依赖 store 配置、伤害率稳定且小"，是测量能力补强，不是新机制的产品结论。

@@ -1090,3 +1090,19 @@ held writes, memory restores, guard asserts one digest.
 | README 层表 | eval 224 模块 / 67,628 行（`readme-layers.test.ts` 通过） |
 | docs 门禁 | `node scripts/check-docs.mjs` 通过（10 files） |
 | 本轮模型调用 / 新增花费 | **0 calls / ¥0** |
+
+## R327 门禁与覆盖（2026-12-16，¥0）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | 通过（含 `bin/cross-rep-variance.ts`） |
+| `cross-rep-variance.test.ts` | 30 例通过：逐 rep 2×2/eligible 分母/Wilson/sample SD/Student-t 区间/分组/符号翻转/lines/JSON round-trip/check 拒绝/全部输入校验分支 + 真实 14-arm smoke |
+| `cross-rep-variance-bin.test.ts` | 5 例通过：写出/字节复算/空 check/漂移拒绝/畸形 arm 拒绝/真实归档 smoke |
+| 新模块覆盖率（v8） | **stmts 100% / branch 100% / funcs 100% / lines 100%**（四维 ≥95%，无 mock） |
+| `eval:cross-rep-variance -- --check --record poc-cross-rep-variance-r327` | 通过：7 reps / 2 groups / 280 games / 23 gains / 11 regressions；overall Gain 60.48%/Regression 4.54%/Net +4.29pp；r312 41.11% vs r314 75.00% |
+| `host-arms.yml` | 加 `--check`、一次打印与 3 行 grep（census + r312/r314 分组 + overall） |
+| `package.json` check 链 | 加 `eval:cross-rep-variance --check r327` |
+| 耦合账本 | 355 模块 / 7 adapter / 41 deferred / core coupled=0；12 checks pass |
+| README 层表 | eval 225 模块 / 68,036 行（`readme-layers.test.ts` 通过） |
+| docs 门禁 | `node scripts/check-docs.mjs` 通过（10 files） |
+| 本轮模型调用 / 新增花费 | **0 calls / ¥0** |

@@ -34712,3 +34712,47 @@ Void 未触发（所有 slice 有 model/pricing/off_peak、pack 551×1、274 局
 | 7 | 新信息机制：evGate 三触发 / GRPO 重构 / ε-MemEvo 自适应注入 | 待设计 | 1–2 | 上限 ¥20 |
 | 8 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
 | 9 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+## R327 — P0d 零调用跨重复 Gain/Regression 方差分解（2026-12-16，¥0）
+
+**结论先行。** R326 的局限性字段明确写着"每 cell 单次 t=0 运行、无重复种子方差"。本轮用归档的 tau2-bench 七次独立重复（r312×3 + r314×4，每次同 40 task 在 `reference`/`memory` 两臂逐局配对）填补它：`pnpm eval:cross-rep-variance -- --record poc-cross-rep-variance-r327 --write` 只读归档 arm、**0 模型调用、¥0**，产出 `eval/results/poc-cross-rep-variance-r327.json`（schema `microglia.cross-rep-variance/1`）。每个重复各自算 Gain（救回/对照失败）与 Regression（弄坏/对照成功，WikiTrace 定义，Wilson 区间），再以**重复为观测单位**（不是把 40 局当独立样本）汇总 sample SD（n−1）、SE 与 Student-t 95% 区间。
+
+![R327 跨重复方差与配置差](figures/r327-cross-rep-variance.png)
+
+**可复核读数。**
+
+| 分组 | 重复 | Gain（mean ± SE, t95） | Regression（mean ± SE） | Net（mean ± SE, t95） |
+|---|---|---|---|---|
+| `r312` | 3 | 41.11 ± 4.84pp [20.27, 61.95] | 3.90 ± 2.50pp | +3.33 ± 3.00pp [−9.60, 16.26] |
+| `r314` | 4 | 75.00 ± 3.40pp [64.17, 85.83] | 5.02 ± 1.42pp | +5.00 ± 1.02pp [1.75, 8.25] |
+| overall | 7 | 60.48 ± 7.32pp [42.57, 78.38] | 4.54 ± 1.23pp | +4.29 ± 1.30pp [1.09, 7.48] |
+
+**本轮最有价值的零调用发现。** 分组 Gain 差 33.89pp（r314 75.00% vs r312 41.11%），且 r312 有一次净增益为负（rep3 的 −2.50pp，t95 下界 −9.60pp），而 r314 四次全正；两组的 Regression 都低（3.90–5.02%）。结论是：**记忆带来的伤害率稳定且小，但增益幅度强依赖 store 配置**——混合成一个 overall 60.48% 会把这个不稳定性藏起来。这与负效应文献一致：不是"记忆是否有害"的二值问题，而是"在什么配置下记忆能救回多少"的条件问题。t 区间而非 z：df=2/3 时 z 会把 ±4.84pp 报成 ±2.90pp，凭空造出精度。
+
+**实现与门禁。** 纯模块 `packages/microglia/src/eval/cross-rep-variance.ts`（schema、逐 rep 2×2、Wilson、sample SD、t-CI、分组、符号翻转、build/check/lines）与 CLI `bin/cross-rep-variance.ts`；`eval/index.ts` 从 `/eval` 子路径导出。校验：≥2 rep 且每组≥2、rep id 唯一、control/treatment 等长且为布尔、跨 rep game 数一致、source 64-hex sha256 且路径唯一。`--check` 逐字节重建；CI `host-arms.yml` 加 `--check`、一次打印与 3 行 grep（census + 两分组 + overall）；`package.json` check 链接入。模块 **stmts/branch/funcs/lines 100%/100%/100%/100%**（35 例：30 模块 + 5 CLI，含真实归档 smoke，无 mock）；耦合账本 355 模块 / 7 adapter / 41 deferred / core coupled=0；README eval 层表 225 模块 / 68,036 行。
+
+**九问（R327 回执）。**
+
+1. 子包结构：新增 `eval/cross-rep-variance.ts` + `bin/cross-rep-variance.ts`，从 `eval` 子路径导出；依赖仅复用 reproduction 的 wilsonInterval，无新包、无领域耦合，保持简洁。
+2. 领域与权威测评集：目标仍是"通过提取总结记忆和经验提高任务成功率"；ALFWorld（R324–R326）与 tau2-bench（本轮）为直接可比场，WikiTrace 八套件为双指标权威来源；竞品榜见 COMPETITIVE R327，聚合数字明确标注未核实。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r327-cross-rep-variance.png`（左：逐重复 Gain/Regression + 分组 t95；右：store 配置差）、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r326-gain-regression.png`（双指标+恢复曲线）、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。本轮为方差分解图，不混入未核实竞品成本冒充榜位。
+4. 是否学尽竞品：本轮把 WikiTrace 的"复发复现"思想本地化为跨重复方差分解，量化增益稳定性；evGate 三触发/GRPO 重构/Thompson 门控/52% judge 归因仍未复刻（需 judge/付费），列为 P1 候选。
+5. 夺 SOTA 路径/时间/金钱：P0a–P0d（R324–R327）均 ¥0 完成；下一步 P1 条件小样本 ≤¥10、P2 ≤¥15、新机制上限 ¥20；总预期 ¥0–10、硬上限 ¥25 不变（外部 lane 期望 ¥40–60、上限 ¥100）。
+6. 稳妥机制：产品侧 `eval` 子路径导出与 CLI 同源；投影与 14 个归档 arm 逐字节复算；gain/regression 用 eligible 分母、均值用 sample SD + t 区间；分组保留配置差；不宣称名次，杜绝产品-测评割裂。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，本轮零付费、零耦合。
+8. microglia 通用放大器：投影只声明记忆带来的跨重复增益/回归与方差，不含任何领域 schema。
+9. cortex：本轮未改 cortex，评估对象仍是给 cortex 带来的配对增益；投影只读归档 arm 的逐局结果。
+
+**R327 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a 因子投影 + harm 审计（R324） | 完成 | 1 | ¥0 |
+| 2 | P0b 跨模型公开提交包（R325） | 完成 | 1 | ¥0 |
+| 3 | P0c Gain/Regression 双指标（R326） | 完成 | 1 | ¥0 |
+| 4 | P0d 跨重复方差分解 + store 配置灵敏度（本轮） | **完成** | 1 | ¥0 |
+| 5 | P1（条件）：WikiTrace 式证据链门控 / MemHarness 式重构小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 6 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 7 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 8 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 9 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
