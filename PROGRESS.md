@@ -34035,3 +34035,115 @@ BIRD 基线 `accuracy_without_memory` = 0.60875；处理臂准确率 full 0.6137
 
 **为什么下一步先做门槛二。** 门槛一已闭环且零成本可验；门槛二（M4 污染审计自动拦截率可查）同样 ¥0 且是把「回流净化」变成可证门禁的关键；之后再用有限预算补 BIRD full dev 账单与缺失 lane，避免在污染审计未闭环前扩大付费面。
 
+
+## R318 — 门槛二：回流数据双向门 + 污染审计自动拦截，拦截率可查（2026-12-15，¥0 新增花费）
+
+**一句话**：交付回流准入模块 `capture/backflow.ts`（`adjudicateBackflow` / `backflowDigestOf` / `backflowLines`，文档 schema `microglia.backflow/1`，审计 schema `microglia.backflow-report/1`）：每个候选重算内容摘要、走严格六级阶梯（holdout-leak → eval-contamination → lineage-broken → oracle-failed → empty-patch-passes → duplicate；双向门 = oracle 必须过 + 空补丁必须不过），输出准入/拦截计数、拦截率与 Wilson 95% 区间、按原因计数与逐行结果；`microglia` CLI 增 `backflow` 子命令；记录 `poc-backflow-r318.json` 由 R300 真实 800 行 per-case 的 16 例确定性切片（横跨 11 个库）+ 16 个注入探针构成，共 **32 候选：16 准入 / 16 拦截，拦截率 0.5000 [0.3363, 0.6637]，脏探针 16/16 拦截、干净 16/16 准入、0 误拒**；本轮 0 模型调用 / ¥0。
+
+![R318 回流准入门的 32 候选与六级阶梯](figures/r318-backflow.png)
+
+### 做了什么
+
+1. **纯回流准入模块（`packages/microglia/src/capture/backflow.ts`，新，100/100/100/100）**：常量 `BACKFLOW_SCHEMA = 'microglia.backflow/1'`、`BACKFLOW_REPORT_SCHEMA = 'microglia.backflow-report/1'`、`BACKFLOW_REASONS`（六级，固定优先级）、`BACKFLOW_VERDICTS`；`backflowDigestOf(task,input,expected,oracle,emptyPatch)` 用协议层 `hashJson` 生成 16 位十六进制内容键（与 Harness Card 同约定）；`adjudicateBackflow(document)` 校验文档 schema、id、release（suiteRevision 16-hex、holdoutDigests/exposedDigests 为去重 16-hex 列表）与每个候选（id 批内唯一；task/input/expected 非空；oracle/emptyPatch 为字符串；holdout 布尔；provenance 的 runId/model 非空、suiteRevision/contentDigest 16-hex、exposedInEval 布尔），重算摘要后按严格优先级判定；已带 `audit` 的记录必须与重算逐字节一致，否则抛 `backflow audit does not recompute`；输出 totals（candidates/admitted/rejected/interceptionRate/wilsonLow/wilsonHigh）、固定顺序 reasons 计数与 rows（id/digest/verdict/reason）。答案比较为 trim + 空白折叠、大小写敏感。`backflowLines` 输出汇总行、原因行与每候选一行。`capture/index.ts` 导出全部函数、常量与类型。
+2. **CLI 拆分子命令（`packages/microglia/src/eval/command.ts`，新，100/100/100/100）**：`MICROGLIA_CLI_USAGE = 'usage: microglia <eval|backflow> [--record <name>]'`、`DEFAULT_EVAL_RECORD = 'poc-public-matrix-r317'`、`DEFAULT_BACKFLOW_RECORD = 'poc-backflow-r318'`；`runCli` 支持顶层 `--help/-h`、两个子命令的 `--help/-h`、未知参数/缺 `--record` 值/缺文件/坏 JSON/审计失败的 `microglia <cmd>:` 前缀错误；`lane-eval.ts` 只保留纯报告逻辑（267 行），`eval/cli.ts` 指向 `command.ts`，`eval/index.ts` 导出 CLI 符号与 `CliIo`。
+3. **真实数据切片与探针（`packages/microglia/src/eval/bin/backflow.ts`，新）**：从 `eval/results/poc-sota-bird-dev-R300-aggregate-screen.json` 读取 800 条 per-case，过滤并排序后等距抽 16 例（覆盖全部 11 个数据库；expected = oracle = goldSql，emptyPatch = ''，task = dbId）；`suiteRevision = hashJson({dataset, datasetDigest, protocol, total, slice})`；用切片外 4 条真实行（`extras[0..3]`）构造 `holdoutDigests`（2 条）与 `exposedDigests`（2 条），避免摘要集合与干净行冲突。16 个探针每 rung 两个（摘要篡改与 suite 漂移各一）：p01/p10 holdout 标志、p02/p11 holdout 摘要、p03/p12 exposed 标志、p04/p13 exposed 摘要、p05 内容篡改（保留旧摘要）、p06 suite 漂移、p07 错 oracle、p14 空 oracle、p08 恰等空补丁、p15 空白变体空补丁、p09/p16 重复。门看不到标签；命令在写入前逐条对账登记期望（verdict+reason），不符即退出码 1；记录含 schema/id/source/command/release/candidates/probes/audit，并再次经 `adjudicateBackflow(record)` 自校验。
+4. **读数**：`pnpm eval:backflow -- --record poc-backflow-r318 --write` 输出 `[backflow] poc-backflow-r318 candidates=32 admitted=16 rejected=16 interception=0.5000 [0.3363, 0.6637]`、`reasons holdout-leak=4 eval-contamination=4 lineage-broken=2 oracle-failed=2 empty-patch-passes=2 duplicate=2`、`probes dirty=16 intercepted=16 clean=16 falseRejects=0`；`--check` 从源逐字节重算并输出 `the backflow audit recomputes to itself`；`pnpm microglia backflow --record poc-backflow-r318` 打印 34 行（汇总 + 原因 + 32 候选）。记录 32K，嵌入 32 候选、release、探针摘要与逐行审计。
+5. **测试**：`capture/__tests__/backflow.test.ts` 15 例（干净准入、六个原因逐一与优先级组合、空白正常化、重复仅针对已准入内容、已存审计重算通过/篡改拒绝、行渲染精确断言、document/release/candidates/字段全部拒绝分支、`backflowDigestOf` 确定性与字段敏感性）；`eval/__tests__/command.test.ts` 8 例（原 `lane-eval.test.ts` 的 CLI 4 例迁入并扩展：顶层与子命令 help、两命令参数/文件/JSON/记录错误前缀、eval 正常记录与默认名、backflow 正常记录 34 行精确断言与默认名、backflow 篡改审计拒绝）；`eval/__tests__/backflow-bin.test.ts` 8 例（夹具写/查/默认名、真实 R300 源上提交记录的 `--check`、缺记录/错 schema/审计篡改/候选篡改、缺源/坏 JSON/非对象/缺字段/元数据非法/短切片/缺 extras/干净重复触发期望对账失败；每个用例单次阻塞 ≤4.6s）。`lane-eval.test.ts` 保留 6 例；`public-matrix-bin.test.ts` 改用本地 `tsx` 可执行文件（同断言，单例最久 11.4s，避开 20s testTimeout 与 worker RPC 心跳）。
+6. **门禁与工作流**：根 `package.json` 增 `"eval:backflow": "tsx packages/microglia/src/eval/bin/backflow.ts"`；check 链末尾追加 `pnpm eval:backflow -- --check --record poc-backflow-r318 && pnpm microglia backflow --record poc-backflow-r318`；`ci.yml` 链镜像同步；`host-arms.yml` contract 覆盖率 include 增 `capture/backflow.ts` 与 `eval/command.ts`、测试清单增 `backflow.test.ts` 与 `command.test.ts`；host-arms 离线步骤扩展为同时运行 backflow `--check` 与 CLI，并 grep `candidates=32 admitted=16 rejected=16 interception=0.5000`、`reasons holdout-leak=4 eval-contamination=4 lineage-broken=2 oracle-failed=2`、`reject bf-p01 holdout-leak`。
+7. **文档、图与注册**：microglia README（R318 机制段、CLI 示例、分图层表 core 83 / 23,202 行、eval 218 / 64,840 行、测试 8,598、adapter 占树 1.9%）；USER-GUIDE R318 段；GLOSSARY 新增 Backflow admission gate 词条并更新 `microglia eval` 词条（解析在 `eval/command.ts`）；`prereg/R318-backflow.md`（157/157 valid）；耦合账本重生成（348 模块 / 39 deferred / 100,379 行，V72/V73/V74 全通过）；内部 `figures/plot-r318.py` → `r318-backflow.png`（左：32 候选落点与六原因计数；右：六级阶梯与优先级）。core bundle 因 `backflow.ts` 进入 capture barrel 实测 71,740 raw / 24,175 gzip，越过旧上限 4,140 raw / 1,375 gzip，按仓库“实测后刻意抬升并记录”惯例上调至 **71,900 raw / 24,300 gzip**（理由写在 `scripts/bundle-size.mjs` 数字旁）；README bundle 读数同步为 71,740 / 24,175。
+8. **本轮抓到/修补的问题**：见下表 A–C。
+
+### 读数
+
+| 项 | 值 |
+|---|---|
+| 候选总数 | **32**（16 条 R300 真实行切片 + 16 个注入探针） |
+| 准入 / 拦截 | **16 / 16** |
+| 拦截率（rejected/candidates） | **0.5000**，Wilson 95% **[0.3363, 0.6637]** |
+| 探针分离度 | dirty **16/16** intercepted；clean **16/16** admitted，false rejects **0** |
+| 原因计数 | holdout-leak 4、eval-contamination 4、lineage-broken 2、oracle-failed 2、empty-patch-passes 2、duplicate 2 |
+| 数据来源 | `poc-sota-bird-dev-R300-aggregate-screen.json`（800 per-case；等距 16 例覆盖 11 库；extras 4 行用于摘要集合探针） |
+| suiteRevision | `9286522191ce11e7`；holdoutDigests `dadf31a32c164ca9`、`634fbdf1989d50ef`；exposedDigests `963bb14e67d4370c`、`64990fafb9c41215` |
+| 本轮模型调用 / 花费 | **0 calls / ¥0** |
+
+**探针清单（每条探针的登记期望与命中原因）**
+
+| probe | 构造（相对真实切片行） | 期望 verdict / reason | 实测 |
+|---|---|---|---|
+| bf-p01 | 切片行 0 置 `holdout: true`（摘要与 clean 行相同） | reject / holdout-leak | ✓ |
+| bf-p02 | extras[0] 内容，摘要登记进 `release.holdoutDigests` | reject / holdout-leak | ✓ |
+| bf-p03 | 切片行 2 置 `exposedInEval: true` | reject / eval-contamination | ✓ |
+| bf-p04 | extras[2] 内容，摘要登记进 `release.exposedDigests` | reject / eval-contamination | ✓ |
+| bf-p05 | 切片行 4 改 expected 但保留旧 `contentDigest` | reject / lineage-broken | ✓ |
+| bf-p06 | 切片行 5 置外部 `suiteRevision` | reject / lineage-broken | ✓ |
+| bf-p07 | 切片行 6 oracle 改为错误答案 | reject / oracle-failed | ✓ |
+| bf-p08 | 切片行 7 `emptyPatch = expected` | reject / empty-patch-passes | ✓ |
+| bf-p09 | 复制切片行 8（新 id，内容相同） | reject / duplicate | ✓ |
+| bf-p10 | 切片行 9 置 `holdout: true` | reject / holdout-leak | ✓ |
+| bf-p11 | extras[1] 内容，摘要登记进 `holdoutDigests` | reject / holdout-leak | ✓ |
+| bf-p12 | 切片行 11 置 `exposedInEval: true` | reject / eval-contamination | ✓ |
+| bf-p13 | extras[3] 内容，摘要登记进 `exposedDigests` | reject / eval-contamination | ✓ |
+| bf-p14 | 切片行 13 oracle 置空串 | reject / oracle-failed | ✓ |
+| bf-p15 | 切片行 14 `emptyPatch` 为 expected 加前后空白 | reject / empty-patch-passes | ✓ |
+| bf-p16 | 复制切片行 15 | reject / duplicate | ✓ |
+
+### 本轮抓到/修补的问题
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | 首版 `adjudicateBackflow` 校验 64-hex 摘要失败 | 协议层 `hashJson` 返回 16 位十六进制内容键（与 Harness Card 同约定），不是 SHA-256 64 位 | 统一为 16-hex 校验（`/^[0-9a-f]{16}$/`）与 `digestOf` 命名，错误消息与文档同步为 16 字符摘要 |
+| B | 记录构建报 `bf-c02: expected admit, got reject/holdout-leak` | holdout 摘要探针最初复制 clean 行内容，登记摘要集合后同摘要的 clean 原行也被正确拦截（门行为正确，探针设计与期望冲突） | 摘要集合探针改用切片外 4 条真实行（extras）的内容与摘要，clean 切片保持准入；优先级语义不变 |
+| C | 全量 `pnpm test` 偶发 `[vitest-worker] Timeout calling "onTaskUpdate"`（Unhandled Errors，退出码 1 但 459 文件全过） | 单个 `it` 内同步连续 spawn 过多子进程（最长 11.2s）且逼近 20s testTimeout；`npx tsx` 启动额外开销放大阻塞 | 拆分 `backflow-bin.test.ts` 长用例（单例 ≤4.6s，8 例）；bin 测试直接调用 `node_modules/.bin/tsx`（`public-matrix-bin.test.ts` 同步改，单例最久 11.4s）；未改任何断言、未 skip、未加 `continue-on-error`，重跑 `pnpm test` 与 `pnpm check` 均 EXIT=0 |
+
+### 设计判断
+
+**为什么把双向门与污染审计做成一条严格优先级的阶梯。** 一条候选可以同时违反多条（例如 holdout 标志与错误 oracle 同时存在）。若不定义优先级，原因计数会依赖检查顺序与实现细节；六级固定顺序（污染 > 血缘 > 双向门 > 重复）使「被拦截的原因」是候选属性的确定性函数，且污染必须被记为污染而不是被弱化为「题目质量差」。`remain` 在每个 rung 只统计最先命中的原因，总和等于 rejected。
+
+**为什么内容摘要用协议层 16-hex `hashJson` 而不是 `node:crypto` SHA-256。** `capture` 是可移植层（portable-closure 测试要求零 `node:` 导入），而 `protocol.hashJson` 已是全库 Harness Card/多臂记录共用的内容寻址约定；16-hex 内容键足以检测字段篡改与摘要集合命中，同时保持浏览器/边缘可引入。摘要覆盖 task/input/expected/oracle/emptyPatch 五个内容字段，`holdout` 与 `exposedInEval` 属于发布状态而非内容，因此同一内容的干净行与被标脏副本共享摘要——这正是 bf-p01 演示的：原行准入、带标志副本以 holdout-leak 被拦截。
+
+**为什么探针从真实行派生且门看不到标签。** 纯合成夹具可以证明分支可达，但无法证明门在真实题目形状（长 SQL 文本、空白差异、跨库任务名）上工作。切片取自 R300 真实 800 条 per-case（等距覆盖 11 库），oracle/expected 使用该运行的已验证 gold 答案，负控为空补丁；16 个探针各由一个真实行派生。命令在写盘前把门的逐行结果与登记期望逐条对账，任何探针漏放或干净行误拒都使构建失败。
+
+**为什么拦截率 0.5000 不是生产污染率。** 该记录是探测集：16 条干净 + 16 条注入（注入率 50%），用途是量化「捕获率 16/16 与误拒率 0/16」；L1 质量 SLO 的拦截率 ∈ (0, 0.3] 描述生产流量的脏数据比例。两者口径不同，文档与记录分别报告，不把探测集拦截率当作生产指标。
+
+**为什么 LLM 层面不动。** 门槛二的问题在数据准入闸门，不需要模型调用；真实 R300 行已付账，17,916/8,983 等历史花费不重复计，本轮新增 0 calls / ¥0。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test`（含覆盖率） | **459** 文件全部通过 / **8,595** 通过 + 3 skipped（共 8,598） |
+| 覆盖率（v8） | 全仓 **99.84 / 99.49 / 99.92 / 99.84**；`capture/backflow.ts`、`eval/command.ts`、`eval/lane-eval.ts` **100/100/100/100** |
+| `audit:repo` / `check-workflows.py` | ok / 14 files parse ok |
+| `eval:prereg` | **157/157 valid**（新增 R318） |
+| `eval:backflow -- --check --record poc-backflow-r318` | 通过（逐字节重算 `the backflow audit recomputes to itself`） |
+| `pnpm microglia backflow --record poc-backflow-r318` | 通过（candidates=32 admitted=16 rejected=16 interception=0.5000 [0.3363, 0.6637]；退出码 0） |
+| 耦合账本 | 348 模块 / 100,379 行、39 deferred；V72/V73/V74 全通过；`check-coupling-ledger` 通过 |
+| `bundle:size` / `--probe` | core 71,740 / 71,900 raw、24,175 / 24,300 gzip；browser 3,009 / 3,200 raw；`bundle:size ok`，probe 拒绝减半预算 |
+| 完整 `pnpm check` | EXIT=0（全链绿色，含 `eval:backflow --check` 与 `microglia backflow`） |
+| docs gates | 10 files, all checks passed |
+| 本轮模型调用 / 新增花费 | **0 calls / ¥0** |
+
+### 九问
+
+1. **子包结构是否最优？** SDK 新增 1 个公共模块 `capture/backflow.ts` 并从既有 `./capture` 子路径导出（不新增子路径、不增运行时依赖、层依赖向下：capture 属 core，仅 import protocol）；CLI 逻辑拆为 `eval/command.ts`（eval 层，复用同一 `microglia` 二进制，不新增包）；耦合账本 348 模块 / 39 deferred，core 83 模块 / 23,202 行且零场景词；`pnpm microglia backflow` 与 `microglia eval` 共用同一命令与用法。
+2. **领域定位与权威测评集？** 定位不变（提取总结记忆与经验提高任务成功率）。门槛二不对新榜打分，而是补齐数据飞轮入口的可证门禁：以 R300 BIRD dev 真实 800 条 per-case 派生 16 例切片检验准入闸门；权威测评矩阵仍为 τ² retail v1.0.1 114 题（pass^4）、BIRD dev 800 题（EX）、ALFWorld json_2.1.1 274 局（success@1）三 lane 与 7 条显式 gap；LongMemEval-S、LoCoMo、JudgeBench/RM-Bench、SWE-bench Pro V2、τ² interactive 仍待接。
+3. **准确率 × 成本同图 & 开源/闭源？** 本轮的图为 `figures/r318-backflow.png`（左：32 候选落点与六原因计数；右：六级阶梯与优先级，标注 0.5000 [0.3363, 0.6637]、验证分离度），非准确率×成本图；准确率×成本同图仍为 `figures/r317-public-matrix.png`（3 lane、9 对比、QCRI 12/12、1 significant / 3 unresolved / 5 resolved-null，53,794 calls、$4.7288 ≈ ¥34.05）。microglia（MIT）、cortex（开源记忆层）、被测 LLM 为闭源 DeepSeek API。图链：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r318-backflow.png`、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r317-public-matrix.png`。
+4. **是否学尽竞品？** 已吸收并实现：白皮书 L2 双向门禁（G4 oracle 通过 + G5 空补丁失败）、污染审计（holdout/回注/血缘）、可查拦截率；方法学上对齐 QCRI/Harness Card/显式 gap 与反面实验（19 个损坏实例 + 注入污染）。仍缺：6 条未实现 lane、BIRD full dev 账单、2×2 模型×harness 的 HV/MV/排名翻转/RR(k)、跨 provider 与 judge 方差、公开榜单提交；记忆负效应方向的竞品（MemoryBench、STALE、TEPA、MMA 等）机制已在本轮门中以 holdout/回注/血缘三面落地。
+5. **夺 SOTA 路径、时间、金钱？** 门槛一、门槛二均已闭合（各 ¥0 新增调用）。下一步 ROI：先做 BIRD full dev 带 usage 重跑替换 `gap/bird-full-dev`（≤¥40，1 轮）；补齐 6 条缺失 lane adapter（3–5 轮、≤¥40/轮，合计 ¥120–200）；2×2 模型×harness 矩阵产出 HV/MV/翻转数/RR(k)（1–2 轮、≤¥40/轮）；公开榜单提交与跨 provider/judge 方差（1–2 轮、≤¥40/轮）。门槛三（第二个团队共用 Suite）是外部组织问题，不花机时也不改代码。当前唯一全额资格显著增益仍是 ALFWorld +24.45pp（BENEFIT/significant，MDE 8.97pp，QCRI 9/9，可离线复核）。
+6. **机制是否 100% 稳妥？** 新增：`adjudicateBackflow` 对文档/发布/候选全字段校验（含 16-hex、布尔、非空、id 唯一、摘要列表去重）、六级优先级判定、已存审计重算校验、行渲染；`backflow.ts` 与 `command.ts` 100/100/100/100 覆盖；bin 在写盘前逐条对账 32 条登记期望；check 链、ci.yml 与 host-arms contract 均运行离线 `--check` 与 CLI 并 grep 断言。**未闭合**：7 条 gaps；BIRD full dev 账单；2×2 矩阵与排名翻转/RR(k)；judge 方差与跨 provider 重复；LLM temperature 0 非确定性；公开榜单提交未做，不宣称名次；L1 生产拦截率需真实流量才可测（本轮探测集不是生产口径）。
+7. **nl2sql / text2charts / data2charts 属 nl2charts？** 属，本轮未触碰，不计入 microglia scope。
+8. **作为 nl2charts 通用放大器且不耦合？** 是：`capture/backflow` 与 `microglia backflow` 只消费通用的 task/input/expected/oracle/emptyPatch/holdout/provenance 结构与内容摘要，不引入任何 SQL/图表语义到 core（core 83 模块零场景词）；bin 的切片读取放在 eval 层作为数据源适配。任何 nl2charts 回流数据只要提供同形候选即可复用同一双向门与污染审计。
+9. **最新 cortex 依赖与评估对象？** 评估对象仍是给 cortex 的增益，本轮不新增模型评估；公开矩阵中的 cortex 内存层记录（R315 `memory_layer=cortex`、`SqliteStorage`、admit 0.5）保持原样，回流门本身与记忆层解耦，cortex 可作宿主记忆层继续被评估。
+
+### 剩余步骤（最优路径，R318 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **BIRD full dev 成本回填**：带 usage 重跑 1,534 题（deepseek-chat/deepseek-flash），替换 `gap/bird-full-dev` | — | 1 轮 | ≤ ¥40 |
+| 2 | **缺失 lane adapter**：LongMemEval-S、LoCoMo、JudgeBench/RM-Bench 子集、SWE-bench Pro V2 子集、τ² interactive | — | 3–5 轮 | ≤ ¥40/轮 |
+| 3 | **2×2 模型×harness 矩阵**：HV/MV、排名翻转数、RR(k)，进入 SOTA 排名与成本前沿 | 2 | 1–2 轮 | ≤ ¥40/轮 |
+| 4 | 公开榜单提交与跨 provider 复现（DeepSeek 之外 provider + judge 方差分解） | 2,3 | 1–2 轮 | ≤ ¥40/轮 |
+| 5 | 门槛三（M6 前）：是否有第二个团队共用同一套 Suite（外部确认；无则控制面保持进程内函数） | — | 外部 | ¥0 |
+
+**为什么下一步先做 BIRD full dev 账单。** 门槛一和门槛二都已零成本闭合；当前公开矩阵唯一 `cost-missing` gap 是 BIRD full dev 1,534 题，补上后 7 条 gaps 中成本类缺口清零，剩余 6 条均为 lane 未实现；成本硬上限 ≤¥40，符合预算纪律。

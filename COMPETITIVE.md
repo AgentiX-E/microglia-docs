@@ -12891,3 +12891,21 @@ R317 零新增模型调用，复用已付账单 $4.7288 ≈ ¥34.0475（53,794 c
 **SOTA 排名与位置**：microglia 仍不宣称公开排行榜名次（无榜单提交）；定位为「通过提取总结记忆与经验提高任务成功率」的可复算测量基础设施 + QCRI/Harness Card 门 + 带噪声标记的公开矩阵。当前证据：ALFWorld 规则库相对 no-memory 的 +24.45pp（p=0.0000, MDE 8.97pp, 274 局, BENEFIT/significant）是唯一在 QCRI 9/9 下达到显著且可离线复核的增益；τ² 的 3 个历史对比（MDE 10–12pp）与 BIRD 的 3 个对比（MDE 2.9–3.0pp）如实标为 unresolved/resolved-null。没有任何对比 support「超越竞品」的公开声明。
 
 **仍缺（诚实列出）**：7 条 gap（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive 未实现；BIRD full dev 账单缺失）；2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；跨 LLM provider 重复与 judge 方差分解；公开榜单提交；门槛二 M4 污染审计拦截。
+
+
+## R318 — 门槛二：回流准入双向门与污染审计（2026-12-15）
+
+R318 零新增模型调用（¥0），交付 `capture/backflow.ts`、`microglia backflow` 与 `poc-backflow-r318.json`：R300 真实 800 行 per-case 的 16 例横跨 11 库切片 + 16 个注入探针 = 32 候选，16 准入 / 16 拦截，拦截率 0.5000 [0.3363, 0.6637]，dirty 16/16 拦截、clean 16/16 准入、0 误拒；六级优先级 holdout-leak 4 / eval-contamination 4 / lineage-broken 2 / oracle-failed 2 / empty-patch-passes 2 / duplicate 2。该机制把白皮书 L2 的「G4 oracle 通过 + G5 空补丁失败」双向门禁与「holdout 不进搜索反馈 / 已回注即污染 / 血缘可重算」污染审计落地为可离线复核的命令与记录，直接回应记忆负效应中的自污染/开卷考试类失败（Leaderboard Illusion、MemoryBench、STALE、TEPA 等文献所指的污染与陈旧路径）。
+
+| 系统 / 实践 | 回流数据准入与污染审计 | 双向门（oracle 过 + 空补丁失败） | 拦截率可查与区间 | 成本透明度 | microglia 相对位置 |
+|---|---|---|---|---|---|
+| microglia（R318） | 六级严格优先级：holdout-leak、eval-contamination、lineage-broken、oracle-failed、empty-patch-passes、duplicate；内容摘要重算；记录自校验 | 是（G4/G5 落地为正常化答案判定） | 是：0.5000 [0.3363, 0.6637]，探针 16/16 与 0 误拒 | 0 调用 / ¥0（复用已付 R300 数据） | 以「可离线重算 + 门看不到标签 + 构建对账」为方法学差异；不宣称榜单名次 |
+| Leaderboard Illusion（文献，污染/自污染） | 指出测试集暴露/同分布数据可带来最高 112% 相对虚增；倡议冻结版本与影子集 | 否（论文提案，非可执行门） | 否 | — | microglia 以 holdout 摘要集合与回注暴露标记落地拦截并可查拦截率 |
+| MemoryBench（ICML 2025，记忆负效应） | 历史日志/反馈稀释当前任务；系统未区分日志与实时上下文 | 否 | 否 | 未逐行 | microglia 另有 `context-pollution` 读侧门并纳入回放矩阵（63 维/60 决定） |
+| STALE / TEPA / MMA（遗忘与陈旧污染） | 隐式失效、回注污染、统一信任偏差 | 否 | 否 | — | microglia 已有 `stale-revocation`（R289）与 `context-pollution`（R287）；R318 补上回流准入闸门 |
+| SWE-bench / τ² / BIRD 官方 harness | 评测执行与判分 | 部分（隐藏测试集/判分脚本） | 否 | 部分 | 三 lane 公开矩阵 QCRI 9/9；BIRD full dev 账单与 6 条 lane 仍为显式 gap |
+| 记忆框架（Mem0 / Zep / Letta / A-Mem / MemoryOS） | 写入/检索策略；少有污染审计与拦截率报告 | 否 | 否 | 商业定价/部分自付 | microglia 以可复核门禁与成本透明为差异；不比较榜单分数 |
+
+**SOTA 排名与位置**：不宣称公开排行榜名次（无榜单提交）。当前定位：记忆增益测量层——门槛一（离线三 lane + Harness Card + 配对区间）与门槛二（回流双向门 + 污染审计 + 拦截率可查）均已闭环，唯一全额资格显著增益仍为 ALFWorld +24.45pp（BENEFIT/significant，MDE 8.97pp，QCRI 9/9）。
+
+**仍缺（诚实列出）**：7 条 gap（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive 未实现；BIRD full dev 账单缺失）；2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；跨 LLM provider 重复与 judge 方差分解；公开榜单提交；门槛三待外部确认。

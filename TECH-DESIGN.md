@@ -15630,3 +15630,30 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - 层归属：入口位于 eval 层（core→eval 为向上依赖，V73 曾拒绝初版 `src/cli.ts` 并由修复闭环）；耦合账本 346 模块 / 39 deferred；README 分图层 eval 217 模块 / 64,808 行、core 82 / 22,842 行。
 - 测试：`lane-eval.test.ts` 10 例覆盖报告、行渲染、合成卡、全部拒绝分支与 CLI 行为；`public-matrix-bin.test.ts` 新增 20 个损坏 ALFWorld 夹具实例并更新四来源期望。
 - 图：`microglia-docs/figures/plot-r317.py` → `r317-public-matrix.png`。
+
+
+## R318 技术设计更新 — 回流准入双向门与污染审计（`capture/backflow.ts`、`eval/command.ts`、`bin/backflow.ts`）
+
+### 纯回流准入模块（`packages/microglia/src/capture/backflow.ts`，新）
+
+- 常量与类型：`BACKFLOW_SCHEMA='microglia.backflow/1'`、`BACKFLOW_REPORT_SCHEMA='microglia.backflow-report/1'`、`BACKFLOW_REASONS=['holdout-leak','eval-contamination','lineage-broken','oracle-failed','empty-patch-passes','duplicate']`、`BACKFLOW_VERDICTS=['admit','reject']`；类型 `BackflowCandidate`（id/task/input/expected/oracle/emptyPatch/holdout + provenance{runId,model,suiteRevision,contentDigest,exposedInEval}）、`BackflowRelease`、`BackflowInput`、`BackflowRow`、`BackflowAudit`。
+- `backflowDigestOf(content)`：对 `{task,input,expected,oracle,emptyPatch}` 调用协议 `hashJson` 得 16 位十六进制内容键；`normaliseAnswer(s)=s.trim().replace(/\s+/g,' ')`（大小写敏感）。
+- `adjudicateBackflow(document)`：校验对象、schema、id 非空、release（suiteRevision 16-hex；holdoutDigests/exposedDigests 为 16-hex 列表且不重复）、candidates 非空且逐字段校验、候选 id 批内唯一；逐候选重算摘要并按固定优先级：`holdout` 标志或摘要在 holdoutDigests → holdout-leak；`exposedInEval` 或摘要在 exposedDigests → eval-contamination；`provenance.suiteRevision !== release.suiteRevision` 或 `contentDigest !== digest` → lineage-broken；normalize(oracle) !== normalize(expected) → oracle-failed；normalize(emptyPatch) === normalize(expected) → empty-patch-passes；摘要已在已准入集合 → duplicate；否则 admit 并记录摘要。totals 含 candidates/admitted/rejected/interceptionRate（round4）与 Wilson 95（与 eval/reproduction.ts 同公式，core 不能 import eval 故本地实现）；reasons 按固定顺序输出 6 项计数；rows 按候选顺序输出 {id,digest,verdict,reason}。若 document 带 `audit` 且与重算 `JSON.stringify` 不一致抛 `RangeError('backflow audit does not recompute')`。
+- `backflowLines(audit)`：`[backflow] <id> candidates=.. admitted=.. rejected=.. interception=0.5000 [.., ..]`、`[backflow]   reasons <reason=count ...>`、每行 `[backflow]   <verdict> <id>[ <reason>] digest=<16hex>`。
+- 导出：`capture/index.ts` 追加全部函数/常量/类型；portable-closure 仍为零 `node:`（仅 import `../protocol/index.js`）。
+
+### CLI 拆分（`packages/microglia/src/eval/command.ts`，新；`lane-eval.ts` 精简）
+
+- `command.ts`：`CliIo`、`MICROGLIA_CLI_USAGE='usage: microglia <eval|backflow> [--record <name>]'`、`DEFAULT_EVAL_RECORD='poc-public-matrix-r317'`、`DEFAULT_BACKFLOW_RECORD='poc-backflow-r318'`；`runCli(argv,io)` 顶层 `--help/-h` 输出用法 0；非 eval/backflow 输出用法 1；子命令解析 `--help/-h`、`--record` 缺值/空/下一 token 为 flag 报 `microglia <cmd>: --record needs a name`、未知参数报 `microglia <cmd>: unknown argument '...'`+用法；读 `join(resultDir, name+'.json')`，缺失/坏 JSON 报 `microglia <cmd>:` 前缀；backflow 调 `adjudicateBackflow`+`backflowLines`，eval 调 `evaluateLanes`+`laneEvalLines`，异常 stderr 命名原因返回 1。
+- `lane-eval.ts`：移除 readFileSync/join 导入与 CliIo/usage/runCli 区块（267 行），只保留 `evaluateLanes`/`laneEvalLines`；`eval/cli.ts` 改 import `./command.js`；`eval/index.ts` 追加导出 CLI 符号与 `CliIo`。
+- 根 `package.json` 增 `"eval:backflow"`；check 链追加 `pnpm eval:backflow -- --check --record poc-backflow-r318 && pnpm microglia backflow --record poc-backflow-r318`。
+
+### 记录生成器（`packages/microglia/src/eval/bin/backflow.ts`，新）
+
+- 读取 `eval/results/poc-sota-bird-dev-R300-aggregate-screen.json`（支持 `POC_BACKFLOW_SOURCE_ROOT` 重定向、`POC_RESULT_DIR` 输出目录）：校验 id/model/dataset/dataset_digest/protocol 非空、n.total 整数 ≥16、per_case 为数组且每项为对象；过滤 id/question/goldSql 非空的行、按 id 排序、等距抽 16 行（`floor(i*N/16)`），任务取 dbId（缺失回退 `id.split('#')[0]`）；校验切片外至少 4 行（extras）。
+- `suiteRevision = hashJson({dataset, datasetDigest, protocol, total, slice:16})`；clean 候选 `bf-c01..bf-c16`（expected=oracle=goldSql，emptyPatch=''，holdout=false，provenance{runId,model,suiteRevision,contentDigest=backflowDigestOf(content),exposedInEval=false}）；16 探针 `bf-p01..bf-p16` 按登记顺序：holdout 标志×2（p01,p10）、holdout 摘要×2（p02,p11 用 extras[0..1]）、exposed 标志×2（p03,p12）、exposed 摘要×2（p04,p13 用 extras[2..3]）、内容篡改（p05 改 expected 保留旧摘要）、suite 漂移（p06）、错 oracle（p07）、恰等空补丁（p08）、重复×2（p09,p16 复制切片行 8/15）、空 oracle（p14）、空白变体空补丁（p15）。
+- `release = {suiteRevision, holdoutDigests:[digest(extras[0]),digest(extras[1])], exposedDigests:[digest(extras[2]),digest(extras[3])]}`；`adjudicateBackflow` 后逐条对比 32 条登记期望（verdict+reason），不符 fail；统计 probes {dirty:16, intercepted, clean:16, falseRejects} 并校验 intercepted===16 && falseRejects===0；记录字段 schema/id/source/command/release/candidates/probes/audit 并再经 `adjudicateBackflow(record)` 自校验；`--check` 从源重建并与已存 JSON 逐字节比较；`--write` 用 `writeJson` 写入。
+- 工作流：`ci.yml` 链镜像追加两条命令；`host-arms.yml` contract include 增 `capture/backflow.ts` 与 `eval/command.ts`，测试增 `backflow.test.ts` 与 `command.test.ts`；离线步骤扩为同时运行 public-matrix、`microglia eval`、backflow `--check`、`microglia backflow` 并 grep 断言。
+- 测试基础设施：`backflow-bin.test.ts`（8 例）与 `public-matrix-bin.test.ts` 以 `node_modules/.bin/tsx` 替代 `npx tsx` 降低子进程启动开销；长用例拆分使单例耗时 ≤4.6s / ≤11.4s，规避 20s testTimeout 与 worker RPC 心跳超时。
+- 图：`microglia-docs/figures/plot-r318.py` → `r318-backflow.png`。
+- Bundle 预算：`capture/backflow.ts` 经 capture barrel 进入 core 发布 bundle，实测 71,740 raw / 24,175 gzip（旧上限 67,600 / 22,800），按 `scripts/bundle-size.mjs` 既有惯例刻意上调至 71,900 raw / 24,300 gzip，并在数字旁写明机制理由（准入决定必须随产品发布，不能只留在脚本里）；README 的 bundle 读数同步为实测值。

@@ -941,3 +941,17 @@ held writes, memory restores, guard asserts one digest.
 **门禁新增**：`pnpm check` 换为 `eval:public-matrix -- --check --record poc-public-matrix-r317 && pnpm microglia eval --record poc-public-matrix-r317`；`host-arms.yml` contract 覆盖率 include 增 `lane-eval.ts` 与 `lane-eval.test.ts`（95/95/95/95 门），离线步骤断言三 lane 输出与 BENEFIT 行；`ci.yml` 链镜像加 `pnpm microglia eval --record poc-public-matrix-r317`；耦合账本 346 模块 / 39 deferred，V72/V73/V74 全通过（V73 真实捕获并修正过 core→eval 向上依赖）；README 分图层 eval 217 模块 / 64,808 行、core 82 / 22,842 行。
 
 **全仓覆盖率与测试**：99.84 / 99.49 / 99.92 / 99.84；`pnpm test` 456 文件全部通过 / 8,568 通过 + 3 skipped（共 8,571）；`eval:prereg` 156/156；`pnpm check` EXIT=0；本轮 0 模型调用 / ¥0 新增花费。
+
+
+## R318 — 覆盖与门禁
+
+| module | stmts | branch | funcs | lines | 新增/改动测试 |
+|---|---|---|---|---|---|
+| `capture/backflow.ts` | 100 | 100 | 100 | 100 | 15 例：干净准入与 totals/Wilson、六原因逐一与优先级组合、空白正常化（oracle 通过/空补丁匹配/纯空白空补丁准入）、重复仅对已准入内容、已存 audit 重算与篡改拒绝、解析拒绝（文档/release/candidates/候选各字段/重复 id/摘要列表重复）、`backflowLines` 精确断言、`backflowDigestOf` 确定性 |
+| `eval/command.ts` | 100 | 100 | 100 | 100 | 8 例：顶层与子命令 help、两命令参数/缺文件/坏 JSON 前缀错误、eval 正常记录与默认名、backflow 34 行精确断言与默认名、backflow 篡改审计拒绝 |
+| `eval/lane-eval.ts` | 100 | 100 | 100 | 100 | 6 例（CLI 4 例迁至 `command.test.ts`，报告逻辑不变） |
+| `eval/bin/backflow.ts` | 进程/命令层（`bin/**` 不纳入覆盖率，由 8 例 spawn 测试驱动） | — | — | — | 写/查/默认名、真实 R300 源 `--check`、缺记录/错 schema/audit 与 candidate 篡改、缺源/坏 JSON/非对象/缺字段/元数据非法/短切片/缺 extras/重复内容触发期望对账 |
+
+**门禁新增**：根 `package.json` 增 `eval:backflow`；check 链追加 `eval:backflow -- --check --record poc-backflow-r318 && pnpm microglia backflow --record poc-backflow-r318`；`ci.yml` 镜像同步；`host-arms.yml` contract include 增 `capture/backflow.ts`、`eval/command.ts`，测试清单增对应测试，离线步骤 grep `candidates=32 admitted=16 rejected=16 interception=0.5000`、`reasons holdout-leak=4 eval-contamination=4 lineage-broken=2 oracle-failed=2`、`reject bf-p01 holdout-leak`；耦合账本 348 模块 / 100,379 行 / 39 deferred（core 83 / 23,202、eval 218 / 64,840），V72/V73/V74 全通过；README 更新测试数 8,598 与分图层表；`bundle:size` 因 `capture/backflow.ts` 进入 core bundle 实测 71,740 raw / 24,175 gzip，越过旧 ceiling 67,600 / 22,800，按实测抬升为 71,900 raw / 24,300 gzip（理由写入 `scripts/bundle-size.mjs`），`--probe` 仍拒绝减半预算。
+
+**全仓覆盖率与测试**：99.84 / 99.49 / 99.92 / 99.84；`pnpm test` 459 文件全部通过 / 8,595 通过 + 3 skipped（共 8,598）；`eval:prereg` 157/157；`pnpm check` EXIT=0；本轮 0 模型调用 / ¥0 新增花费。

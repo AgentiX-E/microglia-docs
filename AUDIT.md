@@ -21137,3 +21137,28 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **7 条 gaps**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive `not-implemented`；BIRD full dev `cost-missing`。
 - **M8 剩余验收**：2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；门槛二 M4 污染审计自动拦截率可查。
 - **统计与产品边界**：LLM temperature 0 非确定性未消除；judge 方差分解与跨 LLM provider 重复未做；公开榜单提交未做，不宣称名次。
+
+
+## R318（2026-12-15）— 门槛二闭合：回流双向门与污染审计自动拦截
+
+### 被实证/加固的边界
+
+- **回流数据准入可执行且可审计。** `capture/backflow.ts` 的 `adjudicateBackflow` 重算每个候选 16-hex 内容摘要，按严格六级阶梯判定（holdout-leak → eval-contamination → lineage-broken → oracle-failed → empty-patch-passes → duplicate），双向门即 G4 oracle 通过 + G5 空补丁失败（答案空白折叠、大小写敏感）；返回 totals、拦截率与 Wilson 95% 区间、按原因计数与逐行结果；已存 `audit` 不重算即拒绝。
+- **拦截率可查且探针分离度可验。** 记录 `poc-backflow-r318.json`：32 候选（R300 真实 16 例切片覆盖 11 库 + 16 个注入探针），16 准入 / 16 拦截，interception 0.5000 [0.3363, 0.6637]，dirty 16/16 intercepted、clean 16/16 admitted、0 false rejects；原因计数 4/4/2/2/2/2。
+- **门看不到标签，构建对账。** bin 由真实 R300 per-case 行确定性派生切片与探针，写盘前逐条比对登记期望（verdict+reason），任一条不符即失败；`--check` 从源逐字节重算；`microglia backflow` 离线重审并打印 34 行。
+- **层边界保持。** 纯门位于 core 侧 `capture/backflow.ts`（仅 import `protocol`，零 `node:`，portable-closure 通过），CLI 解析在 eval 侧 `eval/command.ts`（向下 import capture 合法）；耦合账本 348 模块 / 39 deferred，V72/V73/V74 全通过，core 83 模块零场景词。
+- **门禁链与 CI 一致。** `pnpm check`、`ci.yml` 镜像、`host-arms.yml` contract 覆盖率 include 与离线步骤均接入 `eval:backflow -- --check --record poc-backflow-r318` 与 `pnpm microglia backflow --record poc-backflow-r318` 并 grep 断言。
+
+### 被证伪 / 被否定的假设
+
+- **「摘要键是 64 位 SHA-256」被否定。** 协议层 `hashJson` 产出 16 位十六进制内容键（Harness Card 同约定）；首版 64-hex 校验立即抛错并修正为 16-hex 约定。
+- **「holdout 摘要探针可以复用 clean 行内容」被否定。** 摘要集合是全局部量，同摘要的 clean 原行会被合法拦截；探针必须使用切片外真实行构造摘要（extras 0–3），门逻辑无需放宽。
+- **「探测集拦截率可当作生产 L1 SLO 拦截率」被否定。** 探测集是 50% 注入设计（衡量捕获 16/16 与误拒 0/16），与 L1 生产脏数据拦截率 ∈ (0, 0.3] 口径不同，文档分列。
+- **「长阻塞 spawn 测试不影响全量测试」被否定。** 同步 spawn 过长的单个 `it` 触发 vitest worker `onTaskUpdate` 心跳超时（测试全过但退出码 1）；通过拆分用例与改用本地 tsx 消除，未禁用任何断言。
+- **「core 侧纯门不增加发布体积」被否定。** `backflow.ts` 经 `capture/index.ts` 进入 core 发布 bundle，首次完整 `pnpm check` 在末尾 `bundle:size` 失败：core 71,740 raw / 24,175 gzip，分别超旧上限 67,600 / 22,800 达 4,140 / 1,375 字节；未绕过门禁，按该文件“实测后刻意抬升并写明理由”的惯例上调至 71,900 raw / 24,300 gzip 并把机制理由记录在数字旁，`--probe` 仍拒绝减半预算。
+
+### 未闭合
+
+- **7 条 gaps**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive `not-implemented`；BIRD full dev `cost-missing`。
+- **M8 剩余验收**：2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；跨 LLM provider 重复与 judge 方差分解；公开榜单提交未做，不宣称名次。
+- **统计与口径**：LLM temperature 0 非确定性未消除；L1 生产流量拦截率先验需真实生产数据；门槛三（第二团队共用 Suite）待外部确认。
