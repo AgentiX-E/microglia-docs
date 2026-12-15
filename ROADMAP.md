@@ -13163,7 +13163,7 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 
 ## R323.1 — 成本最优路线修订（2026-12-15，¥0）
 
-**修订原因。** 原“¥160–280”是各阶段止损上限相加，而非实测期望：BIRD full dev 实际 ¥3.31/轮、ALFWorld flash ¥6.17/轮、τ² ¥22.3/轮；R323 pro ¥32.99 是 7.24× 单价且绝对率更低 52.55pp 的一次性跨模型验证。零调用审计显示两 backbone 的 easy harm 5 局全部为 50 步预算耗尽，原“easy 诊断 ≤¥20”降为 ¥0。
+**修订原因。** 原“¥160–280”是各阶段止损上限相加，而非实测期望：BIRD full dev 实际 ¥3.31/轮、ALFWorld flash ¥6.17/轮、τ² ¥22.3/轮；R323 pro ¥32.99 是 7.24× 单价且绝对率更低 52.55pp 的一次性跨模型验证。零调用审计显示两 backbone 的 easy harm 5 局全部在 50 步上限结束（R324 纠正：8/10 预算耗尽 + 2/10 环境 done），原“easy 诊断 ≤¥20”降为 ¥0。
 
 **成本最优路线。**
 
@@ -13176,3 +13176,34 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 关闭 | pro 新跑、easy 付费诊断、judge 方差（执行评分 lane=0）、BIRD nl2sql 榜单 | — | ¥0 | ¥0 |
 
 **总账**：下一份 SOTA 证据包 **2–4 轮、预期 ¥0–10、硬上限 ¥25**；完整清单含外部环境 ≤¥100 硬上限、期望 ¥40–60。规则：任何付费前注册 P50/硬上限/停规则，硬上限不得静默上调，累计账本公开。
+
+
+## R324 — 零调用因子投影与 harm 审计（2026-12-15，¥0）
+
+**已完成（P0 零调用第 1 步）。** 0 模型调用、¥0：(1) 新增零调用审计 `audit.py` 与 `alfworld-audit-r324.json`（4 cells × 274 局 trace，不变量 `count(观测长度16)==invalid_actions` 在 1,096 局及归档 1,370 局全成立；纠正 R323.1：10 个 harm 全部 50 步上限结束，8/10 `budget_exhausted:true` + 2/10 环境 `done`）；(2) 新增 `factorial.ts`/`factorial-matrix.ts` 与 `poc-factorial-matrix-r324.json`：HV/MV = 254.8251/890.7141 = **0.2861×**、排名翻转 **0/1**、描述性平方和 77.53%-21.46%-1.00%（`inferential:false`）；(3) RR(k) 四臂曲线（k=1/3/5/10，flash none 0.5790→0.9657，pack 0.8358→0.9795；pro none 0.4685→0.7787，pack 0.5471→0.7679；k=1 增量 flash +25.68pp / pro +7.86pp）；(4) 公开矩阵 r324：3 arms / 11 contrasts / 6 cards / QCRI 14/14 / 6 gaps / $9.7714 ≈ ¥70.3543 / 81,624 calls，新增 pro ALFWorld 对比 +37.96pp 与独立 Harness Card；(5) 新文献入库 REM/LifeMem/MemHarness/ε-MemEvo/Harness-Bench/When the Harness Decides Success。
+
+**P0 剩余下一步（零调用，¥0）。** ALFWorld QCRI 9/9 + 跨模型 + 每局成本公开提交包（利用 r324 已分离的 flash/pro Harness Card 与逐局成本；不增加模型调用）。
+
+**成本最优路线状态表（R324 更新）。**
+
+| 阶段 | 内容 | 状态 | 预期 P50 | 硬上限 |
+|---|---|---|---|---|
+| P0a | 零调用因子投影 + harm 审计入库 | **完成（R324）** | ¥0 | ¥0 |
+| P0b | ALFWorld 公开提交包（QCRI 9/9 + 跨模型 + 每局成本） | 下一步 | ¥0 | ¥0 |
+| P1（条件） | 仅当公开对照要求新格：flash 单臂小样本顺序检验（77/274 或 BIRD 1,534） | 条件待触发 | ¥3–5 | ¥10 |
+| P2（条件） | P1 过门槛才补全 274 配对 | 条件 | ¥0–3 | ¥15 |
+| P3（环境解锁后） | 6 条 lane adapter：每 lane 先 ≤¥3 小样本筛选，过门槛才全量 | 待环境 | 合计 ¥15–30 | ≤¥60 |
+| 关闭 | pro 新跑、easy 付费诊断、judge 方差（执行评分 lane=0）、BIRD nl2sql 榜单 | — | ¥0 | ¥0 |
+
+**R324 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0 零调用因子投影 + 审计（本轮） | **完成** | 1 | ¥0 |
+| 2 | P0 零调用公开提交包（ALFWorld QCRI 9/9 跨模型） | 下一步（优先） | 1 | ¥0 |
+| 3 | 2×2 模型×harness 完整矩阵剩余单元（更多 harness 的 HV/MV、judge 方差分解） | 待做 | 1–2 | ¥0–5 |
+| 4 | 新信息机制候选（episodic 原始轨迹 / 决策时仲裁 / RoMeRL 式 / REM 式门控+驱逐 / MemHarness 式重构） | 待设计 | 1–2 | 硬上限 ¥20 |
+| 5 | 6 条缺失 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | ≤¥60 |
+| 6 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 | ¥0 |
+| 7 | 门槛三（第二团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
+| 8 | 内容/用法门控付费实验 | 关闭（R321/R322） | — | ¥0 |

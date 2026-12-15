@@ -1035,3 +1035,25 @@ held writes, memory restores, guard asserts one digest.
 | 读数入库 | `eval/results/history/alfworld-r323-reading.json`（16 slices，model 字段） |
 | 注册判定 | R1 区间项 miss（+6.16pp 超上界，Held 分支）/ R2 held / R3 calls 项 miss（22,657 > 16,000）/ R4 held / R5 held；Void 未触发 |
 | 本轮模型调用 / 花费 | 22,657 calls / $4.5823 ≈ ¥32.99（¥40 上限内） |
+
+
+## R324 门禁与覆盖（2026-12-15，¥0）
+
+| 项 | 结果 |
+|---|---|
+| `eval/drivers/alfworld/audit.py` 覆盖率（branch） | **99.5%（440/442）** |
+| `test_audit.py` | 24 例（Recovery 8 / Harm 3 / Episode 4 / Load-Build-Check 9），临时 fixture 无外部依赖 |
+| 全量 Python 覆盖率门禁 | 65 文件全部 ≥95%（`check-python-coverage.py --min 95 --expect-files 65` PASS） |
+| `eval/factorial.ts` 覆盖率 | **100 stmts / 100 branch / 100 funcs / 100 lines** |
+| 因子测试 | `factorial.test.ts` 9 例 + `factorial-matrix-bin.test.ts` 3 例 |
+| 公开矩阵测试 | `public-matrix-bin.test.ts` 9 例（增 2 例：r324 第四条对比 + model 拒绝） |
+| `eval:factorial-matrix -- --check --record poc-factorial-matrix-r324` | 通过：逐字节重算 |
+| `eval:public-matrix -- --check --record poc-public-matrix-r319` | 通过：字节不变 |
+| `eval:public-matrix -- --check --record poc-public-matrix-r324` | 通过：3 arms / 11 contrasts / 6 cards / QCRI 14/14 |
+| `audit.py check --record eval/results/history/alfworld-audit-r324.json` | 通过：4 cells × 274 局逐字段复算 |
+| `check-workflows.py` | 14 files parse ok |
+| README 层表 | eval 行更新为 222 模块 / 66,658 行（`readme-layers.test.ts` 通过） |
+| 耦合账本 | `poc-coupling.json` 重生成：352 模块 / 7 adapter / 41 deferred / core coupled=0；`eval:coupling-check` 12 checks pass |
+| `pnpm check` | EXIT=0（typecheck / tests / audit:repo / eval:* --check / bundle:size） |
+| 新 CI 接线 | `ci.yml` for-list 加 `test_audit` + `audit.py check`；`host-arms.yml` 加 r324 矩阵 grep 与 factorial `--check` |
+| 本轮模型调用 / 花费 | **0 calls / ¥0** |

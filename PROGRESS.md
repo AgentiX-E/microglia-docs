@@ -34475,7 +34475,7 @@ Void 未触发（所有 slice 有 model/pricing/off_peak、pack 551×1、274 局
 
 ## R323.1 — 成本复盘与成本最优 SOTA 路线修订（2026-12-15，¥0 新增）
 
-**结论先行。** 上一轮把各阶段“硬上限”直接相加得到 ¥200–280，是**预算口径错误**：上限是失败保护，不是期望花费；实测单价显示已付轮次的中位花费只有 ¥3–22（pro 轮 ¥32.99 是唯一异常值，且买到的是更弱的模型）。按实测单价与最便宜路径重算：**下一份 SOTA 证据包预期 ¥0–10、硬上限 ¥25、2–4 轮**；即使把 6 条 lane adapter 全部算进来，期望花费也只有 ¥40–60、硬上限 ≤¥100。本轮同时完成零调用机制审计：两 backbone 的 easy 层 5 个失局**全部是 50 步预算耗尽**（pro 为 5/5 `examine`；flash 为 examine 2 / heat 2 / cool 1），因此“easy 伤害诊断”从原计划的 ≤¥20 降为 **¥0**。
+**结论先行。** 上一轮把各阶段“硬上限”直接相加得到 ¥200–280，是**预算口径错误**：上限是失败保护，不是期望花费；实测单价显示已付轮次的中位花费只有 ¥3–22（pro 轮 ¥32.99 是唯一异常值，且买到的是更弱的模型）。按实测单价与最便宜路径重算：**下一份 SOTA 证据包预期 ¥0–10、硬上限 ¥25、2–4 轮**；即使把 6 条 lane adapter 全部算进来，期望花费也只有 ¥40–60、硬上限 ≤¥100。本轮同时完成零调用机制审计：两 backbone 的 easy 层 5 个失局**全部在 50 步上限结束**（pro 为 5/5 `examine`；flash 为 examine 2 / heat 2 / cool 1）；R324 逐局纠正：两 backbone 共 10 个 harm 全部 `steps=50`/`calls=50`，其中 8/10 为 `budget_exhausted: true`（每 backbone 4 个），2/10 在 step 50 由环境自身 `done` 结束（每 backbone 1 个，`budget_exhausted: false`），因此“easy 伤害诊断”从原计划的 ≤¥20 降为 **¥0**。
 
 **实测单价（来自已入库账单）。**
 
@@ -34495,7 +34495,7 @@ Void 未触发（所有 slice 有 model/pricing/off_peak、pack 551×1、274 局
 
 **已完成的零调用审计（¥0，支撑降本）。** 配对 R323 pro 与 R186 flash 的 274 局逐局记录：
 
-- 两 backbone 各有 **5 个 harm**，全部是控制胜、处理败，且处理全部 `steps=50`/`calls=50`、`budget_exhausted`；不存在“处理把简单题做错成非预算失败”的另一类伤害。
+- 两 backbone 各有 **5 个 harm**，全部是控制胜、处理败，且处理全部 `steps=50`/`calls=50` 在上限结束；R324 纠正：8/10 为 `budget_exhausted: true`（每 backbone 4 个），2/10 在 step 50 由环境自身 `done` 结束（每 backbone 1 个，`budget_exhausted: false`，`truncated` 全为 false）；不存在“处理把简单题做错成非预算失败”的另一类伤害。
 - pro 的 5 个失局全部是 `examine`（`look_at_obj_in_light-*`）；flash 的 5 个跨 `examine` 2 / `heat` 2 / `cool` 1。按任务类型做静态门控不能同时消除两 backbone 的 harm，且会误伤 `examine` 的 +9.68pp 净增益（16/31 vs 13/31）。
 - 结论：easy 层 harm 的真实机制是**长程循环耗尽 50 步**，不是“pack 作用域错误”的新证据；已有 R189 guard（+2.55pp）与 R188 turn-budget（null）已覆盖该方向，继续花钱做“easy 诊断”ROI 低于把现有证据提交。
 
@@ -34533,3 +34533,84 @@ Void 未触发（所有 slice 有 model/pricing/off_peak、pack 551×1、274 局
 7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，本路线不为其付费。
 8. microglia 通用放大器不变；成本指标按“给 backbone 的每局增量成本”计。
 9. 依赖 cortex 不变；本轮不改 cortex，评估对象仍是给 cortex 的配对增益。
+
+
+## R324 — 零调用因子投影（HV/MV、翻转、RR(k)）与 harm 审计纠正（2026-12-15，¥0）
+
+**结论先行。** 本轮 **0 模型调用、¥0**，补齐路线图反复要求但此前既无定义也无记录的测量：(1) 将 R186/R323 的 2×2 ALFWorld 网格投影为可 CI 逐字节复算的因子记录（HV/MV、排名翻转、描述性平方和、RR(k)）；(2) 对四个 cell 共 1,096 局逐局 trace 做零调用 harm 审计，并纠正 R323.1 对 harm 结束状态的粗略表述（“全部预算耗尽”不准确）。核心结果：本网格模型间差距远大于 harness 差距（**HV/MV = 0.2861×**，论文近前沿 3×3 网格为 7.80×），**排名翻转 0/1**；描述性平方和份额 model 77.53% / harness 21.46% / interaction 1.00%（`inferential:false`，每 cell 单次运行，不宣称 partial η²）；pack 在 k=1 的恢复率对 flash 提升 **+25.68pp**、对 pro 仅 **+7.86pp**；pro 恢复率在 k=10 饱和于 ~77%，flash 达 97%+。公开矩阵刷新为 r324：**3 arms / 11 contrasts / 6 cards / QCRI 14/14 / 6 gaps / $9.7714 ≈ ¥70.3543 / 81,624 calls**。
+
+![R324 2×2 因子投影与 RR(k) 恢复曲线](figures/r324-factorial-recovery.png)
+
+**零调用审计（`eval/results/history/alfworld-audit-r324.json`）。**
+
+- 输入：`alfworld-r186-reading.json`、`alfworld-r323-reading.json` 与四个 cell 的全部 episode trace（每 cell 274 局，共 1,096 局），每局存 8 元行 `[gamefile, task_kind, won, steps, calls, budget_exhausted, truncated, trace]`；审计记录 261 KB，`audit.py check` 在 CI 中重算每个 cell 与 harm 块，任何篡改/缺 cell 均拒绝。
+- **不可变式**：ALFWorld 非法动作的环境回答恒为 `Nothing happens.`（长度 16，`NO_OP_CHARS=16`）。全部 1,096 个四臂 episode 满足 `count(len(observe_chars)==16) == invalid_actions`；扩展到归档的 1,370 个 episode 同样全部成立。
+- cell 汇总（calls / cost / invalid_actions / anomaly episodes）：
+
+| cell | calls | cost (USD) | invalid actions | anomaly episodes |
+|---|---|---|---|---|
+| flash / `always-in@kind+anyline` | 4,605 | 0.208476 | 431 | 341 |
+| flash / `none@anyline` | 8,454 | 0.424436 | 1,717 | 1,019 |
+| pro / `always-in@kind+anyline` | 9,558 | 1.785690 | 3,986 | 616 |
+| pro / `none@anyline` | 13,099 | 2.796658 | 5,990 | 1,080 |
+
+- **harm 纠正（R323.1 措辞）**：两 backbone 各 5 个 harm（共 10）全部控制胜、处理败，处理端全部 `steps=50`/`calls=50` 在上限结束；但 **8/10 为 `budget_exhausted: true`（每 backbone 4 个），2/10（每 backbone 1 个）在 step 50 由环境自身 `done` 结束（`budget_exhausted: false`）**，`truncated` 全为 false。flash harm kinds：cool 1 / examine 2 / heat 2（harmed 5，helped 72，discordant 77）；pro harm kinds：examine 5（harmed 5，helped 109，discordant 114）。
+- 口径说明：审计的 `discordant` 是 outcome 不同的 games 配对，与聚合层 engagement 的 `diverged` 口径不同；审计**不输出** `harm_share`，避免两个口径混用。
+
+**RR(k) 恢复率曲线（k=1/3/5/10）。** 操作化：trace 中 `1` 段为异常步（观测长度 16），极大连续 `1` 段算一个异常 episode，时钟从首个异常步起算；其后首个非 16 观测的距离 `j-i <= k` 即计为在 k 步内恢复；区间为 Wilson 95%。
+
+| arm | anomaly episodes | RR(1) | RR(3) | RR(5) | RR(10) |
+|---|---|---|---|---|---|
+| flash / `none@anyline` | 1,019 | 0.5790 | 0.9097 | 0.9509 | 0.9657 |
+| flash / `always-in@kind+anyline` | 341 | 0.8358 | 0.9648 | 0.9736 | 0.9795 |
+| pro / `none@anyline` | 1,080 | 0.4685 | 0.7176 | 0.7639 | 0.7787 |
+| pro / `always-in@kind+anyline` | 616 | 0.5471 | 0.7013 | 0.7484 | 0.7679 |
+
+- pack 在 k=1 的恢复率增量：flash **+25.68pp**、pro **+7.86pp**；到 k=10 flash 两臂 96.57%/97.95%，pro 两臂 77.87%/76.79%（~22% 异常段落 10 步内不恢复），与 pro 绝对成功率低 52.55pp、hard 层主导一致。
+
+**2×2 因子投影（`eval/results/poc-factorial-matrix-r324.json`）。** 4 cells × 274 局（`replicatesPerCell:1`），模型 `deepseek-flash`/`deepseek-v4-pro`，harness `none@anyline`/`always-in@kind+anyline`；schema `microglia.factorial-matrix/1`，sources 带 sha256，CI `--check` 逐字节复算。
+
+- 方差分解：HV(flash)=149.4819 pp²、HV(pro)=360.1684 pp²、mean HV=**254.8251 pp²**；MV(none)=1090.9279 pp²、MV(pack)=690.5003 pp²、mean MV=**890.7141 pp²**；**HV/MV = 0.2861×**。arXiv 2605.23950（Stop Comparing LLM Agents Without Disclosing the Harness）在 3×3 近前沿网格报告 mean(HV)/mean(MV)=7.80× 与 6/9 排名翻转；本网格两模型绝对水平相差 52.55pp，方向相反，说明该比值是**网格属性**（取决于所选模型与 harness 的能力带），不能跨网格借用。
+- 排名翻转：comparisons=1、**reversals=0/1**（flash>pro 在两臂均成立，firstDifference 52.5547pp、secondDifference 66.0584pp）。
+- 描述性平方和：model 3517.2692 / harness 973.7133 / interaction 45.5871 / total 4536.5696 pp²，份额 **77.53% / 21.46% / 1.00%**；`maxAbsResidualPp=3.3759`；交互对比等价于 37.96pp − 24.45pp = **+13.51pp**（图注给出）。记录显式标注 `inferential:false`：每 cell 单次运行、无残差自由度，不宣称 partial η² 或显著性。
+
+**公开矩阵 r324（`eval/results/poc-public-matrix-r324.json`）。** census：**3 arms / 11 contrasts / 6 cards / QCRI 14/14 / noise 2-3-6 / dimensions 60-63 / 6 gaps / $9.7714 ≈ ¥70.3543 / 81,624 calls**。新增第四条 ALFWorld 对比 `alfworld/kind+anyline-vs-none-anyline@deepseek-v4-pro`：delta **+37.96pp** [31.75, 44.16]、p=0.0000、mde=10.92pp、BENEFIT/significant，带独立 `deepseek-v4-pro` Harness Card（43a2b68722a81f0d，与 flash 卡 f00632a4ac65c562 分开）。`poc-public-matrix-r319.json` 保持字节可复算：仅当记录名为 `poc-public-matrix-r324` 时才追加 R323 源。
+
+**测试、覆盖率与门禁。** `audit.py` 24 例（临时目录 fixture，无 /workspace 依赖；Recovery 8 / Harm 3 / Episode 4 / Load-Build-Check 9），Python branch 覆盖率 **99.5%（440/442）**，全部 65 个受测模块 ≥95%；`factorial.ts` 9 例 + `factorial-matrix-bin.test.ts` 3 例，TS 四维覆盖率 **100%**；`public-matrix-bin.test.ts` 增 2 例（共 9 例）；`package.json` check 链加入 `eval:factorial-matrix --check` 与 `poc-public-matrix-r324` 两项；`ci.yml` 将 `test_audit` 加入套件循环并追加 `audit.py check`；`host-arms.yml` 追加 r324 矩阵与 factorial 复算断言；`check-workflows.py` 14 files parse ok；README 层表 eval 行更新为 222 模块 / 66,658 行；耦合账本重生成（352 模块 / 7 adapter / 41 deferred / core coupled=0）。本轮 **0 calls / ¥0**。
+
+**新文献（联网检索，2026 年，按本轮主题归类）。**
+
+- **REM**（arXiv 2610.27377）：SWE-ContextBench Lite 解析率 27.6% vs 24.9%、成本低 17%、match@1 68.7% vs 55.6%；分阶段文档 + 中途门控 + 单次暴露后驱逐；记忆对中等能力模型有增益、对最强模型反伤（Opus 4.8 47.5%→39.4%）。
+- **LifeMem**（arXiv 2609.12655）：workflow clustering + 局部 skill distillation，覆盖 10 环境 13k 任务。
+- **MemHarness**（arXiv 2607.28272）：GRPO 重构检索经验（ALFWorld/WebShop），防负迁移。
+- **ε-MemEvo**（arXiv 2608.12522）：自适应注入门控，GPT-5 上 AUCC +8.7%，naive injection 可灾难性退化。
+- **Harness-Bench**（arXiv 2605.27922）：10 模型 × 7 harness × 274 任务，报告跨 harness SD 与交互残差。
+- **When the Harness Decides Success**（arXiv 2610.26632）：事实不可重观测的截断上下文损失差 92.5pp，ARC-AGI-3 分解。
+
+与本轮读数的对应：模型×harness 交互（本网格 interaction 仅 1.00%、`inferential:false`）、恢复率能力带差异（pro ~77% 饱和 vs flash 97%+）、以及“门控/驱逐/重构比持久 guidance 更安全”的方向，均与 REM/ε-MemEvo/MemHarness 的结论互证；但这些文献未给出同 pack 的跨模型配对区间或 RR(k) 曲线，本记录可作为其 harness 披露要求的可复算实例。
+
+**九问（R324 回执）。**
+
+1. 子包结构：新增 `eval/drivers/alfworld/audit.py`（零调用审计）与 `packages/microglia/src/eval/factorial.ts` + `bin/factorial-matrix.ts`（因子投影库/CLI）；无新子包依赖，依赖分层不变。
+2. 领域与权威测评集：ALFWorld json_2.1.1（274 局 × 双 backbone × 双 harness）、BIRD dev 1,534、τ² retail 114 不变；本轮新增的是对既有 4×274 局 trace 的零调用审计与因子指标定义，成本口径仍为实测 USD/CNY（7.2）与每 call/每局成本。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r324-factorial-recovery.png`（左：2×2 准确率 + Wilson + 交互注释；右：四臂 RR(k) + Wilson 带）；准确率×成本对照沿用 `https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r323-alfworld-backbone.png`（flash/pro 四臂每臂 274 局账单）。
+4. 是否学尽竞品：已覆盖 Harness 方差披露（2605.23950）定义的全部量（HV/MV、翻转、ηp² 边界、RR(k)）并补上其未估计的 RR(k)；文献新增 REM/LifeMem/MemHarness/ε-MemEvo/Harness-Bench 等机制候选，尚未复现为付费读数（成本规则下先零调用/小样本）。
+5. 夺 SOTA 路径/时间/金钱：P0 零调用已完成（本轮）；下一步仍为 ¥0 的 ALFWorld QCRI 9/9 跨模型公开提交包；P1 条件小样本 ≤¥10、P2 条件确认 ≤¥15；总预期 ¥0–10、硬上限 ¥25 不变。
+6. 稳妥机制与产品-测评一致：审计与因子记录均 CI 逐字节复算、带源 sha256、缺失/篡改/冲突拒绝；`inferential:false` 防止把描述性平方和当推断统计；公开矩阵 Harness Card 分离两 backbone；无静默上调上限。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`；本轮不涉及其付费。
+8. microglia 通用放大器：本轮测量的是给 backbone 的 harness 增益分解与恢复率，不耦合任何单一评测领域；不依赖 cortex 变更。
+9. 依赖最新 cortex：本轮未改 cortex，评估对象仍是给 cortex 的配对增益；审计/因子产物只读既有读数的 trace 与结果。
+
+**R324 之后剩余步骤（按成本最优路线）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0 零调用：离线因子投影（HV/MV/翻转/RR(k)）+ harm 审计入库 | **完成（本轮）** | 1 | ¥0 |
+| 2 | P0 零调用：ALFWorld QCRI 9/9 + 跨模型 + 每局成本公开提交包 | 下一步（零调用） | 1 | ¥0 |
+| 3 | P1（仅当公开对照要求新格）：flash 单臂小样本顺序检验（77/274 或 BIRD 1,534） | 条件 | 1 | 预期 ¥3–5 / 硬上限 ¥10 |
+| 4 | P2（仅 P1 过门槛）：补全 274 配对 | 条件 | 0–1 | 硬上限 ¥15 |
+| 5 | 6 条缺失 lane adapter（环境解锁后每 lane 先 ≤¥3 小样本筛选） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 6 | 2×2 模型×harness 完整矩阵剩余单元（更多 harness 的 HV/MV、judge 方差分解） | 待做（零调用基座已就绪） | 1–2 | ¥0–5 |
+| 7 | 新信息机制候选（episodic 原始轨迹 / 决策时仲裁 / RoMeRL 式 / REM 式门控+驱逐 / MemHarness 式重构） | 待设计 | 1–2 | 硬上限 ¥20 |
+| 8 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 | ¥0（本轮已备好卡片） |
+| 9 | 门槛三（第二团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |

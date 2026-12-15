@@ -21281,6 +21281,29 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **发现的口径缺陷。** 前几轮将阶段“≤¥40/轮”的上限累加，报出 ¥160→¥200–280 的预算，属于把止损上限当期望值；实测已付账单：BIRD full dev ¥3.31、τ² ¥22.3、ALFWorld flash ¥6.17、R323 pro ¥32.99（7.24× flash 单价且更低绝对率）。同时新增 easy 诊断 ≤¥20 行而未先做零调用审计，构成无依据上调。
 
-**零调用审计结果。** 对 R323 pro 与 R186 flash 的 274 局逐局配对（¥0）：两 backbone 各 5 个 harm，处理端全部 50 步预算耗尽；pro 全为 `examine`，flash 为 examine 2 / heat 2 / cool 1；静态 kind 门控无法同时消除且会损伤 examine 净 +9.68pp（pro）。原 easy“诊断”预算取消，改为机制已知限制记录。
+**零调用审计结果。** 对 R323 pro 与 R186 flash 的 274 局逐局配对（¥0）：两 backbone 各 5 个 harm，处理端全部在 50 步上限结束（8/10 `budget_exhausted: true`、2/10 在 step 50 由环境自身 `done` 结束，`budget_exhausted: false`；R324 纠正）；pro 全为 `examine`，flash 为 examine 2 / heat 2 / cool 1；静态 kind 门控无法同时消除且会损伤 examine 净 +9.68pp（pro）。原 easy“诊断”预算取消，改为机制已知限制记录。
 
 **修订控制。** 新规则：付费前登记 P50、硬上限、停规则；上限不可静默上调；累计账本公开；默认 flash，冻结 pro 新付费调用；优先 77/40 局顺序筛选与执行评分 lane（零 judge 成本）。下一份 SOTA 证据包 2–4 轮、预期 ¥0–10、硬上限 ¥25；完整清单期望 ¥40–60、硬上限 ≤¥100。
+
+
+## R324 — 零调用 harm 审计、RR(k) 与因子投影的可复算契约（2026-12-15，¥0）
+
+**审计记录 `eval/results/history/alfworld-audit-r324.json`（schema `microglia.alfworld-audit/1`）。** 由 `eval/drivers/alfworld/audit.py build --dir <cells> --out <record>` 从两个 reading（`alfworld-r186-reading.json`、`alfworld-r323-reading.json`）与四个 cell 的 274 局 episode trace 生成；`audit.py check --record ...` 在 CI 重算每个 cell 与 harm 块并要求逐字段相等（缺 cell、重复 cell、坏 schema、常量变动均拒绝）。记录含 4 cells × 274 局，嵌入每局 8 元行 `[gamefile, task_kind, won, steps, calls, budget_exhausted, truncated, trace]`。
+
+**被审计的不变式与断言。**
+
+- 观测长度 16（`NO_OP_CHARS = len("Nothing happens.")`）与 `invalid_actions` 计数相等：全部 1,096 个四臂 episode 成立，归档 1,370 局亦成立。
+- 单局校验：`len(observe_chars) - 1 == actions` 且 `trace.count("1") == invalid_actions`。
+- 每个 cell 交叉校验 `games` 与 `wins` 与 readings 一致；拒绝重复 gamefile、非数值 bill、非整数 calls、缺失 model/arm_label。
+- harm 块按 gamefile 配对，集合不等时抛错并报仅在一侧的计数；输出 helped/harmed/discordant/kinds 与四个布尔量（`all_harms_end_at_cap`、`all_harms_calls_at_cap`、`all_harms_budget_exhausted`、`budget_exhausted_harms`、`env_done_at_cap_harms`）。**不输出 `harm_share`**：审计的 `discordant`（outcome 不同的 games）与聚合层 engagement 的 `diverged`（256/253 口径）不同，混用会制造第二个 harm 口径。
+- R323.1 纠正：10 个 harm 全部 `steps=50`/`calls=50` 在上限结束；**8/10 `budget_exhausted: true`（每 backbone 4 个）与 2/10 在 step 50 由环境自身 `done` 结束（`budget_exhausted: false`，每 backbone 1 个）**，`truncated` 全 false。此前“处理端全部 50 步预算耗尽”的表述在 PROGRESS/AUDIT/ROADMAP 已同步纠正。
+
+**RR(k) 定义（论文要求但未估计的量）。** 对每个 arm 的每条 trace，`1` 为异常步（观测长度 16），极大连续 `1` 段为一个异常 episode（时钟起于首步）；其后首个非 16 观测距离 `j - i <= k` 计为恢复。k∈{1,3,5,10}，逐 k 输出 recovered/rate/ciLow/ciHigh（Wilson 95%，6 位圆整），0 episodes 时为 null；`recovery_counts` 拒绝非 0/1 trace 与非正 k。读数：flash none 0.5790/0.9097/0.9509/0.9657（1,019）、flash pack 0.8358/0.9648/0.9736/0.9795（341）、pro none 0.4685/0.7176/0.7639/0.7787（1,080）、pro pack 0.5471/0.7013/0.7484/0.7679（616）。
+
+**因子记录 `eval/results/poc-factorial-matrix-r324.json`（schema `microglia.factorial-matrix/1`）。** 纯模块 `eval/factorial.ts` 的 `buildFactorialMatrix(input)` 校验：非空 id/command/lane/metric、sources 非空且 sha256 为 64 位小写 hex、definitions 非空、cells 非空且矩形（≥2 模型 × ≥2 harness，wins∈[0,n]，重复拒绝）、recovery 必须覆盖恰好 k∈{1,3,5,10} 且 recovered≤episodes。Wilson 区间复用 `wilsonInterval`（`reproduction.ts`）。输出：`design`（cells、replicatesPerCell:1）、`cells`、`variance{hvPp2,mvPp2,meanHvPp2,meanMvPp2,hvOverMv}`（meanMv=0 时 null）、`sumOfSquares{modelPp2,harnessPp2,interactionPp2,totalPp2,shares|null,maxAbsResidualPp,inferential:false}`（任一差为 0 记 tie 不计入 flip）、`reversals{comparisons,count,ties,total}`、`recovery{ks,cells}`、`sources`。本记录：mean HV 254.8251 / mean MV 890.7141 / 0.2861× / flips 0/1 / shares 77.53%-21.46%-1.00% / `inferential:false`。
+
+**命令 `eval/bin/factorial-matrix.ts`。** `pnpm eval:factorial-matrix -- --record poc-factorial-matrix-r324 --write|--check`；读 r186/r323 reading 与 audit 记录，按 `model` 判定路径（r186/r188 允许 legacy 默认 `deepseek-flash`，其他路径无 model 拒绝），与 audit 的 games/wins 交叉核对后写带 sha256 的记录；二进制测试含写出/字节复算/缺失/坏 schema/篡改/23 种坏源拒绝。
+
+**公开矩阵多卡逻辑。** `eval/bin/public-matrix.ts`：分别扫描各 reading 的 `model`（空串或冲突拒绝，仅 r186/r188 缺省时默认 flash），按模型建 Harness Card Map；pro 卡带 `model: deepseek-v4-pro` 与含 `-f backbone=deepseek-v4-pro` 的独立命令；非 flash 对比 id 追加 `@<model>`。`buildRecord(name)` 仅在 `name === 'poc-public-matrix-r324'` 时追加 R323 源，保证 r319 记录字节可复算。r324 census：3 arms / 11 contrasts / 6 cards / QCRI 14/14 / noise 2-3-6 / dims 60-63 / gaps 6 / $9.7714 ≈ ¥70.3543 / 81,624 calls；第四条对比 `alfworld/kind+anyline-vs-none-anyline@deepseek-v4-pro` +37.96pp [31.75,44.16] p=0.0000 mde=10.92pp BENEFIT/significant（卡 43a2b68722a81f0d）。
+
+**未闭合与边界。** 每 cell 单次运行无残差自由度，平方和仅为描述性投影（`inferential:false`）；HV/MV 依赖所选模型与 harness 的能力带，不能跨网格比较；judge 方差分解（对 τ²/对话类 lane）与其余 6 条 lane 的因子单元仍未做。

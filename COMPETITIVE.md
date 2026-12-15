@@ -13002,3 +13002,23 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **SOTA 定位修正。** 不以不同 harness 的 vendor 自报分数做比较；可复核的差异化定位是：**执行评分 lane 上 QCRI 9/9、配对区间、明确噪声与最低每局成本的已验证记忆增益**。ALFWorld flash 处理臂成本 $0.2085/274 局（≈¥0.0055/局），+24.45pp（96.35% vs 71.90%）；跨 backbone 证明在 pro 上 +37.96pp（5.84%→43.80%），但 pro 成本 7.24× 且绝对率低 52.55pp，故冻结其新付费调用。BIRD full dev 实测 ¥3.31/1,534 题（≈¥0.0022/题），是每元信息量最高的机制试错台；τ² 单臂 ≈¥0.06/题。
 
 **替代原 ¥200–280 计划。** 下一份 SOTA 证据包 2–4 轮、预期 ¥0–10、硬上限 ¥25：P0 全零调用（矩阵离线投影 HV/MV/翻转/RR(k)、easy-harm 审计、ALFWorld QCRI 9/9 公开提交包）；P1 仅在公开对照要求时用 flash 单臂小样本顺序检验（≤¥10）；P2 过门槛才确认（≤¥15）；6 条 lane adapter 仅环境解锁后按 ≤¥3/lane 小样本筛选（合计期望 ¥15–30、硬上限 ≤¥60）。不做：pro 新跑、easy 付费诊断、执行评分 lane 的 judge 方差付费、nl2charts 领域任务。
+
+
+## R324 — 因子投影、恢复率与 2026 新文献复核（2026-12-15，¥0）
+
+**本轮读数（零调用）。** 2×2 ALFWorld 网格（274 局 × 2 模型 × 2 harness）：HV/MV = **0.2861×**（mean HV 254.8251 / mean MV 890.7141 pp²），排名翻转 **0/1**，描述性平方和 77.53%/21.46%/1.00%（`inferential:false`）；RR(k) 四臂：flash none 0.5790/0.9097/0.9509/0.9657，flash pack 0.8358/0.9648/0.9736/0.9795，pro none 0.4685/0.7176/0.7639/0.7787，pro pack 0.5471/0.7013/0.7484/0.7679；k=1 增量 flash +25.68pp / pro +7.86pp。harm 审计：10 harm 全部 50 步上限结束，8/10 budget_exhausted + 2/10 环境 done（R323.1 纠正）。公开矩阵 r324：3 arms / 11 contrasts / 6 cards / QCRI 14/14 / 6 gaps / $9.7714 ≈ ¥70.3543 / 81,624 calls。
+
+| 来源/竞品 | 公布的机制/读数 | 与本轮的对照（技术栈 / LLM） |
+|---|---|---|
+| Stop Comparing LLM Agents Without Disclosing the Harness（arXiv 2605.23950） | 提出 HV(M)/MV(H)、聚合比 mean(HV)/mean(MV)、排名翻转、ηp²（fixed-effects）；3×3 近前沿网格 7.80×、6/9 翻转；提出 RR(k) 曲线但未在该网格估计 | 论文理论/统计。我们把其全部量落到 2×2 ALFWorld 网格并 CI 逐字节复算，补上 RR(k) 估计；本网格 0.2861×、0/1 翻转，方向与论文相反，证明比值取决于网格能力带（两模型相差 52.55pp），不可跨网格借用 |
+| Harness-Bench（arXiv 2605.27922） | 10 模型 × 7 harness × 274 任务，报告跨 harness SD 与交互残差 | 评测基准（多 LLM）。与本轮 interaction 45.5871 pp²（1.00%）与 `maxAbsResidualPp=3.3759` 同一统计口径，但我们是同 pack 配对、单次运行描述性投影且显式 `inferential:false` |
+| When the Harness Decides Success（arXiv 2610.26632） | 事实不可重观测的截断上下文损失差 92.5pp；ARC-AGI-3 分解 | 机制分析论文。对应本轮 pro 恢复率 k=10 饱和 ~77% vs flash 97%+：恢复能力是 backbone 属性，harness 不能替代不可重观测信息 |
+| REM（arXiv 2610.27377） | SWE-ContextBench Lite 解析率 27.6% vs 24.9%、成本 −17%、match@1 68.7% vs 55.6%；分阶段文档 + 中途门控 + 单次暴露后驱逐；记忆对中能力模型增益、对最强模型反伤（Opus 4.8 47.5%→39.4%） | Python/LLM。与本轮“pack 对 flash k=1 恢复 +25.68pp 但对 pro 仅 +7.86pp、easy 层反伤 5/16”同构：越强模型越需要门控/驱逐而非持久注入 |
+| LifeMem（arXiv 2609.12655） | workflow clustering + 局部 skill distillation，10 环境 13k 任务 | Python/LLM。对应本项目 551 字符抽象 pack 的候选升级：按工作流聚类局部化技能而非全局渲染 |
+| MemHarness（arXiv 2607.28272） | GRPO 重构检索经验（ALFWorld/WebShop），防负迁移 | Python/RL+LLM。对应 easy 层 harm 的下一步候选（重构而非删除） |
+| ε-MemEvo（arXiv 2608.12522） | 自适应注入门控，GPT-5 AUCC +8.7%；naive injection 可灾难性退化 | Python/LLM。与本轮静态 kind 门控不可行的结论互补：需要按局面/能力带的自适应门控 |
+| vendor 自报榜（EverOS / Mem0 / Zep 等） | 不同 judge/harness 的整体准确率 | 不可与我们的 QCRI 9/9 配对读数混用；本轮因有明确 Harness Card 分离更不应混比 |
+
+**文献复核结论。** 2026 年新证据从三个方向支持本轮读数：(1) harness 方差必须披露且网格依赖（2605.23950、2605.27922）；(2) 恢复/门控比持久 guidance 更安全，且效果依赖模型能力带（REM、ε-MemEvo、MemHarness）；(3) 局部化/重构优于全局持久注入（LifeMem、Anti-Persistence 2610.27406）。尚未发现公开竞品给出同 pack 跨 backbone 的配对精度/成本 + RR(k) 曲线，故该格仍无可比竞品数。
+
+**SOTA 位置与仍缺。** 不宣称公开榜单名次；可复核差异化定位不变：执行评分 lane 上 QCRI 9/9、配对区间、明确噪声与最低每局成本的已验证记忆增益。矩阵刷新为 r324（3 arms / 11 contrasts / 6 cards / QCRI 14/14 / 6 gaps / $9.7714 ≈ ¥70.3543 / 81,624 calls），新增 pro 对比 +37.96pp 与独立 Harness Card。仍缺：ALFWorld 公开提交包、2×2 模型×harness 其余单元（更多 harness、judge 方差）、6 条 lane adapter、新信息机制实现、公开榜单提交；付费规则不变（P0 零调用优先，P1 条件 ≤¥10，P2 条件 ≤¥15）。
