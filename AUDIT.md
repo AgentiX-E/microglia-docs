@@ -21307,3 +21307,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **公开矩阵多卡逻辑。** `eval/bin/public-matrix.ts`：分别扫描各 reading 的 `model`（空串或冲突拒绝，仅 r186/r188 缺省时默认 flash），按模型建 Harness Card Map；pro 卡带 `model: deepseek-v4-pro` 与含 `-f backbone=deepseek-v4-pro` 的独立命令；非 flash 对比 id 追加 `@<model>`。`buildRecord(name)` 仅在 `name === 'poc-public-matrix-r324'` 时追加 R323 源，保证 r319 记录字节可复算。r324 census：3 arms / 11 contrasts / 6 cards / QCRI 14/14 / noise 2-3-6 / dims 60-63 / gaps 6 / $9.7714 ≈ ¥70.3543 / 81,624 calls；第四条对比 `alfworld/kind+anyline-vs-none-anyline@deepseek-v4-pro` +37.96pp [31.75,44.16] p=0.0000 mde=10.92pp BENEFIT/significant（卡 43a2b68722a81f0d）。
 
 **未闭合与边界。** 每 cell 单次运行无残差自由度，平方和仅为描述性投影（`inferential:false`）；HV/MV 依赖所选模型与 harness 的能力带，不能跨网格比较；judge 方差分解（对 τ²/对话类 lane）与其余 6 条 lane 的因子单元仍未做。
+
+
+## R325 — 零调用提交包的审计边界（2026-12-16，¥0）
+
+**新增记录 `eval/results/poc-alfworld-submission-r325.json`（schema `microglia.alfworld-submission/1`）。** 源为 `poc-public-matrix-r324.json` 与 `alfworld-audit-r324.json`（均带 sha256），0 模型调用。审计断言：矩阵 schema 与两条必需对比 id 唯一存在；contrast 必须为 BENEFIT/noise=significant、QCRI 9/9 且卡哈希重算；card 的 lane/model/sample/arms 必须与审计 cell 一致；每 cell 的 wins 由 episode 的 `won` 重新计数，与矩阵 baselineAccuracy/candidateAccuracy 一致；delta 按矩阵两位小数容差 0.01pp 核对；两 backbone 的卡哈希与命令必须不同；每 arm 的每局成本由该 arm 审计账单除以 games 得到。
+
+**读数。** 2 models / 4 arms / 2 rows / QCRI 6/6 / usd 5.21526 / cny 37.5499 / calls 35,716。flash pack 96.35% [93.41, 98.01] vs none 71.90%，+24.45pp [18.98, 29.93]，p=0.0000，MDE 8.97pp，$0.000761/¥0.005478 每局；pro pack 43.80% [38.05, 49.72] vs none 5.84%，+37.96pp [31.75, 44.16]，p=0.0000，MDE 10.92pp，$0.006517/¥0.046923 每局。flash reading 含第三个未提交 arm，故整轮账单 $0.8575 不等于本包四条 arm 的账单和；本包用 arm 自己的账单并显式写出该限制。
+
+**边界与未闭合。** `officialSubmission:false`：仓库没有 pinned ALFWorld 提交 schema，包不宣称名次，只发布 metric/interval/cost/card。temperature 0 非确定；每 cell 一次运行，无重复种子方差；judge 方差对本执行评分 lane 为零。新增负效应文献（WikiTrace 2611.14320 Gain/Regression、FGSE 2611.14326 写入门控证伪、Anti-Persistence 2610.27406 error reproduction、MemHarness 2607.28272 注入 76.4→70.1 与重构 85.2、ε-MemEvo 2608.12522 门控 5/5 安全、LifeMem 2609.12655 reranker 反伤）都指向“门控/重构/证据链”，尚未在本项目付费复现，不能升级为产品结论。

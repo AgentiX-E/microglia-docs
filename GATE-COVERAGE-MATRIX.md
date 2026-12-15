@@ -968,6 +968,7 @@ held writes, memory restores, guard asserts one digest.
 | `microglia eval --record poc-public-matrix-r319` | 通过：`lanes=3 arms=3 contrasts=10 cards=5 qcri=13/13 cost=$5.1891 (CNY 37.3617) calls=58967` |
 | 矩阵记录 | 3 arms / 10 contrasts / 5 cards / 13/13 QCRI / 60/63 dims / 6 gaps（7→6）/ noise 1/3/6 / $5.1891 ≈ ¥37.3617 / 58,967 calls |
 | 分辨率账本 | `poc-resolution.json` 109 行 / 23 产物；`check-resolution-ledger` 15/15 与 self-test 通过 |
+| 分辨率账本 | `poc-resolution.json` 仍 109 行 / 23 artefacts，`resolution` 显式跳过新投影 schema，V69-V71 全通过 |
 | `check-workflows.py` | 14 files parse ok |
 | `bundle:size` / `--probe` | 无新增生产字节；71,740/71,900 raw，24,175/24,300 gzip，通过 |
 | 完整 `pnpm check` | EXIT=0 |
@@ -1057,3 +1058,19 @@ held writes, memory restores, guard asserts one digest.
 | `pnpm check` | EXIT=0（typecheck / tests / audit:repo / eval:* --check / bundle:size） |
 | 新 CI 接线 | `ci.yml` for-list 加 `test_audit` + `audit.py check`；`host-arms.yml` 加 r324 矩阵 grep 与 factorial `--check` |
 | 本轮模型调用 / 花费 | **0 calls / ¥0** |
+
+
+## R325 门禁与覆盖（2026-12-16，¥0）
+
+| 项 | 结果 |
+|---|---|
+| `eval/alfworld-submission.ts` 覆盖率 | **98.2% stmts / 96.9% branch / 100% funcs / 98.2% lines** |
+| 新测试 | `alfworld-submission.test.ts` 30 例 + `alfworld-submission-bin.test.ts` 5 例（临时 fixture，真实产物 smoke） |
+| `eval:alfworld-submission -- --check --record poc-alfworld-submission-r325` | 通过：2 models / 4 arms / 2 rows / QCRI 6/6 / $5.21526 ≈ ¥37.5499 / 35,716 calls |
+| `host-arms.yml` | 加 `--check`、一次打印与 3 行 grep（census + flash/pro 两行读数） |
+| `package.json` check 链 | 加 `eval:alfworld-submission --check r325` |
+| `check-workflows.py` | 14 files parse ok |
+| 耦合账本 | 353 模块 / 7 adapter / 41 deferred / core coupled=0；12 checks pass |
+| README 层表 | eval 223 模块 / 67,158 行（`readme-layers.test.ts` 通过） |
+| docs 门禁 | `node scripts/check-docs.mjs` 通过（10 files） |
+| 本轮模型调用 / 新增花费 | **0 calls / ¥0** |

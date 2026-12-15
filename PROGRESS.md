@@ -34614,3 +34614,58 @@ Void 未触发（所有 slice 有 model/pricing/off_peak、pack 551×1、274 局
 | 7 | 新信息机制候选（episodic 原始轨迹 / 决策时仲裁 / RoMeRL 式 / REM 式门控+驱逐 / MemHarness 式重构） | 待设计 | 1–2 | 硬上限 ¥20 |
 | 8 | 公开榜单提交（子榜口径 + QCRI 9/9） | 待做 | 1–2 | ¥0（本轮已备好卡片） |
 | 9 | 门槛三（第二团队共用同一 Suite） | 待外部确认 | 外部 | ¥0 |
+
+
+## R325 — 零调用公开提交包（ALFWorld QCRI 9/9 + 跨模型 + 每局成本，¥0）
+
+**结论先行。** P0b 完成：`pnpm eval:alfworld-submission -- --record poc-alfworld-submission-r325 --write` 只读 R324 的公开矩阵与逐局审计，**0 模型调用、¥0**，产出 `eval/results/poc-alfworld-submission-r325.json`（schema `microglia.alfworld-submission/1`）。它把 wins 从 1,096 条审计 trace 重新数出，用 Wilson 区间重算每个 arm，把区间/p/MDE/verdict 取自已认证矩阵，并把每局成本定义为**该 arm 自己的审计账单 / 274 局**（不是整份 reading 的账单，避免把 flash 第三个未提交 arm 的成本算进声明）。`--check` 在 CI 重算所有字段；包 **2 models / 4 arms / 2 BENEFIT rows / QCRI 6/6 / $5.21526 ≈ ¥37.5499 / 35,716 calls**，明确 `officialSubmission:false` 且不宣称榜单名次（仓库内没有类似 τ² 的 ALFWorld pinned 提交 schema）。
+
+![R325 ALFWorld 提交包准确率×成本与竞品格局](figures/r325-submission-accuracy-cost.png)
+
+**两行可提交读数。**
+
+| 模型 | 处理臂 | 对照臂 | delta [95% CI] | p / MDE | 处理臂每局成本 | Harness Card |
+|---|---|---|---|---|---|---|
+| `deepseek-flash` | 96.35% [93.41, 98.01] | 71.90% | **+24.45pp** [18.98, 29.93] | 0.0000 / 8.97pp | $0.000761 ≈ ¥0.0055 | f00632a4ac65…（开源自托管 harness + 闭源 DeepSeek API） |
+| `deepseek-v4-pro` | 43.80% [38.05, 49.72] | 5.84% | **+37.96pp** [31.75, 44.16] | 0.0000 / 10.92pp | $0.006517 ≈ ¥0.0469 | 43a2b68722a8…（同规格、不同命令与卡） |
+
+两 backbone 的卡哈希与派发命令不同；包逐字段写明 `harness: open-source-self-hosted`、`model: closed-source-api`。矩阵中另外两条 ALFWorld 对比（kind+anyline vs anyline、turn vs turnplacebo）仍留在 r324 矩阵中但不进入本提交包；非提交对比不是被删除，只是不被当作本次声明。
+
+**实现与门禁。** 新纯模块 `eval/factorial.ts` 的兄弟模块 `packages/microglia/src/eval/alfworld-submission.ts`（schema、SUBMISSION_ROWS、build/check/lines）与 CLI `bin/alfworld-submission.ts`；`eval/index.ts` 导出公共 API。校验包括：矩阵/审计 schema、源 sha256 与 kind、arm 胜局与 trace 一致、card 的 lane/model/sample/arms 与 cell 一致、卡哈希重算、存储 QCRI 9/9 与重算一致、BENEFIT 且 noise=significant、delta 与审计比率一致（按矩阵两位小数容差 0.01pp）、两模型卡/命令分离。`test_audit` 风格 23+7 例纯模块测试与 5 例 CLI 子进程测试，全部临时 fixture；新模块覆盖率 **stmts 98.2% / branch 96.9% / funcs 100% / lines 98.2%**（四维均 ≥95%）。`package.json` check 链、`host-arms.yml`（含两行读数 grep）、README/USER-GUIDE/GLOSSARY 已接线；耦合账本 353 模块 / 7 adapter / 41 deferred / core coupled=0；README eval 层表 223 模块 / 67,158 行。
+
+**新文献（本轮联网复核，2026）。** 与 R324 六篇一起构成负效应证据链：
+
+- **WikiTrace**（arXiv 2611.14320，KAIST，2026-11-10）：正式定义 memory-induced degradation，拆 Gain/Regression 双指标；8 suite 均值 90.2 vs 无记忆 79.5，Regression 4.5% vs Insights-Only 6.5%；约 52% 退化来自跟随错误记忆；代码 github.com/yukyeongleee/wikitrace。聚合页报 ALFWorld 98.8（deepseek-v4-flash，未核实同 harness）。
+- **FGSE**（arXiv 2611.14326，2026-11）：证伪“只做门控写入”即可解决负效应；WebArena 39.8、回归损伤 1.3%。
+- **Anti-Persistence / More Memory, Worse Agents**（arXiv 2610.27406，2026-10-19）：error reproduction 反馈环；9 设置均值 59.9% vs 轨迹 53.5%/抽象 49.0%/联合 49.3%；ALFWorld Qwen3-Coder-Next 96.0%（另有来源 97.3，未核实）vs 对照 84.4%；按需合成并丢弃可胜持久 guidance。
+- **MemHarness**（arXiv 2607.28272，2026-07-30，上海 AI Lab/浙大/复旦）：**原始记忆注入使 ALFWorld 76.4%→70.1%**，GRPO 重构后 85.2%（Qwen2.5-7B），WebShop 75.6%，OOD 85.9% vs 76.3%；代码 github.com/KnowledgeXLab/MemHarness（Python/verl）。
+- **ε-MemEvo**（arXiv 2608.12522，2026-08-12）：任务无关 tactic + Thompson 注入门；GPT-5 上 8 基准 AUCC +8.7%、早收敛 +9.4%；naive injection 灾难性失败、门控 5/5 安全、开销 <1%。
+- **LifeMem**（arXiv 2609.12655，2026-09-11）：10 环境 13k 任务、工作流聚类提技能；ALFWorld GPT-4o-mini 58.21%，**加 reranker 反而降效**，提示需要分层技能抽象。
+
+与本轮提交包的对应：负效应的关键不是“记忆多少”而是“注入前是否判定该局面需要、是否重构/驱逐、是否按能力带调节”——本轮 pack 对 flash 的 k=1 恢复 +25.68pp 而对 pro 仅 +7.86pp 且 pro easy 层 5/16 反伤，正是这些论文指出的能力带依赖；下一个付费方向应优先做 REM/WikiTrace 式证据链门控或 MemHarness 式重构，而不是继续堆持久 guidance。
+
+**九问（R325 回执）。**
+
+1. 子包结构：新增 `eval/alfworld-submission.ts` + `bin/alfworld-submission.ts`，从 `eval` 子路径导出；依赖仅复用 harness-card/reproduction/public-matrix，无新包、无领域耦合。
+2. 领域与权威测评集：目标仍是“通过提取总结记忆和经验提高任务成功率”；ALFWorld 为直接可比的经验复用场，BIRD/τ² 为执行评分旁证；竞品榜清单见 COMPETITIVE R325，聚合数字明确标注未核实。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r325-submission-accuracy-cost.png`（左：四条臂准确率×每局 CNY，形状区分 pack/control、颜色区分 backbone；右：竞品报告准确率按产品类型着色，成本未披露标 n/d）；准确率×成本历史对照 `https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r323-alfworld-backbone.png`。
+4. 是否学尽竞品：已把 Harness Card/QCRI、τ² 提交三属性与 pinned-snapshot 规则本地化，并复核 WikiTrace/FGSE/Anti-Persistence/MemHarness/ε-MemEvo/LifeMem；尚未复刻其 GRPO 重构、Thompson 门控与证据链回归指标，列为后续候选。
+5. 夺 SOTA 路径/时间/金钱：P0a（R324）与 P0b（本轮）均 ¥0 完成；下一步 P0c 可继续零调用做 Gain/Regression 双指标投影；P1 条件小样本 ≤¥10、P2 ≤¥15；总预期 ¥0–10、硬上限 ¥25 不变。
+6. 稳妥机制：产品侧可调用的 `eval` 子路径导出与 CLI 同源；包与矩阵/审计同源、CI 逐字节复算；每局成本按 arm 账单而非 reading 总账；`officialSubmission:false` 与“不宣称名次”防止产品-测评割裂。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，本轮零付费、零耦合。
+8. microglia 通用放大器：提交包只声明 harness 增益与成本，不含任何领域 schema。
+9. cortex：本轮未改 cortex，评估对象仍是给 cortex 带来的配对增益；审计/提交包只读既有读数与 trace。
+
+**R325 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a 因子投影 + harm 审计（R324） | 完成 | 1 | ¥0 |
+| 2 | P0b ALFWorld QCRI 9/9 + 跨模型 + 每局成本提交包（本轮） | **完成** | 1 | ¥0 |
+| 3 | P0c 零调用 Gain/Regression 双指标（借鉴 WikiTrace 2611.14320） | 下一步 | 1 | ¥0 |
+| 4 | P1（仅公开对照要求新格）：flash 小样本顺序检验 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 5 | P2 仅 P1 过门槛补全 274 配对 | 条件 | 0–1 | 上限 ¥15 |
+| 6 | 2×2 模型×harness 剩余单元（更多 harness、judge 方差分解） | 待做 | 1–2 | ¥0–5 |
+| 7 | 新信息机制：REM/WikiTrace 式证据链门控、MemHarness 式重构、ε-MemEvo 式自适应注入 | 待设计 | 1–2 | 上限 ¥20 |
+| 8 | 6 条缺失 lane adapter | 待环境 | 3–5 | 合计 ≤¥60 |
+| 9 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |

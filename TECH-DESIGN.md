@@ -15774,3 +15774,16 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **公开矩阵扩展 `packages/microglia/src/eval/bin/public-matrix.ts`。** `AlfReading` 新增可选 `model`，`AlfEntry` 新增必填 `model`；`buildAlfworld` 先扫描所有 reading 的 model（空串拒绝、冲突拒绝，r186/r188 无 model 时 legacy default flash，其他路径无默认拒绝），按模型建立 `cards` Map（pro 卡 `model: 'deepseek-v4-pro'`，command 为 `ALFWORLD_PRO_COMMAND`）；对比 id 非 flash 追加 `@<model>`，contrast.model 取 entry.model；`ALFWORLD_REQUIRED` 要求 R323 必含 `always-in@kind+anyline->none@anyline`；`buildRecord('poc-public-matrix-r324')` 追加 `ALFWORLD_R323` 源，r319 字节不变。
 
 **测试与覆盖率。** `test_audit.py` 24 例全部临时目录 fixture（不用 `/workspace` 绝对路径，`write_slice` 对 `str` 直写原文以覆盖 OSError 分支）；audit.py 99.5%（440/442），Python 全部 65 模块 ≥95%。`factorial.test.ts` 9 例（`setCells` 助手同步重建 recovery；零方差、全平 shares=null、零 anomaly、非法输入拒绝），`factorial-matrix-bin.test.ts` 3 例，factorial.ts 四维 100%。`public-matrix-bin.test.ts` 增 2 例（r324 第四条对比与独立卡片；缺/空/冲突 model 拒绝），共 9 例。README 层表 eval 222 模块 / 66,658 行；耦合账本重生成（352 模块 / 7 adapter / 41 deferred / core coupled=0）；`ci.yml` for-list 加 `test_audit` 并追加 `audit.py check`；`host-arms.yml` 追加 r324 矩阵 grep 与 factorial `--check`。
+
+
+## R325 技术设计更新 — 零调用公开提交包（`alfworld-submission.ts`、`bin/alfworld-submission.ts`）
+
+**契约。** schema `microglia.alfworld-submission/1`；`SUBMISSION_ROWS` 固定 r324 中两条跨 backbone BENEFIT id（`alfworld/kind+anyline-vs-none-anyline` 与 `...@deepseek-v4-pro`），`SUBMISSION_METRIC='success@1'`，arm 名为 `none@anyline` / `always-in@kind+anyline`。`buildAlfworldSubmission({id,command,sources,matrix,audit})` 校验源 sha256 与 kind、矩阵与审计 schema、卡/审计 cell/矩阵行的三重一致性，逐条重数 wins、Wilson 区间、QCRI 与每局账单；`checkAlfworldSubmission(record,input)` 以 JSON 字节比较拒绝漂移；`submissionLines(record)` 输出 census 与每 backbone 一行（含 CI/p/MDE/每局 CNY/卡前缀）。`board` 字段含 `metric`、`scope`、`officialSubmission:false`，`limitations` 显式列出无 pinned schema、温度 0 非确定、无 judge 方差/第二团队复跑。
+
+**每局成本。** `costLine` 复用 `CNY_PER_USD=7.2`。每 arm：`usd=round(audit.usd,6)`、`cny=round(audit.usd*7.2,4)`、`usdPerGame=round(usd/games,6)`、`cnyPerGame=round(cny/games,6)`、`callsPerGame=round(calls/games,4)`；包 census 的 `cny=round(sum(usd)*7.2,4)`，避免逐行四舍五入累积偏差。例中 flash pack $0.208476/274=$0.000761、¥1.5010/274=¥0.005478；pro pack $1.78569/274=$0.006517、¥12.8570/274=¥0.046923。
+
+**CLI。** `pnpm eval:alfworld-submission -- --record <name> --write|--check`；`POC_ALFWORLD_SUBMISSION_RESULT_DIR`/`POC_RESULT_DIR` 与 `POC_ALFWORLD_SUBMISSION_SOURCE_ROOT` 重定向；默认名 `poc-alfworld-submission`；直接 `writeFileSync` 避免 `.volatile`。CI `host-arms.yml` 运行 `--check` 与一次打印并 grep 两行真实读数；`package.json` check 链加入 `--check`。`eval/index.ts` 从 `/eval` 子路径导出 schema、SUBMISSION_ROWS、build/check/lines 与主要类型。
+
+**分辨率账本。** `bin/resolution.ts` 显式跳过 `microglia.alfworld-submission/1`（和公共矩阵一样属于已扫描源的两臂投影，其 `arms` 无 memory-vs-control discordant counts），避免把四条投影 arm 当作 dropped published arms；`poc-resolution.json` 仍是 109 行 / 23 artefacts / V69-V71 全通过。
+
+**测试与覆盖率。** `alfworld-submission.test.ts` 30 例（含卡/审计/矩阵/源/QCRI 重算的拒绝分支）、`alfworld-submission-bin.test.ts` 5 例（临时 fixture 的写出/字节复算/真实产物/坏源/坏 trace）；新模块 stmts 98.2% / branch 96.9% / funcs 100% / lines 98.2%；耦合账本 353 模块 / 7 adapter / 41 deferred / core coupled=0；README eval 层表 223 模块 / 67,158 行。

@@ -13022,3 +13022,37 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **文献复核结论。** 2026 年新证据从三个方向支持本轮读数：(1) harness 方差必须披露且网格依赖（2605.23950、2605.27922）；(2) 恢复/门控比持久 guidance 更安全，且效果依赖模型能力带（REM、ε-MemEvo、MemHarness）；(3) 局部化/重构优于全局持久注入（LifeMem、Anti-Persistence 2610.27406）。尚未发现公开竞品给出同 pack 跨 backbone 的配对精度/成本 + RR(k) 曲线，故该格仍无可比竞品数。
 
 **SOTA 位置与仍缺。** 不宣称公开榜单名次；可复核差异化定位不变：执行评分 lane 上 QCRI 9/9、配对区间、明确噪声与最低每局成本的已验证记忆增益。矩阵刷新为 r324（3 arms / 11 contrasts / 6 cards / QCRI 14/14 / 6 gaps / $9.7714 ≈ ¥70.3543 / 81,624 calls），新增 pro 对比 +37.96pp 与独立 Harness Card。仍缺：ALFWorld 公开提交包、2×2 模型×harness 其余单元（更多 harness、judge 方差）、6 条 lane adapter、新信息机制实现、公开榜单提交；付费规则不变（P0 零调用优先，P1 条件 ≤¥10，P2 条件 ≤¥15）。
+
+
+## R325 — 提交包可复核位置与 2026 负效应文献补充（2026-12-16，¥0）
+
+**本轮可复核位置。** 包 `poc-alfworld-submission-r325.json` 只发布执行评分 lane 的 QCRI 9/9 配对读数与每局成本：flash pack 96.35% @ ¥0.0055/局、+24.45pp [18.98, 29.93]；pro pack 43.80% @ ¥0.0469/局、+37.96pp [31.75, 44.16]。两行都带独立 Harness Card，成本是 arm 自己的审计账单/274。没有 pinned ALFWorld 提交 schema，因此不宣称名次。
+
+**报告 ALFWorld 成功率的竞品格局（不同 harness/模型/披露口径，非同榜可比）。**
+
+| 排名（仅按报告成功率） | 方法 | 报告成功率 | LLM/技术栈 | 产品形态 | 成本披露 |
+|---|---|---|---|---|---|
+| 1 | Procedural Graph | 100（聚合，未核实） | Gemini 3.1 Pro | 闭源云服务 | 未披露 |
+| 2 | SkillZip | 99.1（聚合，未核实） | Gemini 3 Pro | 闭源云服务 | 未披露 |
+| 3 | WikiTrace（arXiv 2611.14320） | 98.8（聚合，未核实） | deepseek-v4-flash | 开源自托管 | 未披露 |
+| 4 | RSIPO | 98.6（聚合，未核实） | Qwen2.5-7B | 开源权重 | 未披露 |
+| 5 | Anti-Persistence（arXiv 2610.27406） | 96.0（另有 97.3，未核实） | Qwen3-Coder-Next | 开源/未核实 | 未披露 |
+| 6 | **microglia flash pack（本轮）** | **96.35（可复核 QCRI 9/9）** | DeepSeek API + TypeScript harness | 开源自托管 harness + 闭源 API 模型 | **¥0.0055/局** |
+| 7 | MemArbiter（arXiv 2608.02113） | 82.8 / 92.5（两种 token 预算） | 开放权重模型 | 未核实 | 未披露 |
+| 8 | MemHarness（arXiv 2607.28272） | 85.2（GitHub 自报；原始注入 76.4→70.1） | Qwen2.5-7B + Python/verl | 开源自托管 | 未披露 |
+| 9 | **microglia pro pack（本轮）** | **43.80（可复核 QCRI 9/9）** | DeepSeek v4 pro + TypeScript harness | 开源自托管 harness + 闭源 API 模型 | **¥0.0469/局** |
+
+当前“报告最高”是 Procedural Graph 的 100（聚合来源，未核实且成本未披露）；在**带逐局成本与 Harness Card 的可复核行**里，microglia flash pack 是本轮唯一给出 ¥/局的位置。这些行不能合并成一个榜单：模型、harness、token 预算与评分口径都不同。
+
+**新增负效应证据（与 R324 六篇合并）。**
+
+| 来源 | 量化结果 | 对本项目的含义 |
+|---|---|---|
+| WikiTrace（2611.14320） | Gain/Regression 双指标；8 suite 90.2 vs 无记忆 79.5，Regression 4.5% vs Insights-Only 6.5%；52% 退化源于跟随错误记忆 | 下一步 P0c 零调用投影 Gain/Regression，避免平均分掩盖 R324 的 5/16 easy 反伤 |
+| FGSE（2611.14326） | 只做门控写入仍 WebArena 39.8、回归损伤 1.3% | 门控必须在**使用侧**，不能只在写入侧 |
+| Anti-Persistence（2610.27406） | 9 设置 59.9 vs 轨迹 53.5 / 抽象 49.0 / 联合 49.3；ALFWorld 96.0 vs 84.4 | 按需合成并丢弃持久 guidance 优于长期保留 |
+| MemHarness（2607.28272） | 原始注入 ALFWorld 76.4→70.1；重构 85.2；OOD 85.9 vs 76.3 | 记忆“重构”比“多写”更关键，提示 P1 候选 |
+| ε-MemEvo（2608.12522） | Thompson 注入门 GPT-5 AUCC +8.7%、早收敛 +9.4%；naive injection 灾难性失败；开销 <1% | 自适应门控应优先于静态 kind 门控（R323.1 已证静态不可行） |
+| LifeMem（2609.12655） | ALFWorld GPT-4o-mini 58.21%，加 reranker 反降 | 分层技能抽象而非仅优化检索；与 551 字符 pack 的抽象层级有关 |
+
+**SOTA 判断。** 不宣称公开名次；可复核定位仍为“同 harness 配对区间 + 明确噪声 + 最低每局成本的记忆增益”。要冲击报告成功率最高的行，需要先在新信息机制（证据链门控/重构/自适应注入）上取得可复核增益，并补齐 6 条 lane 与真实子榜口径；当前成本规则下 P0 零调用优先，P1 条件上限 ¥10，P2 上限 ¥15。
