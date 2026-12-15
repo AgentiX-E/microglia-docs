@@ -12854,3 +12854,21 @@ pooled pass^4：reference 0.693、held 0.737、memory 0.746（114/114 complete�
 **SOTA 排名与位置**：microglia 仍不宣称公开榜单名次（无排行榜提交，τ² 2.0 榜 8/48 retail 有成本）；位置是「测量方法学 + 可复算 cross-fit 基础设施」：现在能在 benchmark 自己的 114 题、4-trial 尺度上给出带区间、MDE 与符号一致性标记的完整覆盖读数。pooled 三对比均 `UNRESOLVED`、MDE 10–12pp，说明距离可判定 5pp 仍有差距，不能宣称领先。
 
 **仍缺（诚实列出）**：向量/图/跨语言召回、Python 绑定、托管服务；M8 60 维度公开矩阵尚未产出；跨 LLM provider / judge 方差分解；两 fold 自动汇总流水线（当前靠本地读两次 artifact 写记录 + CI `--check`）；5pp 分辨率所需的高重复/大样本尚未购买。
+
+
+## R316 — 公开矩阵：9/9 QCRI、噪声标记与 SOTA 位置（2026-12-14）
+
+R316 零新增模型调用，复用已付账单 $3.4504 ≈ ¥24.843（26,895 calls：R315 cross-fit $3.0985 + R300 BIRD dev 800 题 $0.3519），产出 `poc-public-matrix-r316.json`：3 臂、6 对比、9/9 行 QCRI 9/9、63 维（60 决定性 / 3 inert）、8 条显式 gap、噪声 0 significant / 3 unresolved / 3 resolved-null。
+
+| 系统 / 榜单 | 记忆/评测形态 | 指标 | 区间/检验 | Harness Card/QCRI | 成本透明度 | microglia 相对位置 |
+|---|---|---|---|---|---|---|
+| τ²-bench 官方发布方 | 多领域工具代理，公开 pass^k | pass^k | 榜行点估计；无逐行 9 项 | 无公开内容寻址 Harness Card | 无 | 同为 114 题 retail pass^4 尺度；microglia 额外给出配对区间、MDE、噪声状态与双 fold 114/114 pooling 可复算记录 |
+| Mem0 / Zep / Letta / A-Mem / MemoryOS | 记忆框架/托管服务 | LoCoMo / 自报 QA 等 | 多为单次点估计 | 无 | 商业定价/部分需自付 | microglia 不宣称榜单名次；以 QCRI 9/9 + 可 `--check` 账单矩阵作为方法学差异 |
+| LongMemEval / LoCoMo 评测生态 | 长期对话记忆 benchmark | 准确率/召回 | 论文报告均值 | 无统一发布门 | 未逐行 | microglia 尚未接入这两个 lane（显式 gap），不比较分数 |
+| JudgeBench / RM-Bench | 裁判/奖励模型校准 | 判分一致性 | 聚合统计 | 无 | 未逐行 | microglia 尚无 subset adapter（显式 gap）；已有 judge `same-source`/`heterogeneous` 标记基础设施 |
+| SWE-bench Pro V2 / ALFWorld | 编码/具身代理 | resolve rate / success | 榜行 | 无 | 部分 | ALFWorld 已有测量但缺配对区间与成本（`interval-missing` gap）；SWE-bench Pro V2 未接（`not-implemented`） |
+| TraceRCA / PDiagnose / GALA+ 等 RCA 工具 | 根因定位 | Top-k / AC@k | 均值 | 无 QCRI/Harness Card | 未逐行 | 评估方法学（QCRI 9/9 + 噪声三态 + Harness Card）可迁移；RCA 不在本轮 scope |
+
+**SOTA 排名与位置**：microglia 仍不宣称公开排行榜名次（无榜单提交）；定位为「可复算测量基础设施 + QCRI/Harness Card 门 + 带噪声标记的公开矩阵」。当前证据：9/9 行 QCRI 完整、所有 6 对比如实标为非显著（3 unresolved / 3 resolved-null）、8 条缺口公开；没有任何对比 support「超越竞品」的声明。下一步用补齐 lane 与 2×2 模型×harness 的显著效应（且 QCRI 9/9、成本可核算）才可能支撑子榜 SOTA 声明。
+
+**仍缺（诚实列出）**：8 条 gap 的 lane/adapter；2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；跨 LLM provider 与 judge 方差分解；公开榜单提交；τ² 之外的权威 benchmark 成本透明表格随 lane 补齐而扩展。

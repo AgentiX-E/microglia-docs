@@ -15572,3 +15572,34 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - `eval/index.ts` 导出 `crossfitArmReading, crossfitArmLines` 及相关类型；`package.json` 加 `eval:crossfit-arms` 脚本并纳入 check 链 `--check --record poc-crossfit-arms-r315`。
 - 测试：`grid-budget.test.ts`（5）、`crossfit-arms.test.ts`（10）、`crossfit-arms-bin.test.ts`（7，含 reference 空 train 与不同 learned 拒绝）。
 - 图：`microglia-docs/figures/plot-r315.py` → `r315-crossfit.png`。
+
+
+## R316 技术设计更新 — Harness Card、QCRI 与公开矩阵（`harness-card.ts`、`public-matrix.ts`、`bin/public-matrix.ts`）
+
+### Harness Card（`packages/microglia/src/eval/harness-card.ts`）
+
+- 常量：`HARNESS_CARD_SCHEMA = 'microglia.harness-card/1'`；`QCRI_FIELDS = ['metric','magnitude','interval','cost','harness','datasetVersion','scorerVersion','judgeHeterogeneity','rawTrajectoryRef']`。
+- 类型：`HarnessCardInput`（lane、benchmark、datasetVersion、split、sample、arms、model、promptVersion、scorer{kind,version}、judge?{model,promptVersion?}、sampling{temperature,seed,trials,k}、memoryLayer|null、command）；`HarnessCard` 含 `schema` 与 `harnessHash`；`JudgeMark = {kind:'none'} | {kind:'same-source'|'heterogeneous', judgeModel, judgePromptVersion, targetModel}`；`SamplingSpec`；`ScorerRef`；`CardDrift`。
+- `harnessCard(input)`：逐字段非空/范围校验（sample 正整数、arms 非空且不重复、scorer kind/version 非空、trials 正整数、k∈[1,trials]|null、temperature∈[0,2]|null、seed 非负整数|null）；`judgeOf` 在 scorer.kind==='judge' 且无 judge 时拒绝，`splitProvider(model).sent` 与 judge 同源比较忽略大小写；`payloadOf` 生成稳定字段序 JSON，经 `@agentix-e/microglia/protocol` `hashJson` 取 16 位 hex 作为 `harnessHash`。
+- `verifyHarnessCard(card)` 重算 hash；`harnessCardDrift(left,right)` 比较 20 个扁平字段返回差异列表；`assertHeterogeneous(card)` 拒绝 `none` 与 `same-source`。
+- `qcriCheck(reading)`：返回 `{passed, of:9, ok, issues:[{field, reason}]}`；interval 为 null/非有限/反序/不含 magnitude 各有 issue；cost 需有限非负 usd/cny 且 calls 非负整数；harness 需 schema 正确且 verify 通过；datasetVersion/scorerVersion 非空；judge.kind 属于三态；rawTrajectoryRef 非空；`qcriLine(id, report)` 输出 `[matrix] ... qcri=n/9` 或列出失败项。
+
+### 公开矩阵（`packages/microglia/src/eval/public-matrix.ts`）
+
+- 常量：`PUBLIC_MATRIX_SCHEMA='microglia.public-matrix/1'`、`CNY_PER_USD=7.2`、`FIVE_PP_BAR=5`。
+- `costLine(usd,calls,tasks)`：拒绝负值/非整数 calls/非正 tasks；`{usd, cny:round4(usd*7.2), calls, tasks}`。
+- `buildPublicMatrix(input)`：校验 id/command/sources（非空）；`buildArm`（唯一 id、非空 lane/model/arm/metric、accuracy∈[0,1]、n 正整数、cost、card lane/model 匹配、Wilson 区间、QCRI 9/9）；`buildContrast`（唯一 id、非空串、accuracy∈[0,1]、delta/ci 有限、p∈[0,1]、mde>0、ciLow≤ciHigh、区间含 delta、BENEFIT delta>0&ciLow>0&delta≥mde、HARM delta<0&ciHigh<0、verdict 枚举、card 匹配、QCRI、`noiseOf`：UNRESOLVED 且 mde≤5 → resolved-null 否则 unresolved；BENEFIT/HARM → significant；附 effectToMde、fivePpResolvable）；`buildDimension`（唯一 `gate/dimension`、ablated≥1、flipped∈[0,ablated]、decisive===!declaredInert、flipSharePp 与 Wilson 区间、cost 0、deterministic mde 0）；`buildGap`（状态枚举）；census 聚合每 lane（无臂仅对比的 lane 也会建行）、rows=arms+contrasts、qcri 计数、dimensions/decisive/declaredInert、gaps、noise 三态计数、cost 对 sources 去重后求和（usd/cny/calls）；`matrixLines` 输出汇总与对比行。
+
+### CLI（`packages/microglia/src/eval/bin/public-matrix.ts`）
+
+- 环境：`POC_RESULT_DIR`（输出目录）、`POC_MATRIX_SOURCE_ROOT`（夹具来源根，记录仍保存仓库相对路径）。
+- 来源与解析：`CROSSFIT_PATH`（schema `microglia.crossfit-arms/1`、source 与 folds 数相等、逐 fold 逐臂读取 `model`/`metrics.k`/`tau2.{tasks,trials,cost.usd,usage.calls,benchmark.{commit,judge}}`）；`buildTau` 校验 cross-fit model/sampling/memoryLayer 齐备、臂文档 model 一致、memory 侧 benchmark commit/judge/trials/k 一致、至少一个 memory 侧臂声明 benchmark；生成 reference（memoryLayer null）与 held/memory（`kind:storage:admit=是/否`）卡及 `tau2-crossfit/{reference,held,memory}` 臂与 knowledge/selection/net 对比（rawTrajectoryRef 为对应两 fold 文件列表，重复路径去重）；`buildBird` 校验 id/dataset/dataset_pinned，按 `detectableDelta(n,(gained+lost)/n)*100` 与 `pairedVerdict` 得 verdict，卡 scorer execution/multiset、judge 缺省 none、sampling null/seed/trials1/k null、memoryLayer rule store，输出 `bird-dev/<arm>-vs-none` 对比；`buildDimensions` 遍历 signals 按 gate/dim 排序（null gate → 空 cell 表），校验维度数与 decisive 数等于 H6、declared_inert 全部存在；8 条 `GAPS` 固定列出。
+- 参数：`--record`（默认 `poc-public-matrix`）、`--write`、`--check`（读记录校验 schema，重建后 `JSON.stringify` 逐字节比对，不一致退出 1）；`--record` 末尾缺值回退默认名。
+
+### 集成与门禁
+
+- `eval/index.ts` 导出 harness-card（`QCRI_FIELDS, HARNESS_CARD_SCHEMA, harnessCard, verifyHarnessCard, harnessCardDrift, assertHeterogeneous, qcriCheck, qcriLine` 及类型 `QcriField, QcriIssue, QcriReading, QcriReport, ScorerRef, JudgeMark, SamplingSpec, HarnessCardInput, HarnessCard, CardDrift`）与 public-matrix（`PUBLIC_MATRIX_SCHEMA, CNY_PER_USD, FIVE_PP_BAR, costLine, buildPublicMatrix, matrixLines` 及类型 `CostLine, MatrixSource, ArmInput, MatrixArmRow, ContrastVerdict, NoiseMark, ContrastInput, MatrixContrastRow, DimensionInput, DimensionRow, GapStatus, GapInput, PublicMatrixInput, MatrixCensus, PublicMatrixRecord`）。
+- `bin/resolution.ts`：扫描顶层 `arms` 前按 `schema === 'microglia.public-matrix/1'` 跳过投影记录，避免双重计数与 V69 假缺失；`Artefact` 类型加 `schema?`。
+- `package.json`：`eval:public-matrix` 脚本；check 链追加 `--check --record poc-public-matrix-r316`。`host-arms.yml`：contract 覆盖率 include 加两模块与三个测试文件；新增提交记录 `--check` 烟测；常量避免 `TAU_` 前缀以满足 audit 扫描。
+- 测试：`harness-card.test.ts` 10 例、`public-matrix.test.ts` 9 例、`public-matrix-bin.test.ts` 6 例（25 次 CLI 运行）；覆盖两模块 100/100/100/100。
+- 图：`microglia-docs/figures/plot-r316.py` → `r316-public-matrix.png`。

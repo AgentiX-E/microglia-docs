@@ -21090,3 +21090,27 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **两 fold 记录非单 run 自动生成**：需两次 dispatch artifact 后本地写记录，CI 以 `--check` 守门；自动收集两 artifact 的流水线未做。
 - **产品与流程门槛未变**：M8 60 维度公开矩阵（带噪声标记、cortex）、门槛一三 lane 断网全跑、门槛二 M4 污染审计自动拦截尚未完成。
 - **统计边界**：LLM provider 不保证 temperature/seed 确定性；无跨 LLM provider/judge 方差分解。
+
+
+## R316（2026-12-14）— Harness Card、QCRI 九项门与公开矩阵：审计边界更新
+
+### 被实证/加固的边界
+
+- **Harness Card 内容寻址成为契约。** `harnessCard` 规范化字段经 protocol `hashJson` 生成 16 hex `harnessHash`；`verifyHarnessCard` 重算并拒绝任一字段篡改；`harnessCardDrift` 按 20 个扁平字段列出差异；judge 由 `splitProvider` 判定 `same-source`/`heterogeneous`/`none`，`assertHeterogeneous` 拒绝前两者；sampling 四字段范围校验。
+- **QCRI 九项逐项门。** `qcriCheck` 对 metric、magnitude、interval、cost、harness、datasetVersion、scorerVersion、judgeHeterogeneity、rawTrajectoryRef 逐项检查并命名缺失项；区间不含自身点估计记为 issue；`public-matrix.ts` 对任一非 9/9 行直接拒绝组装。
+- **矩阵避免「点估计正当显著」。** 对比行校验区间包含 delta；BENEFIT 须 delta>0、ciLow>0 且 delta≥mde；HARM 须 delta<0 且 ciHigh<0；噪声三态 `significant` / `unresolved` / `resolved-null` 显式分流（`FIVE_PP_BAR=5`）；维度行 decisive 与 declaredInert 必须一致；8 条 gap 逐条声明状态与原因。
+- **记录可离线重算。** `poc-public-matrix-r316.json` 由 `pnpm eval:public-matrix -- --record poc-public-matrix-r316 --write` 生成，`--check` 从三个来源重建并逐字节比对；check 链与 host-arms contract 均调用。
+- **resolution 账本不双重计数。** `bin/resolution.ts` 按 schema 跳过 `microglia.public-matrix/1` 投影记录，恢复 108 行 / 22 artefacts、V69/V70/V71 全 pass、15/15 claims 与 self-test 8 mutations；矩阵行不计为独立发布臂。
+- **凭证边界未变。** 本轮零模型调用、零新增付费；所有来源账单复用已记录派发金额 $3.4504 ≈ ¥24.84、26,895 calls；API key/PAT 未进入任何仓库文件。
+
+### 被证伪 / 被否定的假设
+
+- **「公开矩阵 arms 可被通用 resolution 扫描器当作臂行」被否定。** 矩阵 `arms` 是绝对准确率 × 成本点，无 gained/lost/delta_pp；扫描器把它计入 published 后因缺字段跳过，触发 V69（3 of 111 dropped）。按 schema 显式跳过是正确修复，而非给矩阵伪造账本字段。
+- **「6 个对比中有显著效应」被否定。** 全部 6 个对比 verdict 为 UNRESOLVED：3 个 τ² 为 `unresolved`（MDE 10–12pp > 5pp），3 个 BIRD 为 `resolved-null`（MDE 2.9–3.0pp < 5pp）；零 significant。
+- **「缺失 lane 可以留白或估算」被否定。** 8 条 gap 逐条状态化：6 not-implemented、1 interval-missing（ALFWorld）、1 cost-missing（BIRD full dev）；缺 usage 的 1,534 题记录不可重建成交单。
+
+### 未闭合
+
+- **8 条 gap 仍在**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive、ALFWorld 区间、BIRD full dev 成本。
+- **M8 剩余验收**：2×2 模型×harness 的 HV/MV、排名翻转数、RR(k)；门槛一三 lane 断网全跑输出 Harness Card 与配对区间；门槛二 M4 污染审计自动拦截。
+- **统计与产品边界**：LLM temperature 0 非确定性未消除；judge 方差分解与跨 LLM provider 重复未做；公开榜单提交未做，不宣称名次。

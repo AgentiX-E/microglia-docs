@@ -33798,3 +33798,127 @@ census：2 folds、**114/114 tasks complete**、learned 114、unseen 0；两 fol
 | 4 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | 2 | 1 轮 | ¥0 |
 
 **为什么下一步是 M8 带噪声标记的公开矩阵。** R315 把题池扩到 benchmark 全部 114 题后，pooled MDE 为 10.13 / 10.71 / 12.04pp，且两 fold 在 knowledge/net 上符号相反——继续追加重复或折数的边际收益已很薄；下一步应把 60 个决定性维度各自的效应与成本投影到同一张「准确率 × 成本」表，每个读数带区间与 MDE，优先判定效应本身远大于噪声的维度，再为少数接近 5pp 的维度购买分辨率。
+
+
+## R316 — M8 公开矩阵：9/9 QCRI、6 对比噪声标记与 8 条显式缺口（2026-12-14，¥0 新增花费 / 复用 $3.4504 ≈ ¥24.84）
+
+**一句话**：把三条已带 harness 元数据的认证来源——R315 τ² retail 114 题 cross-fit（3 臂、pass^4）、R300 BIRD dev 800 题（deepseek-flash，3 个处理臂对 no-memory 基线）、负效应回放 63 维（60 决定性 / 3 declared inert）——投影为一份 `microglia.public-matrix/1` 公开矩阵：每臂行带 Wilson 区间与 9/9 QCRI 报告，每对比行带 delta + 95% 区间 + p + MDE + verdict + 噪声标记，每个维度行带翻转率 + Wilson 区间 + deterministic 标记，缺失 lane 以 8 条显式 `gaps` 列出而非估算。6 个对比 **0 significant / 3 unresolved / 3 resolved-null**；总账单 $3.4504 ≈ ¥24.843、26,895 calls（全部为已付费派发，本轮 **0 模型调用**）。
+
+![R316 公开矩阵](figures/r316-public-matrix.png)
+
+### 做了什么
+
+1. **Harness Card 与 QCRI 九项门（`eval/harness-card.ts`，新）**：`HARNESS_CARD_SCHEMA = 'microglia.harness-card/1'`；`harnessCard(input)` 规范化 13 个字段（lane、benchmark、datasetVersion、split、sample、arms、model、promptVersion、scorer{kind,version}、judge、sampling{temperature,seed,trials,k}、memoryLayer、command），经 protocol `hashJson` 生成 16 位 hex `harnessHash`；`verifyHarnessCard` 重算哈希；`harnessCardDrift(left,right)` 按 20 个扁平字段列出差异；`judgeOf` 经 `splitProvider` 比较 judge 与 target 是否同源（`none` / `same-source` / `heterogeneous`），`assertHeterogeneous` 拒绝 `none` 与 `same-source`；`samplingOf` 校验 temperature∈[0,2]|null、seed 非负整数|null、trials≥1、k∈[1,trials]|null；`qcriCheck` 按 9 项（metric、magnitude、interval、cost、harness、datasetVersion、scorerVersion、judgeHeterogeneity、rawTrajectoryRef）打分并逐项说明缺失/无效原因，区间不含自身点估计亦记为 issue；`qcriLine` 输出单行报告。模块覆盖率 **100/100/100/100**。
+2. **矩阵聚合器（`eval/public-matrix.ts`，新）**：schema `microglia.public-matrix/1`；`CNY_PER_USD=7.2`、`FIVE_PP_BAR=5`；`costLine(usd,calls,tasks)` 双币种（cny=round4(usd×7.2)）；`buildPublicMatrix(input)` 组装并审计 `{schema,id,command,sources,census,arms,contrasts,dimensions,gaps}`：臂行经 `wilsonInterval` 得区间并要求 QCRI 9/9；对比行校验（区间含 delta；BENEFIT 须 delta>0 且 ciLow>0 且 delta≥mde；HARM 须 delta<0 且 ciHigh<0；p∈[0,1]；mde>0），并算 `noise {state: significant|unresolved|resolved-null, mdePp, effectToMde, fivePpResolvable}`（UNRESOLVED 且 mde≤5 为 resolved-null）；维度行要求 decisive(flipped>0) 与 declaredInert 一致，带 Wilson 区间与 deterministic mde=0；gap status ∈ {not-implemented, interval-missing, cost-missing}；census 输出每 lane 臂/对比数、rows、arms、contrasts、qcri{rows,complete,failed}、dimensions、decisive、declaredInert、gaps、noise 三态计数、cost{usd,cny,calls}；`matrixLines` 输出汇总行与每个对比行。重复 id、畸形字段、QCRI 不完整一律 RangeError 拒绝。模块覆盖率 **100/100/100/100**。
+3. **公开矩阵 CLI（`eval/bin/public-matrix.ts`，新）**：读三个来源（`eval/results/poc-crossfit-arms-r315.json` + 6 份 R315 历史臂、`eval/results/poc-sota-bird-dev-R300-aggregate-screen.json`、`eval/results/negative-effect-replay.json`）；`buildTau` 聚合六臂 pass^4 通过数（114 题，两 fold 拼接）、成本与调用数、benchmark commit `fc0055dc4e0a…`、judge、k=4、trials=4，生成 reference（无记忆层）与 held/memory（`cortex:SqliteStorage:admit=0.5`）两张 Harness Card；`buildBird` 用 `detectableDelta(n,discordance)` + `pairedVerdict` 推导每臂 verdict，卡 scorer 为 execution/multiset、promptVersion `sql-prompt/3`、sampling temperature=null/seed=7/trials=1/k=null；`buildDimensions` 校验 63 维、60 decisive 与 inert 集合；
+   `GAPS` 8 条（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive 为 `not-implemented`；ALFWorld 为 `interval-missing`；BIRD full dev 为 `cost-missing`）；支持 `--record`（默认 `poc-public-matrix`）、`--write`、`--check`（逐字节比对重算记录）；`POC_MATRIX_SOURCE_ROOT` 供夹具重定向来源、`POC_RESULT_DIR` 重定向输出。
+4. **导出与门禁接线**：`eval/index.ts` 导出 Harness Card 与 public-matrix 公共 API/类型；`package.json` 新增 `eval:public-matrix` 脚本并加入 check 链 `pnpm eval:public-matrix -- --check --record poc-public-matrix-r316`；`host-arms.yml` contract 覆盖率 include 加 `harness-card.ts`、`public-matrix.ts` 与 3 个测试文件，并新增提交记录 `--check` 烟测（零模型调用、零 provider key）。
+5. **与既有账本的集成修复（真实 bug）**：`eval/bin/resolution.ts` 扫描 `eval/results/*.json` 中带顶层 `arms` 的文件并断言 V69「published 行全部入表」；R316 矩阵的 `arms` 是绝对 lane 点（accuracy/n，无 gained/lost/delta），导致 published 111 vs emitted 108、V69 FAIL。修复：按 schema 显式跳过 `microglia.public-matrix/1` 投影记录（其来源行已在各自 artefact 中计数，对比重复来源将双重计数），resolution 恢复 108 行 / 22 artefacts、15/15 claims、V69/V70/V71 全 pass、self-test 8 mutations 全捕获。
+6. **预注册**：`prereg/R316-public-matrix.md`（harness hash 重构/drift/judge 标记、QCRI 9/9 门、census 与账单、noise 0/3/3、8 gaps、两模块 100/100/100/100），含 Prediction / Refutation / Outcome 与逐条预测打分。
+7. **测试**：`harness-card.test.ts`（10 例）、`public-matrix.test.ts`（9 例）、`public-matrix-bin.test.ts`（6 例，夹具来源树 + 25 次 CLI 运行覆盖正常投影、共享路径去重、admit-less 层、存储记录缺失/非 JSON/数组/错 schema/篡改/陈旧、来源缺失/坏 JSON/非对象/错 schema/计数不符/臂文档畸形、τ 元数据缺失/矛盾、BIRD/replay 错标与空 gate 等全部拒绝分支）。
+8. **文档与图**：microglia README（R316 机制段 + “What R316 measured.” + 分图层表 215 模块 / 64,453 行 / 35 coupled + 测试数 8,560 / 覆盖率 99.84/99.49/99.92/99.84）、USER-GUIDE（Harness Card/QCRI/公开矩阵用法与读数）、GLOSSARY（Harness Card、QCRI 九项门、Public matrix、Noise mark 词条）；耦合账本重生成（344 模块、39 deferred）；内部 `figures/plot-r316.py` → `r316-public-matrix.png`。
+
+### 读数
+
+**公开矩阵 census（`poc-public-matrix-r316.json`，`--check` 重算自洽）**
+
+| 项 | 值 |
+|---|---|
+| arms / contrasts / rows | 3 / 6 / 9 |
+| QCRI 完整行 | **9/9**（3 臂 + 6 对比） |
+| 维度 | 63（**60 decisive** / 3 declared inert） |
+| gaps | **8**（6 not-implemented、1 interval-missing、1 cost-missing） |
+| 噪声 | **0 significant / 3 unresolved / 3 resolved-null** |
+| 成本 | **$3.4504（≈ ¥24.843）**，**26,895 calls**（全部为已付派发） |
+| lanes | tau2-retail（3 arms, 3 contrasts）、bird-dev（0 arms, 3 contrasts） |
+
+**τ² 臂（114 题 pooled pass^4，两 fold 合并，cortex SqliteStorage admit 0.5）**
+
+| arm | pass^4 | 成功/114 | 成本 USD | calls | 溯源 |
+|---|---|---|---|---|---|
+| reference | 0.6930 | 79 | $1.0396 | 7,581 | 两 fold reference 文件 |
+| held | 0.7368 | 84 | $1.0288 | 7,537 | 两 fold held 文件 |
+| memory | 0.7456 | 85 | $1.0301 | 7,529 | 两 fold memory 文件 |
+
+**6 个对比（delta / 95% 区间 / p / MDE / verdict / noise）**
+
+| contrast | delta | 95% 区间 | p | MDE | verdict | noise |
+|---|---|---|---|---|---|---|
+| tau2-crossfit/knowledge | +4.39pp | [−2.63, 11.40] | 0.3323 | 10.13pp | UNRESOLVED | unresolved |
+| tau2-crossfit/selection | +0.88pp | [−7.02, 8.77] | 1.0000 | 10.71pp | UNRESOLVED | unresolved |
+| tau2-crossfit/net | +5.26pp | [−3.51, 13.16] | 0.3075 | 12.04pp | UNRESOLVED | unresolved |
+| bird-dev/full-vs-none | +0.50pp | [−1.63, 2.63] | 0.7239 | 2.97pp | UNRESOLVED | resolved-null |
+| bird-dev/full-one-vs-none | −1.25pp | [−3.38, 0.75] | 0.2750 | 2.89pp | UNRESOLVED | resolved-null |
+| bird-dev/full-declarative-vs-none | +0.25pp | [−1.88, 2.25] | 0.9050 | 2.93pp | UNRESOLVED | resolved-null |
+
+BIRD 基线 `accuracy_without_memory` = 0.60875；处理臂准确率 full 0.61375 / full-one 0.59625 / full-declarative 0.61125（800 题，`deepseek-flash`，scorer multiset，seed 7）。
+
+**63 维负效应回放（投影为 deterministic 维度行）**：63 维中 60 维至少翻转一次（decisive），3 维显式 inert（`schema-drift/docs-placement`、`consistency-admission/good`、`experience-gate/s1`）；来源回放 totals：311 cases / 24 gates / 148 neutralised / 12 fail_closed / 113 passed_clean / 38 reweighted / 68 ablation flips，0 模型调用、¥0。
+
+**8 条显式缺口**：LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ²-interactive 为 `not-implemented`；ALFWorld 为 `interval-missing`（`measured-effects.json` 有 delta_pp/games/p 无配对区间与成本）；BIRD full dev（1,534 题，deepseek-chat）为 `cost-missing`（无 token usage，账单不可重建）。
+
+**预测打分**：hash 16 hex 与 verify 篡改拒绝 ✓；QCRI 9/9 且区间门有效 ✓；census 3/6/9/9、60/63、8 gaps、$3.4504 ✓；noise 0/3/3 ✓；两模块 100/100/100/100 ✓；分支 **Pass**。
+
+### 本轮抓到/修补的问题
+
+| # | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| A | `pnpm typecheck` 报 TS2300 `ArmRow`/`ContrastRow` 重复导出 | `public-matrix.ts` 行类型名与既有 `sota.ts` 导出冲突；全局替换又误伤 `sota` 导出块 | 行类型改名 `MatrixArmRow`/`MatrixContrastRow`；恢复 `sota` 导出；typecheck/build 通过 |
+| B | `audit:repo` FAIL：`TAU_COMMAND` 无 workflow 可设 | audit 以正则扫描 `packages/**` 中所有 `TAU_[A-Z0-9_]+` 标识符（含常量名） | 常量改名 `RETAIL_RELEASE` / `CROSSFIT_DISPATCH_COMMAND`（值不变，记录逐字节一致）；audit ok |
+| C | `check-chain.test.ts` FAIL：`eval:public-matrix` 未被任何 workflow 命名 | 仅加入 `pnpm check` 链，未在 workflow 中出现 | `host-arms.yml` contract 新增 `pnpm eval:public-matrix -- --check --record poc-public-matrix-r316` 步骤（工作流解析仍 14 files ok） |
+| D | `eval:resolution` V69 FAIL：3 of 111 published rows dropped | resolution 扫描器把所有带顶层 `arms` 的 JSON 当臂 artefact；矩阵 `arms` 无 gained/lost/delta_pp 被计入 published 后跳过 | `bin/resolution.ts` 按 schema 显式跳过 `microglia.public-matrix/1`（避免重复计数来源行），108/22 与 15/15 恢复 |
+| E | README 分图层测试 2 例失败 / 测试数滞后 | 新增 2 个非 bin/测试模块后未更新表；新测试后总数变化 | 实测更新 215 模块 / 64,453 行；重生成耦合账本 344 模块 / 39 deferred；测试 455 文件 / 8,560（8,557 通过 / 3 skipped）、覆盖率 99.84/99.49/99.92/99.84 |
+| F | 首版两测试断言失败（hash 宽度 64 vs 16 hex；`ciLowPp=6` 仍低于 ciHigh=13.2 触发另一拒绝分支） | 夹具断言错误，实现行为正确 | 断言改为 16 hex 与 `{ciLowPp:6, ciHighPp:4}`；补 contrast-only lane 覆盖分支后 100/100/100/100 |
+
+### 设计判断
+
+**为什么 Harness Card 用内容哈希并强制 judge 显式标记。** 一个 benchmark 数字是「系统 × harness」的事实：temperature、seed、scorer、split 任一不同都不可同卡比较。内容哈希让「改一个字段仍复用旧卡」不可能；judge 同源与否是记录事实（`same-source`/`heterogeneous`/`none`）而非默默假设，QCRI 只要求标记在场，需要 disjoint judge 的调用方另用 `assertHeterogeneous` 显式拒绝。
+
+**为什么 QCRI 把「区间不含点估计」判为缺失而不是容错。** 区间的两端与增量若不来自同一份计数，那是两个来源拼出的读数而不是粗区间；与 resolution ledger 的 V70「每个 delta 是它自己的不一致计数」同一原则：可复算优先于宽容。
+
+**为什么缺失 lane 以 8 条 gap 公开而不是估算。** M8 要求的矩阵覆盖 LongMemEval-S、LoCoMo、JudgeBench/RM-Bench、SWE-bench Pro V2、ALFWorld、τ² interactive 与 2×2 模型×harness 对比；没有真实 reader/dispatch 的 lane 若填入估算值，整张矩阵的 QCRI 9/9 就会变成装饰。矩阵只投影已认证来源，缺口逐条给出状态与原因（`interval-missing` 的 ALFWorld 与 `cost-missing` 的 BIRD full dev 是可通过重读产物补齐的最近两格）。
+
+**为什么把 unresolved 与 resolved-null 分开。** 两者 verdict 都是 UNRESOLVED，但含义相反：τ² 的 MDE 10–12pp 表示「样本看不见 5pp」，BIRD 的 MDE 2.9–3.0pp 表示「样本本可看见 5pp 而未看见」。不区分会把仪器分辨率差异读成系统差异；5pp 阈值来自全项目既定 bar，噪声标记同时携带 effectToMde 与 fivePpResolvable 供换尺度阅读。
+
+**为什么 resolution 账本按 schema 跳过矩阵记录。** 投影记录不是新的独立测量：其行来自已有 artefact（BIRD R300 已在账本、τ² 历史臂在 history 子目录不入扫描），把它计入 published 会造成双重计数与「被丢弃行」假警报。显式 schema 判断 + 注释让跳过可审计，且不削弱 V69 对真正来源 artefact 的「published=emitted」断言。
+
+### 门禁
+
+| 门 | 结果 |
+|---|---|
+| `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` | EXIT=0 |
+| `pnpm test`（含覆盖率） | **455** 文件 / **8,557** 通过 / 3 skipped（共 8,560，0 失败） |
+| 覆盖率（v8） | 全仓 **99.84 / 99.49 / 99.92 / 99.84**；`harness-card.ts`、`public-matrix.ts` **100/100/100/100** |
+| `audit:repo` / `check-workflows.py` | ok / 14 files parse ok |
+| `eval:prereg` | **155/155 valid**（新增 R316） |
+| `eval:public-matrix -- --check --record poc-public-matrix-r316` | 通过（逐字节重算自洽） |
+| `eval:resolution` + ledger check | 108 行 / 22 artefacts；V69/V70/V71 pass；15/15 claims；self-test 15 claims / 8 mutations |
+| 耦合账本 | 344 模块、39 deferred；check 通过 |
+| 完整 `pnpm check` | EXIT=0（全链绿色） |
+| 本轮模型调用 / 新增花费 | **0 calls / ¥0**；矩阵账单复用已付 $3.4504 ≈ ¥24.84 |
+
+### 九问
+
+1. **子包结构是否最优？** 新增 2 个 eval 纯模块（`harness-card.ts`、`public-matrix.ts`）+ 1 个薄 CLI（`bin/public-matrix.ts`），复用 protocol `hashJson`、eval `splitProvider`/`wilsonInterval`/`detectableDelta`/`pairedVerdict`，不新增包、不跨层依赖；eval 公共入口仍为 `@agentix-e/microglia/eval`，一条命令离线重算。eval 层 215 模块 / 64,453 行 / 35 coupled；全仓 344 模块 / 39 deferred。
+2. **领域定位与权威测评集？** 定位不变：通过提取总结记忆与经验提高任务成功率。权威集：τ²-bench retail v1.0.1 官方 114 题（pass^4）、BIRD dev 800 题（EX，R300 子集）、负效应回放 24 gates/63 维；其他权威集/榜单对照（τ² 2.0 榜 72 行、ALFWorld、LongMemEval、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2）在 COMPETITIVE.md 中逐一标注 LLM/技术栈/指标/成本与是否已投影。
+3. **准确率 × 成本同图？开源/闭源？** 图 `figures/r316-public-matrix.png` 左图为准确率 × USD 账单散点（τ² 三臂 pass^4 0.6930/0.7368/0.7456 与 BIRD 基线/三处理臂 0.60875/0.61375/0.59625/0.61125，标注 26,895 calls、$3.4504、¥24.84）；右图为 6 对比 delta + 95% 区间 + MDE 灰条 + ±5pp 带，标注 0/3/3 噪声与 QCRI 9/9、60/63 维、8 gaps。microglia（MIT，开源）、cortex（开源记忆层）、被测 LLM 为闭源 DeepSeek API（deepseek/deepseek-flash / deepseek-flash）；BIRD full dev 记录为闭源 deepseek-chat 但无 usage 故仅列 gap。图链：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r316-public-matrix.png`。
+4. **是否学尽竞品？** 已吸收：Harness Card（arXiv 2605.23950）与 QCRI 九项（《When the Benchmark Measures the Pipeline》）落地为可执行门；公开矩阵把配对区间 + 精确检验 + MDE 噪声标记 + 显式缺口 + 可复算命令合并为一份记录。竞品（τ²-bench 发布方、Mem0/Zep/Letta/A-Mem/MemoryOS、LoCoMo/LongMemEval 记忆系统、TraceRCA/PDiagnose 等 RCA 工具）公开报告极少同时给出 9 项 QCRI、每行噪声状态与字节级 `--check`。尚未做到：把缺失 8 lane 补齐（6 个 adapter/付费派发）、2×2 模型×harness HV/MV/排名翻转/RR(k)、judge 方差分解、跨 LLM provider 重复。
+5. **夺 SOTA 路径、时间、金钱？** 矩阵基座已完成（¥0 新增）。下一步按 ROI 排序：先零成本补齐可达缺口——ALFWorld 从现有派发产物重读配对区间、BIRD full dev 回填 usage 重建账单、门槛一三 lane 断网全跑并输出 Harness Card（¥0，1 轮）与门槛二 M4 污染审计拦截（¥0，1 轮）；再小预算补齐 LongMemEval-S / LoCoMo / JudgeBench / RM-Bench / SWE-bench Pro V2 / τ² interactive adapter 与 2×2 模型×harness 网格（各 ≤¥40/轮，按已有单价估算约 ¥120–200 总预算、3–5 轮），以「显著对比 + QCRI 9/9 + 成本更低」在对应子榜建立可复核 SOTA 声明。
+6. **机制 100% 稳妥？** 新增：Harness Card 内容哈希 + drift + judge 标记 + sampling 校验；QCRI 9 项逐项拒绝；矩阵对重复 id、非有限数、区间不含 delta、BENEFIT/HARM 不可能判定、declaredInert 矛盾、gap 状态、QCRI 不完整全部 RangeError；CLI 对缺文件/坏 JSON/非对象/错 schema/计数不符/臂元数据缺失或矛盾/BIRD 或 replay 错标全部退出码 1；`--check` 逐字节重算；contract 3 文件 100/100/100/100 与 host-arms 记录烟测。**未闭合**：8 条 gap 未投影；2×2 模型×harness 与排名翻转/RR(k) 未产出；LLM temperature 0 非确定性、judge 方差分解未做；BIRD full dev 账单缺失。
+7. **nl2sql / text2charts / data2charts 属 nl2charts？** 属，本轮未触碰，不计入 microglia scope。
+8. **作为 nl2charts 通用放大器且不耦合？** 是：Harness Card / QCRI / public-matrix 只消费通用的 metric/interval/cost/card 结构，`eval/sql` 仅作为 BIRD lane 的数据源适配器；任何 nl2charts 任务只需提供带 harness 元数据的行即可进入同一矩阵与九项门，无 SQL/图表语义耦合。
+9. **最新 cortex 依赖与评估对象？** 评估对象仍是给 cortex 的增益：τ² 臂来源为 R315 `memory_layer=cortex`（`SqliteStorage`，admit 0.5，两 fold 恢复 digest `8d3ae4e3…` 与 `6f991323…`）的六份历史臂；矩阵记录对 held/memory 卡写明 `cortex:SqliteStorage:admit=0.5`，reference 卡为无记忆层。BIRD lane 为 microglia rule store（非 cortex）并在卡中区分，便于对照。
+
+### 剩余步骤（最优路径，R316 之后）
+
+| # | 步骤 | 依赖 | 时间 | 金钱 |
+|---|---|---|---|---|
+| 1 | **ALFWorld 补齐 QCRI 区间**：从既有 dispatch 产物重读配对区间与成本（或重跑），替换 `gap/alfworld-interval` | — | 1 轮 | ¥0（重读）/ 小额重跑 |
+| 2 | **BIRD full dev 账单重建**：补 usage 采集或重跑带 usage 的 1,534 题，替换 `gap/bird-full-dev` | — | 1 轮 | ≤ ¥40 |
+| 3 | **门槛一**：三条 lane（BIRD / τ² / ALFWorld）断网全跑并输出 Harness Card + 配对区间 | 1 | 1 轮 | ¥0 |
+| 4 | **门槛二**：M4 回流数据被双向门与污染审计自动拦截 | — | 1 轮 | ¥0 |
+| 5 | **补齐缺失 lane adapter**：LongMemEval-S、LoCoMo、JudgeBench/RM-Bench 子集、SWE-bench Pro V2 子集、τ² interactive | — | 3–5 轮 | 按单价 ≤ ¥40/轮 |
+| 6 | **2×2 模型×harness 矩阵**：HV/MV、排名翻转数、RR(k)，进入 SOTA 排名与成本前沿 | 5 | 1–2 轮 | ≤ ¥40/轮 |
+
+**为什么下一步先做门槛一而不是立刻补 6 个付费 lane。** 门槛一要求的正是「断网 CI 用 `microglia eval` 跑完三条 lane，并输出 Harness Card 与配对区间」，且 ALFWorld 的数据已在仓库、BIRD/τ² 来源已认证；先把现有三条 lane 的 QCRI 9/9 与 Harness Card 在断网路径固定下来，成本 ¥0，又直接满足 M8 验收的一半；随后再用有限预算补缺失 lane 与 2×2 矩阵，避免在没有离线门的情况下扩张付费面。
+

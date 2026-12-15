@@ -912,3 +912,16 @@ held writes, memory restores, guard asserts one digest.
 **门禁新增**：`pnpm check` 增加 `eval:crossfit-arms -- --check --record poc-crossfit-arms-r315`；`host-arms.yml` contract 增加 `crossfit-arms.ts`、`grid-budget.ts` 95/95/95/95 门、两条 CLI 烟测（trials 计费与 2-fold +25/+50pp）；Size 步骤改用 `grid-budget.ts` 并接入 `task_split`；耦合账本重生成（342 模块、39 deferred）。
 
 **全仓覆盖率**：99.83 / 99.48 / 99.92 / 99.83；`pnpm test` 452 文件 / 8,532 通过 / 3 skipped；`eval:prereg` 154/154；CI 全绿（`61470751` run `49403556664`；`930c5c7e` run `49408491192`）；付费派发 `49402638202`（official，$0.9992）与 `49408190538`（swapped，$2.0993）成功。
+
+
+## R316 — 覆盖与门禁
+
+| module | stmts | branch | funcs | lines | 新增/改动测试 |
+|---|---|---|---|---|---|
+| `eval/harness-card.ts` | 100 | 100 | 100 | 100 | 10 例：card 构造与 16 hex 哈希、sampling/scorer/judge 校验、same-source/heterogeneous/none 判定、assertHeterogeneous 拒绝、verify 篡改失败、drift 字段、QCRI 9/9 与各类缺项/非法 interval/cost/scorer/judge/rawTrajectoryRef |
+| `eval/public-matrix.ts` | 100 | 100 | 100 | 100 | 9 例：costLine 双币种与负值拒绝、矩阵组装/census/Wilson/噪声三态、BENEFIT/HARM/resolved-null、多 lane 与共享来源求和、仅对比 lane、全部畸形元数据/臂/对比/维度/gap/QCRI 不完整拒绝 |
+| `eval/bin/public-matrix.ts` | —（bin 不入覆盖账本） | — | — | — | 6 例（25 次 CLI 运行）：三来源投影与 `--check`、admit-less 层、共享臂路径去重、存储记录缺失/非 JSON/数组/错 schema/篡改/陈旧、来源缺失/坏 JSON/非对象/错 schema/计数不符/臂文档缺失或畸形、τ 元数据缺失/矛盾、BIRD/replay 错标、空 gate cell 表 |
+
+**门禁新增**：`pnpm check` 增加 `eval:public-matrix -- --check --record poc-public-matrix-r316`；`host-arms.yml` contract include `harness-card.ts`、`public-matrix.ts` 与 `harness-card.test.ts`、`public-matrix.test.ts`、`public-matrix-bin.test.ts`（95/95/95/95 门）并新增 `pnpm eval:public-matrix -- --check --record poc-public-matrix-r316` 烟测；`bin/resolution.ts` 显式跳过 public-matrix schema（resolution 108/22、V69/V70/V71、15/15 与 self-test 保持）；耦合账本重生成（344 模块、39 deferred）；README 分图层表 215 模块 / 64,453 行 / 35 coupled。
+
+**全仓覆盖率**：99.84 / 99.49 / 99.92 / 99.84；`pnpm test` 455 文件 / 8,557 通过 / 3 skipped（共 8,560）；`eval:prereg` 155/155；`pnpm check` EXIT=0；本轮 0 模型调用 / ¥0 新增花费。
