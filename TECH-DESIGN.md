@@ -15831,3 +15831,14 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **健康与不变量。** trace 仅 0/1；steps 非负整数；threshold 正整数唯一；source sha256 64-hex 唯一；noOpChar∈{0,1}；control/treatment game id 集合一致；空 trace 比例定义 0（避免 NaN/除零）；eligible=0 返回零宽区间（避免 Wilson n=0 除零）。终端段语义与 `audit.py` 的 no-op 观测定义一致（观测长度 == no_op_chars=16 记 `1`）。
 
 **测试与覆盖。** 23 例模块测试（四类分类、三种 run 统计、空 trace、阈值停滞、Wilson 诱导/破解、eligible=0、逐字节 check、错 schema、漂移、打印行、空类省略、全部校验分支、真实归档 smoke）+ 10 例 CLI 测试（写+check、无文件 check、漂移、错 schema、坏 JSON、坏 cell、缺臂、重复 cell、错 sentinel、坏 episode 行、game 集合不一致、坏字段、真实归档 smoke）。四维覆盖 100/100/100/100，无 mock。`--check` 入 `pnpm check` 与 CI。
+
+
+### R329 审计条目 — 跨任务记忆负效应可比性（零调用）
+
+**新增记录 `eval/results/poc-cross-task-harm-r329.json`（schema `microglia.cross-task-harm/1`）。** 源为 7 份已归档 artefact（gain-regression-r326、cross-rep-variance-r327、stall-mechanics-r328、admission、out-of-sample、validity、ledger，各带 sha256），0 模型调用。审计断言：source sha256 64-hex 且路径唯一；task 非空且唯一；helps≤repairable、harms≤breakable（helps/harms 非负整数）；netPp∈[-100,100]；区间 low≤high 且百分比范围；mechanism∈{content-side,usage-side,mixed}；gate 天花板非负、anyGateClears 布尔；CLI 额外交叉校验 out-of-sample 的 train 聚类净效应与 admission.exchange.all 净效应一致（差 >0.0001 拒绝）。count/rate exchange、方向、recovery share、verdict 全部从输入标量重算；`--check` 以 JSON.stringify 逐字节重建比对。
+
+**读数。** ALFWorld：helps=181/harms=10（gainEligible=335、regressionEligible=213 之和），count exchange=18.1、pays=true、net +4.29pp [1.09,7.48]、方向 positive、usage-side、门控 0/0。BIRD：helps=187/harms=237（repairable=2925、breakable=4075），count exchange=0.7890、pays=false、rate exchange=1.0992、net -0.71pp [-1.27,-0.18]、方向 negative、mixed、门控 0.51pp/2.67pp=19.25%。verdict：exchangeGap=17.3110、homogeneous=false。census：2 tasks / 7 sources / helps=368 / harms=247 / gatesCleared=0。
+
+**认知纠正。** 明确拒绝"记忆负效应是单一机制"与"rate exchange 可替代净额"两种误读：BIRD 的 rate exchange=1.0992>1 因两 eligible 集大小悬殊（2925 vs 4075）而虚高，净额口径 count exchange=0.789<1 才是回本判据；ALFWorld 18.1 则是真回本。声明 2 可比维度（exchange ratio、方向）与 3 不可比维度（accuracy level、interval width、gate recovery pp），跨任务结论只在可比维度给出；不宣称公开名次。本轮为已发布标量的重组审计，非新实验、非因果重放，边界写入 `limitations`。
+
+**门禁。** 新模块 `cross-task-harm.ts` 与 CLI `bin/cross-task-harm.ts`，从 `eval` 子路径导出；`package.json` check 链与 `host-arms.yml`（`--check` + 一次打印 + census/alf/bird/verdict 四行 grep）。模块 stmts/branch/funcs/lines = 100/100/100/100（33 例，24 模块 + 9 CLI，含 7 真实归档 smoke，无 mock）。README eval 层表更新为 227 模块 / 68,994 行、deferral 41→42；耦合账本重算为 357 模块 / core coupled=0（新模块因引用 BIRD/ALFWorld 基准标签按惯例登记 deferral，理由写明"引用归档基准标签、不打开数据库不执行查询"）。`pnpm check` 全绿。

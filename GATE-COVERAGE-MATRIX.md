@@ -1135,3 +1135,35 @@ held writes, memory restores, guard asserts one digest.
 |---|---|
 | 本轮模型调用 / 新增花费 | **0 calls / ¥0** |
 | 累计零调用轮次 | R324–R328 共 5 轮 / ¥0 |
+
+
+### R329 门覆盖矩阵条目
+
+| 门 | 实现 | 测试 | 覆盖 |
+|---|---|---|---|
+| schema/metric 常量 | `cross-task-harm.ts` | fixes schema/break-even | 100% |
+| source sha256 64-hex + 唯一 | `validSources` | rejects malformed sources | 100% |
+| task 列表非空 + 唯一 | `validTasks` | rejects duplicates/empty | 100% |
+| helps≤repairable / harms≤breakable | `validTask` | rejects overflow | 100% |
+| netPp 百分比范围 | `percent` | rejects out-of-range/string | 100% |
+| 区间 low≤high | `validInterval` | rejects inverted/string | 100% |
+| mechanism 枚举 | `validTask` | rejects invalid class | 100% |
+| gate 天花板非负 + anyGateClears 布尔 | `validGate` | rejects each | 100% |
+| count/rate exchange 两口径 | `exchangeOf` | computes + divergence | 100% |
+| 除零→null / 空 eligible→0 | `ratio`/`exchangeOf` | null/zero cases | 100% |
+| Wilson flip 区间 | `exchangeOf` | interval bounds | 100% |
+| 方向三态 | `directionOf` | positive/negative/unresolved | 100% |
+| recovery share clamp | `readTask` | over/negative/zero ceiling | 100% |
+| verdict 同构/异构 + gap | `buildCrossTaskHarm` | homogeneous/gap cases | 100% |
+| 五维度可比声明 | `dimensionsOf` | statuses asserted | 100% |
+| census gate 计数 | `buildCrossTaskHarm` | gatesCleared | 100% |
+| `--check` 逐字节重建 | `checkCrossTaskHarm` + CLI | rebuild/drift/wrong-schema | 100% |
+| 打印行 census/task/dim/verdict | `crossTaskHarmLines` | lines + n/a | 100% |
+| CLI 归档交叉校验 | `bin/cross-task-harm.ts` | net disagreement/9 例 | n/a（CLI 排除覆盖率） |
+| 7 真实归档 smoke | 两测试文件 | pins 368/247 + verdict | — |
+| CI host-arms grep | `--check` + 4 行 grep | 打印读数钉住 | — |
+
+| 本轮模块四维覆盖率 | stmts 100% / branch 100% / funcs 100% / lines 100% |
+|---|---|
+| 本轮模型调用 / 新增花费 | **0 calls / ¥0** |
+| 累计零调用轮次 | R324–R329 共 6 轮 / ¥0 |

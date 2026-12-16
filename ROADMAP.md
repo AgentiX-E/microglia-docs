@@ -13294,3 +13294,24 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+
+
+## R329 — P0f 零调用跨任务记忆负效应可比性审计完成（2026-12-16，¥0）
+
+**已完成。** `poc-cross-task-harm-r329.json`（schema `microglia.cross-task-harm/1`）：0 调用，读取 7 份归档 artefact。核心 verdict homogeneous=false——负效应跨任务不同构：ALFWorld helps/harms=181/10、count exchange=18.1（pays=true）、net +4.29pp [1.09,7.48]、usage-side；BIRD 187/237、exchange=0.789（pays=false，<1.0 回本线 <1.393 parity）、net -0.71pp [-1.27,-0.18]、mixed、门控仅回收天花板 19.25%。声明 2 可比维度（exchange ratio、方向）+3 不可比维度（accuracy、interval width、gate pp），只在可比维度给跨任务结论。模块四维覆盖 100/100/100/100，33 例，无 mock；`--check` 入 `pnpm check` 与 `host-arms.yml`。
+
+**P0 零调用路线六轮全部完成。** P0a（R324）、P0b（R325）、P0c（R326）、P0d（R327）、P0e（R328）、P0f（本轮）均 ¥0。R329 证伪"负效应同构"假设：ALFWorld 是 usage-side 终端停滞但净正，BIRD 是 content-side 导入标识符 + 弱门控净负——单一门控不可跨任务迁移。下一步 P1 需付费 API（本地无 key 注入，须在 GitHub 工作流用 Org secrets 执行）。
+
+**R329 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f 零调用路线（R324–R329） | 完成 | 6 | ¥0 |
+| 2 | P1（条件）：A-MAC 式准入 / WikiTrace 证据链门控 / ε-MemEvo 门控小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 新信息机制：evGate 三触发 / GRPO 重构 / Thompson 门控 | 待设计 | 1–2 | 上限 ¥20 |
+| 6 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。

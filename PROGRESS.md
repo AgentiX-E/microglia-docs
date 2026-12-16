@@ -34811,3 +34811,51 @@ overall（K=10）：诱导 regression 3/10 = 30.00% [10.78, 60.32]，破解 gain
 | 8 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
 | 9 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
 | 10 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+
+## R329 — P0f 零调用跨任务记忆负效应可比性审计（2026-12-16，¥0）
+
+**结论先行。** directive #8 追问"记忆的东西与用法是否导致负效果，需进一步深入量化"。R324–R328 在 ALFWorld 上分解伤害（Gain/Regression、跨重复方差、终端 no-op 停滞），R319–R322 与 admission/validity/out-of-sample/ledger 在 BIRD 上分解伤害——但两套读数口径不同（success@1 / 274 局 vs execution accuracy / 1,534 题），此前从未被诚实地并置。本轮读取 7 份已归档 artefact（带 sha256，0 模型调用 / ¥0），用统一词汇重组：helps/harms 计数、每破坏修复的 exchange ratio（count 与 rate 两口径）、带区间的净效应、机制类（content-side vs usage-side）、门控可回收上界。`pnpm eval:cross-task-harm -- --record poc-cross-task-harm-r329 --write` 产出 `eval/results/poc-cross-task-harm-r329.json`（schema `microglia.cross-task-harm/1`）。
+
+![R329 跨任务负效应](figures/r329-cross-task-harm.png)
+
+**核心发现：负效应跨任务不同构（homogeneous=false）。**
+
+| 读数 | ALFWorld (success@1) | BIRD (execution accuracy) |
+|---|---|---|
+| helps / harms | 181 / 10 | 187 / 237 |
+| count exchange（每破坏修复） | **18.1000**（pays=true） | **0.7890**（pays=false） |
+| rate exchange（各自分母） | 11.5085 | 1.0992 |
+| 净效应 + 区间 | +4.29pp [1.09, 7.48] | -0.71pp [-1.27, -0.18] |
+| 方向（区间是否排除 0） | positive（是） | negative（是） |
+| 机制类 | usage-side（终端 no-op 停滞） | mixed（导入标识符 + 门控失效） |
+| 门控回收 / 天花板 | 0 / 0 | 0.51pp / 2.67pp = 19.25% |
+
+count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 < 1.393 rate-parity 门槛；rate 口径（1.0992）因两个 eligible 集合大小悬殊（2,925 vs 4,075）而虚高，恰说明"对可修复集与可破坏集分别取率"不能替代净额。ALFWorld 的 18.1 则该任务记忆强回本——**同一记忆机制在两个任务上一个净正一个净负，单一门控不可假设迁移**。census：2 tasks / 7 sources / helps=368 / harms=247 / gatesCleared=0；verdict exchangeGap=17.3110、homogeneous=false。
+
+**可比性纪律（避免伪科学跨任务排名）。** 声明 2 个可比维度（exchange ratio 无量纲、效应方向尺度无关）与 3 个不可比维度（accuracy level 判据/分母不同、interval width 一个是 7 重复 t 区间一个是 58 库聚类区间、gate recovery 的 pp 任务特定——只比 recovery/ceiling share）。模块在 `dimensions` 中逐条写明理由，跨任务结论只在可比维度上给出。
+
+**实现与门禁。** 纯模块 `packages/microglia/src/eval/cross-task-harm.ts`（schema、7 源校验、count/rate exchange、方向判定、recovery share clamp、verdict、build/check/lines）与 CLI `bin/cross-task-harm.ts`（从 7 份归档精确提取标量并交叉校验 OoS 净效应与 admission 一致）；`eval` 子路径导出。CLI 校验：source sha256 64-hex 唯一、helps≤repairable / harms≤breakable、百分比范围、区间 low≤high、机制类枚举、gate 天花板非负、BIRD 两源净效应一致。`--check` 逐字节重建；CI `host-arms.yml` 加 `--check` + 一次打印 + 4 行 grep（census/alf/bird/verdict）；`package.json` check 链接入。模块 **stmts/branch/funcs/lines 100/100/100/100%（33 例：24 模块 + 9 CLI，含 7 真实归档 smoke，无 mock）**；README eval 层 227 模块 / 68,994 行；耦合账本 357 模块 / core coupled=0（新模块因引用 BIRD/ALFWorld 基准标签，按惯例登记 deferral 并写明理由）。`pnpm check` 全绿。
+
+**九问（R329 回执）。**
+
+1. 子包结构：新增 `eval/cross-task-harm.ts` + CLI，从 `/eval` 子路径导出，依赖仅 eval 层内 reproduction.wilsonInterval，无新包/无领域耦合，保持简洁。
+2. 领域与权威测评集：目标仍是"通过提取总结记忆和经验提高任务成功率"；直接可比场 ALFWorld（QCRI 274 games）、BIRD（train 7000 / dev 1534 execution accuracy）、tau2-bench；竞品榜见 COMPETITIVE R329，聚合数字标注未核实。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r329-cross-task-harm.png`（左 exchange ratio 含回本线/parity hurdle；右两任务净效应区间，方向相反）、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r328-stall-mechanics.png`、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。本轮为可比性审计图，不混入未核实竞品成本冒充榜位。
+4. 是否学尽竞品：本轮把"负效应同构假设"证伪——揭示 ALFWorld usage-side 与 BIRD content-side 是两种机制；A-MAC 五因子准入、evGate 三触发、GRPO 重构、ε-MemEvo 仍未复刻（需 judge/付费），列 P1 候选。
+5. 夺 SOTA 路径/时间/金钱：P0a–P0f（R324–R329）均 ¥0 完成；下一步 P1 条件小样本 ≤¥10、P2 ≤¥15、新机制上限 ¥20；总预期 ¥0–10、硬上限 ¥25 不变（外部 lane 期望 ¥40–60、上限 ¥100）。
+6. 稳妥机制：产品侧 `/eval` 导出与 CLI 同源；跨任务审计对 7 源逐字节复算；只比 exchange/方向、明确不可比维度、不宣称名次；CLI 交叉校验两源净效应一致，杜绝产品-测评割裂。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，本轮零付费、零耦合（BIRD 仅作为记忆负效应的测评场引用，不在 BIRD 任务上打榜）。
+8. microglia 通用放大器：审计只声明记忆在两任务的 exchange/方向，不含任何领域 schema；BIRD 是测评场不是产品领域。
+9. cortex：本轮未改 cortex，评估对象仍是给 cortex 带来的配对增益；审计只读归档 artefact。
+
+**R329 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f 零调用路线（R324–R329） | **全部完成** | 6 | ¥0 |
+| 2 | P1（条件）：A-MAC 式准入 / WikiTrace 证据链门控 / ε-MemEvo 门控小样本 | 条件（需 Org secrets，本地无 key） | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元 + judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 6 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |

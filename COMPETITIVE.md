@@ -13108,3 +13108,20 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **排名与 SOTA 判断。** 不宣称公开排名。可复核定位仍是"同 harness 配对区间 + 明确噪声 + eligible 分母双指标 + 跨重复方差 + 终端停滞共现分解"这一可审计证据链，而非榜位。当前该证据链在开源自托管、0 付费复算这一类里完整度最高（未核实是否有其他团队公开同口径全套）；闭源云服务（Mem0/A-mem 等）在原始准确率上可能有更高公开数字，但不提供本口径的配对增益/伤害/方差/机制分解，不构成同口径比较。竞品成本数字均为公开摘要转述，未逐一核实，不用于制造虚假榜位。
 
 **图片（同图区分产品类型见 r325，机制图见本轮）。** `figures/r328-stall-mechanics.png`（终端停滞机制，本轮，zero-call）、`figures/r327-cross-rep-variance.png`（跨重复方差）、`figures/r325-submission-accuracy-cost.png`（准确率×成本，开源自托管 vs 闭源云服务着色）。
+
+
+### R329 竞品学习回执 — 负效应同构假设的证伪（zero-call，2026-12-16）
+
+**本轮不动竞品排名，改方法论。** 通过把 ALFWorld（R324–R328）与 BIRD（R319–R322 + admission）的已发布伤害读数放到同一 exchange/方向口径，证伪"记忆负效应是单一机制"：
+
+| 维度 | ALFWorld | BIRD | 可比性 |
+|---|---|---|---|
+| count exchange（每破坏修复） | 18.1（净正） | 0.789（净负，<1 回本线 <1.393 parity） | **可比**（无量纲） |
+| 净效应方向 | +4.29pp [1.09,7.48]，正 | -0.71pp [-1.27,-0.18]，负 | **可比**（尺度无关符号） |
+| 机制 | usage-side 终端 no-op 停滞 | content-side 导入标识符 + gate 仅回收 19.25% | 定性并列，非因果 |
+| accuracy level | success@1 / 274 games | execution accuracy / 7000 train | **不可比** |
+| 区间宽度 | 7 重复 t 区间 | 58 库聚类区间 | **不可比** |
+
+**对竞品的含义。** Mem0/Zep/Letta/A-Mem/MemoryOS 与 WikiTrace/Anti-Persistence/LifeMem 多在单一任务报告净准确率或聚合增益，不提供跨任务 exchange 口径，因此"在任务 A 上记忆正增益"不能外推到任务 B。microglia 的差异化定位进一步明确为：**跨任务可比性审计 + eligible 分母双指标 + 跨重复方差 + 终端停滞分解 + 明确不可比维度**，全部 0 付费复算、不宣称公开名次。A-MAC（EMNLP 2025）五因子准入在 BIRD 上被本轮数据间接支持（门控 precision 62.4% 仍回本不足），但完整复刻需 judge/付费，列 P1。
+
+**图片。** `figures/r329-cross-task-harm.png`（exchange 双面板 + 净效应方向，本轮，zero-call）、`figures/r328-stall-mechanics.png`、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。
