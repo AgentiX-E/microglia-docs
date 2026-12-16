@@ -15818,3 +15818,16 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **去不可达分支（de-gamification）。** 不写"列联表必划分 games"等前置已保证的恒等式断言；仅保留可达的防御校验（≥2 rep、每组≥2、id/路径唯一、布尔、等长、hex、game 数一致），并以真实畸形 fixture 逐条触发。覆盖率 stmts/branch/funcs/lines 100/100/100/100，35 例（30 模块 + 5 CLI，含真实 14-arm smoke），无 mock。
 
 **CLI。** `pnpm eval:cross-rep-variance -- --record <name> --write|--check`；14 个 arm 路径由固定 REPLICATES 表生成，sha256 对文件字节计算；`POC_CROSS_REP_VARIANCE_RESULT_DIR`/`POC_RESULT_DIR` 与 `POC_CROSS_REP_VARIANCE_SOURCE_ROOT` 重定向；`--check` 逐字节重建。CI `host-arms.yml` 加 `--check`、一次打印与 3 行 grep（census + 两分组 + overall）；`package.json` check 链接入；`eval/index.ts` 从 `/eval` 导出 schema/metric/常量、build/check/lines 与全部类型（重名 `Rate` 加 `CrossRepRate` 前缀）。零调用、¥0。
+
+
+### R328 技术设计 — no-op 停滞机制分解模块
+
+**位置与依赖。** `packages/microglia/src/eval/stall-mechanics.ts`（纯模块，无 `node:` 导入）→ `packages/microglia/src/eval/bin/stall-mechanics.ts`（CLI）→ `eval/index.ts` 的 `/eval` 子路径导出。依赖仅 `reproduction.wilsonInterval`；依赖分层：eval → eval 内部，无 core/sql/protocol 跨域，无 nl2charts/text2charts 耦合。
+
+**数据模型。** 输入 `StallMechanicsInput { id, command, sources[], noOpChar, thresholds[], models[] }`；每 `ModelInput { model, games[] }`；每 `GameInput { id, kind, controlWon, treatmentWon, controlTrace, treatmentTrace, controlSteps, treatmentSteps }`。输出 `StallMechanicsRecord { schema, id, command, sources, metric, noOpChar, thresholds, models[], overall[], census, notes[], limitations[] }`。schema `microglia.stall-mechanics/1`，metric `stall-mechanics@no-op@success@1`，默认阈值 [3,5,10]。
+
+**核心算法。** (1) `classify` 按配对 won 落四类；(2) 每 trace 算 `noOpCount` / `longestRun` / `terminalRun`（尾部连续 no-op）；(3) `armStats` 汇总每类每臂的均值 no-op、均值 no-op 率（空 trace 记 0）、均值最长段、均值终端段、各阈值停滞局数；(4) `mechanismAt(K)` 在 regression 集数"处理端终端≥K 且对照端<K"=诱导，在 gain 集数镜像=破解，各自 `/eligible` 配 Wilson；(5) `overall` 跨模型汇总；(6) `check` 用 `JSON.stringify` 逐字节重建比对。所有 round4，避免浮点漂移。
+
+**健康与不变量。** trace 仅 0/1；steps 非负整数；threshold 正整数唯一；source sha256 64-hex 唯一；noOpChar∈{0,1}；control/treatment game id 集合一致；空 trace 比例定义 0（避免 NaN/除零）；eligible=0 返回零宽区间（避免 Wilson n=0 除零）。终端段语义与 `audit.py` 的 no-op 观测定义一致（观测长度 == no_op_chars=16 记 `1`）。
+
+**测试与覆盖。** 23 例模块测试（四类分类、三种 run 统计、空 trace、阈值停滞、Wilson 诱导/破解、eligible=0、逐字节 check、错 schema、漂移、打印行、空类省略、全部校验分支、真实归档 smoke）+ 10 例 CLI 测试（写+check、无文件 check、漂移、错 schema、坏 JSON、坏 cell、缺臂、重复 cell、错 sentinel、坏 episode 行、game 集合不一致、坏字段、真实归档 smoke）。四维覆盖 100/100/100/100，无 mock。`--check` 入 `pnpm check` 与 CI。

@@ -13273,3 +13273,24 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 
 **总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
 
+
+
+## R328 — P0e 零调用 no-op 停滞机制分解完成（2026-12-16，¥0）
+
+**已完成。** `poc-stall-mechanics-r328.json`（schema `microglia.stall-mechanics/1`）：0 调用，2 models / 548 games / 181 gains / 10 regressions / 203 bothWin / 154 bothLose / 5 空 trace。终端 no-op 段：pro regression 处理端 25.6 vs 对照端 0.0；pro gain 对照端 13.8165 vs 处理端 0.0——记忆伤害与增益是同一停滞机制的镜像。K=10 诱导 regression overall 3/10 = 30.00% [10.78, 60.32]，破解 gain 48/181 = 26.52% [20.62, 33.39]。按 game id 配对、按 eligible 分母、Wilson 区间、空 trace 记 0。模块四维覆盖 100/100/100/100，33 例，无 mock；`--check` 入 `pnpm check` 与 `host-arms.yml`。
+
+**P0 零调用路线五轮全部完成。** P0a（R324）、P0b（R325）、P0c（R326）、P0d（R327）、P0e（本轮）均 ¥0。新文献 2505.16067（ACL 2026 Oral，experience-following/error propagation/misaligned replay）与 A-MAC（EMNLP 2025，五因子准入）指向：负效应主因是用法/准入而非内容对错，与本轮终端停滞分解互证。下一步 P1 需付费 API（本地无 key 注入，须在 GitHub 工作流用 Org secrets 执行）。
+
+**R328 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0e 零调用路线（R324–R328） | 完成 | 5 | ¥0 |
+| 2 | P1（条件）：A-MAC 式准入 / WikiTrace 证据链门控 / ε-MemEvo 门控小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 新信息机制：evGate 三触发 / GRPO 重构 / Thompson 门控 | 待设计 | 1–2 | 上限 ¥20 |
+| 6 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。

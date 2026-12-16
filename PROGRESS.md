@@ -34756,3 +34756,58 @@ Void 未触发（所有 slice 有 model/pricing/off_peak、pack 551×1、274 局
 | 7 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
 | 8 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
 | 9 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+
+## R328 — P0e 零调用 no-op 停滞机制分解（2026-12-16，¥0）
+
+**结论先行。** directive #8 追问"记忆的东西与用法是否导致负效果"。R326 证明 *是否* 有害（Gain/Regression），R327 证明读数 *稳不稳*（跨重复方差），但都不解释记忆在翻盘局上 *如何* 改变行为。本轮读取归档 ALFWorld audit 的逐局逐步 trace（`1` = 环境回 "Nothing happened" 的 no-op，`0` = 有效动作），把每个翻盘局按 no-op 负荷、最长 no-op 段、**终端 no-op 段**（游戏到步数上限前没能逃出的连续拒绝动作）分解，再按 game id 在 control/treatment 两臂配对。`pnpm eval:stall-mechanics -- --record poc-stall-mechanics-r328 --write`：**0 模型调用、¥0**，产出 `eval/results/poc-stall-mechanics-r328.json`（schema `microglia.stall-mechanics/1`）。
+
+![R328 停滞机制](figures/r328-stall-mechanics.png)
+
+**可复核读数。**
+
+| 读数 | deepseek-flash | deepseek-v4-pro |
+|---|---|---|
+| Regression 局数 | 5 | 5 |
+| Regression 处理端平均终端 no-op 段 | 1.8 | **25.6** |
+| Regression 对照端平均终端 no-op 段 | 0.0 | 0.0 |
+| Gain 局数 | 72 | 109 |
+| Gain 对照端平均终端 no-op 段 | 1.1111 | **13.8165** |
+| Gain 处理端平均终端 no-op 段 | 0.0 | 0.0 |
+| K=10 诱导 regression | 0/5 [0.00, 43.45] | 3/5 [23.07, 88.24] |
+| K=10 破解 gain | 2/72 [0.77, 9.57] | 46/109 [33.35, 51.58] |
+
+overall（K=10）：诱导 regression 3/10 = 30.00% [10.78, 60.32]，破解 gain 48/181 = 26.52% [20.62, 33.39]；K=3/5 的诱导均为 4/10 = 40.00% [16.82, 68.73]。census：2 models / 548 games / 181 gains / 10 regressions / 203 bothWin / 154 bothLose / 5 空 trace。
+
+**本轮最有价值的零调用发现。** 记忆的伤害与增益是**同一个停滞机制的镜像**：pro 的 regression 局里记忆臂平均以 25.6 步终端 no-op 段撞上 50 步上限（对照端 0.0），而 gain 局里恰是**对照端**以 13.82 步陷入停滞、记忆臂 0.0——记忆不是"内容错了"的单因，而是把 agent 推入或拉出一个"反复执行被环境拒绝的动作"的停滞态。这与 arXiv 2505.16067（ACL 2026 Oral）的 experience-following / error propagation / misaligned replay 三机制一致：检索到的相似历史被执行体无差别跟随，若历史动作在此刻被拒绝就变成 no-op 循环。方法上明确写 `limitations`：温度零归档非逐位确定、无反事实重放（移除停滞再跑一遍）、只覆盖 ALFWorld、不宣称名次——这是**共现分解不是因果重放**。
+
+**实现与门禁。** 纯模块 `packages/microglia/src/eval/stall-mechanics.ts`（schema、四类配对、no-op 计数/最长段/终端段、诱导/破解 Wilson 比例、K 敏感性、build/check/lines）与 CLI `bin/stall-mechanics.ts`；从 `eval` 子路径导出。校验：source sha256 64-hex 唯一、阈值正整数唯一、noOpChar∈{0,1}、trace 仅 0/1、control/treatment 等长且 game id 集合一致、steps 非负整数、空 trace 的比例记 0 不记 NaN。`--check` 逐字节重建；CI `host-arms.yml` 加 `--check` + 一次打印 + 3 行 grep（census + pro regression + overall K=10）；`package.json` check 链接入。模块 **stmts/branch/funcs/lines 100/100/100/100%（33 例：23 模块 + 10 CLI，含真实归档 smoke，无 mock）**；README eval 层 226 模块 / 68,545 行；耦合账本 356 模块 / 7 adapter / 41 deferred / core coupled=0。`pnpm check` 全绿。
+
+**新文献（本轮并入 COMPETITIVE）。** arXiv 2505.16067《How Memory Management Impacts LLM Agents: An Empirical Study of Experience-Following Behavior》（ACL 2026 Oral）三机制：经验跟随、错误传播、经验回放失配，并论证"未来任务评估可作免费质量标签"；A-MAC（EMNLP 2025，LoCoMo F1=0.583）五因子准入（Confidence/Novelty/Recency/Type Prior/Utility），消融显示 Type Prior 最关键、仅 Utility 调 LLM。二者都指向：负效应主因是 **用法/准入**而非单纯内容对错，与本轮终端停滞分解互相印证。
+
+**九问（R328 回执）。**
+
+1. 子包结构：新增 `eval/stall-mechanics.ts` + `bin/stall-mechanics.ts`，从 `eval` 子路径导出；依赖仅复用 reproduction 的 wilsonInterval，无新包、无领域耦合，保持简洁。
+2. 领域与权威测评集：目标仍是"通过提取总结记忆和经验提高任务成功率"；ALFWorld（R324–R328）为直接可比场，tau2-bench（R327）、WikiTrace 八套件为双指标/方差权威来源；竞品榜见 COMPETITIVE R328，聚合数字明确标注未核实。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r328-stall-mechanics.png`（左：四类终端停滞段 treatment vs control；右：K=10 诱导/破解 Wilson 区间）、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r327-cross-rep-variance.png`、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。本轮为机制分解图，不混入未核实竞品成本冒充榜位。
+4. 是否学尽竞品：本轮把 2505.16067 的 experience-following/misaligned replay 本地化为终端 no-op 停滞分解，量化"记忆+伤害/增益"共现；A-MAC 五因子准入、evGate 三触发、GRPO 重构、ε-MemEvo 门控仍未复刻（需 judge/付费），列 P1 候选。
+5. 夺 SOTA 路径/时间/金钱：P0a–P0e（R324–R328）均 ¥0 完成；下一步 P1 条件小样本 ≤¥10、P2 ≤¥15、新机制上限 ¥20；总预期 ¥0–10、硬上限 ¥25 不变（外部 lane 期望 ¥40–60、上限 ¥100）。
+6. 稳妥机制：产品侧 `eval` 子路径导出与 CLI 同源；分解对 548 局逐字节复算；eligible 分母 + Wilson、空 trace 记 0 不记 NaN、终端段定义与 audit.py no-op 语义一致；共现不冒充因果、不宣称名次，杜绝产品-测评割裂。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，本轮零付费、零耦合。
+8. microglia 通用放大器：分解只声明记忆带来的终端停滞共现与配对率，不含任何领域 schema。
+9. cortex：本轮未改 cortex，评估对象仍是给 cortex 带来的配对增益；分解只读归档 audit 的逐局 trace。
+
+**R328 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a 因子投影 + harm 审计（R324） | 完成 | 1 | ¥0 |
+| 2 | P0b 跨模型公开提交包（R325） | 完成 | 1 | ¥0 |
+| 3 | P0c Gain/Regression 双指标（R326） | 完成 | 1 | ¥0 |
+| 4 | P0d 跨重复方差分解（R327） | 完成 | 1 | ¥0 |
+| 5 | P0e no-op 停滞机制分解（本轮） | **完成** | 1 | ¥0 |
+| 6 | P1（条件）：A-MAC 式准入 / WikiTrace 证据链门控 / ε-MemEvo 门控小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 7 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 8 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 9 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 10 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |

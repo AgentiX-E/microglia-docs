@@ -21336,3 +21336,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **观测单位正确性。** 每重复是一整臂 40 局的速率，7 重复是 7 个观测，不是 280 个独立局。若按局计数，SE 会被 √40 缩小、t 区间会虚窄——本投影拒绝这种伪精度。同理，均值区间用 t 而非 z：df=2 时 t=4.303（z=1.96 会低估 2.2×）。
 
 **边界与未闭合。** 七重复共享同一 task 集、同一 backbone（deepseek-flash），无第二 backbone、无第二团队 rerun；重复是 temperature-0 归档运行，非逐位确定，散布是实测而非模拟；无 judge 方差（执行评分为零）；不宣称榜位。t 临界值为 95% 双尾常用表值（df 1–30），df>30 回退正态 z。终局结论：本轮把 R326 单例双指标扩展为可复核的跨重复方差，量化出"增益幅度依赖 store 配置、伤害率稳定且小"，是测量能力补强，不是新机制的产品结论。
+
+
+### R328 审计条目 — no-op 停滞机制分解（零调用）
+
+**新增记录 `eval/results/poc-stall-mechanics-r328.json`（schema `microglia.stall-mechanics/1`）。** 源为 `eval/results/history/alfworld-audit-r324.json`（带 sha256），0 模型调用。审计断言：source sha256 为 64-hex 且路径唯一；阈值正整数唯一、noOpChar∈{0,1}；每 game 的 control/treatment trace 仅含 0/1、steps 非负整数、game id 集合跨臂一致且唯一；四类（gain/regression/bothWin/bothLose）按配对 won 重算；per-arm no-op 数/最长段/终端段按 trace 重算；诱导 regression = treatment 终端段≥K 且 control<K，破解 gain 为镜像，各自以 eligible 集（regression/gain 局数）为分母配 Wilson 区间；eligible=0 时返回零宽区间而非向 Wilson 传 n=0；空 trace no-op 率记 0 不记 NaN；`--check` 逐字节重建（JSON.stringify 相等）。任何不一致在写出前拒绝。
+
+**读数。** 2 models / 548 games / 181 gains / 10 regressions / 203 bothWin / 154 bothLose / 5 空 trace。flash：regression 处理端终端段 1.8 vs 对照 0.0、gain 对照 1.1111 vs 处理 0.0、K=10 诱导 0/5 破解 2/72。pro：regression 处理端 25.6 vs 对照 0.0（stall@10=3）、gain 对照 13.8165 vs 处理 0.0（stall@10=46）、K=10 诱导 3/5 = 60.00% [23.07, 88.24] 破解 46/109 = 42.20% [33.35, 51.58]。overall K=10 诱导 3/10 = 30.00% [10.78, 60.32]、破解 48/181 = 26.52% [20.62, 33.39]；K=3/5 诱导 4/10 = 40.00% [16.82, 68.73]。
+
+**认知纠正。** R324/R326 已记录"10 harm 全在 50 步上限结束、8/10 预算耗尽 + 2/10 环境 done"。本轮把"结束于上限"细化为"处理端以长终端 no-op 段撞上限"：这是**共现分解不是因果重放**——温度零归档非逐位确定、无反事实重放、只覆盖 ALFWorld、不宣称名次。明确拒绝"记忆内容是唯一原因"的过度归因：pro 的 gain 臂恰是对照端停滞、处理端干净，同一机制双向起作用。此边界写入模块 `limitations` 并出现在图注。
+
+**门禁。** 新模块 `stall-mechanics.ts` 与 CLI `bin/stall-mechanics.ts`，从 `eval` 子路径导出；`package.json` check 链与 `host-arms.yml`（`--check` + 一次打印 + census/pro-regression/overall-K10 三行 grep）。模块 stmts/branch/funcs/lines = 100/100/100/100（33 例，23 模块 + 10 CLI，含真实归档 smoke，无 mock）。README eval 层表更新为 226 模块 / 68,545 行；耦合账本重算为 356 模块 / core coupled=0（新模块只依赖 eval 层内 reproduction.wilsonInterval，无跨层耦合）。`pnpm check` 全绿。

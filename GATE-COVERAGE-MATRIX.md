@@ -1106,3 +1106,32 @@ held writes, memory restores, guard asserts one digest.
 | README 层表 | eval 225 模块 / 68,036 行（`readme-layers.test.ts` 通过） |
 | docs 门禁 | `node scripts/check-docs.mjs` 通过（10 files） |
 | 本轮模型调用 / 新增花费 | **0 calls / ¥0** |
+
+
+### R328 门覆盖矩阵条目
+
+| 门 | 实现 | 测试 | 覆盖 |
+|---|---|---|---|
+| schema/metric 常量 | `stall-mechanics.ts` | `stall-mechanics.test.ts` fixes-schema | 100% |
+| source sha256 64-hex + 唯一 | `validSources` | rejects malformed sources | 100% |
+| thresholds 正整数唯一 + 排序 | `validThresholds` | rejects/sorts thresholds | 100% |
+| noOpChar∈{0,1} | `buildStallMechanics` | rejects/accepts 0 sentinel | 100% |
+| trace 仅 0/1 + steps 非负 | `validTrace`/`validSteps`/`validGame` | rejects malformed game row | 100% |
+| models/games 非空 + id 唯一 | `validModels` | rejects duplicates | 100% |
+| 四类配对 classify | `classify` | classifies four cells | 100% |
+| no-op 计数/最长段/终端段 | `noOpCount`/`longestRun`/`terminalRun` | counts runs | 100% |
+| 空 trace 记 0 不记 NaN | `armStats` | no-op rate zero | 100% |
+| 阈值停滞局数 | `armStats.stalled` | marks terminal stalls | 100% |
+| 诱导/破解 Wilson 比例 | `rate`/`mechanismAt` | computes rates + intervals | 100% |
+| eligible=0 零宽区间 | `rate` | zero-width interval | 100% |
+| overall 跨模型汇总 | `buildStallMechanics` | aggregates overall | 100% |
+| `--check` 逐字节重建 | `checkStallMechanics` + CLI | rebuild/drift/wrong-schema | 100% |
+| 打印行 census/类/阈值/overall | `stallMechanicsLines` | prints/omits empty | 100% |
+| CLI 归档拒绝坏输入 | `bin/stall-mechanics.ts` | 10 CLI 例 | n/a（CLI 排除覆盖率，全部进程路径实测） |
+| 真实归档 smoke | 两测试文件 | pins 548 games 读数 | — |
+| CI host-arms grep | `--check` + 3 行 grep | 打印读数钉住 | — |
+
+| 本轮模块四维覆盖率 | stmts 100% / branch 100% / funcs 100% / lines 100% |
+|---|---|
+| 本轮模型调用 / 新增花费 | **0 calls / ¥0** |
+| 累计零调用轮次 | R324–R328 共 5 轮 / ¥0 |

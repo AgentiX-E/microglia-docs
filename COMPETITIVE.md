@@ -13090,3 +13090,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | LifeMem（2609.12655） | ALFWorld GPT-4o-mini 58.21%；加 reranker 反降 | 是 | Python | 分层技能抽象；提示 pack 抽象层级 → P1 候选 |
 
 **排名与 SOTA 判断。** 不宣称公开排名。可复核定位仍是"同 harness 配对区间 + 明确噪声 + eligible 分母双指标 + 跨重复方差 + 最低每局成本的记忆增益"。本轮把"增益幅度依赖 store 配置、伤害率稳定且小"量化为可复核读数，是与负效应文献对齐的**测量能力**补强；要冲击报告成功率最高的行（WikiTrace 90.2 / ALFWorld 98.7 未核实同 harness），须在证据链门控/重构/自适应注入上取得可复核增益并补齐 6 条 lane 与真实子榜口径。成本规则：P0 零调用优先（已连做四轮 R324–R327 均 ¥0），P1 条件上限 ¥10，P2 上限 ¥15，新机制上限 ¥20。图片：`figures/r327-cross-rep-variance.png`（跨重复方差+配置差）、`figures/r326-gain-regression.png`（双指标+恢复曲线）、`figures/r325-submission-accuracy-cost.png`（准确率×成本）。
+
+
+### R328 竞品学习回执 — 记忆负效应机制（zero-call，2026-12-16）
+
+**本轮并入前沿文献（英文原标，聚合数字标注未核实）。**
+
+| 工作 |  venue / 年 | 负效应机制 | 缓解手段 | 与 microglia 关系 |
+|---|---|---|---|---|
+| How Memory Management Impacts LLM Agents: Experience-Following Behavior (arXiv 2505.16067) | ACL 2026 Oral | 经验跟随（高相似→高相似输出，不分质量）、错误传播、经验回放失配 | 未来任务评估作免费质量标签；调控记忆库经验质量 | **本轮本地化**：终端 no-op 停滞分解 = 经验跟随在 ALFWorld 的可观测症状；准入/质量门控列 P1 候选 |
+| A-MAC: Adaptive Memory Admission Control for LLM Agents | EMNLP 2025 | 过期/错误记忆注入（Precision 问题） | 五因子准入：Confidence(ROUGE-L)/Novelty(SBERT)/Recency(指数衰减)/Type Prior(POS)/Utility(唯一调 LLM)；LoCoMo F1=0.583，Precision +12.4%，延迟 3831→2644ms | 未复刻；五因子中仅 Utility 调 LLM 与 microglia 低成本原则一致，列 P1 准入候选 |
+| WikiTrace (arXiv 2611.14320) | 2026 | 记忆引入的 Gain/Regression 双指标 | eligible 分母 + 恢复曲线 | 已在 R326/R327 复刻双指标与方差 |
+| FGSE / Anti-Persistence / MemHarness / ε-MemEvo / LifeMem | 2024–2026 | 门控 / 重构 / 自适应注入 | 证据链门控、记忆重构、ε 自适应注入 | 谨慎标注"不直接排名/未核实"；机制复刻列 P1 |
+
+**本轮竞品比较定位。** 领域 = "通过提取总结记忆和经验提高任务成功率"；直接可比场为 ALFWorld（QCRI 274 games success@1）、tau2-bench（40 tasks）、WikiTrace 八套件（Gain/Regression）。竞品多依赖闭源 LLM 且付费；microglia 的差异化 = 同 harness 配对区间 + eligible 分母双指标 + 跨重复方差 + **终端停滞机制分解**，四者均 0 付费复算、不宣称公开名次。
+
+**排名与 SOTA 判断。** 不宣称公开排名。可复核定位仍是"同 harness 配对区间 + 明确噪声 + eligible 分母双指标 + 跨重复方差 + 终端停滞共现分解"这一可审计证据链，而非榜位。当前该证据链在开源自托管、0 付费复算这一类里完整度最高（未核实是否有其他团队公开同口径全套）；闭源云服务（Mem0/A-mem 等）在原始准确率上可能有更高公开数字，但不提供本口径的配对增益/伤害/方差/机制分解，不构成同口径比较。竞品成本数字均为公开摘要转述，未逐一核实，不用于制造虚假榜位。
+
+**图片（同图区分产品类型见 r325，机制图见本轮）。** `figures/r328-stall-mechanics.png`（终端停滞机制，本轮，zero-call）、`figures/r327-cross-rep-variance.png`（跨重复方差）、`figures/r325-submission-accuracy-cost.png`（准确率×成本，开源自托管 vs 闭源云服务着色）。
