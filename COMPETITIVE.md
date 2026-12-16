@@ -13227,3 +13227,16 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **可借鉴价值已复刻。** 同 harness 排名教训（MemOS 榜首）、检索可靠性门控、三态更新、等待室反过早承诺、矛盾项定向衰减——均已在本仓以可证伪、byte-recomputable 模块呈现。当前 SOTA（第三方同 harness）：MemOS（OmniMemEval LoCoMo 88.83 / LongMemEval-S 89.20）；厂商自报口径 Zep 94.7 / Mem0 92.5，不同 judge 不可直接比。microglia 仍不宣称公开榜名次。
 
 **图片。** `figures/r336-predictive-surprisal-gate.png`（三面板：可靠性门控更新信号 + 三闭式更新 + 准确率×成本前沿，含 PreCoMem 星标参考，蓝=开源自托管/琥珀=闭源云）、`figures/r335-cost-cascade-and-frontier.png`。
+
+
+## R337 — 主动干扰竞品证据与复刻（2026-12-17）
+
+| 机制 / 来源 | 关键读数 | 技术栈 / 是否用 LLM | 本仓复刻 |
+|---|---|---|---|
+| PI-LLM / Unable to Forget（ICML 2025） | 同 key 更新深度 d 下 recall log-linear 衰减；GPT-5 ~40k 推理 token 高干扰仍仅 71.7%；错误 RECENCY→PRIMACY；"forget" 指令无效甚至成新锚点 | Python / LLM；抗性与每 token 参数量相关、非 context 长度 | `proactive-interference-gate.ts`：R(d) 衰减 + 错误阶段漂移 + forget 惰性 + compaction 恢复 |
+| MINTEval（2026，15.6k QA） | 7 套记忆系统在干扰下平均 27.9%；insertion bias 高达 87.6%；检索+构建失败占 41.7% 下降 | Python / 记忆增强 Agent（MemAgent/AtomMem/Mem-α/SimpleMem） | insertion-bias verdict（b=0.82>0.80 触发囤积）|
+| SleepGate（arXiv 2603.14517） | 把陈旧记忆伤害重定义为主动干扰；PI depth 5 报 99.5%（4 层 793K 小模型，规模存疑） | Python / 冲突感知时间标签 + 轻量遗忘门 + 合并摘要 | compaction verdict（合并竞争版本恢复可靠性，随深度单调）|
+
+**当前 SOTA（第三方同 harness）仍是 MemOS**（OmniMemEval LoCoMo 88.83 / LongMemEval-S 89.20）；厂商自报口径 Zep 94.7 / Mem0 92.5 不同 judge 不可直接比；PreCoMem（NeurIPS 2026）为新一轮 SOTA 宣称者、代码未全公开。microglia 不宣称公开榜名次，贡献是零调用可证伪证据链。PI-LLM/MINTEval 的干扰维度已复刻为门，非榜单成绩。
+
+**图片。** `figures/r337-proactive-interference-gate.png`（三面板：log-linear 衰减+错误阶段漂移 + insertion bias 囤积与 compaction 恢复 + 准确率×成本前沿含 PI-LLM 星标，蓝=开源自托管/琥珀=闭源云）。

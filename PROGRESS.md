@@ -34994,3 +34994,10 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **本轮完成。** 联网确认 PreCoMem（NeurIPS 2026, arXiv 2610.29467）的核心机制正是用户反复强调的"记忆使用方式不当导致负效果"之解药：Effective Surprisal 在检索弥散/不可靠时**下调**更新信号，PROFILE 作低置信 waiting room 防止过早承诺噪声证据。以零调用纯函数模块 `predictive-surprisal-gate.ts` 复刻：ρ=1−H(top-K)、x=ρ·[λ·d_sem+(1−λ)·d_conf]、双阈值(0.2/0.6)→MAINTAIN/PROFILE/CORRECT、三闭式权重更新。核心可证伪对照：两个 raw=0.8 的 turn，集中检索 ρ=0.8915→CORRECT，弥散检索 ρ=0.3213→PROFILE（降级，避免过度纠正），reliability gap 0.5702。61 测试、四维 100/100/100/100、零模型调用。
 
 **R336 之后剩余步骤。** G1 三件零调用准备 + 负效果机制库再添一门，仍未做付费真实小样本。下一步唯一门槛仍是 **P1 付费小样本**（A-MAC/REM/2×2/早停/级联/缓存 + 新门接入 LoCoMo/BIRD 真实小样本，期望 ¥1–3 / 硬顶 ¥6）。PreCoMem 完整代码因公司原因未公开（仓库仅 prompts），本轮零调用复刻有独立价值。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 冻结；本地无 key，须在 GitHub 工作流用 Org secrets 执行。
+
+
+## R337 — 复刻 PI-LLM 主动干扰门（2026-12-17，¥0）
+
+**本轮完成。** 联网深挖"记忆使用方式不当导致负效果"的最硬证据：**PI-LLM / Unable to Forget（ICML 2025）**——同一 key 反复更新时，旧值对最新值的检索形成主动干扰（proactive interference），准确率随同 key 更新深度 d **log-linear** 下降，错误分布从"次新值"(RECENCY) 漂移到"最旧值"(PRIMACY)，且"forget the previous values"自然语言指令无效、甚至成为新锚点；抗性与每 token 参数量相关而非 context 长度。MINTEval（2026）报 7 套记忆系统在干扰下平均仅 27.9%，插入偏置（insertion bias）高达 87.6%——只插不更新/删除造成版本堆积正是伤害源。SleepGate（arXiv 2603.14517）把陈旧记忆伤害重定义为主动干扰。以零调用纯函数 `proactive-interference-gate.ts` 复刻：R(d)=clip(base−slope·log2(1+d))、P_primacy=sigmoid((d−midpoint)/temp)、b=inserts/(inserts+updates+deletes)、forget gain=honor?claim:0、compaction gain=R(min(d,target))−R(d)。核心可证伪对照：4 个 key 的 d=1→10 可靠性 0.77→0.3273、错误阶段 RECENCY→PRIMACY、insertion bias 0.82>0.80 触发囤积判定、forget 实际增益恒 0、compaction 增益 0.18/0.3253/0.4427 随深度单调增。45 测试、四维 100/100/100/100、零模型调用。
+
+**R337 之后剩余步骤。** 负效果机制库再添一维——"同 key 版本竞争深度"（此前 stale-revocation 管时间陈旧、consistency 管写入自洽、predictive-surprisal 管更新时机，均不覆盖此维），仍未做付费真实小样本。下一步唯一门槛仍是 **P1 付费小样本**（A-MAC/REM/2×2/早停/级联/缓存 + 新门接入 LoCoMo/BIRD 真实小样本，期望 ¥1–3 / 硬顶 ¥6）。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 冻结；本地无 key，须在 GitHub 工作流用 Org secrets 执行。

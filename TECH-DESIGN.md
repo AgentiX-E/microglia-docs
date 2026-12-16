@@ -15916,3 +15916,14 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **可证伪判定（六项）。** reliabilityOrdering（gap≥阈值）、threeRegimesPresent（三档齐全）、diffuseDowngradesCorrect（同 raw 下 ρ 降则 action 降级）、hypothesisBelowPromotion（所有假设权重<promote）、correctTargetsOnlyContradicted（ζ>0 必降、ζ=0 不变、且至少一次实降）、maintainStaysBounded（δ≥0、有界、且至少一次实增）。后两项要求"至少发生一次更新"，避免在合法域内恒真而不可证伪（仓库禁止 dead verdict）。replicationVerified 为六项合取。
 
 **防漂移与接线。** CLI `--check` 从夹具字节重建全等比对；host-arms.yml 逐 verdict + gap + regime grep；README 层表与耦合账本反向校验。模块无场景词，core coupled 保持 0。零模型/Embedding/网络调用。
+
+
+## R337 — Proactive-Interference Gate 技术设计（零调用，2026-12-17）
+
+**定位。** 复刻 PI-LLM（ICML 2025）的主动干扰机制为可证伪纯函数门，审计"同 key 多版本竞争"这一此前未覆盖的负效果维度。与 R289 stale-revocation（时间陈旧）、R291 consistency-admission（写入自洽）、R336 predictive-surprisal（更新时机）互补。
+
+**输入契约（fixture 真相源）。** `config`: baseReliability=0.95 / decaySlope=0.18 / stageMidpoint=2.5 / stageTemperature=1.0 / compactionTargetDepth=1 / honorForgetInstruction=false / ops{inserts:41,updates:6,deletes:3}。`keys`: 4 个，updateDepth 1/3/6/10，measuredReliability 0.77/0.59/0.4447/0.3273，forgetClaimGain 0.15/0.20/0.30/0.25。`contrastPair`: k-shallow vs k-deep。`verdictThresholds`: fitTolerance=0.02 / insertionCeiling=0.80 / minCompactionGain=0.05 / minContrastGap=0.20。
+
+**纯函数。** R(d)=clamp(base−slope·log2(1+d),0,1) 迫使 log-linear 衰减；primacyShare=sigmoid((d−mid)/temp)，>0.5 判 PRIMACY；insertionBias=b；forgetGain=honor?claim:0（语言指令惰性）；compactionGain=R(min(d,target))−R(d)。所有校验分支（depth 非负整数、base∈[0,1]、slope/temperature>0、measured∈[0,1]、claim≥0、honor 布尔、ops 非负整数、阈值合法、sha256 格式、contrast id 存在）均可达并单测。
+
+**可证伪 verdict。** 六条各自可被夹具负例翻转，且联动 replicationVerified。论文数字（GPT-5 高干扰 71.7%、MINTEval 27.9%、SleepGate 99.5%）只进 reference 字段、从不参与判定。零 LLM/Embedding/网络调用，CLI 与 check 共用 `buildProactiveInterferenceGate`——产品侧与测评侧同源，无割裂。

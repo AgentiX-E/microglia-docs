@@ -1226,3 +1226,15 @@ held writes, memory restores, guard asserts one digest.
 | workflow grep | host-arms.yml | 逐 verdict + gap + regimes | 10 行 grep | verified |
 | coupling ledger | eval:coupling-check | core coupled=0，新模块无场景词 | 0 | verified |
 | README layer table | readme-layers.test.ts | eval 234 模块 / 71,609 行 | 0 | verified |
+
+
+### R337 — Proactive-Interference Gate 门禁覆盖
+
+| 门禁 | 命令 | 断言 | 实测 | 状态 |
+|---|---|---|---|---|
+| 纯函数单测 | vitest proactive-interference-gate.test.ts | 45 例，四维覆盖 | 100/100/100/100 | verified |
+| 可证伪 verdicts | build + falsifiability | 6 项 verdict 均可被夹具翻转 | 6/6 falsifiable | verified |
+| CLI 逐字节复算 | eval:proactive-interference-gate --check | 从夹具字节重建并全等 | recomputes to itself | verified |
+| workflow grep | host-arms.yml | 逐 verdict + bias + gap + depth | 11 行 grep | verified |
+| coupling ledger | eval:coupling-check | core coupled=0，新模块无场景词 | 0 | verified |
+| README layer table | readme-layers.test.ts | eval 235 模块 / 71,962 行 | 0 | verified |
