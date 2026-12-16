@@ -13183,3 +13183,12 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 
 **图片。** `figures/r332-admission-recall-interaction.png`（三面板，本轮，zero-call）、`figures/r331-rem-lifecycle.png`、`figures/r330-amac-admission.png`、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。
 
+
+## R333 — 竞品成本定位补充（低成本视角）
+
+**成本效率成为独立竞争维度。** recalld.ai 的 MemJudge（LoCoMo 全 1,986 题、同 judge 同问题）给出"每题 token 数"列：Recalld retrieval 460 tokens/题（87.8%）、Mem0 开源 1,357（85.8%）、Supermemory 2,334（80.9%）、BM25 基线 1,331（70.7%）。这是与 microglia 目标最贴近的"准确率 × 成本"同口径榜——microglia 的 zero-call 复算组合（R325–R332）在"可复算成本=0"维度上不可被这些 LLM 驱动系统直接比较，但在"每分付费信息量"维度上，序贯早停 + 缓存 + judge 级联的组合是明确差异化。
+
+**竞品榜位置（延续 R325 口径）。** 字面最高：EverOS LoCoMo 93.05 / LongMemEval-S 83.00；PolarDB 91.2（0.51s p50，每题注入 1.4K prompt tokens）；Mem0 91.6 / 94.8。均为闭源云服务或 LLM 驱动，不同 harness 不可直接比较。microglia 不宣称公开榜名次，定位为"同 harness 配对 + 0 付费复算证据链完整度最高"。
+
+**图片。** `figures/r333-cost-velocity-strategy.png`（本轮，zero-call）、`figures/r325-submission-accuracy-cost.png`（准确率×成本）、`figures/r332-admission-recall-interaction.png`。
+

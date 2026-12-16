@@ -15875,3 +15875,14 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 
 **Verification.** 54 Vitest cases pin every branch: pure helpers (cell key, metric reads, marginal means, interaction, superadditive threshold, min-max, residual count, composite mask true/false/incomplete-arm, digest), all validation branches, build verdicts (including two falsification flips), check (self/drift/schema/hash/non-hex), print lines, and a real-fixture smoke. Coverage 100/100/100/100, no mocks. `check` chain and host-arms workflow run `--check` so the narrative cannot silently drift.
 
+
+## R333 技术设计更新 — 成本-速度策略与序贯早停缺口（2026-12-16）
+
+**本轮无代码改动。** 新增策略文档 `COST-OPTIMIZATION.md` 与图 `figures/r333-cost-velocity-strategy.png`（三面板，零调用）。
+
+**关键技术判断。** 现有降本机制盘点：`sota.yml` 的 `forecast`/`ceiling_calls` 双闸语义为"only the ceiling number ends a run"，配合 `limit`、`split=minidev`（350 题）、`actions/cache@v4` 两级缓存（distill + assertion，key 携带模型防漂移）。11 个降本模块均有 importer。缺口：无 anytime-valid 早停执行器。
+
+**序贯早停三方案（待确认后实现）。** A: Wilson/Clopper-Pearson CI + 预注册固定检查点（低复杂度、最快落地、非严格 anytime-valid）；B: mSPRT（anytime-valid p-value、中复杂度）；C: e-process / anytime-valid CI（Celeus，严格覆盖防 double-dipping、高复杂度）。共同硬约束：检查点/阈值/CI 宽度必须跑前预注册，跑后不得调整。实现前须用 `poc-alfworld-submission-r325.json` 与 `poc-l4-both-readback.json` 的已提交轨迹回放，量化真实可省调用数。
+
+**前缀/batch 改造点。** DeepSeek 硬盘缓存要求从第 0 token 前缀字节级一致（`system → tools → messages` 静态序），时间戳/随机 ID 不得置前；judge rubric 作为天然 cache prefix；batch 通道 5 折且可与 cache 叠加；评估/蒸馏排入空闲时段（flash 空闲 ¥1.5 输入/¥4.5 输出）。
+

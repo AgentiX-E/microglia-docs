@@ -21390,3 +21390,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **Result.** All four falsifiable checks pass on the committed fixture: admission solved +5 vs recall +2, harm interaction +4, composite-mask true, residual 3/4. Coverage 100/100/100/100 over 54 tests, no mocks, zero model/embedding/network calls. Conclusion: the write×use interaction is real and super-additive on this teaching fixture; it is a mechanism audit, not a leaderboard claim.
 
+
+## R333 Audit — Cost/Velocity Strategy (2026-12-16, zero-call)
+
+**Scope.** Strategy research only: no code changed, no new falsifiable module, no coverage gate applies. Claim is audited against three independent evidence classes.
+
+**Evidence chain.** (1) Unit prices read from official DeepSeek and Zhipu pricing pages (2026-12); flash cache-hit ~1/10 of miss, batch 50%, off-peak 50%. (2) Call volumes from committed bill ledgers: `poc-alfworld-submission-r325.json` 4,605 calls=CNY1.50 (flash) vs 9,558=CNY12.86 (pro); `poc-l4-both-readback.json` 5,293=CNY5.54. Unit economics reconcile with official rates. (3) Lever magnitudes from arXiv 2607.08522 (80% at 2.5pt CI), Celeus NeurIPS 2026 (54-62%, e-process, naive peeking FPR 16.1%), Microsoft Foundry / kblip judge cascade (70%, composite 61-71% input).
+
+**Repo wiring check.** All 11 cost modules have importers (budget-plan 2, cache-census 4, cache-placement 3, call-budget 2, cost 7, distill-cache 2, grid-budget 1, judge 5, out-of-sample 2, sample-gates 2, stopped-run 4): no dead cost code. `sota.yml` has forecast+ceiling dual gate, two cache layers, limit sampling. Only gap: no production sequential/anytime-valid CI executor (sequential appears in tests only).
+
+**Honest limits.** External lever magnitudes are not remeasured in this repo; they must be replayed on committed trajectories before adoption. Multiplicative stacking is rejected (overlapping token pools) — report conservative ranges instead. "Lowest cost" != "zero cost": early stopping cuts evaluation calls, not training/distillation. Different harness/judge success rates remain non-comparable (R325-R332 principle).
+

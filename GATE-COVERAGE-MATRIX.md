@@ -1179,3 +1179,14 @@ held writes, memory restores, guard asserts one digest.
 | `poc-admission-recall-interaction-r332.json` | `--check` byte-recompute | schema + sha256 + full rebuild | 0 | added |
 | host-arms.yml | nine grep assertions | printed effect/verdict/cell/residual lines | 0 | added |
 | coverage 100/100/100/100 (54 cases) | vitest v8 | stmts/branch/funcs/lines | 0 | verified |
+
+
+## R333 — 策略研究门禁影响（无新增可执行门禁）
+
+| 项 | 检查 | 断言 | 调用 | 状态 |
+|---|---|---|---|---|
+| COST-OPTIMIZATION.md | 人工审计 | 单价/账单/论文三方引用，保守区间非连乘 | 0 | added |
+| r333-cost-velocity-strategy.png | 视图复核 | 三面板标签无重叠、数值可读 | 0 | added |
+| 本轮无代码改动 | — | 无新模块 → 无覆盖率门禁变化 | 0 | n/a |
+| 付费阶段（未来） | 触发前登记 | P50 + 硬顶 + 停规则；pro 冻结 | 0 | policy |
+
