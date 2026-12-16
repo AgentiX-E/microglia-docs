@@ -128,3 +128,4 @@ COST-OPTIMIZATION.md 第 3 节杠杆 #1（序贯测试）与 #3（e-process）�
 COST-OPTIMIZATION 第 3 节杠杆 #2（前缀缓存固化）、#4（judge 成本级联）、#5（batch/错峰）在 R335 以两个纯函数模块落地并零调用验证。judge：prefilter 0.75 + composite + toon，calls −95.83% / input −96.25% / output −90%，误判 8.33% 诚实计入。schedule：仅固定前缀走缓存命中价，batch+offpeak 两个 0.5 **不相乘**（factor 0.5，保守 −74.55%），`naiveStack` 开关构造 91.36% 反例说明为何不能把 headline 折扣连乘到 ~1%。至此三件准备（早停 harness + judge 级联 + 缓存固化）全部完成，G1 满足。总账不变（期望 ¥15–25 / 硬顶 ¥45）；最短下一步 P1 小样本 ¥1–3 / 硬顶 ¥6，付费前登记 P50/上限/停规则，`deepseek-v4-pro` 冻结。
 
 
+R336 延伸：PreCoMem 预测式更新门（NeurIPS 2026）以零调用纯函数复刻，进一步巩固"记忆使用方式"维度的负效果缓解——检索可靠性门控避免在弥散检索上过度 CORRECT（省去不必要的记忆重写与后续 LLM 重判），PROFILE waiting room 避免过早承诺噪声假设而反复回滚。本轮 ¥0，不改总账（期望 ¥15–25 / 硬顶 ¥45）；最短下一步仍为 P1 小样本 ¥1–3 / 硬顶 ¥6。

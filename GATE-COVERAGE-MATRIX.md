@@ -1213,6 +1213,16 @@ held writes, memory restores, guard asserts one digest.
 | host-arms.yml | 17 行 grep | 两模块 metric + verdict + saving + replication | 0 | added |
 | falsifiability | threshold/lever 翻转 | 各 verdict 翻 false，replicationVerified=false | 0 | verified |
 | coupling ledger | eval:coupling-check | core coupled=0，两新模块无场景词 | 0 | verified |
-| README layer table | readme-layers.test.ts | eval 233 模块 / 71,205 行 | 0 | verified |
+| README layer table | readme-layers.test.ts | eval 234 模块 / 71,609 行 | 0 | verified |
 
 
+### R336 — Predictive-Surprisal Gate 门禁覆盖
+
+| 门禁 | 命令 | 断言 | 实测 | 状态 |
+|---|---|---|---|---|
+| 纯函数单测 | vitest predictive-surprisal-gate.test.ts | 61 例，四维覆盖 | 100/100/100/100 | verified |
+| 可证伪 verdicts | build + falsifiability | 6 项 verdict 均可被夹具翻转 | 6/6 falsifiable | verified |
+| CLI 逐字节复算 | eval:predictive-surprisal-gate --check | 从夹具字节重建并全等 | recomputes to itself | verified |
+| workflow grep | host-arms.yml | 逐 verdict + gap + regimes | 10 行 grep | verified |
+| coupling ledger | eval:coupling-check | core coupled=0，新模块无场景词 | 0 | verified |
+| README layer table | readme-layers.test.ts | eval 234 模块 / 71,609 行 | 0 | verified |

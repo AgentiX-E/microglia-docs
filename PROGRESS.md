@@ -34989,3 +34989,8 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **R335 之后剩余步骤。** 三件零调用准备全部完成 → G1 满足，**下一步唯一门槛是 P1 付费小样本**（把 A-MAC/REM/2×2 三机制接入 LoCoMo/BIRD 真实小样本，期望 ¥1–3 / 硬顶 ¥6，早停省 55%+缓存使每分钱效率×3–5）。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 继续冻结；本地无 key，须在 GitHub 工作流用 Org secrets 执行。
 
 
+## R336 — 复刻 PreCoMem 预测式记忆更新门（2026-12-16，¥0）
+
+**本轮完成。** 联网确认 PreCoMem（NeurIPS 2026, arXiv 2610.29467）的核心机制正是用户反复强调的"记忆使用方式不当导致负效果"之解药：Effective Surprisal 在检索弥散/不可靠时**下调**更新信号，PROFILE 作低置信 waiting room 防止过早承诺噪声证据。以零调用纯函数模块 `predictive-surprisal-gate.ts` 复刻：ρ=1−H(top-K)、x=ρ·[λ·d_sem+(1−λ)·d_conf]、双阈值(0.2/0.6)→MAINTAIN/PROFILE/CORRECT、三闭式权重更新。核心可证伪对照：两个 raw=0.8 的 turn，集中检索 ρ=0.8915→CORRECT，弥散检索 ρ=0.3213→PROFILE（降级，避免过度纠正），reliability gap 0.5702。61 测试、四维 100/100/100/100、零模型调用。
+
+**R336 之后剩余步骤。** G1 三件零调用准备 + 负效果机制库再添一门，仍未做付费真实小样本。下一步唯一门槛仍是 **P1 付费小样本**（A-MAC/REM/2×2/早停/级联/缓存 + 新门接入 LoCoMo/BIRD 真实小样本，期望 ¥1–3 / 硬顶 ¥6）。PreCoMem 完整代码因公司原因未公开（仓库仅 prompts），本轮零调用复刻有独立价值。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 冻结；本地无 key，须在 GitHub 工作流用 Org secrets 执行。

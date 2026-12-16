@@ -13220,3 +13220,10 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **图片。** `figures/r335-cost-cascade-and-frontier.png`（三面板：judge 级联 + 保守叠加 + 准确率×成本前沿，蓝=开源自托管/琥珀=闭源云）、`figures/r334-sequential-stopping.png`、`figures/r325-submission-accuracy-cost.png`。
 
 
+## R336 — 竞品动态：PreCoMem（NeurIPS 2026）
+
+**新领军者参考。** PreCoMem（arXiv 2610.29467，NeurIPS 2026）以 Effective Surprisal 在 LoCoMo / LongMemEval-S / PersonaMem-v2 宣称 SOTA 准确率，并在新基准 DiMoBench 上验证"适应非平稳信念漂移而不过度反应噪声"。三算子：MAINTAIN / PROFILE / CORRECT（可由 LLM 子代理或闭式更新实现）。其 PROFILE waiting room 与本仓 R336 门同构；完整代码因公司原因暂未公开（仓库仅 prompts），故本轮以零调用纯函数复刻其**更新判据**，非逐字复制闭源实现。
+
+**可借鉴价值已复刻。** 同 harness 排名教训（MemOS 榜首）、检索可靠性门控、三态更新、等待室反过早承诺、矛盾项定向衰减——均已在本仓以可证伪、byte-recomputable 模块呈现。当前 SOTA（第三方同 harness）：MemOS（OmniMemEval LoCoMo 88.83 / LongMemEval-S 89.20）；厂商自报口径 Zep 94.7 / Mem0 92.5，不同 judge 不可直接比。microglia 仍不宣称公开榜名次。
+
+**图片。** `figures/r336-predictive-surprisal-gate.png`（三面板：可靠性门控更新信号 + 三闭式更新 + 准确率×成本前沿，含 PreCoMem 星标参考，蓝=开源自托管/琥珀=闭源云）、`figures/r335-cost-cascade-and-frontier.png`。

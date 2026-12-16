@@ -21438,3 +21438,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **Transient run note (honest).** One full `pnpm test` run under v8 coverage reported a single failing case out of 9121 (rival modules unmodified); an immediate no-coverage rerun was fully green (484 files, 9118 passed, 3 skipped, 0 failed) and the two new modules stayed 100/100/100/100 in isolation and combined. No source changed between the two runs. This is recorded rather than hidden; no retry-suppression, `continue-on-error` or tolerance was introduced to mask it.
 
 
+## R336 audit — Predictive-Surprisal Gate (PreCoMem replication)
+
+**Scope.** Replicates arXiv 2610.29467 Section 2 + Appendix B arithmetic as a pure function over a committed fixture: rho=1−H(top-K), S_raw=λ·d_sem+(1−λ)·d_conf, x=rho·S_raw, two-threshold gate (0.2/0.6) to MAINTAIN/PROFILE/CORRECT, three closed-form belief updates. Hyperparameters match the paper (lambda=0.5, beta=1.0, gamma=0.05, promote=0.80, explicit [0.60,0.70], latent [0.50,0.59]). Published LoCoMo/DiMoBench claims live only in a `reference` field and never decide a verdict.
+
+**Falsifiability, verified by mutation.** Six verdicts: reliabilityOrdering, threeRegimesPresent, diffuseDowngradesCorrect, hypothesisBelowPromotion, correctTargetsOnlyContradicted, maintainStaysBounded. During RED/GREEN two verdicts were found vacuously true over the legal input domain (a bounded update can never exceed one; exp(0)=1 always preserves an uncontradicted belief). Both were tightened to require at least one real update (`some(b.delta>0)` / `some(zeta>0 && delta<0)`) so a degraded fixture genuinely flips them — no dead verdict was shipped. All six flip under the committed negative tests; replicationVerified is AND of all six.
+
+**Drift & wiring.** CLI `--check` rebuilds from fixture bytes and compares byte-for-byte; host-arms.yml greps each verdict plus the reliability gap and regime counts; README layer table and coupling ledger are reverse-checked (eval 233->234 modules, 71,205->71,609 lines; core coupled stays 0 — no scenario words in the new module). typecheck/tests/lanes all green. 61 tests, 100/100/100/100 four-dimension coverage. Zero model/embedding/network calls; CNY 0.
+
+**Conclusion.** The update rule is arithmetically self-consistent and byte-recomputable; the matched-raw contrast isolates the harm-avoidance mechanism. No CI-fail drift, no skip/tolerance/continue-on-error introduced.

@@ -15907,3 +15907,12 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **防漂移与接线。** 两 CLI 的 `--check` 从夹具字节重建并全等比对；`host-arms.yml` 逐 verdict grep；README 层表与耦合账本由 `readme-layers.test.ts` / `check-coupling-ledger.mjs` 反向校验。两模块不含任何场景词（sql/bird 等），故 core coupled 保持 0。
 
 
+## R336 — Predictive-Surprisal Gate 技术设计（零调用）
+
+**定位。** 在 eval 层新增纯函数模块 `predictive-surprisal-gate.ts`，复刻 PreCoMem（NeurIPS 2026）"如何更新记忆"的判据；与既有"是否准入/是否召回"门互补，专精"检索可靠性门控下的更新时机与幅度"。
+
+**纯函数 API。** `retrievalReliability(scores, eps)=1−(−Σ p_i log p_i)/log(max(n,2))`；`rawSurprisal=λd_sem+(1−λ)d_conf`；`effectiveSurprisal=ρ·raw`；`gateAction(x,0.2,0.6)`；`maintainUpdate=w+η(1−w)`；`correctUpdate=w·exp(−β·x·ζ)`；`profileInit=0.5·baseline+0.5·clip(q,[wmin,wmax])`。均为纯函数，输入校验覆盖全部非法域。
+
+**可证伪判定（六项）。** reliabilityOrdering（gap≥阈值）、threeRegimesPresent（三档齐全）、diffuseDowngradesCorrect（同 raw 下 ρ 降则 action 降级）、hypothesisBelowPromotion（所有假设权重<promote）、correctTargetsOnlyContradicted（ζ>0 必降、ζ=0 不变、且至少一次实降）、maintainStaysBounded（δ≥0、有界、且至少一次实增）。后两项要求"至少发生一次更新"，避免在合法域内恒真而不可证伪（仓库禁止 dead verdict）。replicationVerified 为六项合取。
+
+**防漂移与接线。** CLI `--check` 从夹具字节重建全等比对；host-arms.yml 逐 verdict + gap + regime grep；README 层表与耦合账本反向校验。模块无场景词，core coupled 保持 0。零模型/Embedding/网络调用。
