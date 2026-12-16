@@ -13240,3 +13240,15 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **当前 SOTA（第三方同 harness）仍是 MemOS**（OmniMemEval LoCoMo 88.83 / LongMemEval-S 89.20）；厂商自报口径 Zep 94.7 / Mem0 92.5 不同 judge 不可直接比；PreCoMem（NeurIPS 2026）为新一轮 SOTA 宣称者、代码未全公开。microglia 不宣称公开榜名次，贡献是零调用可证伪证据链。PI-LLM/MINTEval 的干扰维度已复刻为门，非榜单成绩。
 
 **图片。** `figures/r337-proactive-interference-gate.png`（三面板：log-linear 衰减+错误阶段漂移 + insertion bias 囤积与 compaction 恢复 + 准确率×成本前沿含 PI-LLM 星标，蓝=开源自托管/琥珀=闭源云）。
+
+### R338 — CMI / CAUSAL-LOCOMO（因果记忆选择）
+
+| 竞品/论文 | 关键结果 | 技术栈 | microglia 复刻为门 |
+|---|---|---|---|
+| CMI（arXiv 2605.17641, 2026-05, 开源 Saksham4796/causal-memory-intervention） | 按因果干预 do(none)/do(m)/do(perturbed) 估计候选记忆的因果效用，只选提升答案且扰动下稳定的记忆，压制无关/过期/有害；引入 CAUSAL-LOCOMO（useful/irrelevant/harmful 标注） | Python / 因果干预记忆选择 + 对照 vector/graph/reflection/summary/full-history/no-memory 基线 | causal-memory-selection verdict（g≥τ_g ∧ s≤τ_s；语义 top-K 纳有害、因果 top-K 排除）|
+| MemSyco-Bench（厦大/吉大 2026，五类"记忆应如何用"任务） | 现有基准系统性盲点：只测检索失败（47–66%），几乎不测"检索成功但用错"（5.8–13.7%）；客观事实/情境范围/证据冲突/有效筛选四类 | Python / 记忆用法正确性评测集 | 与 R336/R337/R338 的门控维度对应：用法正确性而非召回率 |
+| Recalling Too Well（OpenReview, 记忆放大谄媚） | mem0 在 AITA-YTA 上谄媚放大；distanced/anti-sycophancy prompt 缓解会掉 LoCoMo 准确率（47.8→44.7），与 R336 PROFILE 的 trade-off 呼应 | Python / mem0 + GPT-4.1-mini | 佐证"prompt 级缓解有代价"，支持门控（结构性）而非 prompt 补丁 |
+
+**当前 SOTA（第三方同 harness）仍是 MemOS**（OmniMemEval LoCoMo 88.83 / LongMemEval-S 89.20）；厂商自报口径不可直接比。CMI 是新一轮"记忆用法"方向的方法论文（非公开榜名次宣称者），其开源实现已借鉴其因果选择判据并以零调用可证伪门复刻。microglia 仍不宣称公开榜名次，贡献是零调用可证伪证据链。
+
+**图片。** `figures/r338-causal-memory-selection.png`（三面板：语义相似度 vs 因果增益散点，标出语义陷阱 + 语义 top-K 与因果 top-K 组成对比 + 准确率×成本竞品前沿，蓝=开源自托管/琥珀=闭源云，CMI 作参考星标非 microglia 成绩）。

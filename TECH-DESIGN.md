@@ -15927,3 +15927,12 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **纯函数。** R(d)=clamp(base−slope·log2(1+d),0,1) 迫使 log-linear 衰减；primacyShare=sigmoid((d−mid)/temp)，>0.5 判 PRIMACY；insertionBias=b；forgetGain=honor?claim:0（语言指令惰性）；compactionGain=R(min(d,target))−R(d)。所有校验分支（depth 非负整数、base∈[0,1]、slope/temperature>0、measured∈[0,1]、claim≥0、honor 布尔、ops 非负整数、阈值合法、sha256 格式、contrast id 存在）均可达并单测。
 
 **可证伪 verdict。** 六条各自可被夹具负例翻转，且联动 replicationVerified。论文数字（GPT-5 高干扰 71.7%、MINTEval 27.9%、SleepGate 99.5%）只进 reference 字段、从不参与判定。零 LLM/Embedding/网络调用，CLI 与 check 共用 `buildProactiveInterferenceGate`——产品侧与测评侧同源，无割裂。
+
+
+### R338 — CMI 因果记忆选择门（零调用可证伪）
+
+**输入契约（fixture 真相源）。** `config`: tauGain=0.2 / tauInstability=0.1 / topK=3。`memories`: 6 条，每条含 id / kind(useful|harmful|irrelevant) / semanticScore / doNone / doMemory / doPerturbed。夹具：u1/u2/u3 为 useful（g=0.45/0.38/0.30，s=0.02/0.03/0.09）；h1/h2 为 harmful（semanticScore 最高 0.95/0.88，但 g=−0.18/−0.10）；i1 为 irrelevant（g=0.01）。`verdictThresholds`: minUsefulSelected=3 / minCausalAdvantage=1。
+
+**纯函数。** causalGain(doNone,doMemory)=doMemory−doNone；instability(doMemory,doPerturbed)=|doMemory−doPerturbed|；isSelected(g,s,τ_g,τ_s)=(g≥τ_g ∧ s≤τ_s)，边界含等号。读取只用测量分数、不看 kind。topKIds 按分数降序、同分按 id 字典序保证确定性。所有校验分支（schema / source.path / sha256 格式 / memories 非空 / τ∈[0,1] / topK 正整数且不超记忆数 / verdict 阈值正 / id 非空不重复 / kind 枚举 / 四个分数∈[0,1]）均可达并单测。
+
+**可证伪 verdict。** 六条：usefulAllSelected、harmfulAllSuppressed、irrelevantAllSuppressed、semanticAdmitsHarm、causalExcludesHarm、causalAdvantage，各有夹具负例翻转并联动 replicationVerified。论文数字（CAUSAL-LOCOMO / CMI 平衡质量与鲁棒性）只进 reference、从不参与判定。零 LLM/Embedding/网络调用，CLI 与 check 共用 `buildCausalMemorySelection`——产品侧与测评侧同源，无割裂。语义 top-K=[h1,h2,i1]（2 有害），因果 top-K=[u1,u2,u3]（0 有害、3 有用）即判据核心。

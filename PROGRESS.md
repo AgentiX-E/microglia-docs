@@ -35001,3 +35001,24 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **本轮完成。** 联网深挖"记忆使用方式不当导致负效果"的最硬证据：**PI-LLM / Unable to Forget（ICML 2025）**——同一 key 反复更新时，旧值对最新值的检索形成主动干扰（proactive interference），准确率随同 key 更新深度 d **log-linear** 下降，错误分布从"次新值"(RECENCY) 漂移到"最旧值"(PRIMACY)，且"forget the previous values"自然语言指令无效、甚至成为新锚点；抗性与每 token 参数量相关而非 context 长度。MINTEval（2026）报 7 套记忆系统在干扰下平均仅 27.9%，插入偏置（insertion bias）高达 87.6%——只插不更新/删除造成版本堆积正是伤害源。SleepGate（arXiv 2603.14517）把陈旧记忆伤害重定义为主动干扰。以零调用纯函数 `proactive-interference-gate.ts` 复刻：R(d)=clip(base−slope·log2(1+d))、P_primacy=sigmoid((d−midpoint)/temp)、b=inserts/(inserts+updates+deletes)、forget gain=honor?claim:0、compaction gain=R(min(d,target))−R(d)。核心可证伪对照：4 个 key 的 d=1→10 可靠性 0.77→0.3273、错误阶段 RECENCY→PRIMACY、insertion bias 0.82>0.80 触发囤积判定、forget 实际增益恒 0、compaction 增益 0.18/0.3253/0.4427 随深度单调增。45 测试、四维 100/100/100/100、零模型调用。
 
 **R337 之后剩余步骤。** 负效果机制库再添一维——"同 key 版本竞争深度"（此前 stale-revocation 管时间陈旧、consistency 管写入自洽、predictive-surprisal 管更新时机，均不覆盖此维），仍未做付费真实小样本。下一步唯一门槛仍是 **P1 付费小样本**（A-MAC/REM/2×2/早停/级联/缓存 + 新门接入 LoCoMo/BIRD 真实小样本，期望 ¥1–3 / 硬顶 ¥6）。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 冻结；本地无 key，须在 GitHub 工作流用 Org secrets 执行。
+
+
+## R338 — 复刻 CMI 因果记忆选择门（2026-12-17，¥0）
+
+**结论先行。** directive #8 追问"记忆的东西和用法是否共同导致负效果"。联网深挖命中 Causal Memory Intervention（CMI, arXiv 2605.17641, 2026-05）及其 CAUSAL-LOCOMO 基准：现有记忆系统按语义相似度检索，而一个记忆可以"主题相关却已过期/无关/有害"——模型会以高置信度吸收误导性上下文。CMI 的答案是按**因果效用**选择：对每个候选做 do(none)/do(m)/do(perturbed) 三干预，只在"提升答案且对保义扰动稳定"时入选。本轮以零调用纯函数 `causal-memory-selection.ts` 复刻：g(m)=doMemory−doNone、s(m)=|doMemory−doPerturbed|、selected=(g≥τ_gain ∧ s≤τ_instab)。选择规则只读测量分数、从不读 ground-truth kind（kind 仅供 verdict 评分），杜绝标签泄漏。夹具编码核心陷阱：**语义相似度最高的两条记忆恰是 harmful（g<0）**——语义 top-K 选中 h1/h2/i1（2 条有害、0 条有用），因果 top-K 选中 u1/u2/u3（3 条有用、0 条有害）。六条可证伪 verdict（usefulAllSelected / harmfulAllSuppressed / irrelevantAllSuppressed / semanticAdmitsHarm / causalExcludesHarm / causalAdvantage）全由夹具算术派生，任一被夹具负例翻转则 replicationVerified=false。**0 模型调用 / ¥0**。这与 R336（更新时机门）、R337（同 key 版本竞争门）互补，新增"因果效用筛选"维度，不重复。
+
+**可证伪性。** 六条 verdict 各有专用负例测试：降 u3 增益→usefulAllSelected=false；抬 h1/i1 为稳定正增益→harmful/irrelevantAllSuppressed=false；抬 h2 增益使其挤入因果 top-K→causalExcludesHarm=false；把有用记忆语义分置顶→causalAdvantage=false；把有害记忆语义分置底→semanticAdmitsHarm=false。论文数字只在 reference 字段，从不参与判定。
+
+**门禁。** 新模块 + CLI + fixture + result（schema `microglia.causal-memory-selection/1`）；37 例单测，四维覆盖 100/100/100/100（无 mock）。`package.json` check 链 + `host-arms.yml`（`--check` + 打印 + metric/六 verdict/双 top-K/harm 计数/selected/replication 共 13 行 grep）。README eval 层表 235→236 模块 / 71,962→72,283 行；coupling 账本 365→366 模块 / core coupled=0（新模块无场景词）。图 `figures/r338-causal-memory-selection.png`（三面板：语义陷阱散点 + 双 top-K 组成 + 准确率×成本竞品前沿，蓝=开源自托管/琥珀=闭源云）。
+
+**R338 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f + 零调用机制库（A-MAC/REM/2×2/早停/级联/缓存/PreCoMem/PI-LLM/CMI，R324–R338） | 完成 | 15 | ¥0 |
+| 2 | P1：三机制 + 新门接入 LoCoMo/BIRD 真实小样本（G1 已满足） | **下一门槛** | 1 | ¥1–3 / 顶 ¥6 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 顶 ¥8 |
+| 4 | judge 方差分解 + 6 lane adapter | 待做 ‖ | 3–5 | 顶 ¥20 |
+| 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用冻结；本地无 key，真实小样本须在 GitHub 工作流用 Org secrets 执行。
