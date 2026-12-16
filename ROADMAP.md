@@ -13315,3 +13315,24 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+
+
+## R330 — P1 零调用 A-MAC 五因子写入侧准入复刻 + 因子消融完成（2026-12-16，¥0）
+
+**已完成。** `poc-amac-admission-r330.json`（schema `microglia.amac-admission/1`）：0 调用，复刻 A-MAC 五因子线性准入 Utility/Confidence/Novelty/Recency/Type Prior。夹具 12 候选（6 admit / 6 reject），full F1=1；leave-one-out 仅 typePrior 降至 0.6667（-0.3333），其余四因子跌幅 0；single-factor 仅 typePrior 达 F1=1。可证伪假设"Type Prior 主导"成立，与 A-MAC（EMNLP 2025）消融一致。Utility 由夹具标量注入替代论文唯一一次 LLM 调用，全程零调用。模块四维覆盖 100/100/100/100，40 例，无 mock；`--check` 入 `pnpm check` 与 `host-arms.yml`。
+
+**P0 零调用路线 + P1 零调用复刻全部完成。** R324–R330 共七轮均 ¥0。directive #8 从"负效应是否同构"（R329 证伪）推进到"写入侧哪个因子真正回本"：Type Prior（经验类型先验）为最高杠杆因子且四因子可零调用计算，为付费小样本给出最小充分因子集。下一步真实数据接入需 Org secrets（本地无 key，须在 GitHub 工作流注入执行）。
+
+**R330 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f + P1 零调用 A-MAC 复刻（R324–R330） | 完成 | 7 | ¥0 |
+| 2 | P1（条件）：A-MAC 五因子接入 LoCoMo/BIRD 真实小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 新信息机制：evGate 三触发 / GRPO 重构 / Thompson 门控 / ε-MemEvo | 待设计 | 1–2 | 上限 ¥20 |
+| 6 | 6 条 lane adapter | 待环境 | 3–5 | 合计 ≤¥60 |
+| 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。

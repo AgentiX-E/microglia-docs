@@ -15842,3 +15842,13 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **认知纠正。** 明确拒绝"记忆负效应是单一机制"与"rate exchange 可替代净额"两种误读：BIRD 的 rate exchange=1.0992>1 因两 eligible 集大小悬殊（2925 vs 4075）而虚高，净额口径 count exchange=0.789<1 才是回本判据；ALFWorld 18.1 则是真回本。声明 2 可比维度（exchange ratio、方向）与 3 不可比维度（accuracy level、interval width、gate recovery pp），跨任务结论只在可比维度给出；不宣称公开名次。本轮为已发布标量的重组审计，非新实验、非因果重放，边界写入 `limitations`。
 
 **门禁。** 新模块 `cross-task-harm.ts` 与 CLI `bin/cross-task-harm.ts`，从 `eval` 子路径导出；`package.json` check 链与 `host-arms.yml`（`--check` + 一次打印 + census/alf/bird/verdict 四行 grep）。模块 stmts/branch/funcs/lines = 100/100/100/100（33 例，24 模块 + 9 CLI，含 7 真实归档 smoke，无 mock）。README eval 层表更新为 227 模块 / 68,994 行、deferral 41→42；耦合账本重算为 357 模块 / core coupled=0（新模块因引用 BIRD/ALFWorld 基准标签按惯例登记 deferral，理由写明"引用归档基准标签、不打开数据库不执行查询"）。`pnpm check` 全绿。
+
+
+### R330 审计条目 — A-MAC 五因子准入模块设计（2026-12-16）
+
+- **位置**：`packages/microglia/src/eval/amac-admission.ts`（eval 层纯函数）+ `eval/bin/amac-admission.ts`（CLI）+ `eval/fixtures/amac-admission.json` + `eval/results/poc-amac-admission-r330.json`。
+- **依赖分层**：仅依赖 node:crypto 与 eval 层内；经 `eval/index.ts` 子路径导出；无 sql/core/cortex 依赖，保持 eval→core/protocol 单向边不变。
+- **算法**：`S(m)=Σ wᵢ fᵢ`，`w` 非负且和为 1，`S≥θ` 准入。f：Utility（注入标量）、Confidence（ROUGE-L/LCS）、Novelty（1−sim）、Recency（半衰期指数）、Type Prior（查表，未知落 transient 地板）。冲突合并用 token Jaccard>θ 保留高分。
+- **消融**：leave-one-out 重归一化剩余权重；single-factor 赋唯一因子权重 1；dominant=drop 最大者，仅当 drop>0 且其单因子 F1≥所有其他单因子才断言 dominance。
+- **可复算**：`build`/`check` 成对，`check` 逐字节重建并复算夹具 sha256；CLI 从夹具字节派生 sha256，不信任夹具体内的哈希字段。
+- **覆盖**：四维 100%，40 例（含 leave/single/conflict/边界/smoke），TDD 先红后绿；无 mock。

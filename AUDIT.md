@@ -21358,3 +21358,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **认知纠正。** 明确拒绝"记忆负效应是单一机制"与"rate exchange 可替代净额"两种误读：BIRD 的 rate exchange=1.0992>1 因两 eligible 集大小悬殊（2925 vs 4075）而虚高，净额口径 count exchange=0.789<1 才是回本判据；ALFWorld 18.1 则是真回本。声明 2 可比维度（exchange ratio、方向）与 3 不可比维度（accuracy level、interval width、gate recovery pp），跨任务结论只在可比维度给出；不宣称公开名次。本轮为已发布标量的重组审计，非新实验、非因果重放，边界写入 `limitations`。
 
 **门禁。** 新模块 `cross-task-harm.ts` 与 CLI `bin/cross-task-harm.ts`，从 `eval` 子路径导出；`package.json` check 链与 `host-arms.yml`（`--check` + 一次打印 + census/alf/bird/verdict 四行 grep）。模块 stmts/branch/funcs/lines = 100/100/100/100（33 例，24 模块 + 9 CLI，含 7 真实归档 smoke，无 mock）。README eval 层表更新为 227 模块 / 68,994 行、deferral 41→42；耦合账本重算为 357 模块 / core coupled=0（新模块因引用 BIRD/ALFWorld 基准标签按惯例登记 deferral，理由写明"引用归档基准标签、不打开数据库不执行查询"）。`pnpm check` 全绿。
+
+
+### R330 审计条目 — A-MAC 五因子准入零调用复刻（2026-12-16）
+
+- **审计对象**：`packages/microglia/src/eval/amac-admission.ts` + CLI + `poc-amac-admission-r330.json`。
+- **声明**：复刻 A-MAC（EMNLP 2025）五因子线性准入；Utility 由夹具注入（替代论文唯一 LLM 调用），其余四因子纯规则；0 调用 / ¥0。
+- **可证伪断言**：Type Prior 为最关键因子——leave-one-out 仅其 F1 下降（-0.3333），single-factor 仅其达 F1=1。断言由夹具数据计算，不成立则 `dominanceVerified=false`。
+- **校验**：schema/sha256/权重和/θ/因子范围/候选 id 唯一全校验；`--check` 逐字节重建并复算夹具 digest，拒绝陈旧哈希与漂移消融。
+- **覆盖**：stmts/branch/funcs/lines = 100/100/100/100，40 例，无 mock；README 层表 228 模块 / 69,451 行与 walker 一致；check 链命令由 host-arms.yml 命名。
+- **不宣称**：F1=1 是确定性教学夹具读数，非 LoCoMo 榜位；跨门 F1 与延迟/成本声明不可比。

@@ -13125,3 +13125,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **对竞品的含义。** Mem0/Zep/Letta/A-Mem/MemoryOS 与 WikiTrace/Anti-Persistence/LifeMem 多在单一任务报告净准确率或聚合增益，不提供跨任务 exchange 口径，因此"在任务 A 上记忆正增益"不能外推到任务 B。microglia 的差异化定位进一步明确为：**跨任务可比性审计 + eligible 分母双指标 + 跨重复方差 + 终端停滞分解 + 明确不可比维度**，全部 0 付费复算、不宣称公开名次。A-MAC（EMNLP 2025）五因子准入在 BIRD 上被本轮数据间接支持（门控 precision 62.4% 仍回本不足），但完整复刻需 judge/付费，列 P1。
 
 **图片。** `figures/r329-cross-task-harm.png`（exchange 双面板 + 净效应方向，本轮，zero-call）、`figures/r328-stall-mechanics.png`、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。
+
+
+### R330 竞品学习回执 — A-MAC 五因子写入侧准入的零调用复刻（2026-12-16）
+
+**本轮把领军写入侧系统从"读过论文"变为"可执行、可复算、可证伪的模块"。**
+
+| 竞品/机制 | 领域 | 是否用 LLM | 技术栈 | 本轮关系 |
+|---|---|---|---|---|
+| A-MAC（EMNLP 2025） | 长期记忆准入（LoCoMo） | 仅 Utility 一次调用，四因子规则 | Python | 五因子线性准入 + 消融全复刻；Utility 注入标量实现零调用 |
+| Mem0 / Zep / Letta / A-Mem | 通用记忆管理 | 是 | Python/TS | 全量或 LLM 原生准入，无显式可审计因子；本轮差异化=可解释因子+零调用复算 |
+| WikiTrace / MemTrapBench | 证据链/边界准入 | 否 | 规则 | 已复刻（R251/R275/R322），本轮 A-MAC 与其正交（价值评分 vs 可验证性） |
+| ε-MemEvo / evGate / GRPO / Thompson 门控 | 自适应/门控记忆 | 部分 | 多样 | 未复刻，需 judge/付费，列 P1 |
+
+**A-MAC 论文关键数字（标注：公开论文报告值，非本轮测量）**：LoCoMo F1 0.583（A-Mem 0.541）、Precision 0.417、Recall 0.972、延迟 2644ms vs A-Mem 3831ms（-31%）、消融显示 Type Prior 为最关键因子。本轮复刻的核心结论（Type Prior 主导）与该消融一致，但 F1=1 来自确定性教学夹具，不是 LoCoMo 榜位。
+
+**microglia 差异化定位更新**：跨任务可比性审计（R329）+ 写入侧因子消融与主导性证明（R330）+ eligible 分母双指标 + 跨重复方差 + 终端停滞分解，全部 0 付费复算、不宣称公开名次。
+
+**图片。** `figures/r330-amac-admission.png`（因子消融双面板，本轮，zero-call）、`figures/r329-cross-task-harm.png`、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。

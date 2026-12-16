@@ -1166,4 +1166,5 @@ held writes, memory restores, guard asserts one digest.
 | 本轮模块四维覆盖率 | stmts 100% / branch 100% / funcs 100% / lines 100% |
 |---|---|
 | 本轮模型调用 / 新增花费 | **0 calls / ¥0** |
-| 累计零调用轮次 | R324–R329 共 6 轮 / ¥0 |
+| R330 A-MAC 五因子准入零调用复刻 | `pnpm eval:amac-admission -- --check --record poc-amac-admission-r330` | 5 因子消融 + 主导性 + 冲突合并 + 边界 | 100% stmts/branch/funcs/lines（40 例，无 mock） | ¥0 / 0 调用 |
+| 累计零调用轮次 | R324–R330 共 7 轮 / ¥0 |

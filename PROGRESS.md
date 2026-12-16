@@ -34859,3 +34859,40 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 4 | 2×2 模型×harness 剩余单元 + judge 方差分解 | 待做 | 1–2 | ¥0–5 |
 | 5 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
 | 6 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+
+## R330 — P1 零调用复刻 A-MAC 五因子写入侧准入 + 因子消融（2026-12-16，¥0）
+
+**结论先行。** directive #8 追问"记忆的东西与用法是否导致负效果"。R329 证明 BIRD 的负效应是 content-side（写入侧错误/低价值经验被注入），但一直缺一个对写入侧领军系统的零调用复刻与消融。本轮复刻 A-MAC（EMNLP 2025, arXiv 2603.04549）五因子线性准入：Utility/Confidence/Novelty/Recency/Type Prior 加权打分 `S(m)=Σwᵢ·fᵢ`，`S≥θ` 才准入；论文四因子为纯规则、仅 Utility 用一次 LLM——本轮把那一次调用以夹具注入标量替代，全程 **0 模型调用 / ¥0**。夹具 12 候选（6 admit / 6 reject），full F1=1；leave-one-out 仅去掉 Type Prior 使 F1 从 1 降至 0.6667（-0.3333），其余四因子消融跌幅全为 0；single-factor 仅 Type Prior 单独达 F1=1（其余 0.6667–0.7059）。**可证伪假设成立**：Type Prior 为最关键因子，与 A-MAC 论文消融一致。产物 `eval/results/poc-amac-admission-r330.json`（schema `microglia.amac-admission/1`）；命令 `pnpm eval:amac-admission -- --record poc-amac-admission-r330 --write`。
+
+![R330 A-MAC 五因子准入消融](figures/r330-amac-admission.png)
+
+**方法。** 六项确定性规则：Utility 为夹具注入标量（替代那次 LLM 调用）；Confidence 用候选文本与支持片段的 ROUGE-L（LCS）对齐；Novelty=1−存储相似度；Recency 为半衰期 30 天的指数衰减；Type Prior 为稳定查表（identity 0.95 … transient 0.05，未知类落 transient 地板）。冲突合并用 token Jaccard>θ（夹具 k1/k2 合并，保留高分 k1）。权重和=1、θ∈(0,1)、5 因子∈[0,1]、候选 id 唯一、schema/sha256 全校验；`--check` 以 JSON.stringify 逐字节重建比对，并复算夹具 sha256 拒绝陈旧哈希。
+
+**认知价值。** 把 directive #8 从"单一门控能否迁移"（R329 已证伪）推进到"写入侧哪个因子真正回本"：在内容侧负效应上，经验类型先验（这条经验是不是值得长期记住的稳定信息）比语义相似度/新近性/置信度更具决定性，且四因子可零调用计算——为后续 P1 付费小样本给出最小充分因子集与先验排序，避免把预算花在低杠杆因子上。注意：夹具为确定性教学语料，F1=1 不是 LoCoMo 榜位声明；跨门 F1 与延迟/成本均声明不可比（不同标签、本轮无 LLM 调用），写入 `limitations`。
+
+**门禁。** 新模块 `packages/microglia/src/eval/amac-admission.ts` 与 CLI `bin/amac-admission.ts`，从 `eval` 子路径导出；`package.json` check 链 + `host-arms.yml`（`--check` + 打印 + metric/candidates/full/dominant/leave/single 六行 grep）。模块 stmts/branch/funcs/lines = 100/100/100/100（40 例，含夹具真实 smoke，无 mock）。README eval 层表更新为 228 模块 / 69,451 行；耦合账本重算为 358 模块 / core coupled=0（新模块仅注释含 BIRD，登记于 commentOnly，代码零耦合）。
+
+**九问（R330 回执）。**
+
+1. 子包结构：新增 `eval/amac-admission.ts` + CLI，从 `/eval` 子路径导出，依赖仅 eval 层内，无新包/无领域耦合，保持简洁。
+2. 领域与权威集：目标仍是"通过提取总结记忆和经验提高任务成功率"；写入侧准入的权威场是 LoCoMo（A-MAC F1 0.583）与 WikiTrace/MemTrapBench；本轮为方法论复刻，不宣称榜位。竞品榜见 COMPETITIVE R330。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r330-amac-admission.png`（因子消融双面板，标注零调用/开源自托管）、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。本轮为因子重要性图，不混入未核实竞品成本冒充榜位。
+4. 是否学尽竞品：本轮零调用复刻 A-MAC 五因子准入与其核心消融结论（Type Prior 主导），把领军写入侧系统的可借鉴价值从"读论文"变为"可执行、可复算、可证伪的模块"。evGate 三触发 / GRPO 重构 / Thompson 门控 / ε-MemEvo 仍未复刻（需 judge/付费），列 P1。
+5. 夺 SOTA 路径/时间/金钱：P0a–P0f（R324–R329）与本轮 P1 零调用复刻（R330）均 ¥0 完成；下一步付费小样本 ≤¥10、P2 ≤¥15、新机制上限 ¥20；总预期 ¥0–10、硬上限 ¥25 不变（外部 lane 期望 ¥40–60、上限 ¥100）。
+6. 稳妥机制：产品侧 `/eval` 导出与 CLI 同源；`--check` 对夹具逐字节复算、拒绝陈旧 sha256 与漂移消融；只声明夹具内可比维度、明确不可比维度、不宣称名次。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，本轮零付费、零耦合（A-MAC 的 LoCoMo 与通用 store 语义均不含领域 schema）。
+8. microglia 通用放大器：准入因子是领域无关的（稳定偏好/身份/约束/技能 vs 瞬态状态），不含任何领域 schema；是通用写入侧记忆准入。
+9. cortex：本轮未改 cortex，评估对象仍是给 cortex 带来的配对增益；准入模块决定"哪些经验值得写入记忆层"，与 cortex 存储层正交互补。
+
+**R330 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f 零调用路线（R324–R329）+ P1 零调用 A-MAC 复刻（R330） | **全部完成** | 7 | ¥0 |
+| 2 | P1（条件）：把 A-MAC 五因子接入 LoCoMo/BIRD 真实小样本（需 Org secrets，工作流注入） | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元 + judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 新信息机制：evGate 三触发 / GRPO 重构 / Thompson 门控 / ε-MemEvo | 待设计 | 1–2 | 上限 ¥20 |
+| 6 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
+| 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
