@@ -122,3 +122,9 @@ G4 = 全部过门槛 → 公开榜提交（¥0）
 
 COST-OPTIMIZATION.md 第 3 节杠杆 #1（序贯测试）与 #3（e-process）在 R334 已以三策略统一模块落地并零调用验证：wilson / msprt / eprocess 共用 `stopDecision` 接口、运行时 `strategy` 开关、确定性 `selectStopper`（无 LLM 控制面）。effect 轨迹 mSPRT 省 55%（夹具实测），验证了"早停是最大单一杠杆"的方向；80% 为外部论文数字，仍属参考、未在本仓复现。三件零调用准备已完成两件（早停 harness + 选择器），余下前缀固化/batch 与 judge 级联仍待做。总账不变（期望 ¥15–25 / 硬顶 ¥45，全杠杆接线后）。
 
+
+## R335 更新 — G1 三件零调用准备全部完成
+
+COST-OPTIMIZATION 第 3 节杠杆 #2（前缀缓存固化）、#4（judge 成本级联）、#5（batch/错峰）在 R335 以两个纯函数模块落地并零调用验证。judge：prefilter 0.75 + composite + toon，calls −95.83% / input −96.25% / output −90%，误判 8.33% 诚实计入。schedule：仅固定前缀走缓存命中价，batch+offpeak 两个 0.5 **不相乘**（factor 0.5，保守 −74.55%），`naiveStack` 开关构造 91.36% 反例说明为何不能把 headline 折扣连乘到 ~1%。至此三件准备（早停 harness + judge 级联 + 缓存固化）全部完成，G1 满足。总账不变（期望 ¥15–25 / 硬顶 ¥45）；最短下一步 P1 小样本 ¥1–3 / 硬顶 ¥6，付费前登记 P50/上限/停规则，`deepseek-v4-pro` 冻结。
+
+

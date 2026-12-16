@@ -13201,3 +13201,22 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 
 **图片。** `figures/r334-sequential-stopping.png`（本轮，zero-call）、`figures/r333-cost-velocity-strategy.png`、`figures/r325-submission-accuracy-cost.png`。
 
+
+## R335 — 竞品成本定位：两个降本杠杆从"论文数字"变为"本仓可复算"
+
+**本轮把 judge 级联与缓存/批/错峰两条降本主线从引用变为可证伪夹具。** 借鉴对象：kblip 实战（72% 检查走便宜决策模型、verdict 仅变 0.4%）、Microsoft Foundry composite scoring（5–6 rubric 一次评、输入 token −61–71%）、TOON（输出 −30%）；缓存/批/错峰来自 DeepSeek 官方硬盘缓存（命中约 1/10）、Batch 5 折、峰谷 5 折。本仓复刻其判定结构并以夹具算术验证（judge calls −95.83% / input −96.25% / output −90%；schedule 保守 −74.55%），厂商数字仅作 reference。
+
+**权威榜快照（2026-12-08 OmniMemEval re-read，published/self-reported，均非 microglia 分数）。** 同 harness 第三方口径：MemOS LoCoMo 88.83 / LongMemEval-S 89.20 / BEAM 10M 56.75（5.4K tok）；EverOS 82.75/80.40/47.73（8.6K）；Hindsight 81.99/72.20/59.75；Recalld 87.8@460tok；Zep/Graphiti 63.83/79.80（1.9K）；Mem0 cloud 77.68/56.00（17.4K）。厂商自报更高（Mem0 LongMemEval 94.4 / LoCoMo 92.5；Zep LoCoMo 94.7）但不同 judge/模型/rerank 后处理，不可与第三方口径直接相比——这正是 microglia 一贯坚持"同 harness 配对"的原因。
+
+| 竞品/机制 | 领域 | 是否用 LLM | 技术栈 | 本轮关系 |
+|---|---|---|---|---|
+| kblip judge cascade | judge 成本 | 是（便宜模型预筛） | 工程实践 | 复刻：prefilter 0.75 + composite + toon，误判诚实计入 |
+| DeepSeek 硬盘缓存 / Batch / 峰谷 | 推理成本 | 否 | 云服务 | 复刻：仅前缀命中 + 双 0.5 不相乘的保守账单 |
+| MemOS / EverOS / Hindsight（OmniMemEval） | 通用记忆 | 是 | Python/TS |  Accuracy×成本前沿参照，非 microglia 分数 |
+| Mem0 / Zep / Recalld | 通用记忆 | 是 | Python/TS/闭源云 | 自报 vs 第三方口径分裂，佐证"同 harness"必要 |
+
+**microglia 定位更新。** 在"同 harness 配对 + 0 付费复算 + 方法学可证伪"之外，新增"两条降本杠杆的可复算保守账单"（judge 级联 + 缓存叠加），且以 naiveStack 反例显式拒绝夸大的 1% 相乘叙事。不宣称任何公开榜名次；字面最高成功率仍属不同口径系统。
+
+**图片。** `figures/r335-cost-cascade-and-frontier.png`（三面板：judge 级联 + 保守叠加 + 准确率×成本前沿，蓝=开源自托管/琥珀=闭源云）、`figures/r334-sequential-stopping.png`、`figures/r325-submission-accuracy-cost.png`。
+
+

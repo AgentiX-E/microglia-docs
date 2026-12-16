@@ -1201,3 +1201,18 @@ held writes, memory restores, guard asserts one digest.
 | falsifiability | flatten-effect + scenario-mismatch | essSaving / selectorCorrect 翻 false | 0 | verified |
 | coupling ledger | eval:coupling-check | core coupled=0，新模块无场景词 | 0 | verified |
 
+
+### R335 — 门禁增量（zero-call，¥0）
+
+| 项 | 门禁 | 证据 | 成本 | 状态 |
+|---|---|---|---|---|
+| `poc-judge-cost-cascade-r335.json` | `--check` byte-recompute | schema + sha256 + 全量重建 + 五条 verdict | 0 | added |
+| `judge-cost-cascade.ts` 覆盖率 | vitest v8 | 36 例，100/100/100/100，无 mock | 0 | verified |
+| `poc-prefix-batch-schedule-r335.json` | `--check` byte-recompute | schema + sha256 + 全量重建 + 四条 verdict | 0 | added |
+| `prefix-batch-schedule.ts` 覆盖率 | vitest v8 | 37 例，100/100/100/100，无 mock | 0 | verified |
+| host-arms.yml | 17 行 grep | 两模块 metric + verdict + saving + replication | 0 | added |
+| falsifiability | threshold/lever 翻转 | 各 verdict 翻 false，replicationVerified=false | 0 | verified |
+| coupling ledger | eval:coupling-check | core coupled=0，两新模块无场景词 | 0 | verified |
+| README layer table | readme-layers.test.ts | eval 233 模块 / 71,205 行 | 0 | verified |
+
+

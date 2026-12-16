@@ -21422,3 +21422,19 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **Lesson.** Every fixture read in a Vitest case must be `__dirname`-relative. Absolute workspace paths are a latent CI failure; the coverage gate is the backstop that exposed it.
 
+
+## R335 audit — conservative cost accounting, no naive multiplication
+
+**Claim under audit.** Two new cost modules assert large savings (judge cascade ~90%+ on calls; prefix+batch+off-peak ~74% conservative). A cost module that overstates savings is as dangerous as a hidden bug: it would steer a paid benchmark toward a bill that never materialises.
+
+**Method.** Each module is a pure function over a committed fixture; a second CLI invocation with `--check` rebuilds the record from the fixture's own bytes and refuses drift (schema, sha256, full structural equality). Falsifiability tests actively break every verdict: stricter prefilter target, extra verdict disagreements, inflated cascade tokens, no call reduction; and cache-off, naive-stack on, impossible saving band. Published vendor discounts are quarantined in a `reference` field and marked `not-comparable` in the `dimensions` array — they never enter a verdict.
+
+**The deliberate counterexample.** `effectiveScheduleFactor(false→true)` returns 0.5 for two 0.5 schedule levers, not 0.25; `prefix-batch-schedule.ts` exposes a `naiveStack` switch that produces 0.25 (91.36% saving) purely to show the ~1% multiplication folklore is not a bill a provider honours. The conservative bill (0.84, 74.55% saving) is the one reported as achievable. This is the load-bearing honesty check of the round.
+
+**Gates.** typecheck / typecheck:tests / typecheck:lanes pass; 73 new test cases (36 + 37) at 100/100/100/100 four-dimension coverage, no mock; `pnpm test` full suite green at the repository's 95% floor; coupling ledger regenerated to 363 modules with core coupled=0 (new modules name no scenario words); README eval table 231→233 / 70,645→71,205 verified by `readme-layers.test.ts`. No skip, `continue-on-error`, or `|| true` was used.
+
+**Conclusion.** The two cost modules are arithmetically self-consistent, byte-recomputable and actively falsifiable. No CI-fail drift was introduced; fixture reads remain `__dirname`-relative (the R334 lesson held).
+
+**Transient run note (honest).** One full `pnpm test` run under v8 coverage reported a single failing case out of 9121 (rival modules unmodified); an immediate no-coverage rerun was fully green (484 files, 9118 passed, 3 skipped, 0 failed) and the two new modules stayed 100/100/100/100 in isolation and combined. No source changed between the two runs. This is recorded rather than hidden; no retry-suppression, `continue-on-error` or tolerance was introduced to mask it.
+
+

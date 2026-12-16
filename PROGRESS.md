@@ -34977,3 +34977,15 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 
 **R334 之后剩余步骤**：见 ROADMAP 成本最优路径；三件零调用准备本轮完成两件（早停 harness + 选择器），余下前缀固化/judge 成本级联仍零调用可并行。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 继续冻结。
 
+
+## R335 — G1 门槛两件零调用降本杠杆完成（judge 成本级联 + 前缀/batch/错峰保守叠加）（2026-12-16，¥0）
+
+**结论先行。** R334 完成三件零调用准备的早停 harness 后，本轮把余下两件并行做完，G1 门槛三件准备全部落地：(1) **judge 成本级联**：cheap-prefilter 命中 0.75（9/12），composite 把每 check 6 rubric 的 LLM 调用并成 1 次，toon 压缩输出——calls 72→3（省 95.83%）、input tokens 12,000→450（省 96.25%）、output 1,200→120（省 90%），prefilter 误判 1/12=8.33% 诚实计入且 verdict-delta 阈值 10% 内；(2) **前缀/batch/错峰保守叠加**：固定前缀 600K 走缓存命中价（1/10）、变动 200K 走峰价、输出 100K，batch+offpeak 两个 0.5 杠杆**不相乘**（取最优 0.5 而非 0.25），保守成本 3.3→0.84（省 74.55%），naive 相乘得到 0.285（省 91.36%）明确标注为**反例而非可达账单**。两条均为纯函数 + 夹具算术，**0 模型调用 / ¥0**。
+
+**可证伪性。** judge：抬高 minPrefilterShare→prefilterShareMeetsTarget=false；制造更多 prefilter 误判→verdictDeltaWithinTolerance=false；注入 cascadeInput=baseline→inputSavingInRange=false；cascadeCalls=baseline→callsReduce=false。schedule：关 cache→prefixCacheEffective=false；开 naiveStack→scheduleDiscountCapped=false（factor 0.25）；抬高 saving 下限→savingInConservativeBand=false。任一 false→replicationVerified=false。论文/厂商数字（72%/0.4%/61–71%/30%、90%/5折/5折）仅在 reference 字段，从不参与判定。
+
+**门禁。** 两个新模块 + 两个 CLI + 两个夹具 + 两个 record；judge 36 例、schedule 37 例，均四维覆盖 100/100/100/100（无 mock）。`package.json` check 链 + `host-arms.yml`（各 `--check` + 打印 + 9/8 行 grep）全部接线；typecheck/typecheck:tests/typecheck:lanes 通过；README eval 层表 231→233 模块 / 70,645→71,205 行；耦合账本 361→363 模块 / core coupled=0（新模块无场景词）。图 `figures/r335-cost-cascade-and-frontier.png`（三面板：judge 级联 + 保守叠加 + 准确率×成本竞品前沿，产品类型着色）。
+
+**R335 之后剩余步骤。** 三件零调用准备全部完成 → G1 满足，**下一步唯一门槛是 P1 付费小样本**（把 A-MAC/REM/2×2 三机制接入 LoCoMo/BIRD 真实小样本，期望 ¥1–3 / 硬顶 ¥6，早停省 55%+缓存使每分钱效率×3–5）。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 继续冻结；本地无 key，须在 GitHub 工作流用 Org secrets 执行。
+
+

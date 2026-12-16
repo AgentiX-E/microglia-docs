@@ -15897,3 +15897,13 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 
 **防漂移。** `checkSequentialStopping` 从夹具字节重建 record，`host-arms.yml` 八行 grep 锁定 verdict 与 effect n=180。删除两处不可达防御分支（lgamma 反射、CDF 符号），避免 DEAD code。
 
+
+### R335 — judge 成本级联与保守调度叠加（两个纯函数模块）
+
+**judge-cost-cascade.ts。** 输入 fixture：12 个 check，每个带 `prefilterResolves`/`prefilterAgrees` 及 baseline/cascade 的 calls、input/output tokens。三 tier 登记：`cheap-prefilter`（非 LLM 调用）、`composite`（LLM，rubric 合并一次）、`toon`（LLM，输出压缩）。`prefilterShare = |resolves|/n`；`verdictChangePct = |resolves∧¬agrees|/n×100`； savings 用 `savingPct(baseline, cascade)=round((b−c)/b×100,2)`。判定：share≥min、delta≤max、input/output saving≥min、calls 严格减少，五者合取为 replicationVerified。校验器把每个阈值/计数器纳入 RangeError 分支并全部被测到（36 例，四维 100%）。
+
+**prefix-batch-schedule.ts。** 输入 rate card（inputPerM=3、cachedInputPerM=0.3、outputPerM=9）+ workload（prefix 600K / variable 200K / output 100K）+ levers（cache+batch+offpeak, naiveStack=false）。`inputCost` 仅对固定前缀用缓存命中价，变动 token 走峰价。`effectiveScheduleFactor`：无杠杆→1；单杠杆→0.5；双杠杆保守取 0.5；仅 `naiveStack` 显式开启才→0.25（标注反例）。`baselineCost=uncachedInput+output`；`optimizedCost=(cachedInput+output)×factor`。`naiveStackedCost` 用"所有输入都按命中价 + factor 0.25"构造 91.36% 反例。monotonicity：前缀翻倍节省不减。判定四项合取（37 例，四维 100%）。
+
+**防漂移与接线。** 两 CLI 的 `--check` 从夹具字节重建并全等比对；`host-arms.yml` 逐 verdict grep；README 层表与耦合账本由 `readme-layers.test.ts` / `check-coupling-ledger.mjs` 反向校验。两模块不含任何场景词（sql/bird 等），故 core coupled 保持 0。
+
+
