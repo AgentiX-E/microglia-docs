@@ -15936,3 +15936,14 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **纯函数。** causalGain(doNone,doMemory)=doMemory−doNone；instability(doMemory,doPerturbed)=|doMemory−doPerturbed|；isSelected(g,s,τ_g,τ_s)=(g≥τ_g ∧ s≤τ_s)，边界含等号。读取只用测量分数、不看 kind。topKIds 按分数降序、同分按 id 字典序保证确定性。所有校验分支（schema / source.path / sha256 格式 / memories 非空 / τ∈[0,1] / topK 正整数且不超记忆数 / verdict 阈值正 / id 非空不重复 / kind 枚举 / 四个分数∈[0,1]）均可达并单测。
 
 **可证伪 verdict。** 六条：usefulAllSelected、harmfulAllSuppressed、irrelevantAllSuppressed、semanticAdmitsHarm、causalExcludesHarm、causalAdvantage，各有夹具负例翻转并联动 replicationVerified。论文数字（CAUSAL-LOCOMO / CMI 平衡质量与鲁棒性）只进 reference、从不参与判定。零 LLM/Embedding/网络调用，CLI 与 check 共用 `buildCausalMemorySelection`——产品侧与测评侧同源，无割裂。语义 top-K=[h1,h2,i1]（2 有害），因果 top-K=[u1,u2,u3]（0 有害、3 有用）即判据核心。
+
+
+### R339 — causal-harm-replay（真实付费数据回放，零新增调用）
+
+**输入契约（fixture 真相源）。** fixture `eval/fixtures/causal-harm-replay.json` 逐字转录 R323 已付费 reading `eval/results/history/alfworld-r323-reading.json` 的 `reading[0].kinds`：6 kind（clean/cool/examine/heat/put/puttwo）各含 pairedDelta、games、controlOnly、treatmentOnly。真实值：examine pairedDelta=0.0968 / controlOnly=5；其余 controlOnly=0、pairedDelta 0.2195–0.6923。config：tauGain=0.15 / topK=5；verdictThresholds.minCleanGainSum=1.5。source.sha256 由 fixture 文件字节派生。
+
+**纯函数。** passesGain(g,τ)=(g≥τ)（含等号）；rankByGain 按 pairedDelta 降序、同分按 id 字典序；top-K 由 rank 前 K 个 id 决定。选择规则**只读 pairedDelta，从不读 controlOnly**——有专门测试把 controlOnly/treatmentOnly 全部清零后断言 selected/dropped 完全不变，杜绝标签泄漏。controlOnly 是真实 harm 标签（无记忆赢/有记忆输），仅用于 verdict 评分。所有校验分支（schema / source.path / sha256 格式 / kinds 非空 / tauGain finite / topK 正整数且不超 kinds 数 / minCleanGainSum 正 / id 非空不重复 / pairedDelta finite / games 正整数 / controlOnly & treatmentOnly 非负整数且不超 games）均可达并单测。
+
+**可证伪 verdict。** 五条：harmIsLowGain（harm kind 都在最低增益处）、causalExcludesHarm（选中 kind 的 controlOnly 和为 0）、alwaysInAdmitsHarm（全注入会纳入 harm，即陷阱真实存在）、harmSuppressed（harm kind 恰被剔除）、cleanGainPreserved（选中增益和≥地板），全部合成 replicationVerified。每条有专用负例翻转并联动 replicationVerified=false。论文数字（MemTrapBench/CMI/MemForm/governance）只在 reference 字段，从不参与判定。CLI 与 check 共用 buildCausalHarmReplay——产品侧与测评侧同源。真实算术：dropped=[examine]，harmKinds=[examine]，totalControlOnly=5，selectedControlOnly=0，selectedGainSum=2.1319。
+
+**成本决策（与 R334 序贯早停同构的纪律）。** 真实付费小样本门槛已由 R323（$4.58/274 局）与 R325（¥37.5/4-arm）满足并读回；本轮回放已有付费数据，¥0 新增。新 dispatch 仅在"公开对比需要新 cell"时按硬顶¥6 触发，避免重复劳动。

@@ -1250,3 +1250,16 @@ held writes, memory restores, guard asserts one digest.
 | workflow grep | host-arms.yml | 逐 verdict + 双 top-K + harm 计数 + selected | 13 行 grep | verified |
 | coupling ledger | eval:coupling-check | core coupled=0，新模块无场景词 | 0 | verified |
 | README layer table | readme-layers.test.ts | eval 236 模块 / 72,283 行 | 0 | verified |
+
+### R339 — causal-harm-replay（真实付费数据回放）
+
+| 门禁 | 机制 | 判据 | 结果 | 状态 |
+|---|---|---|---|---|
+| 纯函数单测 | vitest causal-harm-replay.test.ts | 42 例，四维覆盖 | 100/100/100/100 | verified |
+| 可证伪 verdicts | build + falsifiability | 5 项 verdict 均可被真实数据负例翻转 | 5/5 falsifiable | verified |
+| 标签泄漏防护 | 测试断言 | 选择只读 pairedDelta，不读 controlOnly | rule ignores harm label | verified |
+| 真实数据来源 | fixture sha256 | 逐字转录 R323 已付费 reading | 6 kinds verbatim | verified |
+| CLI 逐字节复算 | eval:causal-harm-replay --check | 从 fixture 字节重建并全等 | recomputes to itself | verified |
+| workflow grep | host-arms.yml | 逐 verdict + 双 top-K + harm 计数 + 增益和 | 11 行 grep | verified |
+| coupling ledger | eval:coupling-check | core coupled=0，新模块无场景词 | 0 | verified |
+| README layer table | readme-layers.test.ts | eval 237 模块 / 72,561 行 | 0 | verified |

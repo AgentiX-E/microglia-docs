@@ -13252,3 +13252,16 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **当前 SOTA（第三方同 harness）仍是 MemOS**（OmniMemEval LoCoMo 88.83 / LongMemEval-S 89.20）；厂商自报口径不可直接比。CMI 是新一轮"记忆用法"方向的方法论文（非公开榜名次宣称者），其开源实现已借鉴其因果选择判据并以零调用可证伪门复刻。microglia 仍不宣称公开榜名次，贡献是零调用可证伪证据链。
 
 **图片。** `figures/r338-causal-memory-selection.png`（三面板：语义相似度 vs 因果增益散点，标出语义陷阱 + 语义 top-K 与因果 top-K 组成对比 + 准确率×成本竞品前沿，蓝=开源自托管/琥珀=闭源云，CMI 作参考星标非 microglia 成绩）。
+
+### R339 — 真实付费数据上的记忆负效果定位（MemTrapBench / MemForm / CMI）
+
+| 证据 | 关键结果 | 技术栈 | microglia 的处理 |
+|---|---|---|---|
+| MemTrapBench（arXiv 2608.20202） | 两类记忆认知陷阱（Reasoning Fixation / Belief Distortion）；两模型族 × 五记忆框架，**所有记忆策略都输给 no-memory，最强掉 >10pp**；AdaptiveMem 推理时指令缓解 | Python / 认知陷阱评测集 | R339 回放真实 R323 数据定位 harm 到 examine kind（低增益、高频推理），门控结构性剔除而非 prompt 补丁 |
+| MemForm（arXiv 2610.14431） | 记忆形成五类投毒（内容/证据/范围/选择/路径）；DeepSeek-V4-Flash 上设计投毒顺序参考行为保持率 77.5%→42.1%；300 语义族/1016 配对案例 | Python / 配对投毒基准 | 佐证"用法/顺序"维度；与 R337 版本竞争门、R336 更新时机门呼应 |
+| What to Admit and How to Present（arXiv 2610.11188） | admission lever 减 judged harm 6.7–8.8pp（p<1e-7）；query-conditioned gating 无显著变化；预注册、冻结 prompt | Python / 受控分解 | 支持"结构性门控而非 query 阈值"，与 R338/R339 因果选择同向 |
+| CMI（arXiv 2605.17641）+ 真实 R323 | CAUSAL-LOCOMO 因果标注；microglia 真实数据里 examine=唯一 harm kind 且最低增益 | Python 开源 + Node/TS 零调用回放 | R338 复刻规则 + R339 在真实付费数据上验证规则命中真实 harm |
+
+**SOTA 与排名。** 当前第三方同 harness SOTA 仍是 **MemOS**（OmniMemEval LoCoMo 88.83 / LongMemEval-S 89.20）；厂商自报口径不可直接比。R323 真实 ALFWorld：pro 43.80% vs no-memory 5.84%（+37.96pp），flash 96.35%（+24.45pp over control）；这是 microglia 记忆增益的真实读数，但**不是公开榜名次**。microglia 仍不宣称公开榜名次；贡献是零调用可证伪证据链 + 真实数据回放。
+
+**图片。** `figures/r339-causal-harm-replay.png`（三面板：真实增益按 kind 标 harm + always-in vs 因果门 harm/增益对比 + 准确率×成本竞品前沿，蓝=开源自托管/琥珀=闭源云，R323 真实 cell 星标为参考非 microglia 榜成绩）。

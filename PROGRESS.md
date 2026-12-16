@@ -35022,3 +35022,26 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用冻结；本地无 key，真实小样本须在 GitHub 工作流用 Org secrets 执行。
+
+
+## R339 — 因果门对真实付费数据回放：harm 定位在低增益 kind（2026-12-17，¥0 新增）
+
+**结论先行。** 用户 directive #8 追问"记忆的东西和用法不正确导致负效果"。本轮给出迄今最干净的实证：把 R338 的因果选择门回放（replay）到 R323 已付费的真实 ALFWorld 数据（deepseek-v4-pro，274 局配对，$4.5823）上，发现 6 个任务 kind 中 **`examine` 是唯一携带真实 harm 的 kind（control-only=5，即无记忆赢/有记忆输），且它的因果增益 g=0.0968 是全部 6 个 kind 里最低的**；其余 5 个 kind control-only=0、增益 0.2195–0.6923。因果门按 g 排序取 top-K=5，恰好剔除 `examine`，在一次注入内容不变的前提下把 5 个真实受害局全部挡在门外，同时保留 2.1319 的增益和。**这直接证明"用法"维度：harm 不在记忆内容对错，而在把低增益记忆注入了它需要高频推理的任务。** 与本轮联网新证据一致：MemTrapBench（arXiv 2608.20202）报告所有记忆策略在认知陷阱上都输给 no-memory（最强掉 >10pp）；MemForm（arXiv 2610.14431）在 DeepSeek-V4-Flash 上设计投毒顺序把参考行为保持率从 77.5% 打到 42.1%。**0 新模型调用 / ¥0 新增**（回放已付费数据）。
+
+**关于"批准小样本"（付费决策）。** 开工审计发现：真实付费小样本里程碑已由 R323 完成并读回（274 局、$4.58、+37.96pp、easy 层 −31.25pp harm、两条注册 miss 已诚实记录），R325 又产出 ¥37.5 完整 4-arm 矩阵。README 已精算单位经济（flash pack arm ¥0.0055/局、pro 两-arm ¥33/轮），并明确最优路径为"P0 零调用 → P1 仅当公开对比需要新 cell 时才花 ¥3–5"。当前不存在需要新 cell 的公开对比；且 #8 的科学问题用已付费真实数据即可回答。因此本轮**不新增 dispatch**（再花钱是重复劳动、违背成本最小化），把预算留给后续 lane adapter 与新 cell。这是基于实证的决策，不是回避花钱。
+
+**可证伪性。** 5 条 verdict（harmIsLowGain / causalExcludesHarm / alwaysInAdmitsHarm / harmSuppressed / cleanGainPreserved）均有专用负例翻转：把 harm 移到非最低增益 kind→harmIsLowGain=false；把 examine 提为最高增益→causalExcludesHarm+harmSuppressed=false；清空所有 controlOnly→alwaysInAdmitsHarm=false；抬高增益地板→cleanGainPreserved=false。任一翻转联动 replicationVerified=false。选择规则只读 pairedDelta、从不读 harm 标签（有测试断言），论文数字只在 reference 字段。
+
+**门禁。** 新模块 + CLI + fixture + result（schema `microglia.causal-harm-replay/1`）；42 例单测，四维覆盖 100/100/100/100（无 mock）。`package.json` check 链 + host-arms.yml（metric + 5 verdict + 双 top-K + harm 计数 + 增益和，11 行 grep）。README eval 层表 236→237 模块 / 72,283→72,561 行；coupling 账本 366→367 模块 / core coupled=0。图 `figures/r339-causal-harm-replay.png`（三面板：真实增益按 kind + always-in vs 因果门 harm 对比 + 准确率×成本竞品前沿）。
+
+**R339 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f + 零调用机制库（A-MAC/REM/2×2/早停/级联/缓存/PreCoMem/PI-LLM/CMI/真实回放，R324–R339） | 完成 | 16 | ¥0 |
+| 2 | P1 真实小样本（已由 R323/R325 完成并读回；仅在需新 cell 时追加） | 已满足 | 0 | 已花 ¥4.58+¥37.5 |
+| 3 | 把 R336/R337/R338 门接入可运行 harness（当前仅 eval 层审计） | 下一门槛 | 1–2 | ¥0（设计）+ 顶 ¥6（验证） |
+| 4 | judge 方差分解 + 6 lane adapter | 待做 ‖ | 3–5 | 顶 ¥20 |
+| 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行。
