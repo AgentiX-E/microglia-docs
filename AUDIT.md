@@ -21412,3 +21412,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **Honest limits.** Trajectories are deterministic teaching fixtures, not LoCoMo/SWE-bench. The 80/54-62% literature savings are a reference field, not remeasured. This audits the stopping arithmetic and selector, not a live model run. Falsification: flattening effect flips essSaving false; a scenario mismatch flips selectorCorrect false.
 
+## R334 CI-fix note — local-pass / CI-fail root cause (2026-12-16)
+
+**Symptom.** The first R334 push (3e9aeaad0b) passed local `pnpm check` (9045 tests, 100/100/100/100) but CI run 49774508239 failed at "Tests with coverage gates" with ENOENT opening the fixture path.
+
+**Root cause.** The new test read its fixture via an absolute sandbox path baked into `loadFixture()`. That path exists locally but not on the GitHub Runner, whose checkout root differs. This is exactly the local-pass/CI-fail drift the gate discipline forbids; CI caught it — no skip, tolerance or mock was used to hide it.
+
+**Fix.** Resolve the fixture relative to the test file with `path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../../eval/fixtures/sequential-stopping.json')`, the same pattern the sibling rem-lifecycle and admission-recall tests use. Read bytes once and derive sha256 from them. Fix pushed as 4200602ce5b5; CI re-run 49775729784. The assertion set is unchanged (51 cases, four-dimension coverage 100%).
+
+**Lesson.** Every fixture read in a Vitest case must be `__dirname`-relative. Absolute workspace paths are a latent CI failure; the coverage gate is the backstop that exposed it.
+
