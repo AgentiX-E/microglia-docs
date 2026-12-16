@@ -15852,3 +15852,12 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - **消融**：leave-one-out 重归一化剩余权重；single-factor 赋唯一因子权重 1；dominant=drop 最大者，仅当 drop>0 且其单因子 F1≥所有其他单因子才断言 dominance。
 - **可复算**：`build`/`check` 成对，`check` 逐字节重建并复算夹具 sha256；CLI 从夹具字节派生 sha256，不信任夹具体内的哈希字段。
 - **覆盖**：四维 100%，40 例（含 leave/single/conflict/边界/smoke），TDD 先红后绿；无 mock。
+
+
+### R331 审计条目 — REM 使用侧生命周期模块设计（2026-12-16）
+
+- **位置**：`packages/microglia/src/eval/rem-lifecycle.ts`（eval 层纯函数）+ `eval/bin/rem-lifecycle.ts`（CLI）+ `eval/fixtures/rem-lifecycle.json` + `eval/results/poc-rem-lifecycle-r331.json`。
+- **依赖分层**：仅依赖 `node:crypto` 与 eval 层内；经 `eval/index.ts` 子路径导出；无 sql/core/cortex 依赖，保持 eval→core/protocol 单向边不变。
+- **算法**：coverage(form)=|form.identifiers ∩ agentUsage|/|identifiers|（4 位小数）；compression=rawTokens/docTokens（2 位小数）；gateTrigger=首个 genuineVerifyFail 的 step（test-file-edit 不触发），exposures=1、evictedAfterStep=trigger；生命周期支配=gated+evict solve≥全部且严格>immediate 且 cost≤no-memory；misfit=baseline>阈值且 withMemory<baseline。
+- **可复算**：`build`/`check` 成对；`check` 在重建前先校验 sha256 hex，再逐字节比对；CLI 从夹具字节派生 sha256，不信任内联字段。
+- **覆盖**：四维 100%，53 例（含 helpers/validation/build 判定翻转/check/lines/smoke）+ CLI 8 例，TDD 先红后绿；无 mock。

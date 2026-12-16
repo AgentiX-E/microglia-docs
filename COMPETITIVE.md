@@ -13143,3 +13143,23 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **microglia 差异化定位更新**：跨任务可比性审计（R329）+ 写入侧因子消融与主导性证明（R330）+ eligible 分母双指标 + 跨重复方差 + 终端停滞分解，全部 0 付费复算、不宣称公开名次。
 
 **图片。** `figures/r330-amac-admission.png`（因子消融双面板，本轮，zero-call）、`figures/r329-cross-task-harm.png`、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。
+
+
+### R331 竞品学习回执 — REM 使用侧三决策的零调用复刻（2026-12-16）
+
+**本轮把领军使用侧系统从"读过论文"变为"可执行、可复算、可证伪的模块"，与 R330 写入侧形成"记什么 × 怎么用"闭环。**
+
+| 竞品/机制 | 领域 | 是否用 LLM | 技术栈 | 本轮关系 |
+|---|---|---|---|---|
+| REM（arXiv 2610.27377, Yale/Amazon） | 编码智能体经验生命周期 | 是（重排+注入），本轮零调用投影 | Python | 三决策 + 形式/生命周期/misfit 全复刻；论文数字仅参考 |
+| A-MAC（EMNLP 2025） | 写入侧准入 | 仅 Utility 一次 | Python | R330 已复刻（Type Prior 主导），与本轮正交（写入 vs 使用） |
+| MRAgent（06-15） | 检索侧重构（Cue-Tag-Content 图） | 是 | Python | 未复刻，检索侧剪枝，列 P1 |
+| MemHarness（arXiv 2607.28272） | 使用侧重构（GRPO 重建） | 是（训练期） | Python | 未复刻，第四类失败 misfit 与本轮接收者依赖呼应，列 P1 |
+| Memex-RL（arXiv 2603.04257） | 索引经验记忆（RL 压缩/读取） | 是（训练期） | Python | 未复刻，ALFWorld 24%→85%，列 P1 |
+| Mem0/Zep/Letta/A-Mem | 通用记忆管理 | 是 | Python/TS | 全量/LLM 原生，无显式生命周期审计 |
+
+**REM 论文关键数字（标注：公开论文报告值，非本轮测量）**：SWE-ContextBench Lite match@1 68.7% vs LangMem 55.6%；solve 27.6% vs 无记忆 24.9%（McNemar p=0.22，不显著）；成本 374K vs 452K token（−17%）；oracle 文档/摘要/轨迹 26.3/23.2/24.2%，均不高于分阶段文档；覆盖率 phase-doc 69.1% > summary 45.7% > trajectory 27.2%；消融 immediate 25.3% / gated+evict 27.6% / gated-retain 24.9% / doc-only 26.9%；高基线 Opus 4.8 47.5%→39.4%。本轮复刻其机制与方向性结论，但夹具 solve/cost 为确定性标量，不是 LoCoMo/SWE 榜位。
+
+**microglia 差异化定位更新**：跨任务可比性审计（R329）+ 写入侧因子消融与主导性（R330）+ 使用侧形式/生命周期/misfit 消融（R331）+ eligible 分母双指标 + 跨重复方差 + 终端停滞分解，全部 0 付费复算、不宣称公开名次。
+
+**图片。** `figures/r331-rem-lifecycle.png`（三面板，本轮，zero-call）、`figures/r330-amac-admission.png`、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。

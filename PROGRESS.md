@@ -34896,3 +34896,40 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 5 | 新信息机制：evGate 三触发 / GRPO 重构 / Thompson 门控 / ε-MemEvo | 待设计 | 1–2 | 上限 ¥20 |
 | 6 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive） | 待环境 | 3–5 | 合计 ≤¥60 |
 | 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+
+## R331 — P1 零调用复刻 REM 使用侧三决策 + 形式/生命周期消融（2026-12-16，¥0）
+
+**结论先行。** directive #8 追问"记忆的东西与用法是否导致负效果"。R330 复刻了写入侧准入（记什么），本轮推进到使用侧（怎么用）：零调用复刻 REM（Reusable Experience Memory，Yale/Amazon，arXiv 2610.27377）的三决策记忆生命周期——存储什么（分阶段文档，比原轨迹小 ~100x）、何时回忆（遇错门控，仅首次真实验证失败触发，测试文件编辑不算）、遗忘什么（一次曝光后淘汰细节记录，阶段文档常驻）。REM 核心结论"经验复用瓶颈不在检索保真度，而在经验如何存储与在其生命周期内如何治理"直击"使用记忆的方式导致负效果"。三条可证伪假设全部由夹具计算成立：(1) 形式覆盖率 phaseDoc 0.69 > summary 0.46 > raw 0.27（对应论文 69.1/45.7/27.2%）；(2) REM（gated+evict）solve 27≥所有配置且严格优于 immediate 25，成本 374K≤无记忆 452K（双轴支配）；(3) 高基线接收者 misfit（opus48 47.5→39.4 / gptHigh 52→46）。门控在第 5 步（非第 2 步 test-file-edit）触发、单次曝光后淘汰、压缩比 311×>100。全程 **0 模型调用 / ¥0**。产物 `eval/results/poc-rem-lifecycle-r331.json`（schema `microglia.rem-lifecycle/1`）；命令 `pnpm eval:rem-lifecycle -- --record poc-rem-lifecycle-r331 --write`。
+
+![R331 REM 使用侧生命周期](figures/r331-rem-lifecycle.png)
+
+**方法。** 覆盖率=某形式标识符中后来出现在智能体自身文本/工具输入的比例（REM 论文的 "coverage" 口径），由夹具的 identifier 宇宙与 agent-usage 集合闭式计算；压缩比=轨迹 token/文档 token；门控只在 genuineVerifyFail 事件首次触发（test-file-edit 不算），细节记录仅注入一次后淘汰；生命周期消融的四配置 solve/cost 为夹具内确定性标量。四项可证伪断言（formOrdering / compressionVerified / lifecycleDominance / misfitObserved）全部由夹具计算得出，论文报告数字仅存于 paper 参考字段、从不参与裁决；任一被削弱即 `replicationVerified=false`。`--check` 逐字节重建并复算夹具 sha256，拒绝任何覆盖率/消融/淘汰/判定漂移。
+
+**认知价值。** 把 directive #8 从"写入侧哪个因子回本"（R330 A-MAC Type Prior 主导）推进到"使用侧哪个决策回本"：即使检索到正确经验，注入形式（phase doc vs summary vs raw）决定它是否真正被用（覆盖率 0.69 vs 0.46 vs 0.27），生命周期治理（困难门控 + 单曝光淘汰）让 REM 在 solve≥all 的同时成本低于无记忆基线，而高基线智能体（opus48 −8.1、gptHigh −6.0）反而被记忆拖累（misfit）。与 R330 写入侧形成"记什么 × 怎么用"闭环：**负效应不只来自错误内容被写入，也来自正确内容以错误形式/时机注入**。F1=1 式声明被刻意避免；每个维度标注 comparable/not-comparable，不宣称榜位。
+
+**门禁。** 新模块 `packages/microglia/src/eval/rem-lifecycle.ts` + CLI `bin/rem-lifecycle.ts`，从 `/eval` 子路径导出；`package.json` check 链 + `host-arms.yml`（`--check` + 打印 + metric/form-ordering/compression/gate/dominance/misfit/replication 七行 grep）。模块 stmts/branch/funcs/lines = 100/100/100/100（53 例，含 CLI 8 例，无 mock）。README eval 层表 228→229 模块 / 69,451→69,836 行；耦合账本 359 模块 / core coupled=0（新模块未触发场景词）。
+
+**九问（R331 回执）。**
+
+1. 子包结构：新增 `eval/rem-lifecycle.ts` + CLI，从 `/eval` 子路径导出，仅依赖 eval 层内，无新包/无领域耦合，保持简洁。
+2. 领域与权威集：目标仍是"通过提取总结记忆和经验提高任务成功率"；使用侧权威场 SWE-ContextBench Lite（REM 27.6% vs 无记忆 24.9%、match@1 68.7% vs 55.6%）、LoCoMo、LongMemEval；竞品榜见 COMPETITIVE R331。
+3. 准确率×成本同图：`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r331-rem-lifecycle.png`（三面板：形式覆盖率/生命周期 solve+cost/接收者 misfit，标注零调用·开源自托管）、`https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。本轮为机制消融图，不混入未核实竞品成本冒充榜位。
+4. 是否学尽竞品：本轮零调用复刻 REM 三决策与其核心结论（形式决定实际使用、困难门控+单次曝光淘汰、高基线接收者 misfit），把领军使用侧系统从"读论文"变为可执行/可复算/可证伪模块。MRAgent（检索侧重构）/MemHarness（使用侧重构，GRPO）/Memex-RL 仍未复刻（需 judge/付费），列 P1。
+5. 夺 SOTA 路径/时间/金钱：P0a–P0f（R324–R329）+ P1 零调用 A-MAC（R330）+ P1 零调用 REM（R331）共 8 轮均 ¥0；下一步付费小样本 ≤¥10、P2 ≤¥15、新机制上限 ¥20；总预期 ¥0–10、硬上限 ¥25 不变（外部 lane 期望 ¥40–60、上限 ¥100）。
+6. 稳妥机制：产品侧 `/eval` 导出与 CLI 同源；`--check` 逐字节复算、拒绝陈旧 sha256 与漂移消融；只声明夹具内可比维度、明确不可比维度、不宣称名次；论文数字仅作 reference 字段，从不参与判定。
+7. nl2sql/text2charts/data2charts 属 `AgentiX-E/nl2charts`，本轮零付费、零耦合（REM 的阶段文档与通用编码轨迹语义不含领域 schema）。
+8. microglia 通用放大器：三决策领域无关（分阶段压缩/困难门控/曝光淘汰），不含任何领域 schema；是通用使用侧记忆治理。
+9. cortex：本轮未改 cortex，评估对象仍是给 cortex 带来的配对增益；使用侧门控决定"何时把哪层记忆交给推理"，与 cortex 存储层正交互补。
+
+**R331 之后剩余步骤。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f + P1 零调用 A-MAC + P1 零调用 REM（R324–R331） | **全部完成** | 8 | ¥0 |
+| 2 | P1（条件）：把 A-MAC 五因子 + REM 三决策接入 LoCoMo/BIRD 真实小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元 + judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 新信息机制：MRAgent / MemHarness / GRPO / Thompson 门控 / ε-MemEvo | 待设计 | 1–2 | 上限 ¥20 |
+| 6 | 6 条 lane adapter | 待环境 | 3–5 | 合计 ≤¥60 |
+| 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |

@@ -21368,3 +21368,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **校验**：schema/sha256/权重和/θ/因子范围/候选 id 唯一全校验；`--check` 逐字节重建并复算夹具 digest，拒绝陈旧哈希与漂移消融。
 - **覆盖**：stmts/branch/funcs/lines = 100/100/100/100，40 例，无 mock；README 层表 228 模块 / 69,451 行与 walker 一致；check 链命令由 host-arms.yml 命名。
 - **不宣称**：F1=1 是确定性教学夹具读数，非 LoCoMo 榜位；跨门 F1 与延迟/成本声明不可比。
+
+
+### R331 审计条目 — REM 使用侧三决策零调用复刻（2026-12-16）
+
+- **审计对象**：`packages/microglia/src/eval/rem-lifecycle.ts` + CLI + `poc-rem-lifecycle-r331.json`。
+- **声明**：复刻 REM（arXiv 2610.27377）三决策生命周期；0 调用 / ¥0；论文数字仅存 paper 参考字段、从不参与判定。
+- **可证伪断言**：formOrdering（0.69>0.46>0.27）、compressionVerified（311x>100）、lifecycleDominance（REM solve≥all 且>immediate 且 cost≤no-memory）、misfitObserved（高基线接收者被记忆拖累）。全部由夹具计算，任一不成立即 `replicationVerified=false`。
+- **校验**：schema/sha256/字段范围/事件步/config 唯一性与归属/接收者范围全校验；`--check` 逐字节重建并复算夹具 digest，拒绝陈旧哈希与漂移判定。
+- **覆盖**：stmts/branch/funcs/lines = 100/100/100/100，53 例 + CLI 8 例，无 mock；README 层表 229 模块 / 69,836 行与 walker 一致；check 链命令由 host-arms.yml 命名。
+- **不宣称**：夹具为确定性教学投影，非 SWE-ContextBench Lite 榜位；coverage 只证明确认提及标识符，不证明因果；跨模型/跨 oracle 条件声明不可比。

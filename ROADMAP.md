@@ -13336,3 +13336,24 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+
+
+## R331 — P1 零调用 REM 使用侧三决策复刻 + 形式/生命周期消融完成（2026-12-16，¥0）
+
+**已完成。** `poc-rem-lifecycle-r331.json`（schema `microglia.rem-lifecycle/1`）：0 调用，复刻 REM（arXiv 2610.27377）使用侧三决策——what to store（阶段文档 ~100x 压缩）、when to recall（首次真实验证失败才触发、test-file-edit 不算）、what to forget（单次曝光后淘汰，文档常驻）。三条可证伪判定全部成立：形式覆盖率 phaseDoc 0.69 > summary 0.46 > raw 0.27；生命周期支配（gated+evict solved 27 ≥ 全部、严格胜 immediate 25、成本 374K ≤ no-memory 452K）；高基线接收者 misfit（opus48 −8.1、gptHigh −6.0）。压缩比 311x>100。论文数字仅作 reference 字段，从不参与判定。模块四维覆盖 100/100/100/100，53 例 + CLI 8 例，无 mock；`--check` 入 `pnpm check` 与 `host-arms.yml`。
+
+**P0 零调用路线 + P1 两项零调用复刻全部完成。** R324–R331 共八轮均 ¥0。directive #8 从"负效应是否同构"（R329 证伪）→"写入侧哪个因子回本"（R330：Type Prior）→"使用侧形式与生命周期如何致害"（R331：形式决定使用、困难门控+曝光淘汰、高基线 misfit），形成"记什么 × 怎么用"闭环。下一步真实数据接入需 Org secrets（本地无 key，须在 GitHub 工作流注入执行）。
+
+**R331 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f + P1 零调用 A-MAC + P1 零调用 REM（R324–R331） | 完成 | 8 | ¥0 |
+| 2 | P1（条件）：A-MAC 五因子 + REM 三决策接入 LoCoMo/BIRD 真实小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 新信息机制：MRAgent / MemHarness / GRPO / Thompson / ε-MemEvo | 待设计 | 1–2 | 上限 ¥20 |
+| 6 | 6 条 lane adapter | 待环境 | 3–5 | 合计 ≤¥60 |
+| 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
