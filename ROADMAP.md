@@ -13357,3 +13357,25 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+
+
+## R332 — P1 零调用 2×2 准入×召回交互审计完成（2026-12-16，¥0）
+
+**已完成。** `poc-admission-recall-interaction-r332.json`（schema `microglia.admission-recall-interaction/1`）：0 调用，2×2 析因（write admission × use recall），四 cell 夹具标量。三条可证伪判定由夹具计算成立：准入主效应 solved +5 > 使用侧 +2；harm 交互对比 +4（超加性伤害）；composite 掩盖个性化退化（strict 0.72/0.70 < permissive 0.74/0.76）。残余伤害 3/4 诚实报告且排除于判定外。模块四维覆盖 100/100/100/100，54 例，无 mock；`--check` 入 `pnpm check` 与 `host-arms.yml`。
+
+**P0 零调用 + P1 三项零调用复刻全部完成。** R324–R332 共九轮均 ¥0。directive #8 从"负效应是否同构"（R329 证伪）→"写入侧哪个因子回本"（R330：Type Prior）→"使用侧形式与生命周期如何致害"（R331：形式/困难门控/misfit）→"两侧共同致害是否超加"（R332：+4 交互 + composite 掩盖），形成"记什么 × 怎么用 × 二者交互"完整闭环。下一步真实数据接入需 Org secrets（本地无 key，须在 GitHub 工作流注入执行）。
+
+**R332 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f + P1 零调用 A-MAC + REM + 2×2 交互（R324–R332） | 完成 | 9 | ¥0 |
+| 2 | P1（条件）：三机制接入 LoCoMo/BIRD 真实小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 新信息机制：MRAgent / MemHarness / GRPO / Thompson / ε-MemEvo | 待设计 | 1–2 | 上限 ¥20 |
+| 6 | 6 条 lane adapter | 待环境 | 3–5 | 合计 ≤¥60 |
+| 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+

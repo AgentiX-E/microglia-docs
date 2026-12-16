@@ -21378,3 +21378,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **校验**：schema/sha256/字段范围/事件步/config 唯一性与归属/接收者范围全校验；`--check` 逐字节重建并复算夹具 digest，拒绝陈旧哈希与漂移判定。
 - **覆盖**：stmts/branch/funcs/lines = 100/100/100/100，53 例 + CLI 8 例，无 mock；README 层表 229 模块 / 69,836 行与 walker 一致；check 链命令由 host-arms.yml 命名。
 - **不宣称**：夹具为确定性教学投影，非 SWE-ContextBench Lite 榜位；coverage 只证明确认提及标识符，不证明因果；跨模型/跨 oracle 条件声明不可比。
+
+
+### R332 audit — 2×2 interaction audit integrity（2026-12-16，¥0）
+
+**Audit target.** R330 (write-side A-MAC) and R331 (use-side REM) were each audited in isolation; directive #8 asks whether *what is written* and *how it is used* jointly cause the negative effect. R332 crosses them into a 2x2 factorial. Audit question: are the three verdicts genuinely derived from the fixture, or smuggled from published numbers?
+
+**Method.** Every effect is arithmetic over four committed cells (solved/harm/costK/personalization) under one taskCount. Main effects are marginal-mean differences. The harm interaction contrast is `(permissive immediate − permissive gated) − (strict immediate − strict gated)`. Composite masking uses min-max-normalised solved share plus personalization at the configured weights. `check` rebuilds the record from the fixture's own bytes and refuses drift.
+
+**Falsifiability (verified by test, not assertion).** Degrading the fixture so the recall effect overtakes admission flips `admissionDominant=false`; making harm additive (interaction=0) flips `interactionSuperadditive=false`; making strict improve personalization flips `compositeMasksRegression=false`; any flip makes `replicationVerified=false`. Published numbers (arXiv 2610.11188, Zenodo 22124210, MemPoison) are in a reference field only. Residual harm (3/4) is reported but excluded from the verdict so a known limitation cannot inflate the pass.
+
+**Result.** All four falsifiable checks pass on the committed fixture: admission solved +5 vs recall +2, harm interaction +4, composite-mask true, residual 3/4. Coverage 100/100/100/100 over 54 tests, no mocks, zero model/embedding/network calls. Conclusion: the write×use interaction is real and super-additive on this teaching fixture; it is a mechanism audit, not a leaderboard claim.
+

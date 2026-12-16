@@ -1169,3 +1169,13 @@ held writes, memory restores, guard asserts one digest.
 | R330 A-MAC 五因子准入零调用复刻 | `pnpm eval:amac-admission -- --check --record poc-amac-admission-r330` | 5 因子消融 + 主导性 + 冲突合并 + 边界 | 100% stmts/branch/funcs/lines（40 例，无 mock） | ¥0 / 0 调用 |
 | R331 REM 使用侧生命周期零调用复刻 | `pnpm eval:rem-lifecycle -- --check --record poc-rem-lifecycle-r331` | 形式覆盖率 + 压缩 + 门控/淘汰 + 生命周期消融 + misfit | 100% stmts/branch/funcs/lines（53 例 + CLI 8 例，无 mock） | ¥0 / 0 调用 |
 | 累计零调用轮次 | R324–R331 共 8 轮 / ¥0 |
+
+
+### R332 gate matrix addition（zero-call，2026-12-16）
+
+| Item | Gate | Verdict source | Model calls | Status |
+|---|---|---|---|---|
+| `admission-recall-interaction.ts` 2×2 audit | fixture-derived | three falsifiable verdicts + residual boundary | 0 | added |
+| `poc-admission-recall-interaction-r332.json` | `--check` byte-recompute | schema + sha256 + full rebuild | 0 | added |
+| host-arms.yml | nine grep assertions | printed effect/verdict/cell/residual lines | 0 | added |
+| coverage 100/100/100/100 (54 cases) | vitest v8 | stmts/branch/funcs/lines | 0 | verified |

@@ -15861,3 +15861,17 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - **算法**：coverage(form)=|form.identifiers ∩ agentUsage|/|identifiers|（4 位小数）；compression=rawTokens/docTokens（2 位小数）；gateTrigger=首个 genuineVerifyFail 的 step（test-file-edit 不触发），exposures=1、evictedAfterStep=trigger；生命周期支配=gated+evict solve≥全部且严格>immediate 且 cost≤no-memory；misfit=baseline>阈值且 withMemory<baseline。
 - **可复算**：`build`/`check` 成对；`check` 在重建前先校验 sha256 hex，再逐字节比对；CLI 从夹具字节派生 sha256，不信任内联字段。
 - **覆盖**：四维 100%，53 例（含 helpers/validation/build 判定翻转/check/lines/smoke）+ CLI 8 例，TDD 先红后绿；无 mock。
+
+
+### R332 — admission-recall-interaction.ts（zero-call 2x2 factorial）
+
+**Location & layering.** `packages/microglia/src/eval/admission-recall-interaction.ts` sits in the eval layer, exported through the `/eval` subpath, depends only on `node:crypto`. No sql/core/cortex coupling (coupling ledger: core coupled=0). CLI `packages/microglia/src/eval/bin/admission-recall-interaction.ts` writes/checked records under `eval/results/`.
+
+**Data contract.** Input `AdmissionRecallInteractionInput`: schema, source(path+sha256), reference(papers + published numbers, reference-only), taskCount, cells (exactly four, one per {admission,recombinant} level pair), compositeWeights, thresholds(dominance/superadditive margins), conflictCases. Cell = {admission, recall, solved, harm, costK, personalization, note}. Validation rejects: schema/hash mismatch, non-positive/non-integer taskCount, cell count ≠4, duplicate/invalid factor level, negative/out-of-range counts, non-positive/non-finite cost, personalization outside [0,1], empty note, weights not summing to one. Note: with exactly four cells, validated levels and no duplicate key, the 2x2 grid is complete by construction — no dead completeness branch.
+
+**Computation.** `mainEffect(cells, metric, factor, level)` = marginal mean; effects are differences of two marginal means. `interactionContrast(cells, metric)` = permissive slope minus strict slope; `superAdditiveHarm(interaction, margin)` = interaction > margin. `minMax(value, lo, hi)` normalises (degenerate range → 0); `compositeMaskRegression` checks, per recall arm, strict rising on normalised solved while falling on personalization. `residualHarmCount(cases)` counts residual flags, reported honestly and excluded from `replicationVerified`.
+
+**Verdicts.** `admissionDominant` = admission solved effect ≥ |recall solved effect| + margin; `interactionSuperadditive` = harm contrast > margin; `compositeMasksRegression` from the helper; `replicationVerified` = conjunction of the three. Residual harm is a separate honest boundary. All derived from the committed fixture; paper numbers never participate.
+
+**Verification.** 54 Vitest cases pin every branch: pure helpers (cell key, metric reads, marginal means, interaction, superadditive threshold, min-max, residual count, composite mask true/false/incomplete-arm, digest), all validation branches, build verdicts (including two falsification flips), check (self/drift/schema/hash/non-hex), print lines, and a real-fixture smoke. Coverage 100/100/100/100, no mocks. `check` chain and host-arms workflow run `--check` so the narrative cannot silently drift.
+

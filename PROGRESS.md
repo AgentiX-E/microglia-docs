@@ -34933,3 +34933,27 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 5 | 新信息机制：MRAgent / MemHarness / GRPO / Thompson 门控 / ε-MemEvo | 待设计 | 1–2 | 上限 ¥20 |
 | 6 | 6 条 lane adapter | 待环境 | 3–5 | 合计 ≤¥60 |
 | 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+
+## R332 — P1 零调用 2×2 准入×召回交互审计完成（2026-12-16，¥0）
+
+**结论先行。** directive #8 追问"记忆的东西与用法是否共同导致负效果"。R330 复刻写入侧 A-MAC（记什么），R331 复刻使用侧 REM（怎么用），二者各自独立验证，但从未交叉。本轮把两者做成 **2×2 析因审计**：写入侧准入 ∈ {strict, permissive} × 使用侧召回 ∈ {gated, immediate}，四 cell 为夹具确定性标量，全部效应由夹具算术派生，**0 模型调用 / ¥0**。三条可证伪判定全部成立：(1) 准入主导——写入侧 solved 主效应 +5 > 使用侧 +2；(2) 超加性伤害——harm 交互对比 (permissive 12−5)−(strict 5−2)=+4>0，即"宽松写入 + 立即注入"的伤害超过两策略单独之和；(3) composite 掩盖——strict 准入抬升混合分数却降低个性化（0.72/0.70 vs permissive 0.74/0.76），对应 Zenodo 22124210 与 arXiv 2610.11188 报告的 overshoot。另诚实报告门控后残余伤害 3/4（不纳入通过判定，避免局限抬高结论）。产物 `eval/results/poc-admission-recall-interaction-r332.json`（schema `microglia.admission-recall-interaction/1`）；命令 `pnpm eval:admission-recall-interaction -- --record poc-admission-recall-interaction-r332 --write`。
+
+**可证伪性。** 任一判定由夹具计算：改 solved 使使用侧效应反超 → admissionDominant=false；改 harm 使交互归零 → interactionSuperadditive=false；改个性化使 strict 不再退步 → compositeMasksRegression=false；三者任一 false 则 replicationVerified=false。论文数字仅在 reference 字段，从不参与判定。
+
+**门禁。** 新模块 `packages/microglia/src/eval/admission-recall-interaction.ts` + CLI `bin/admission-recall-interaction.ts`，从 `/eval` 子路径导出；`package.json` check 链 + `host-arms.yml`（`--check` + 打印 + metric/admission-dominant/interaction/composite/contrast/cell/residual/replication 九行 grep）。模块 stmts/branch/funcs/lines = 100/100/100/100（54 例，无 mock）。README eval 层表 229→230 模块 / 69,836→70,203 行；耦合账本 360 模块 / core coupled=0（新模块未触发场景词）。图 `figures/r332-admission-recall-interaction.png`（三面板：2×2 cell 热图 + 主效应/交互 + 准确率×个性化权衡）。
+
+**R332 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f + P1 零调用 A-MAC + REM + 2×2 交互（R324–R332） | 完成 | 9 | ¥0 |
+| 2 | P1（条件）：A-MAC + REM + 交互三机制接入 LoCoMo/BIRD 真实小样本 | 条件 | 1 | ¥3–5 / 上限 ¥10 |
+| 3 | P2 过门槛才补全大样本配对 | 条件 | 0–1 | 上限 ¥15 |
+| 4 | 2×2 模型×harness 剩余单元与 judge 方差分解 | 待做 | 1–2 | ¥0–5 |
+| 5 | 新信息机制：MRAgent / MemHarness / GRPO / Thompson / ε-MemEvo | 待设计 | 1–2 | 上限 ¥20 |
+| 6 | 6 条 lane adapter | 待环境 | 3–5 | 合计 ≤¥60 |
+| 7 | 公开榜单提交（真实子榜口径）+ 门槛三 | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：下一份 SOTA 证据包 P1 起 2–4 轮、预期 ¥0–10、硬上限 ¥25；含外部 lane 期望 ¥40–60、硬上限 ≤¥100。任何付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
+

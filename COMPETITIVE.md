@@ -13163,3 +13163,23 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **microglia 差异化定位更新**：跨任务可比性审计（R329）+ 写入侧因子消融与主导性（R330）+ 使用侧形式/生命周期/misfit 消融（R331）+ eligible 分母双指标 + 跨重复方差 + 终端停滞分解，全部 0 付费复算、不宣称公开名次。
 
 **图片。** `figures/r331-rem-lifecycle.png`（三面板，本轮，zero-call）、`figures/r330-amac-admission.png`、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。
+
+
+### R332 竞品学习回执 — 2×2 准入×召回交互（zero-call，2026-12-16）
+
+**本轮把三篇领军负效应工作从"读过论文"变为"可复算、可证伪的交互审计"。**
+
+| 竞品/机制 | 领域 | 是否用 LLM | 技术栈 | 本轮关系 |
+|---|---|---|---|---|
+| What to Admit and How to Present（arXiv 2610.11188） | 记忆治理（准入×呈现双 lever） | 是（judge，本轮零调用投影） | Python | 核心借鉴：verdict-shared 只变一个阶段 → 本轮 2×2 因子；overshoot（个性化 +7.6/+5.3pp）、query-conditioned gating 无效（p=1.0）→ composite 掩盖判定 |
+| Admission Governs Entry（Zenodo 22124210 v5） | 持续学习智能体纠正记忆 | 是 | Python | 核心借鉴："admission governs what enters memory, not how it is applied"；scope-free 纠正误用 8/47（p=.0078）→ 残余伤害 3/4 诚实报告 |
+| MemPoison（arXiv 2607.14651） | 投毒与结构盲点 | 是 | Python | 核心借鉴：write-time 防御压制 L1 但漏掉 joint retrieval composition（L2）→ 超加性交互 +4 |
+| A-MAC（EMNLP 2025）/ REM（2610.27377） | 写入侧准入 / 使用侧生命周期 | 部分 | Python | R330/R331 已复刻，本轮作为 2×2 的两个因子 |
+| Mem0 / Zep / Letta / A-Mem | 通用记忆管理 | 是 | Python/TS | 全量/LLM 原生，无显式 2×2 交互分解 |
+
+**论文关键数字（标注：公开报告值，非本轮测量）**：arXiv 2610.11188 两种 admission 设计降失败率 6.7/8.8pp、个性化 overshoot +7.6/+5.3pp、MemGate 几乎无效（45.2→45.5%，p=1.0）、记忆-证据冲突误导率卡在 82.3–85%；Zenodo 22124210 scope 失败 8/47（p=.0078）、composite 掩盖事实知识下降；MemPoison 1227 案例、write-time 防御漏 L2/L3。本轮复刻其机制与方向性结论，但 cell 标量是确定性教学夹具，不是 MemSyco-Bench/PersistBench 榜位。
+
+**microglia 差异化定位更新**：跨任务可比性审计（R329）+ 写入侧因子消融（R330）+ 使用侧生命周期（R331）+ **2×2 准入×召回交互分解与超加性伤害量化（R332，本轮）** + eligible 分母双指标 + 跨重复方差 + 终端停滞分解，全部 0 付费复算、不宣称公开名次。
+
+**图片。** `figures/r332-admission-recall-interaction.png`（三面板，本轮，zero-call）、`figures/r331-rem-lifecycle.png`、`figures/r330-amac-admission.png`、`figures/r325-submission-accuracy-cost.png`（准确率×成本，产品类型着色）。
+
