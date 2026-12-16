@@ -116,3 +116,9 @@ G4 = 全部过门槛 → 公开榜提交（¥0）
 ## 9. 图片
 
 `figures/r333-cost-velocity-strategy.png`（三面板：成本杠杆乘法瀑布 + 序贯 vs 固定样本调用量 + 最低成本最快路径的累计成本带；0 模型调用 / CNY 0）。
+
+
+## R334 更新 — 序贯早停从"待实现"转为"已实现"
+
+COST-OPTIMIZATION.md 第 3 节杠杆 #1（序贯测试）与 #3（e-process）在 R334 已以三策略统一模块落地并零调用验证：wilson / msprt / eprocess 共用 `stopDecision` 接口、运行时 `strategy` 开关、确定性 `selectStopper`（无 LLM 控制面）。effect 轨迹 mSPRT 省 55%（夹具实测），验证了"早停是最大单一杠杆"的方向；80% 为外部论文数字，仍属参考、未在本仓复现。三件零调用准备已完成两件（早停 harness + 选择器），余下前缀固化/batch 与 judge 级联仍待做。总账不变（期望 ¥15–25 / 硬顶 ¥45，全杠杆接线后）。
+

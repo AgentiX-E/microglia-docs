@@ -1190,3 +1190,14 @@ held writes, memory restores, guard asserts one digest.
 | 本轮无代码改动 | — | 无新模块 → 无覆盖率门禁变化 | 0 | n/a |
 | 付费阶段（未来） | 触发前登记 | P50 + 硬顶 + 停规则；pro 冻结 | 0 | policy |
 
+
+## R334 — 门禁影响（新增可执行门禁）
+
+| 项 | 检查 | 断言 | 调用 | 状态 |
+|---|---|---|---|---|
+| `poc-sequential-stopping-r334.json` | `--check` byte-recompute | schema + sha256 + 全量重建 + 四条 verdict | 0 | added |
+| `sequential-stopping.ts` 覆盖率 | vitest v8 | 51 例，100/100/100/100，无 mock | 0 | verified |
+| host-arms.yml | 八行 grep | metric/anytime/ess/peek/selector/msprt-saving/effect-n/replication | 0 | added |
+| falsifiability | flatten-effect + scenario-mismatch | essSaving / selectorCorrect 翻 false | 0 | verified |
+| coupling ledger | eval:coupling-check | core coupled=0，新模块无场景词 | 0 | verified |
+

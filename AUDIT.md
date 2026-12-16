@@ -21401,3 +21401,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **Honest limits.** External lever magnitudes are not remeasured in this repo; they must be replayed on committed trajectories before adoption. Multiplicative stacking is rejected (overlapping token pools) — report conservative ranges instead. "Lowest cost" != "zero cost": early stopping cuts evaluation calls, not training/distillation. Different harness/judge success rates remain non-comparable (R325-R332 principle).
 
+
+## R334 Audit — Three-strategy sequential stopping (2026-12-16, zero-call)
+
+**Scope.** Code + fixture + CLI. No model / embedding / network call. 51 Vitest cases, coverage 100/100/100/100 (stmts/branch/funcs/lines), no mocks.
+
+**Evidence.** Four committed deterministic 0/1 trajectories: null (p=0.5, 185/400), effect (p≈0.62, 258/400), mixed, peek (adversarial p=0.5 where naive z-peeking rejects at n=120). Verdicts computed from fixture arithmetic: anytimeValidity (mSPRT and e-process never fire efficacy on null/peek), essSaving (mSPRT stops at n=180 on effect, 55% >= 10% threshold), naivePeekInflation (naive rejects while anytime-valid rules do not), selectorCorrect (4/4 scenario map). wilson is reported honestly as not anytime-valid; its precision stop on a null trajectory is not counted as type-I evidence.
+
+**Math.** Wilson score CI half-width (precision), Beta(1,1)-mixture Bernoulli likelihood ratio (mSPRT, log Lambda > log(1/alpha)), composite-null e-process taking the least-favourable null in [p0-d, p0+d] (more conservative than the point-null mSPRT). z critical value from alpha via bisection on an Abramowitz-Stegun CDF. Dead branches removed: lgamma reflection (unreachable from lbeta with a,b>=1) and CDF sign branch (unreachable from a positive-only bisection).
+
+**Honest limits.** Trajectories are deterministic teaching fixtures, not LoCoMo/SWE-bench. The 80/54-62% literature savings are a reference field, not remeasured. This audits the stopping arithmetic and selector, not a live model run. Falsification: flattening effect flips essSaving false; a scenario mismatch flips selectorCorrect false.
+

@@ -15886,3 +15886,14 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 
 **前缀/batch 改造点。** DeepSeek 硬盘缓存要求从第 0 token 前缀字节级一致（`system → tools → messages` 静态序），时间戳/随机 ID 不得置前；judge rubric 作为天然 cache prefix；batch 通道 5 折且可与 cache 叠加；评估/蒸馏排入空闲时段（flash 空闲 ¥1.5 输入/¥4.5 输出）。
 
+
+## R334 技术设计更新 — 三策略序贯早停（`sequential-stopping.ts`、`bin/sequential-stopping.ts`）
+
+**统一接口。** `stopDecision(strategy, trajectory, cfg): StopDecision`，三策略 `wilson | msprt | eprocess` 共用同一回放 harness，运行时由 `strategy` 配置切换，检查间隔 `batch`、硬上限 `maxSamples`、显著性 `alpha` 来自夹具。
+
+**数学。** wilson：Wilson score 半宽 ≤ epsilonPp（precision，非 anytime-valid）；msprt：log[B(1+s,1+n-s)/(B(1,1)p0^s(1-p0)^(n-s))] > log(1/alpha)（点零，Ville 不等式保证 anytime-valid）；eprocess：在同式上把 p0 替换为 [p0-d,p0+d] 内离观测比例最近的零假设点（对复合零取 inf，更保守）。z 由 alpha 经二分法反解（Abramowitz-Stegun 近似）。
+
+**确定性选择器。** `selectStopper(scenario)`：single-score 或 预注册少次查看 → wilson；复合零 → eprocess；连续点零配对 → msprt。纯函数、无状态、无 LLM、无网络。
+
+**防漂移。** `checkSequentialStopping` 从夹具字节重建 record，`host-arms.yml` 八行 grep 锁定 verdict 与 effect n=180。删除两处不可达防御分支（lgamma 反射、CDF 符号），避免 DEAD code。
+

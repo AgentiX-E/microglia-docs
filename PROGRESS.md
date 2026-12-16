@@ -34966,3 +34966,14 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 
 **剩余步骤**：`COST-OPTIMIZATION.md` 第 6 节关键路径图；每阶段付费前登记 P50/上限/停规则；`deepseek-v4-pro` 新付费调用仍冻结。
 
+
+## R334 — 三策略序贯早停统一实现 + 零调用验证 harness 完成（2026-12-16，¥0）
+
+**结论先行。** 用户追问三点：三方案能否全实现并运行时切换、是否有权威验证方法与测试集、控制面是否需 LLM。本轮全部回答并落地，(1) **三方案全实现**：`wilson`（单模型精度停，非 anytime-valid）/ `msprt`（点零混合似然比，anytime-valid）/ `eprocess`（复合零 e-process，anytime-valid）共用 `stopDecision` 接口，运行时由 `strategy` 配置切换；(2) **确定性选择器**：`selectStopper(scenario)` 纯函数查表，4 场景全命中，**控制面无 LLM**；(3) **零调用验证 harness**：四条已提交 0/1 轨迹（null/effect/mixed/peek）回放，Type-I 控制（naive peeking 在 n=120 误拒、mSPRT/e-process 全程不拒）、ESS 节省（effect 上 msprt n=180，省 55%）、决策一致性、选择器正确性四条 verdict 全由夹具算术派生。产物 `eval/results/poc-sequential-stopping-r334.json`（schema `microglia.sequential-stopping/1`），命令 `pnpm eval:sequential-stopping -- --record poc-sequential-stopping-r334 --write`。**0 模型调用 / ¥0**。
+
+**可证伪性。** 改 effect 为无效应轨迹 → essSaving=false；改 scenario[0].expected 为不匹配策略 → selectorCorrect=false；任一 false → replicationVerified=false。论文数字（arXiv 2607.08522 / 2606.20820 / Statsig mSPRT）仅在 reference 字段，从不参与判定。`wilson` 在非零轨迹上的精度停被诚实标注为非 anytime-valid，不冒充 type-I 证据。
+
+**门禁。** 新模块 + CLI + 51 例测试，四维覆盖 100/100/100/100（无 mock）；`package.json` check 链 + `host-arms.yml`（`--check` + 打印 + metric/anytime/ess/peek/selector/msprt-saving/effect-n/replication 八行 grep）。README eval 层表 230→231 模块 / 70,203→70,645 行；耦合账本 361 模块 / core coupled=0（新模块无场景耦合）。图 `figures/r334-sequential-stopping.png`（三面板：各轨迹停止点 + ESS 节省 + Type-I/选择器矩阵）。
+
+**R334 之后剩余步骤**：见 ROADMAP 成本最优路径；三件零调用准备本轮完成两件（早停 harness + 选择器），余下前缀固化/judge 成本级联仍零调用可并行。付费前登记 P50/上限/停规则；`deepseek-v4-pro` 继续冻结。
+

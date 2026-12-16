@@ -13192,3 +13192,12 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 
 **图片。** `figures/r333-cost-velocity-strategy.png`（本轮，zero-call）、`figures/r325-submission-accuracy-cost.png`（准确率×成本）、`figures/r332-admission-recall-interaction.png`。
 
+
+## R334 — 竞品方法学定位补充（序贯评估）
+
+**R334 把竞品的"省调用"方法学变成可复算模块。** IBM adaptive-eval（arXiv 2607.08522，Open VLM Leaderboard 206 模型×31 benchmark，±2.5 点省 80%）、Celeus（NeurIPS 2026，e-process 省 54–62%）、Statsig/Optimizely mSPRT（5 万真实 A/A，FPR<5% vs naive 20%）是本轮借鉴的三条主线。本仓库以零调用夹具回放复刻其判定结构：naive peeking 在同一对抗轨迹上误拒、anytime-valid 不拒——这是可直接审计的方法学对照，而非论文数字转述。
+
+**定位。** 竞品多为闭源云服务或 LLM 驱动（EverOS LoCoMo 93.05、PolarDB 91.2、Recalld 87.8@460tok）；microglia 的差异化是"同 harness 配对 + 0 付费复算 + 方法学可证伪"。字面最高成功率仍属不同口径的闭源系统，不构成直接比较。
+
+**图片。** `figures/r334-sequential-stopping.png`（本轮，zero-call）、`figures/r333-cost-velocity-strategy.png`、`figures/r325-submission-accuracy-cost.png`。
+
