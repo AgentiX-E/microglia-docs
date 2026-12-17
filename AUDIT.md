@@ -21550,3 +21550,11 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **可证伪验证。** 十 verdict 各有专用扰动输入翻转并联动 replicationVerified；check 从夹具字节重建拒绝 verdict/读数/决策漂移；CLI 12 行 grep 逐条核对输出。
 
 **门禁与副作用。** `pnpm check` 全链（typecheck + tests + lanes + vitest + audit:repo + 全部 eval --check 含 R343）；host-arms.yml 12 行 grep；README eval 表 241 模块 / 74,160 行、coupled 45；coupling 371 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。
+
+### R344 审计
+
+**诚实边界。** 演示库是领域中立的已提交读数，不是付费 on-policy agent 运行；source.sha256 锚定真实 R323 付费产物但门本身零调用；论文 2606.29178 全部数字只在 reference、不参与 verdict；模块带领域词 deny-list（排除 nl2sql/text2chart/data2chart），coupling 判 deferred、core coupled=0。cortex 记忆层本地目录为空，本轮不 link、不锁定任何后端（directive #9）。
+
+**可证伪验证。** 九 verdict 各有专用扰动输入翻转并联动 replicationVerified；check 从夹具字节重建拒绝 verdict/读数/决策漂移；CLI 10 行 grep 逐条核对输出。就近修正两处：`wilsonInterval` 对 x=0 产出 -0 的浮点伪影改为钳制到 0；readback 排序稳定化。
+
+**门禁与副作用。** `pnpm check` 全链（typecheck + tests + lanes + vitest + audit:repo + 全部 eval --check 含 R344）；host-arms.yml 10 行 grep；README eval 表 242 模块 / 74,658 行、coupled 46；coupling 372 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。

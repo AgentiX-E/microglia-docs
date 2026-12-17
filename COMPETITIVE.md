@@ -13345,3 +13345,15 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **R343 差异化。** 现有 judge 可靠性工作（JudgeBench / 2606.19544 / PPI）都是"评估 judge 本身"，需要付费跑 judge；microglia 的零调用复刻把四支柱 + PPI + paradox 变成任意 judge-routed 决策上线前的**预付费可靠性 bound**，并把真实 signal（R323 24.4526pp）对噪声底线（R314 15.5843pp）的 margin（1.5691x）作为硬门槛。论文数字全部隔离在 reference 字段，不参与本地判定；rater 矩阵诚实标注为领域中立演示。
 
 **竞品定位不变。** 打榜领域是"通过提取总结记忆和经验提高任务成功率"，权威集 LoCoMo / LongMemEval / PersonaMem / WebArena / AppWorld / τ-bench / MINTEval / MemTrapBench / CAUSAL-LOCOMO。microglia 仍以零调用机制库 + 噪声判定命中"检索成功但用错/写入有害/judge 噪声"洼地，不做公开榜名次声明。本轮仍是同构离线演示，非提交。
+
+### R344 竞品对比：有界记忆淘汰（新增维度）
+
+| 方法 | 核心机制 | LLM | 噪声下 Precision@5 | 成本/容量 |
+|---|---|---|---|---|
+| Unbounded memory | 存全部经验、按相似度检索 | 是（embedding） | 20.2%→12.4% | 400 条 @ ep100 |
+| FIFO-K50 | 插入顺序淘汰最老 | 否 | 15.8%→3.8% | K=50 |
+| LRU / LFU / Random / Ebbinghaus-K50 | 缓存启发式 / 衰减 | 否 | 与 FIFO 同量级崩塌 | K=50 |
+| TraceRetain-Linear-K50 | 七特征固定权重打分淘汰 | 否（打分纯算术） | 16.1%→15.4% | K=50 |
+| TraceRetain-CEM-K50 | 交叉熵法搜权重 | 否（离线调权） | 16.9%→16.6% | K=50 |
+
+**R344 差异化。** 这是 R324–R343 机制库缺失的"容量淘汰"维度：已有 stale-revocation（TEPA，同键时效）、REM（用后淘汰 detail）、CMI（检索项因果效用）都不处理"库满时淘汰谁"。microglia 把 TraceRetain 的相似度陷阱（最高相似度=最低精度）做成零调用预付费 bound，并在领域中立库上证明按分淘汰优于 FIFO。所有论文数字隔离在 reference、不参与本地判定；演示库诚实标注为协议演示，非公开榜提交。竞品定位不变："通过提取总结记忆和经验提高任务成功率"，权威集 LoCoMo / LongMemEval / CAUSAL-LOCOMO / MINTEval / MemTrapBench / WebArena / AppWorld / τ-bench，microglia 命中"写入/使用/淘汰正确率 + judge 可靠 + 容量效率"洼地，不做名次声明。

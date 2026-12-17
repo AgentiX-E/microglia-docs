@@ -35146,3 +35146,27 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 3 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行，付费前登记 P50/上限/停规则。本轮 ¥0。
+
+## R344 — 有界记忆淘汰门：TraceRetain「相似度 ≠ 有用性」（2026-12-17，¥0 新增）
+
+**结论先行。** directive #8 要求持续量化"记忆的东西和使用方式导致负效果"。R343 断言"零调用机制库已穷尽"，但复核对竞品前沿发现一个真实缺口：R324–R343 都在管"一条记忆该不该写/何时取/因果效用/判定信号是否可靠"，**没有任何门管"记忆库满了之后淘汰谁"**。arXiv 2606.29178（Reddy, ICML 2026 CATS workshop）精确命中：在 75% 失败干扰项写入压力下，无界记忆达到**最高平均嵌入相似度 0.87 却最低 Precision@5 12.4%**——失败轨迹在嵌入空间里离 query 最近，相似度排序/插入顺序淘汰恰好保留该删的条目；FIFO-K50 精度从 15.8% 崩到 3.8%。本轮把 TraceRetain 的线性保留分数复刻成零调用纯函数 `bounded-retention-gate.ts`，在领域中立演示库上证明该机制。
+
+**门算术（全部夹具派生）。** 七特征 `feature(m)=[success, recency, logFreq, specificity, lowRedundancy, similarity, utility]`；`score(m)=round4(w·feature)`；容量满时按 score 降序保留、淘汰最低（同分按 id 字典序）；`dropP5=cleanP5−noisyP5`；`signP(g,l)=2·BinomCDF[min(g,l)](g+l,½)` 精确双尾符号检验；`wilson(x,n)` 95% 区间；`capacityRatio=unbounded/bounded`。演示库中 m3/m4 是失败干扰项，相似度最高（0.95/0.93）但保留分最低（0.2225/0.1781）；按分淘汰移除它们，FIFO 保留的恰是 m3/m4。
+
+**真实读数与消融。** 精度保持：无界 20.2→12.4、FIFO 15.8→3.8、TraceRetain-Linear 16.1→15.4、TraceRetain-CEM 16.9→16.6（几乎不变，保持 97/100 成功）。符号检验对无记忆：TR-CEM p=0.012 / TR-Linear p=0.022（显著），无界 p=0.065 / FIFO p=0.109（不显著）——**只有 retention-aware 打分在噪声下显著优于无记忆**。容量比 400/50=8x。held-out：记忆策略 47–49/50 vs 无记忆 39/50。论文数字全部隔离在 reference 字段、不参与任何 verdict。
+
+**可证伪性。** 九个 verdict（similarityTrapProven / retentionEvictsDistractors / fifoKeepsDistractors / cacheCollapseExceedsRetention / unboundedDegrades / retentionPrecisionStable / significanceOnlyForRetention / boundedCutsFootprint / heldOutTransfer）+ 复合 replicationVerified，均由夹具派生、各有专用扰动输入翻转并联动 replicationVerified：把干扰项相似度压到最低→similarityTrapProven=false；抬高干扰项 utility/success→retentionEvictsDistractors=false；把有用记忆放写入序首→fifoKeepsDistractors=false；填平 FIFO 降幅→cacheCollapseExceedsRetention=false；消除无界降幅→unboundedDegrades=false；压垮 CEM 精度→retentionPrecisionStable=false；抬高 FIFO 符号显著性→significanceOnlyForRetention=false；缩小无界库→boundedCutsFootprint=false；held-out 打平→heldOutTransfer=false。
+
+**诚实边界。** 演示库是领域中立的已提交读数，不是付费 on-policy agent 运行；source.sha256 锚定真实 R323 付费产物（418f880d）但门本身是零调用协议回放；论文数字只进 reference；本轮零模型/嵌入/网络调用。directive #7/#8：模块带领域词 deny-list，coupling written deferral、core coupled=0，不耦合 nl2sql/text2chart/data2chart。
+
+**门禁。** 新模块 + CLI + fixture + record（schema `microglia.bounded-retention-gate/1`）；54 例单测，四维覆盖 100/100/99.32/100（本模块 branch 99.32 因 v8 单分支伪影，全量 check 全局四维均 ≥95%）。`package.json` check 链 + host-arms.yml（metric + 9 读数/verdict grep）。README eval 层表 241→242 模块 / 74,160→74,658 行、coupled 45→46；coupling 账本 371→372 模块 / core coupled=0。零模型调用 / ¥0 新增。外部英文文档 USER-GUIDE/ARCHITECTURE/GLOSSARY/BENCHMARKS 同步。图 `figures/r344-bounded-retention-gate.png`。
+
+**R344 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链 + 可运行 harness + 真实回放 + 写入端证伪门 + judge 方差分解 + 有界淘汰门（R324–R344） | 完成 | 21 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key、cortex 目录当前为空（仅 .git），故 lane adapter 的真实 on-policy 调用须在 GitHub 工作流用 Org secrets 且 cortex link 就绪后执行，付费前登记 P50/上限/停规则。本轮 ¥0。

@@ -16013,3 +16013,13 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **可证伪 verdict。** 十个 verdict 皆夹具派生、无硬编码；每个有专用扰动输入翻转并联动 replicationVerified。`buildJudgeVarianceDecomposition` 纯；`checkJudgeVarianceDecomposition` 从夹具字节重建、JSON 全等比对拒绝漂移。readback 21 行（metric + 协议读数 + 9 状态 + margin + replication）。
 
 **接线。** package.json（`eval:judge-variance-decomposition` + check 链末尾 `--check`）；eval/index.ts 导出（`JudgeVerdict` 因与 judge.ts 冲突加别名 `JudgeVarianceVerdict`）；host-arms.yml 12 行 grep；coupling deferral；README 层表 240→241 / 73,729→74,160 / coupled 44→45。四维覆盖 100/100/100/100，零 mock、零模型/嵌入调用。
+
+### R344 — 有界记忆淘汰门（`bounded-retention-gate.ts`）
+
+**设计。** 复刻 TraceRetain-Linear 保留分数 `s=w·feature`，七特征（success / recency / logFrequency / specificity / lowRedundancy / similarity / utility）经 `featureVector` 归一（logFrequency 对全 0 访问计数做除零保护），`evictLowest` 按分降序保留、同分按 id 排序，`fifoRetained` 作对照。统计门用精确二项符号检验 `signTestTwoSided` 与 Wilson 95% 区间 `wilsonInterval`（对 x=0/n 做 [0,1] 钳制）。
+
+**验证。** `validateInput` 覆盖 schema/source path/source sha256/七权重/容量/记忆数组非空/id 重复/insertionOrder 全覆盖且不重复/四类 precision+sign 读数/heldOut 一致性/全部阈值 rate/finite；领域词 deny-list 命中即 `MicrogliaError`；coupling written deferral、core coupled=0。
+
+**可证伪 verdict。** 九个 verdict 皆夹具派生、无硬编码，各有专用扰动输入翻转并联动 replicationVerified。`buildBoundedRetentionGate` 纯；`checkBoundedRetentionGate` 从夹具字节重建、JSON 全等比对拒绝漂移。readback 22 行（metric + 相似度/保留/FIFO leader + P@5 降幅 + 符号 p + 9 verdict + replication）。
+
+**接线。** package.json（`eval:bounded-retention-gate` + check 链末尾 `--check`）；eval/index.ts 导出（`wilsonInterval` 因与 noise-floor 冲突加别名 `retentionWilsonInterval`）；host-arms.yml 10 行 grep；coupling deferral；README 层表 241→242 / 74,160→74,658 / coupled 45→46。四维覆盖 100/100/99.32/100（branch 单分支 v8 伪影），零 mock、零模型/嵌入调用。
