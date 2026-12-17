@@ -15963,3 +15963,23 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **可证伪 verdict。** `replicationVerified` = 三门复算全成立 ∧ 决策可逐字节复现 ∧ 无领域 schema 泄漏。每条 verdict 有专用负例翻转并联动；论文数字只在 reference/notes，从不参与判定。真实算术：selection=admit、surprisal=reweight、interference=reject，决策=reject（deciding stage=proactive-interference，因插入偏置 0.82 超 0.8 上限）。
 
 **成本。** 零调用 / ¥0；CLI `eval:causal-experience-harness --write/--check` 从夹具字节算 sha256，`--check` 拒绝漂移。四维护栏 100%（30 例）。
+
+
+## R341 技术设计 — 真实对抗子榜回放 harness
+
+**目标。** 把 R340 的因果选择算术首次在真实付费数据上验证，并用 lane 自己的噪声底线判断净增益是否真实（ROADMAP 步骤 2）。零调用 / ¥0。
+
+**数据源（全部已提交真实 artefact，无虚构逐条标注）。**
+- R323 `alfworld-r323-reading.json`：274 局配对 ALFWorld，6 kind 的 pairedDelta + controlOnly（harm 标签）+ treatmentOnly（help 标签）。
+- `poc-gain-regression-r326.json`：deepseek-flash 臂 netDeltaPp=24.4526、regression rate=2.5381%、harmBlockHarmed/Helped。
+- `poc-noise-floor-r314.json`：4 重复、meanDetectablePp=15.5843、meanFlipRate=0.125。
+
+**架构。** `eval/adversarial-subleaderboard-replay.ts` 纯函数：
+- 输入 = 三份真实数字的转录视图（kinds / alwaysIn / noise / config / reference）。
+- 选择 = `passesGain(g,tauGain)` 过门槛 + gain 降序 tie-by-id 取 top-K；kind/controlOnly 仅评分，不参与选择。
+- 两臂 = always-in（全 kind）vs causal-gated（选中 kind）；统计 gatedControlOnly、alwaysInControlOnly、selectedGainSum、retention。
+- 噪声判定 = `netGainExceedsNoise(netDeltaPp,meanDetectablePp)`（严格 >）∧ `regressionBelowNoise(regressionPct,flipRate)`（闭区间 ≤）。
+
+**可证伪 verdict。** 七项：harmIsLowGain / causalExcludesHarm / alwaysInAdmitsHarm / cleanGainPreserved / gainRetained / netGainExceedsNoise / regressionBelowNoise；replicationVerified = 七者全真。每项有专用扰动输入翻转并联动。`check` 从夹具字节重建、拒绝漂移；published 数字只在 reference。
+
+**成本。** 零调用 / ¥0；CLI `eval:adversarial-subleaderboard-replay --write/--check`；四维覆盖 100%（52 例）。

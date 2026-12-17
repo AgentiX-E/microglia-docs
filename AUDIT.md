@@ -21499,3 +21499,20 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **门禁与副作用。** `pnpm check` 全链（typecheck + typecheck:tests + typecheck:lanes + test + audit:repo + 全部 eval --check）；host-arms.yml 9 行 grep；README eval 表 238 模块 / 72,969 行；coupling 368 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}` 引用。零新模型调用，¥0。
 
 **诚实边界。** 这是确定性夹具上的门控组合审计，非公开榜成绩，非端到端准确率；不宣称 SOTA 名次。真实数据上的因果回放见 R339。
+
+
+## R341 审计 — 真实子榜回放的产品算术一致性
+
+**审计对象。** `adversarial-subleaderboard-replay.ts`（schema `microglia.adversarial-subleaderboard-replay/1`），把 R340 可运行因果门回放到真实付费数据并做噪声感知判定。
+
+**计算正确性。** 选择只读 paired gain，复用 R339 的 `passesGain` 同源纯函数，从不读 controlOnly harm 标签（专用测试：清空 harm 标签后 selected/dropped 完全不变）。gain 降序取 top-K=5，tie 按 id。selectedGainSum=round4 各选中 kind 的 gain 之和=2.1319；totalGainSum=2.2287；retention=0.9566。gatedControlOnly=选中 kind 的 controlOnly 之和=0；alwaysInControlOnly=5。netGainMarginPp=round4(24.4526−15.5843)=8.8683；regressionMargin=round4(0.125−0.025381)=0.0996。全部逐字节可复算。
+
+**设计正确性。** 两臂对比（always-in 全注入 vs causal-gated top-K）忠实于 CMI 因果选择语义；噪声感知判定忠实于 WikiTrace regression-to-noise。netGainExceedsNoise 用严格大于（阈值相等判 false，防把噪声当增益）；regressionBelowNoise 用闭区间（相等判 true）。论文数字只在 reference 字段，从不参与任何 verdict。
+
+**方向正确性。** 直接推进 directive #8："用法导致负效果"——harm 集中在最低增益 kind，因果门不改注入内容即可挡住。与竞品 MINTEval（41.7% 损失在检索/构建）、MemTrapBench（记忆策略皆输无记忆）方向同向。
+
+**可证伪验证。** 52 例四维 100/100/100/100，无 mock。七个 verdict 各有专用扰动输入翻转并联动 replicationVerified；check 从夹具字节重建、拒绝 verdict/harm 计数/噪声 margin 漂移；CLI 11 行 grep 逐条核对输出。
+
+**诚实边界。** 这是同一付费 reading 的回放（single backbone、kind 粒度 harm），不是公开榜成绩、不是端到端准确率、不含重复 seed 方差；噪声底线来自 tau2-bench 重复网格，作跨 lane 噪声参考而非同任务。新模块无领域词字面量，coupling 判 general、core coupled=0。
+
+**门禁与副作用。** `pnpm check` 全链（typecheck + tests + lanes + vitest + audit:repo + 全部 eval --check 含 R341）；host-arms.yml 11 行 grep；README eval 表 239 模块 / 73,313 行；coupling 369 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。

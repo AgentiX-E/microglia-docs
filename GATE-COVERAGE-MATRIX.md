@@ -1279,3 +1279,19 @@ held writes, memory restores, guard asserts one digest.
 | coupling ledger | eval:coupling-check | 368 模块，新模块 deferred(written reason)，core coupled=0 | verified |
 | README layer table | readme-layers.test.ts | eval 238 模块 / 72,969 行 | verified |
 | 四维覆盖 | vitest v8 | 100/100/100/100（30 例，无 mock） | verified |
+
+
+## R341 — 真实子榜回放门禁覆盖
+
+| 维度 | 机制 | 断言 | 结果 |
+|---|---|---|---|
+| 同源算术 | 复用 R339 `passesGain` | 清空 harm 标签后 selected/dropped 不变 | verified |
+| 噪声感知 | WikiTrace regression-to-noise | netDeltaPp>detectablePp ∧ harmRate≤flipRate | verified |
+| harm 定位 | gain 取 top-K 剔除最低增益 kind | dropped=examine，gated control-only=0 | verified |
+| 增益保留 | retention≥门槛 | 2.1319/2.2287=0.9566≥0.85 | verified |
+| 可证伪 | 七 verdict 专用扰动 | 每项翻转联动 replicationVerified | verified |
+| CLI 复算 | `--check` 夹具字节重建 | 逐字节全等，否则拒绝 | verified |
+| workflow grep | host-arms.yml | metric + 7 verdict + 双 harm + dropped，11 行 | verified |
+| coupling ledger | eval:coupling-check | 369 模块，新模块 general，core coupled=0 | verified |
+| README layer table | readme-layers.test.ts | eval 239 模块 / 73,313 行 | verified |
+| 四维覆盖 | vitest v8 | 100/100/100/100（52 例，无 mock） | verified |

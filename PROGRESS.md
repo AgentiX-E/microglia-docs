@@ -35070,3 +35070,29 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行。本轮 ¥0。
+
+
+## R341 — 真实对抗子榜回放：可运行因果门在真实付费数据上的净增益超过噪声底线（2026-12-17，¥0 新增）
+
+**结论先行。** ROADMAP 步骤 2「真实子榜验证」落地。R340 的三门可运行 harness 证明只在教学夹具上跑过；本轮首次把其中的**因果选择算术回放（replay）到项目自己的真实付费数据**上。R323 在 deepseek-v4-pro 上跑了 274 局配对 ALFWorld（$4.5823），已提交 artefact 把所有 control-only 输局（无记忆赢、有记忆输）定位到唯一 kind `examine`，而它恰是增益最低的 kind（pairedDelta=0.0968）。这正是 CAUSAL-LOCOMO 的 useful/irrelevant/harmful 结构，在我们自己的工作负载里复现——一个**同构的离线子榜，不是公开榜名次**。
+
+**真实读数。** 选择只读 paired gain（`passesGain`，与 R339 同一纯函数），从不读 harm 标签。两臂对比：**always-in**（注入全部 6 kind，含 harm）vs **causal-gated**（按 gain 取 top-K=5）。结果：因果门恰好剔除 `examine`，5 个真实 control-only harm 全挡，保留 95.66% 总增益（selectedGainSum 2.1319 / totalGainSum 2.2287，retention 0.9566）。
+
+**噪声感知判定（WikiTrace regression-to-noise，arXiv 2611.14320）。** 净增益只有超过本 lane 的 run-to-run 噪声才算真实。本轮从另两份真实 artefact 引入数字：gain-regression（netDeltaPp=24.4526、regression rate=2.5381%）与四重复 noise-floor（mean detectable=15.5843pp、mean flip rate=12.5%）。两条显式比较：`netDeltaPp > meanDetectablePp`（24.4526 > 15.5843，margin 8.8683pp）；`regressionRatePct/100 <= meanFlipRate`（0.025381 <= 0.125，margin 0.0996）。七个 verdict 全 hold，`replicationVerified=true`。
+
+**与 directive #8 的关系。** 这是"用法导致负效果"的最强实证闭环：harm 不在记忆内容对错，而在把最低增益的记忆高频注入到需要推理的任务；因果门在不改任何注入内容的前提下把它挡在门外，且净增益经噪声检验为真。`examine` 的 31 局里 harm=5、help=8、净 delta 仅 +0.0968——典型的"看起来有用、实际拖后腿"。
+
+**可证伪性。** 七个 verdict（harmIsLowGain / causalExcludesHarm / alwaysInAdmitsHarm / cleanGainPreserved / gainRetained / netGainExceedsNoise / regressionBelowNoise）均有专用扰动输入翻转：把 harm 移出最低增益 kind→harmIsLowGain=false；把 examine 提成最高增益→causalExcludesHarm=false；清空 harm→alwaysInAdmitsHarm=false；抬高增益地板→cleanGainPreserved=false；抬高 retention 门槛→gainRetained=false；把噪声底线抬到 30pp→netGainExceedsNoise=false；把 harm rate 提到 20%→regressionBelowNoise=false。任一翻转联动 replicationVerified=false。论文数字只在 reference 字段，从不参与判定；`--check` 从夹具字节重建、拒绝任何漂移。
+
+**门禁。** 新模块 + CLI + fixture + record（schema `microglia.adversarial-subleaderboard-replay/1`）；52 例单测，四维覆盖 100/100/100/100（无 mock）。`package.json` check 链 + host-arms.yml（metric + 7 verdict + 双 harm 计数 + dropped ids，11 行 grep）。README eval 层表 238→239 模块 / 72,969→73,313 行；coupling 账本 368→369 模块 / core coupled=0。零模型调用 / ¥0 新增。外部英文文档 ARCHITECTURE/USER-GUIDE/GLOSSARY 同步。
+
+**R341 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链 + 可运行 harness + 真实子榜回放（R324–R341） | 完成 | 18 | ¥0 |
+| 2 | 写入端证伪门（FGSE Eq.7/8）+ Regression 对噪声底线 | **下一门槛** ‖ | 1–2 | ¥0 设计 + 顶 ¥10 |
+| 3 | judge 方差分解 + 6 条 lane adapter ‖ | 待做 ‖ | 3–5 | 顶 ¥20 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行，付费前登记 P50/上限/停规则。本轮 ¥0。

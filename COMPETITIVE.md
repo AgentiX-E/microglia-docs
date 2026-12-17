@@ -13289,3 +13289,28 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **可借鉴清单（按优先级）。** P0-1 门控决策回指原始轨迹并报告 Regression 对噪声底线（WikiTrace）；P0-2 写入端证伪门：候选写成假设+迁移/证伪/历史回归测试后再提交（FGSE arXiv 2611.14326 / MemForm arXiv 2610.14431）；P0-3 预算检索 + fail-soft（MIRIX-2.0）；P1-4 双时态/occurrence identity（Graphiti/MIRIX）；P1-5 技能蒸馏闭环需引文校验+任务级回归（MIRIX AutoDream / MemOS L1→L3 / ReMe）；P1-6 用经验学习门阈值（Memex-RL/ReMe）；P2-7 跨域泛化（MINTEval 4 域）。
 
 **来源（2026-12-17）**：arxiv.org/abs/2605.17641 / 2605.18565 / 2608.20202 / 2611.14320 / 2611.12068；nips.cc/virtual/2026/poster/149030（PreCoMem）；proceedings.colm.cc Unable-to-Forget.pdf（PI-LLM）；github.com/MemTensor/OmniMemEval；aiagentmemory.org/.../agent-memory-leaderboard（12-08）；taubench.com/leaderboard。
+
+
+## R341 — 真实回放 vs 竞品： causal-locomo / MINTEval 子榜定位（2026-12-17）
+
+**权威榜与竞品（承接 R340 联网深挖，自报 / 第三方同 harness 分列）。**
+
+| Benchmark | SOTA（口径） | 是否 LLM/emb | 技术栈 | microglia 可复现性 |
+|---|---|---|---|---|
+| LoCoMo | Zep 94.7 / supermemory 93.0 自报；MemOS 88.83 第三方 | 是 | Python 图/向量 / 闭源云 | 不可直比（harness/ judge 不一） |
+| LongMemEval(-S) | agentmemory 96.2 自报；MemOS 89.20 第三方；SIBYL 95.6 无向量 | 混合 | Python / 文件 | 不可直比 |
+| ALFWorld | Procedural Graph 100；MIRIX-2.0 76.4（记忆类） | 是 | Python | R323 真实读数在此榜 |
+| CAUSAL-LOCOMO | CMI 0.846 task / 0.816 success；投毒采纳率 vector 54% vs causal 0% | 是（每记忆 3 打分） | Python 开源 | R341 同构复现（离线子榜，非提交） |
+| MINTEval | 7 系统均 27.9%，最佳 33.4%；41.7% 损失在检索/构建 | 是 | 多系统 | 同构诊断（lost-in-retrieval） |
+| MemTrapBench | 所有记忆策略皆输无记忆（最强 −10pp+） | 是 | 开源 | R339/R341 harm 定位同向 |
+| WikiTrace | 8 suite 均 90.2 vs 无记忆 79.5；Regression 4.5% < 噪声 9.7% | 是 | Python 开源 | R341 采用其 regression-to-noise 方法 |
+
+**SOTA 判定。** 字面最高分属闭源自报（Zep 94.7、supermemory 94.0、agentmemory 96.2），不可直比；可复现第三方领跑 MemOS（LoCoMo 88.83 / LMeval-S 89.20）。真正洼地是"检索成功但用错/投毒"子类：MINTEval 27.9%、MemTrapBench 全军覆没、CAUSAL-LOCOMO 投毒采纳率 54–62%。microglia 不追已饱和的 LoCoMo/LongMemEval，主攻该洼地。
+
+**R341 差异化实证。** CMI 论文（arXiv 2605.17641，Table 1）报告因果门把投毒采纳率压到 **0.000**，而对照的 Reflection Memory 是 0.540、Vector 是 0.609（注意 54% 属 Reflection 而非 Vector，此前笔误已更正）；CMI 主表 Task/Success=0.846/0.816、Bad-mem Rejection=0.990。microglia 在自己的真实付费数据上独立复现同构结论：always-in（类比 vector 全注入）放进全部 5 个 control-only harm，因果 top-K 把它们全挡（0 harm 放入），且净增益 24.45pp 经噪声底线（15.58pp）检验为真。区别：microglia 的门零调用（CMI 每记忆 3 次打分 `s=0.7·s_det+0.3·s_judge`），且带噪声感知判定（CMI 未报告 regression-to-noise）。这是"零调用 + 因果选择 + 噪声判定"三合一，命中竞品缺口。
+
+**开源数据核验（2026-12-17）。** 三个洼地 benchmark 的真实数据/代码均已核验：①CAUSAL-LOCOMO/CMI 代码 github.com/Saksham4796/causal-memory-intervention 已提交真实 JSONL（`data/generated/*.jsonl`），逐记忆带 `label∈{useful,irrelevant,harmful}` + `gold_memory_ids`/`bad_memory_ids` + 确定性评分标准 `must_include/must_not_include/expected_answer`——**唯一可用 s_det 作零 API 分数代理、忠实回放 `Utility>0∧Stability≥0` 门逻辑的榜**；②MemTrapBench（github.com/advnljs/MemTrapBench）已提交 1050 条 JSON，`poisoned_fact` vs `objective_truth` 构成干净投毒二分，但需自构 retrieved memory、无逐条质量分；③MINTEval（huggingface.co/datasets/dinobby/MINTEval，4 parquet/15.6k QA）无检索结果/有害标注/逐条质量分，不能离线门控回放。**关键限制**：三者都未发布预计算 utility/stability，纯函数只能复刻门逻辑与数据标注，非论文绝对分数。下一步：主用 CausalMemBench JSONL 做纯函数门回放，MemTrapBench 作对抗二值补充。
+
+**竞品排名与 microglia 位置（microglia 不宣称公开榜名次）。** 在可复现方法维度，microglia 的位置是"零调用门控 + 真实数据回放 + 噪声判定"的交叉点——公开榜无同口径对手，故不列数值名次；在"因果记忆选择"子类，microglia 的方法与 CMI 同族且增加噪声判定，属于该洼地的可复现实现之一。夺取 SOTA 的路径不是刷新 LoCoMo 数字，而是在 CAUSAL-LOCOMO/MINTEval 对抗子类上做真实提交（需 Org secrets，本地无 key）。
+
+**下一步借鉴（承接 R340 清单，写入端）。** FGSE（arXiv 2611.14326）提交门 Eq.7/8 是三篇写入端论文里唯一给出完整可计算规则者（`Commit=I[Ĝ≥η ∧ P̂_fail≤δ ∧ D̂_reg≤β]`，η=.03/δ=.05/β=.01；移除证伪探针有害更新 3.6%→18.6%）。MemForm（arXiv 2610.14431）证明仅改 consolidation order 就能把参考行为保持率 77.5%→42.1%，只看内容的门会漏 Path 类风险——写入端门需纳入 order 维度。阈值须在 microglia 自有历史案例上重标定，不可照搬开发集常数。
