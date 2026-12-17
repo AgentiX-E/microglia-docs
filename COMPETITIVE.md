@@ -13265,3 +13265,27 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **SOTA 与排名。** 当前第三方同 harness SOTA 仍是 **MemOS**（OmniMemEval LoCoMo 88.83 / LongMemEval-S 89.20）；厂商自报口径不可直接比。R323 真实 ALFWorld：pro 43.80% vs no-memory 5.84%（+37.96pp），flash 96.35%（+24.45pp over control）；这是 microglia 记忆增益的真实读数，但**不是公开榜名次**。microglia 仍不宣称公开榜名次；贡献是零调用可证伪证据链 + 真实数据回放。
 
 **图片。** `figures/r339-causal-harm-replay.png`（三面板：真实增益按 kind 标 harm + always-in vs 因果门 harm/增益对比 + 准确率×成本竞品前沿，蓝=开源自托管/琥珀=闭源云，R323 真实 cell 星标为参考非 microglia 榜成绩）。
+
+
+## R340 — 可运行门 harness 与竞品定位（2026-12-17 联网深挖）
+
+**权威榜单与竞品（自报 / 第三方同 harness 分列）。**
+
+| Benchmark | SOTA（口径） | 是否 LLM/emb | 技术栈 | token/成本 |
+|---|---|---|---|---|
+| LoCoMo | Zep 94.7 / supermemory 93.0（自报）；MemOS 88.83（OmniMemEval 第三方） | 是 | Python 图/向量 / 闭源云 | 4.76K–14.2K |
+| LongMemEval(-S) | agentmemory 96.2 自报；MemOS 89.20 第三方；SIBYL 95.6（无向量纯文件） | 混合 | Python / 文件 | 4.15K–1.8M |
+| ALFWorld | Procedural Graph 100、MIRIX-2.0 76.4（记忆类） | 是 | Python | 记忆类写入 3.8–4.0× |
+| τ²-bench | Qwen3.5-397B 87.9 pass@1 | 是 | 闭源模型 | 官方榜 |
+| CAUSAL-LOCOMO | CMI 0.846 task / 0.816 success；投毒采纳率 0%（vector 54%） | 是（每记忆 3 打分） | Python 开源 | 每记忆 3× |
+| WikiTrace | 8 suite 均 90.2 vs 无记忆 79.5；Regression 4.5% < 噪声底线 9.7% | 是 | Python 开源 | 1.17×/+3.2pp |
+| MINTEval | 7 系统均 27.9%，最佳 33.4%；41.7% 损失在检索/构建 | 是 | 多系统 | 138.8K–1.8M |
+| MemTrapBench | 所有记忆策略皆输无记忆（最强 −10pp+） | 是 | 开源 | — |
+
+**SOTA 判定。** 字面最高分属闭源云/自报口径（Zep 94.7、supermemory 94.0、agentmemory 96.2），不可直比；可复现第三方同 harness 领跑为 **MemOS**（LoCoMo 88.83 / LMeval-S 89.20，harness 由其作者运行）。真正洼地是"检索成功但用错/投毒"子类：MINTEval 27.9%、MemTrapBench 全军覆没、CAUSAL-LOCOMO 投毒采纳率 54–62%。
+
+**R340 差异化。** 三门零调用纯函数门复用同一份算术、产品 verdict 与测评逐字节一致，命中竞品两大缺口：①MINTEval 41.7% 损失在检索/构建阶段（门控在注入前拦截）；②结构性门控优于 query 阈值/prompt 补丁（arXiv 2610.11188 p=1.0；Recalling Too Well 降 LoCoMo 3.1pp）。风险：当前为确定性夹具，非公开榜成绩。
+
+**可借鉴清单（按优先级）。** P0-1 门控决策回指原始轨迹并报告 Regression 对噪声底线（WikiTrace）；P0-2 写入端证伪门：候选写成假设+迁移/证伪/历史回归测试后再提交（FGSE arXiv 2611.14326 / MemForm arXiv 2610.14431）；P0-3 预算检索 + fail-soft（MIRIX-2.0）；P1-4 双时态/occurrence identity（Graphiti/MIRIX）；P1-5 技能蒸馏闭环需引文校验+任务级回归（MIRIX AutoDream / MemOS L1→L3 / ReMe）；P1-6 用经验学习门阈值（Memex-RL/ReMe）；P2-7 跨域泛化（MINTEval 4 域）。
+
+**来源（2026-12-17）**：arxiv.org/abs/2605.17641 / 2605.18565 / 2608.20202 / 2611.14320 / 2611.12068；nips.cc/virtual/2026/poster/149030（PreCoMem）；proceedings.colm.cc Unable-to-Forget.pdf（PI-LLM）；github.com/MemTensor/OmniMemEval；aiagentmemory.org/.../agent-memory-leaderboard（12-08）；taubench.com/leaderboard。

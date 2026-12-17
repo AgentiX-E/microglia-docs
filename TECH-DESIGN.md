@@ -15947,3 +15947,19 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **可证伪 verdict。** 五条：harmIsLowGain（harm kind 都在最低增益处）、causalExcludesHarm（选中 kind 的 controlOnly 和为 0）、alwaysInAdmitsHarm（全注入会纳入 harm，即陷阱真实存在）、harmSuppressed（harm kind 恰被剔除）、cleanGainPreserved（选中增益和≥地板），全部合成 replicationVerified。每条有专用负例翻转并联动 replicationVerified=false。论文数字（MemTrapBench/CMI/MemForm/governance）只在 reference 字段，从不参与判定。CLI 与 check 共用 buildCausalHarmReplay——产品侧与测评侧同源。真实算术：dropped=[examine]，harmKinds=[examine]，totalControlOnly=5，selectedControlOnly=0，selectedGainSum=2.1319。
 
 **成本决策（与 R334 序贯早停同构的纪律）。** 真实付费小样本门槛已由 R323（$4.58/274 局）与 R325（¥37.5/4-arm）满足并读回；本轮回放已有付费数据，¥0 新增。新 dispatch 仅在"公开对比需要新 cell"时按硬顶¥6 触发，避免重复劳动。
+
+
+## R340 技术设计 — 可运行因果经验门 harness
+
+**目标。** 把 R336（何时更新）/R337（同 key 版本竞争）/R338（是否注入某记忆）三个只在 eval 层的门，接入产品 recall 路径可运行决策，并确保产品判的就是测评测的（directive #6）。
+
+**架构。** 新模块 `eval/causal-experience-harness.ts`：
+- 输入 = 三门 fixture 的原始测量视图（causal 的 doNone/doMemory/doPerturbed + kind；surprisal 的 scores/dSem/dConf + contrastPair；interference 的 updateDepth/measuredReliability/forgetClaimGain + ops + contrastPair）。
+- 复算 = import 三门导出的纯算术函数（同源复用，零复制），从原始量重算每个门 verdict 与 disposition；传入的 kind 仅用于给 selection 的 verdict 评分，从不参与选择决策。
+- 组合 = 三门 disposition 映射成 `GateStage{id,source,disposition,reason,scoreMilli}`，交 `apply/experienceGate` 的严格阶梯（admit<reweight<abstain<reject，严格胜者，平局取早；advisory 可把 reject 降级为 reweight）。scoreMilli 为整数千分位，仅读数用，不进阶梯。
+
+**纯函数。** `selectionDisposition`（harm 漏入 top-K 或 advantage 不足→reject）、`surprisalDisposition`（存在 CORRECT 段→reweight）、`interferenceDisposition`（插入囤积或深 PRIMACY key→reject）、`composeDecision`、`decisionMilli`（[0,1000] 截断）。所有校验分支可达并单测。
+
+**可证伪 verdict。** `replicationVerified` = 三门复算全成立 ∧ 决策可逐字节复现 ∧ 无领域 schema 泄漏。每条 verdict 有专用负例翻转并联动；论文数字只在 reference/notes，从不参与判定。真实算术：selection=admit、surprisal=reweight、interference=reject，决策=reject（deciding stage=proactive-interference，因插入偏置 0.82 超 0.8 上限）。
+
+**成本。** 零调用 / ¥0；CLI `eval:causal-experience-harness --write/--check` 从夹具字节算 sha256，`--check` 拒绝漂移。四维护栏 100%（30 例）。

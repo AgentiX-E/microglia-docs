@@ -1263,3 +1263,19 @@ held writes, memory restores, guard asserts one digest.
 | workflow grep | host-arms.yml | 逐 verdict + 双 top-K + harm 计数 + 增益和 | 11 行 grep | verified |
 | coupling ledger | eval:coupling-check | core coupled=0，新模块无场景词 | 0 | verified |
 | README layer table | readme-layers.test.ts | eval 237 模块 / 72,561 行 | 0 | verified |
+
+
+## R340 — 可运行 harness 门禁覆盖
+
+| 维度 | 机制 | 断言 | 结果 |
+|---|---|---|---|
+| 三门同源 | import 纯算术而非复制 | selection/surprisal/interference 从原测量重算 | verified |
+| 标签不泄漏 | 选择只读 score，kind 仅评分 | 抬 h1 增益→reject/翻 verdict | verified |
+| 决策可复现 | check 从夹具字节重建 | 逐字节全等，否则拒绝 | verified |
+| 决策阶梯 | experienceGate 严格严重度 | reject 胜出，deciding=proactive-interference | verified |
+| 领域去耦合 | 关键词拒绝名单 + deferral | 领域泄漏→拒绝；core coupled=0 | verified |
+| CLI 逐字节复算 | eval:causal-experience-harness --check | recomputes to itself | verified |
+| workflow grep | host-arms.yml | metric + 三门 disposition + 决策 + 复现/去耦合/复算 9 行 | verified |
+| coupling ledger | eval:coupling-check | 368 模块，新模块 deferred(written reason)，core coupled=0 | verified |
+| README layer table | readme-layers.test.ts | eval 238 模块 / 72,969 行 | verified |
+| 四维覆盖 | vitest v8 | 100/100/100/100（30 例，无 mock） | verified |

@@ -21482,3 +21482,20 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **Falsifiability discipline.** A first draft fixture carried redundant duplicate keys and was rewritten clean. One test string used an unescaped apostrophe and failed esbuild transform; fixed. `rankByGain`'s tie-break branch was initially uncovered (98.59% branch); a dedicated equal-gain test raised it to 100%. The `KindReading` type name collided with an existing query-diff export; aliased on export. `lowestGainId` needed a non-null assertion under strict TS. Final module coverage 100/100/100/100 (42 cases), no mocks.
 
 **Byte-recompute.** CLI rebuilds the record from fixture bytes (`--check` recomputes to itself). Wired into `pnpm check` and host-arms.yml (metric + five verdicts + dual top-K + harm counts + gain sum, 11 grep lines). Full `pnpm test`: 488 files, 9303 passed, 3 skipped, 0 failed; global coverage Stmts 99.84 / Branch 99.5 / Funcs 99.93 / Lines 99.84. README layer table eval 237 modules / 72,561 lines; coupling ledger 367 modules, core coupled=0. No literal PAT/API key in new files; only `${{ secrets.* }}` workflow references. No skip, continue-on-error or tolerance introduced.
+
+
+## R340 审计 — 可运行 harness 的产品-评测一致性
+
+**审计对象。** `causal-experience-harness.ts`（schema `microglia.causal-experience-harness/1`），把 R336/R337/R338 三门的 eval 算术接入产品可运行决策路径。
+
+**计算正确性。** 三门 verdict 全部从原始测量量重算，而非读取传入 verdict：selection 用 `causalGain(doNone,doMemory)`/`instability(doMemory,doPerturbed)`/`isSelected`；surprisal 用 `retrievalReliability`→`rawSurprisal`→`effectiveSurprisal`→`gateAction`；interference 用 `logLinearReliability`/`primacyShare`/`errorStage`/`insertionBias`/`forgetGain`/`compactionGain`。组合经 `experienceGate` 同一阶梯。逐字段只读 score，不读 harm 标签；标签仅用于评分。所有校验分支可达。
+
+**设计正确性。** import 而非复制三门算术——产品侧与测评侧单一真相源，杜绝漂移。领域关键词拒绝名单是防御性检查（拒绝 nl2sql/text2charts/data2charts 泄漏），在 coupling 账本记为 written deferral，`core` coupled=0，非规避门禁。
+
+**方向正确性。** 直接回答 directive #6：此前三门"无人调用则无法防任何伤害"，本轮首次进入可运行路径。竞品侧 MINTEval 41.7% 损失在检索/构建、结构性门控优于 query 阈值，与本项目方向同向。
+
+**可证伪验证。** 30 例四维 100/100/100/100，无 mock。每条 verdict 有专用负例：h1 高稳定增益→selection 翻 reject 且 replicationVerified=false；清空 interference harm→决策离开 reject；非有限测量/错 schema/领域泄漏→拒绝。`check` 从夹具字节重建、拒绝漂移。CLI 9 行 grep 逐条核对输出。
+
+**门禁与副作用。** `pnpm check` 全链（typecheck + typecheck:tests + typecheck:lanes + test + audit:repo + 全部 eval --check）；host-arms.yml 9 行 grep；README eval 表 238 模块 / 72,969 行；coupling 368 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}` 引用。零新模型调用，¥0。
+
+**诚实边界。** 这是确定性夹具上的门控组合审计，非公开榜成绩，非端到端准确率；不宣称 SOTA 名次。真实数据上的因果回放见 R339。

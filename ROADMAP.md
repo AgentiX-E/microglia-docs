@@ -13502,3 +13502,18 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 | 4 | 公开榜提交 | 待外部 | 1–2 | ¥0 | ¥0 |
 
 **总账不变**：期望 ¥15–25 / 硬顶 ¥45。P1 小样本门槛已满足；`deepseek-v4-pro` 冻结。
+
+
+## R340 — 三门接入可运行 harness：产品-评测同源闭环完成（2026-12-17，¥0）
+
+**本轮完成。** directive #6 的产品-评测割裂缺口首次闭合：`causal-experience-harness` 把 R336/R337/R338 三个只活在 eval record 里的门，经"import 同一份纯算术 → 从原始测量重算 verdict → 映射 GateStage → experienceGate 组合"接入产品侧可运行决策路径。组合决策可由三门测量逐字节复算（`check` 逐字节拒绝漂移），无第二份实现。零调用 / ¥0，30 例四维 100%。
+
+| # | 步骤 | 状态 | 轮次 | 现状金钱 | 全杠杆接线后 |
+|---|---|---|---|---|---|
+| 1 | 零调用证据链 + 可运行 harness（R324–R340） | 完成 | 17 | ¥0 | ¥0 |
+| 2 | 真实子榜验证：CAUSAL-LOCOMO / MINTEval 子类可运行门禁 | **下一门槛** | 1–2 | ¥0 设计 + 顶 ¥6 验证 | 顶 ¥6 |
+| 3 | 写入端证伪门（FGSE/MemForm）+ Regression 对噪声底线（WikiTrace）‖ | 待设计 ‖ | 1–2 | 顶 ¥10 | 顶 ¥6 |
+| 4 | judge 方差分解 + 6 条 lane adapter ‖ | 待做 ‖ | 3–5 | 顶 ¥20 | 顶 ¥10 |
+| 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 | ¥0 |
+
+**总账不变**：期望 ¥15–25 / 硬顶 ¥45。R340 把"零调用门"变成"可运行门"，下一步门槛从"接入 harness"推进为"在真实对抗子榜验证"；`deepseek-v4-pro` 冻结，付费前登记 P50/上限/停规则。

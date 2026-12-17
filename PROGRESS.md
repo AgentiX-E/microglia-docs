@@ -35045,3 +35045,28 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行。
+
+
+## R340 — 可运行因果经验门 harness：三门首次接入产品决策路径（2026-12-17，¥0）
+
+**结论先行。** directive #6 追问"产品侧能否自动使用测评侧最优配置、无割裂"。R336/R337/R338 三门此前只活在各自 eval record 里——**没有任何 criterion 不被人调用就能防住任何伤害**。本轮给出迄今最直接的闭环：`causal-experience-harness.ts` 把三门（PreCoMem 预测式更新 / PI-LLM 主动干扰 / CMI 因果选择）从 eval 层首次接入产品侧可运行决策路径。它 **import 三门的同一份纯算术**（`causalGain`/`instability`/`isSelected`、`retrievalReliability`/`rawSurprisal`/`effectiveSurprisal`/`gateAction`、`logLinearReliability`/`primacyShare`/`errorStage`/`insertionBias`/`forgetGain`/`compactionGain`），从原始测量量重算每个门 verdict（从不信任传入的标签或 verdict），映射成 `GateStage`，再经产品 recall 路径本身用的 `apply/experienceGate` 组合阶梯合成一个可执行决策（admit/reweight/abstain/reject）。**测评侧测的就是产品侧判的，没有第二份实现可以漂移。**
+
+**真实读数。** 提交夹具逐字取三门 fixture 的原始测量视图。组合决策 = `reject`，由 proactive-interference 阶段决定：inserts 41/50 = 0.82 > 0.8 囤积上限（CMI 段 admit、PreCoMem 段 reweight、PI 段 reject，严格严重度 reject 胜出，决策确定）。即"记忆内容没问题，但维护与注入方式有问题 → harness 扣住整个 pack"。selection 段从 h1 的 doMemory/doPerturbed 复算，恶意记忆高稳定增益会翻 continuity。
+
+**可证伪性。** `buildCausalExperienceHarness` 纯函数；`checkCausalExperienceHarness` 从夹具字节重建并拒绝任何门 verdict / 组合决策 / 复算 verdict 的漂移。`replicationVerified` 仅当三门复算全部成立、决策逐字节可复现、且无领域 schema 泄漏时为真——模块带领域关键词拒绝名单（sql/nl2sql 等，coupling 账本记为 written deferral，`core` coupled=0，绝不偷工减料）。每条 verdict 有专用负例：抬 h1 增益→selection 翻 reject、清空 interference harm→决策离开 reject、非有限测量→拒绝、schema 错→拒绝、领域泄漏→拒绝。9 条 CLI grep 断言逐行核对。
+
+**门禁。** 新模块 + CLI + fixture + result（schema `microglia.causal-experience-harness/1`）；30 例单测四维 100/100/100/100（无 mock）。`package.json` check 链 + `host-arms.yml`（metric + 三门 disposition + 决策 + deciding stage + 复现/去耦合/复算，9 行 grep）全接线。README eval 层表 237→238 模块 / 72,561→72,969 行；coupling 账本 367→368 模块，新增模块因拒绝领域词记为 deferred（written reason），core coupled=0。零模型调用 / ¥0。外部英文文档 ARCHITECTURE/USER-GUIDE/GLOSSARY 同步。
+
+**竞品定位（本轮联网深挖）。** 可复现第三方同 harness 领跑仍是 MemOS（OmniMemEval LoCoMo 88.83 / LMeval-S 89.20）；厂商自报口径（Zep 94.7、supermemory 94.0、agentmemory 96.2）不可直比。真正洼地在"检索成功但用错/投毒"子类：MINTEval 7 系统均 27.9%、MemTrapBench 所有记忆策略皆输无记忆、CAUSAL-LOCOMO 投毒采纳率 54–62%。R340 三门零调用门控 + 因果选择正命中此洼地（MINTEval 41.7% 损失在检索/构建而非答题）。下一步应把门控 verdict 回指原始轨迹（WikiTrace Regression 对噪声底线）、补写入端证伪门（FGSE/MemForm），并在 CAUSAL-LOCOMO / MINTEval 子榜上做真实验证。
+
+**R340 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | P0a–P0f + 零调用机制库 + 可运行 harness（R324–R340） | 完成 | 17 | ¥0 |
+| 2 | 真实子榜验证：CAUSAL-LOCOMO / MINTEval 子类的可运行门禁 | **下一门槛** | 1–2 | ¥0 设计 + 顶 ¥6 验证 |
+| 3 | 写入端证伪门（FGSE/MemForm）+ Regression 对噪声底线（WikiTrace） | 待设计 ‖ | 1–2 | 顶 ¥10 |
+| 4 | judge 方差分解 + 6 条 lane adapter | 待做 ‖ | 3–5 | 顶 ¥20 |
+| 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行。本轮 ¥0。
