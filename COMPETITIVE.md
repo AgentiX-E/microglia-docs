@@ -13330,3 +13330,18 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **论文数字更正。** 早前误记"移除证伪探针有害更新 3.6%→18.6%"；经核验 FGSE §6.3：P_fail 5.0%→18.6%、有害更新 3.6%→10.6%。R342 如实记录，18.6% 属 P_fail。
 
 **竞品定位不变。** 打榜领域是"通过提取总结记忆和经验提高任务成功率"，权威集 LoCoMo / LongMemEval / PersonaMem / WebArena / AppWorld / τ-bench / MINTEval / MemTrapBench / CAUSAL-LOCOMO。microglia 仍以零调用机制库 + 噪声判定命中"检索成功但用错/写入有害"洼地，不做公开榜名次声明。本轮仍是同构离线回放，非提交。
+
+
+## R343 — judge 方差分解 vs 竞品：JudgeBench / LLM-as-Judge 可靠性定位（2026-12-17）
+
+| 系统 | 核心能力 | 用 LLM | 技术栈 | 与 microglia 的关系 |
+|---|---|---|---|---|
+| arXiv 2606.19544（Norman et al.） | 21 judge / 54.1 万判定，kappa deflation 33–41pp、排名漂移最多 14 位、consistency-bias paradox | 是（被评估对象） | 方法论文 | R343 零调用复刻其 MVP 四支柱 + paradox guard |
+| JudgeBench (arXiv 2410.12784) | 客观正确性响应对，GPT-4o 仅略优于随机 | 是 | Python 开源（ScalerLab） | 提供"难任务 judge 不可信"证据，支撑执行优先设计 |
+| Judging the Judges (arXiv 2406.12624) | 13 judge / TriviaQA，百分一致性偏态、κ 更可比 | 是 | 方法论文 | 支撑"用 κ 不用 raw agreement" |
+| Prediction-Powered Inference (arXiv 2301.09633) | 少量专家标注校正大池 judge 偏差，θ̂=judge−residual | 是 | 方法论文 | R343 复刻其校正 + 1.96√(d/n) 误差界 |
+| MemOS / Zep / Letta（记忆 SOTA） | 记忆检索/整合，LoCoMo ~89–95 自报 | 是 | Python 图/向量·闭源云/开源 | 竞争主榜；microglia 不争名次，命中"正确用法"洼地 |
+
+**R343 差异化。** 现有 judge 可靠性工作（JudgeBench / 2606.19544 / PPI）都是"评估 judge 本身"，需要付费跑 judge；microglia 的零调用复刻把四支柱 + PPI + paradox 变成任意 judge-routed 决策上线前的**预付费可靠性 bound**，并把真实 signal（R323 24.4526pp）对噪声底线（R314 15.5843pp）的 margin（1.5691x）作为硬门槛。论文数字全部隔离在 reference 字段，不参与本地判定；rater 矩阵诚实标注为领域中立演示。
+
+**竞品定位不变。** 打榜领域是"通过提取总结记忆和经验提高任务成功率"，权威集 LoCoMo / LongMemEval / PersonaMem / WebArena / AppWorld / τ-bench / MINTEval / MemTrapBench / CAUSAL-LOCOMO。microglia 仍以零调用机制库 + 噪声判定命中"检索成功但用错/写入有害/judge 噪声"洼地，不做公开榜名次声明。本轮仍是同构离线演示，非提交。

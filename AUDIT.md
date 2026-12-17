@@ -21533,3 +21533,20 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** 单一 backbone、kind 粒度 harm、单付费 reading；噪声底线来自 tau2-bench 重复网格作跨 lane 参考；论文消融数字（P_fail 5.0→18.6%、有害更新 3.6→10.6%）仅在 reference 与图中标注，不参与本地判定，并更正了早前 18.6% 的笔误归属。新模块带领域词 deny-list，coupling 判 deferred、core coupled=0。
 
 **门禁与副作用。** `pnpm check` 全链（typecheck + tests + lanes + vitest + audit:repo + 全部 eval --check 含 R342）；host-arms.yml 16 行 grep；README eval 表 240 模块 / 73,729 行、coupled 44；coupling 370 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。
+
+
+## R343 审计 — judge 方差分解（2026-12-17）
+
+**结论。** 零调用复刻 MVP 协议 + PPI，rater 矩阵为诚实标注的领域中立演示；十个 verdict 全 hold，54 例四维 100/100/100/100，无 mock，零模型/嵌入/网络调用。
+
+**算术正确性。** deflation=(0.84−0.61)×100=23pp；alpha=共同项 chance-corrected 一致性=0.8235（m01..m12，run1/run2 仅 m10 分歧）；committee kappa=0.8235（仅 m12 分歧）；flipRate=1/12=0.0833；bias=|7/12−0.5|=0.0833；rankShift=1（judge-2/judge-3 对调）；paradox=alpha>0.95 ∧ bias>0.1=false；PPI θ̂=0.72−0.03=0.69，halfWidth=1.96√(0.2/400)=0.0438，CI[0.6462,0.7338]；margin=24.4526/15.5843=1.5691。全部 round4 逐字节可复算，source.sha256 对齐真实 R323 artefact。
+
+**设计正确性。** alpha 忠实 Krippendorff α 二值形式（chance-corrected，共同项）；position bias/flip 忠实 arXiv 2606.19544 与 Wang et al. 2023 的 AB/BA 协议；paradox 忠实该论文"α>0.95 且 bias>0.10"的 consistency-bias paradox；PPI 忠实 Angelopoulos et al. 2023 的 θ̂=judgeMean−residual 与 1.96√(d/n) 误差界；margin 忠实 WikiTrace regression-to-noise（signal 必须超噪声）。论文数字只在 reference，从不参与 verdict。
+
+**方向正确性。** 直击 directive #6/#8："评审评估方法正确、实现无误、100% 稳妥"——若判定记忆增益的信号要走 LLM judge，必须先量化它自身的 deflation / 位置偏 / 排名漂移 / PPI 误差，并要求真实 signal 超过噪声底线。本轮把这条治理前移到付费之前，零成本锁定可靠性边界。
+
+**诚实边界。** rater 矩阵是协议演示、不是自有工作负载实测 judge；judge.ts/judge-calibration.json 属 nl2sql（directive #7/#8 排除），本轮刻意不复用；新模块带领域词 deny-list，coupling 判 deferred、core coupled=0。真实 judge-routed 决策仍需付费 on-policy 专家标注验证。
+
+**可证伪验证。** 十 verdict 各有专用扰动输入翻转并联动 replicationVerified；check 从夹具字节重建拒绝 verdict/读数/决策漂移；CLI 12 行 grep 逐条核对输出。
+
+**门禁与副作用。** `pnpm check` 全链（typecheck + tests + lanes + vitest + audit:repo + 全部 eval --check 含 R343）；host-arms.yml 12 行 grep；README eval 表 241 模块 / 74,160 行、coupled 45；coupling 371 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。

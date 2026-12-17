@@ -15998,3 +15998,18 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **可证伪 verdict。** 九个 verdict 皆夹具派生、无硬编码；每个有专用扰动输入翻转并联动 replicationVerified。`buildFalsificationWriteGate` 纯；`checkFalsificationWriteGate` 从夹具字节重建、JSON 全等比对拒绝漂移。readback 15 行（含 metric/β/β source/8 状态/决策/消融计数/replication）。
 
 **接线。** package.json（`eval:falsification-write-gate` + check 链末尾 `--check`）；eval/index.ts 导出（`GateVerdict`/`NoiseReading` 因与既有导出冲突加别名 `FalsificationGateVerdict`/`FalsificationNoiseReading`）；host-arms.yml 16 行 grep；coupling deferral；README 层表 239→240 / 73,313→73,729 / coupled 43→44。四维覆盖 100/100/100/100，零 mock、零模型/嵌入调用。
+
+
+## R343 技术设计 — judge 方差分解（MVP 协议 + PPI 零调用复刻）
+
+**模块。** `packages/microglia/src/eval/judge-variance-decomposition.ts`（schema `microglia.judge-variance-decomposition/1`，metric `judge-variance-decomposition@mvp-protocol-noise-floor@1`）+ bin CLI（`--write/--check`）+ fixture `eval/fixtures/judge-variance-decomposition.json` + record `eval/results/poc-judge-variance-decomposition-r343.json` + 54 例单测。
+
+**数据模型。** fixture 含：三个 rater 矩阵（judge-run-1 / judge-run-2 / committee，各 12 项的布尔标签）、12 对 AB/BA position 判定、两份跨协议排名表（protocolA/protocolB 各 5 judge）、agreement（exactMatch 0.84 / kappa 0.61 / n 12）、ppi（judgeMean 0.72 / residual 0.03 / disagreement 0.2 / nJudge 1200 / nExpert 400）、signal（R323 netGainPp 24.4526 / R314 meanDetectablePp 15.5843 / regressionRate 0.025381 / meanFlipRate 0.125）、六项阈值 + positionBiasThreshold 0.1 + verdictThresholds（minDeflationEpsilon 0.5 / maxPpiHalfWidth 0.1）。source.sha256 为真实 artefact（alfworld-r323-reading.json）的 sha256；CLI 以夹具字节哈希覆盖并 `--check` 逐字节复算。
+
+**纯函数。** `kappaDeflationPp(em,κ)`；`cohenKappa(a,b)`（共同项、chance=1 返回 undefined）；`testRetestAlpha`（二值 Krippendorff α）；`positionFlipRate` / `positionBias`（空集拒绝）；`maxRankShift`（忽略缺席项、空表拒绝）；`consistencyBiasParadox(α,bias,αThr,biasThr)`；`ppiCorrection`（θ̂=judgeMean−residual，halfWidth=1.96√(d/nExpert)，校验有限数/正整 n/d∈[0,1]）；`signalToNoiseMargin`（detectable>0）；`judgeTrusted`（四门合取）。
+
+**验证。** `validateInput` 覆盖 schema/source path/source sha256/阈值越界（rate/finite/typeof）/agreement 非有限/非正 n/raterMatrices<2/重复 rater/空名/labels 非对象/positionPairs 空/rankLists 非数组。领域词 deny-list 命中即 `MicrogliaError`；coupling 账本 written deferral、core coupled=0。
+
+**可证伪 verdict。** 十个 verdict 皆夹具派生、无硬编码；每个有专用扰动输入翻转并联动 replicationVerified。`buildJudgeVarianceDecomposition` 纯；`checkJudgeVarianceDecomposition` 从夹具字节重建、JSON 全等比对拒绝漂移。readback 21 行（metric + 协议读数 + 9 状态 + margin + replication）。
+
+**接线。** package.json（`eval:judge-variance-decomposition` + check 链末尾 `--check`）；eval/index.ts 导出（`JudgeVerdict` 因与 judge.ts 冲突加别名 `JudgeVarianceVerdict`）；host-arms.yml 12 行 grep；coupling deferral；README 层表 240→241 / 73,729→74,160 / coupled 44→45。四维覆盖 100/100/100/100，零 mock、零模型/嵌入调用。

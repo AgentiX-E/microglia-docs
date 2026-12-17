@@ -35123,3 +35123,26 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 3 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行，付费前登记 P50/上限/停规则。本轮 ¥0。
+
+
+## R343 — judge 方差分解：MVP 协议 + PPI，判定 ranking signal 是否被 judge 噪声污染（2026-12-17，¥0 新增）
+
+**结论先行。** 接 R342 剩余路径第 2 项（judge 方差分解部分）。directive #6/#8 要求"评审评估方法正确、方向无误"：R341/R342 用**执行结果**（配对胜/负是 ground truth）判定记忆增益，这是刻意避开"难任务上 LLM judge 会自信地错"。联网深挖命中 arXiv 2606.19544（Norman et al., 2026；21 judge / 54.1 万判定）：raw exact-match 一致性在 MT-Bench 上高估判别力 33.8–41.3pp，judge 排名跨 benchmark 最多漂移 14 位，且高 test-retest 可靠性可与严重 position bias 共存。本轮把该最小可行验证协议（MVP）+ prediction-powered inference（arXiv 2301.09633）实现为零调用纯函数 `judge-variance-decomposition.ts`，在领域中立演示矩阵上验证协议本身，并把 R323 真实 signal 与 R314 噪声底线对照。
+
+**协议算术（全部夹具派生，论文数字只进 reference）。** `Deflation(em,κ)=em−κ`（raw agreement 减 kappa，本地演示 0.84−0.61=23pp；论文 MT-Bench 均值 38.6pp 仅作参考）；`alpha(A,B)`=两 run 共同评分项上的 chance-corrected 一致性（Krippendorff α 二值特例，本地 0.8235，下限 0.80）；`flipRate(P)=mean I[ab≠ba]`（AB/BA 交换翻盘率，本地 0.0833，上限 0.10）；`bias(P)=|P(ab)-0.5|`（本地 0.0833）；`rankShift(A,B)=max_x|pos_A−pos_B|`（本地 1，上限 3）；`paradox=alpha>0.95 ∧ bias>0.10`（本地 alpha 0.82/bias 0.08 → 不触发）；`PPI: θ̂=judgeMean−expertResidual=0.72−0.03=0.69`，`halfWidth=1.96·sqrt(d/n_expert)=0.0438`（上限 0.10）；`margin=netGainPp/meanDetectablePp=24.4526/15.5843=1.5691`（下限 1.2x，来自 R323/R314 真实读数）。
+
+**可证伪性。** 十个 verdict（deflationDetected / deflationWithinBudget / testRetestReliable / committeeReliable / positionStable / rankStable / noConsistencyBiasParadox / ppiIntervalTight / signalExceedsNoise + 复合 replicationVerified）均由夹具派生，各有专用扰动输入翻转并联动 replicationVerified：EM=κ→deflationDetected=false；deflation 超预算→deflationWithinBudget=false；run-2 多项翻转→testRetestReliable=false；committee 多项翻转→committeeReliable=false；过半 AB/BA 翻盘→positionStable=false；跨协议排名对调→rankStable=false；alpha 拉满且 bias>0.1→paradox 触发→noConsistencyBiasParadox=false；signal 压到噪声内→signalExceedsNoise=false；nExpert 缩到 20→ppiIntervalTight=false。任一翻转联动 replicationVerified=false。论文数字只在 reference 字段，从不参与判定；`--check` 从夹具字节重建、拒绝任何漂移。
+
+**诚实边界。** rater 矩阵是**领域中立协议演示**，不是在 microglia 自有工作负载上实测的 LLM judge；本轮零模型/嵌入/网络调用，纯算术回放已提交数据 + 演示矩阵。directive #7/#8：judge.ts/judge-calibration.json 属 nl2sql 领域（nl2charts 竞争范围），本轮刻意不复用，新模块带领域词 deny-list，coupling 记为 written deferral、core coupled=0。真实 judge-routed 决策仍需付费的 on-policy 专家标注验证后才可上线。
+
+**门禁。** 新模块 + CLI + fixture + record（schema `microglia.judge-variance-decomposition/1`）；54 例单测，四维覆盖 100/100/100/100（无 mock）。`package.json` check 链 + host-arms.yml（metric + 9 verdict/读数 12 行 grep）。README eval 层表 240→241 模块 / 73,729→74,160 行、coupled 44→45；coupling 账本 370→371 模块 / core coupled=0。零模型调用 / ¥0 新增。外部英文文档 USER-GUIDE/ARCHITECTURE/GLOSSARY/BENCHMARKS 同步。图 `figures/r343-judge-variance-decomposition.png`。
+
+**R343 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链 + 可运行 harness + 真实回放 + 写入端证伪门 + judge 方差分解（R324–R343） | 完成 | 20 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行，付费前登记 P50/上限/停规则。本轮 ¥0。

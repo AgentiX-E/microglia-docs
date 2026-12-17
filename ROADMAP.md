@@ -13542,3 +13542,12 @@ R341 的联网证据指向步骤 2 应直接实现 FGSE Eq.7/8 并在自有历�
 **论文数字更正。** 早前本文件 R341 联网段写"移除证伪探针有害更新 3.6%→18.6%"有误。经核验 FGSE 正文：移除证伪探针 → P_fail 5.0%→18.6%、有害更新 3.6%→10.6%；18.6% 属 P_fail。R342 的 reference 字段与图如实记录此更正。
 
 步骤 2 完成；成本最优路径下一门槛为 **judge 方差分解 + 6 条 lane adapter**（顶 ¥20，需 GitHub Org secrets 的真实调用），其后为公开榜提交（待外部）。零调用机制库已穷尽到写入端，剩余项均需付费或外部协作，不再有零调用高价值项。
+
+
+## R343 — judge 方差分解落地：MVP 协议 + PPI（2026-12-17，¥0 新增）
+
+R342 剩余路径第 2 项的 judge 方差分解部分兑现。新模块 `judge-variance-decomposition.ts` 复刻 arXiv 2606.19544 的最小可行验证协议：kappa deflation（EM−κ）、test-retest alpha、position flip rate/bias、rank shift、consistency-bias paradox，加 arXiv 2301.09633 的 prediction-powered inference 校正；并把 R323 真实 net gain（24.4526pp）对 R314 噪声底线（15.5843pp）的 1.5691x margin 作为"judge-routed 决策是否可分辨于噪声"的判定。rater 矩阵为领域中立协议演示矩阵（诚实标注，不是自有工作负载实测 judge）。十个 verdict 全 hold、各有负例翻转，54 例四维 100/100/100/100、零调用 / ¥0。
+
+**协议价值。** 这是零调用机制库在"评估方法正确性"维度的最后一块：R324–R342 保证记忆的选择/使用/写入正确，R343 保证用来判定这些的信号本身不被 judge 噪声污染。至此零调用高价值项已穷尽。
+
+成本最优路径下一门槛推进为 **6 条 lane adapter**（顶 ¥20，需 GitHub Org secrets 的真实调用），其后为公开榜提交（待外部）。零调用机制库已完整，剩余项均需付费或外部协作，不再有零调用高价值项。
