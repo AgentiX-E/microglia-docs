@@ -35096,3 +35096,30 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行，付费前登记 P50/上限/停规则。本轮 ¥0。
+
+
+## R342 — 写入端证伪门：FGSE Eq.6/8 三探针 + β 重标定到真实噪声底线（2026-12-17，¥0 新增）
+
+**结论先行。** ROADMAP 步骤 2「写入端证伪门 + Regression 对噪声底线」落地。R336–R341 全部在回答"一条已存在的记忆如何被选择与正确使用"；本轮把负效果问题前移到更早的一步——**一条经验教训到底该不该写进持久记忆**。联网深挖命中 FGSE（Falsification-Gated Self-Evolution，arXiv 2611.14326，2026-11）：把每条经验写成可证伪假设 `h=(c_h,b_h,e_h,v_h)`（前提/行为改变/预期效果/验证器），在临时状态用三探针族评估，只在"增益够 + 证伪风险低 + 回归损伤低"时提交。本轮以零调用纯函数 `falsification-write-gate.ts` 复刻 Eq.6/7/8，并把回归容差 β 重标定为项目自己的真实翻转噪声底线（WikiTrace 纪律），全部算术跑在 R323 真实付费读数上。
+
+**门算术（Eq.6/7/8，全部夹具派生）。** `delta(with,without)=with−without`（Eq.6）；`Ĝ`=target-transfer 探针 delta 均值；`P̂_fail`=证伪探针中 `delta<−ε 或 expectedEffect=0` 的比例；`D̂_reg`=归档回归探针 `[-delta]_+` 均值（Eq.7）；`Commit=I[Ĝ≥η ∧ P̂_fail≤δ ∧ D̂_reg≤β]`（Eq.8）。高增益但单一风险门失败→`refine`（收紧前提），低增益或双风险失败→`reject`。每个 lesson 映射到一个任务 kind：treatmentOnly 胜局记 +1、controlOnly 败局记 −1，因此 `Ĝ` 恰好等于真实 pairedDelta。
+
+**β 重标定（本轮关键设计）。** 不照抄论文默认 β=0.01，而是把回归容差钉在本 lane 实测翻转噪声底线 `β=meanFlipRate=0.125`（来自 R314 四重复、40 任务），遵循 WikiTrace regression-to-noise（arXiv 2611.14320）：损伤必须超过噪声才阻止提交。仅当 `betaSource=noise-floor-recalibrated` 且 β 等于夹具翻转率时才算"已重标定"，硬编码论文默认会翻转该 verdict。这是把"阈值在自有历史案例上重标定"从口号变成可证伪断言。
+
+**真实读数与消融。** 在提交的 274 局配对真实读数上：五个干净 lesson（heat/cool/clean/put/puttwo）全部 commit；有害的 `examine`（承担全部 5 个 control-only 损失）因 `P_fail=0.1613>0.05` 且 `D_reg=0.1613>0.125` 双门拒绝。核心消融：**gain-only writer（只看增益 η=0.03）会把六个 lesson 全提交，含 examine**——`gain-only admits harm: true`；完整 Eq.8 门把有害提交从 1 压到 0（`harmful admitted (gain-only / full): 1/0`）。这是 FGSE 消融的本地同构复现。
+
+**论文数字更正（诚实）。** ROADMAP 早前 R341 段写"移除证伪探针有害更新 3.6%→18.6%"系笔误。经核验 FGSE 正文 §6.3：移除证伪探针后 **P_fail 从 5.0%→18.6%**、**有害提交从 3.6%→10.6%**；18.6% 是证伪失败率而非有害更新率。本轮在 reference 字段与图中如实标注，且不参与任何本地 verdict。
+
+**可证伪性。** 九个 verdict（cleanLessonsCommitted / harmfulLessonRejected / gainOnlyAdmitsHarm / falsificationGateActive / regressionGateActive / cleanBelowNoise / betaRecalibrated / ablationGuardActive + 复合 replicationVerified）均由夹具派生，各有专用扰动输入翻转：把某干净 lesson 增益压到 η 下→cleanLessonsCommitted=false；清空 examine harm→harmfulLessonRejected=false；把 η 抬到 0.2→gainOnlyAdmitsHarm=false；抬 δ/β 过门槛→对应 gate=false；把某干净 lesson 加 harm→cleanBelowNoise=false；`betaSource=paper-default`→betaRecalibrated=false；把 examine 增益压到 η 下→ablationGuardActive=false。任一翻转联动 replicationVerified=false。论文数字只在 reference 字段，从不参与判定；`--check` 从夹具字节重建、拒绝任何漂移。
+
+**门禁。** 新模块 + CLI + fixture + record（schema `microglia.falsification-write-gate/1`）；55 例单测，四维覆盖 100/100/100/100（无 mock）。`package.json` check 链 + host-arms.yml（metric + 8 verdict + harmful decision + gain-only ablation + harmful 计数，16 行 grep）。README eval 层表 239→240 模块 / 73,313→73,729 行、coupled 43→44；coupling 账本 369→370 模块 / core coupled=0（领域词 deny-list 记为 written deferral）。零模型调用 / ¥0 新增。外部英文文档 USER-GUIDE/ARCHITECTURE/GLOSSARY/BENCHMARKS 同步。图 `figures/r342-falsification-write-gate.png`。
+
+**R342 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链 + 可运行 harness + 真实回放 + 写入端证伪门（R324–R342） | 完成 | 19 | ¥0 |
+| 2 | judge 方差分解 + 6 条 lane adapter | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key，如需新 cell 须在 GitHub 工作流用 Org secrets 执行，付费前登记 P50/上限/停规则。本轮 ¥0。

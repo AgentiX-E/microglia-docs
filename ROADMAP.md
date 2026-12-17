@@ -13533,3 +13533,12 @@ makes all 23 gates reachable from the product path; M3 wires the last certified-
 **联网新证据（2026-12-17，写入端证伪门可行性）。** FGSE（arXiv 2611.14326）给出完整可复刻的提交门 `Commit=I[Ĝ≥η ∧ P̂_fail≤δ ∧ D̂_reg≤β]`（Eq.7/8，η=.03/δ=.05/β=.01），三探针 T 迁移/F 证伪/R 归档回归；移除证伪探针有害更新 3.6%→18.6%，移除回归档案→5.2%。MemForm（arXiv 2610.14431）77.5%→42.1% 属实但无离线零 LLM 判定规则（仅改 consolidation order 即可翻转行为，Path 类风险只看内容会漏）。WikiTrace（arXiv 2611.14320）regression 4.5% < 噪声底线 9.7%，显著性用 95% percentile bootstrap。结论：步骤 2 的写入端证伪门应直接实现 FGSE Eq.7/8（唯一给出完整可计算规则者），阈值在自有历史案例上重标定；R341 已前置完成其"Regression 对噪声底线"部分。
 
 **总账不变**：期望 ¥15–25 / 硬顶 ¥45。下一步门槛从"真实子榜验证"推进为"写入端证伪门（FGSE）"；`deepseek-v4-pro` 冻结，付费前登记 P50/上限/停规则。
+
+
+## R342 — 写入端证伪门落地：FGSE Eq.6/8 + β 重标定（2026-12-17，¥0 新增）
+
+R341 的联网证据指向步骤 2 应直接实现 FGSE Eq.7/8 并在自有历史案例重标定阈值；本轮兑现。新模块 `falsification-write-gate.ts` 复刻 `Commit=I[Ĝ≥η ∧ P̂_fail≤δ ∧ D̂_reg≤β]`（Eq.8）及三探针 Eq.7、per-probe delta Eq.6，跑在 R323 真实付费读数（274 局配对 ALFWorld）上。关键设计：回归容差 β 重标定为实测翻转噪声底线 0.125（R314 四重复），而非论文默认 0.01；`betaRecalibrated` verdict 把这条重标定变成可证伪断言。核心消融：gain-only writer 提交全部含害（1），完整门把有害提交压到 0。九个 verdict 全 hold、各有负例翻转，55 例四维 100/100/100/100、零调用 / ¥0。
+
+**论文数字更正。** 早前本文件 R341 联网段写"移除证伪探针有害更新 3.6%→18.6%"有误。经核验 FGSE 正文：移除证伪探针 → P_fail 5.0%→18.6%、有害更新 3.6%→10.6%；18.6% 属 P_fail。R342 的 reference 字段与图如实记录此更正。
+
+步骤 2 完成；成本最优路径下一门槛为 **judge 方差分解 + 6 条 lane adapter**（顶 ¥20，需 GitHub Org secrets 的真实调用），其后为公开榜提交（待外部）。零调用机制库已穷尽到写入端，剩余项均需付费或外部协作，不再有零调用高价值项。

@@ -13314,3 +13314,19 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **竞品排名与 microglia 位置（microglia 不宣称公开榜名次）。** 在可复现方法维度，microglia 的位置是"零调用门控 + 真实数据回放 + 噪声判定"的交叉点——公开榜无同口径对手，故不列数值名次；在"因果记忆选择"子类，microglia 的方法与 CMI 同族且增加噪声判定，属于该洼地的可复现实现之一。夺取 SOTA 的路径不是刷新 LoCoMo 数字，而是在 CAUSAL-LOCOMO/MINTEval 对抗子类上做真实提交（需 Org secrets，本地无 key）。
 
 **下一步借鉴（承接 R340 清单，写入端）。** FGSE（arXiv 2611.14326）提交门 Eq.7/8 是三篇写入端论文里唯一给出完整可计算规则者（`Commit=I[Ĝ≥η ∧ P̂_fail≤δ ∧ D̂_reg≤β]`，η=.03/δ=.05/β=.01；移除证伪探针有害更新 3.6%→18.6%）。MemForm（arXiv 2610.14431）证明仅改 consolidation order 就能把参考行为保持率 77.5%→42.1%，只看内容的门会漏 Path 类风险——写入端门需纳入 order 维度。阈值须在 microglia 自有历史案例上重标定，不可照搬开发集常数。
+
+
+## R342 — 写入端证伪门 vs 竞品：FGSE / MemForm / WikiTrace 定位（2026-12-17）
+
+| 系统 | 核心能力 | 用 LLM | 技术栈 | 与 microglia 的关系 |
+|---|---|---|---|---|
+| FGSE (arXiv 2611.14326) | 把经验写成可证伪假设，三探针提交门；39.8 WebArena / 78.8 AppWorld，有害更新 3.6% | 是（验证器 + 探针） | 方法论文（闭源实现） | R342 零调用复刻 Eq.6/7/8；β 在自有噪声重标定 |
+| MemForm (arXiv 2610.14431) | 记忆形式化，77.5%→42.1% 写回翻转 | 是 | 方法论文 | 无离线零-LLM 判定规则，本轮未复刻（列 P1） |
+| WikiTrace (arXiv 2611.14320) | 证据链记忆 + regression-to-noise；Regression 4.5% < 噪声 9.7% | 是 | Python 开源 | R341/R342 采用其 regression-to-noise 方法 |
+| CAUSAL-LOCOMO (arXiv 2605.17641) | 因果效用记忆选择，投毒采纳率 vector 54%→causal 0% | 是（每记忆 3 打分） | Python 开源 | R338/R341 同构复现（离线子榜） |
+
+**R342 差异化。** FGSE 给出唯一完整可计算的写入提交门 `Commit=I[Ĝ≥η ∧ P̂_fail≤δ ∧ D̂_reg≤β]`，但其实现闭源且阈值是论文默认（η=.03/δ=.05/β=.01）。microglia 的零调用复刻有三点独立价值：① β 重标定到自有实测噪声底线 0.125（论文 β=0.01），把"损伤超过噪声才阻止提交"变成可证伪断言；② 全部算术跑在真实付费读数上，gain-only writer 会把有害 `examine` 写入（1），完整门压到 0；③ 与读端因果门（R340/R341）组成写入/使用双保险，覆盖"记忆内容与用法共同导致负效果"的完整链路。
+
+**论文数字更正。** 早前误记"移除证伪探针有害更新 3.6%→18.6%"；经核验 FGSE §6.3：P_fail 5.0%→18.6%、有害更新 3.6%→10.6%。R342 如实记录，18.6% 属 P_fail。
+
+**竞品定位不变。** 打榜领域是"通过提取总结记忆和经验提高任务成功率"，权威集 LoCoMo / LongMemEval / PersonaMem / WebArena / AppWorld / τ-bench / MINTEval / MemTrapBench / CAUSAL-LOCOMO。microglia 仍以零调用机制库 + 噪声判定命中"检索成功但用错/写入有害"洼地，不做公开榜名次声明。本轮仍是同构离线回放，非提交。

@@ -21516,3 +21516,20 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** 这是同一付费 reading 的回放（single backbone、kind 粒度 harm），不是公开榜成绩、不是端到端准确率、不含重复 seed 方差；噪声底线来自 tau2-bench 重复网格，作跨 lane 噪声参考而非同任务。新模块无领域词字面量，coupling 判 general、core coupled=0。
 
 **门禁与副作用。** `pnpm check` 全链（typecheck + tests + lanes + vitest + audit:repo + 全部 eval --check 含 R341）；host-arms.yml 11 行 grep；README eval 表 239 模块 / 73,313 行；coupling 369 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。
+
+
+## R342 审计 — 写入端证伪门（2026-12-17）
+
+**结论。** 零调用复刻 FGSE Eq.6/7/8 写入端证伪门，β 重标定到真实噪声底线，跑在 R323 真实付费读数上。九个 verdict 全 hold，55 例四维 100/100/100/100，无 mock，零模型/嵌入/网络调用。
+
+**算术正确性。** `Ĝ=(treatmentOnly−controlOnly)/games` 逐字节等于真实 pairedDelta（heat 0.6923、examine 0.0968）。examine：controlOnly=5、games=31 → P_fail=5/31=0.1613、D_reg=5/31=0.1613，均超门槛（δ=0.05、β=0.125）。β=recalibratedBeta(0.125)=0.125，等于噪声底线而非论文 0.01。gain-only（P=D=0）下 examine 增益 0.0968≥η=0.03 → commit；完整门双风险失败 → reject。harmful admitted 1→0。全部 round4 逐字节可复算。
+
+**设计正确性。** commit 规则忠实 FGSE Eq.8；refine/reject 忠实正文 Algorithm 1（高增益单风险失败→收紧前提重试，双失败/低增益→拒绝）。三探针忠实 Eq.7（P_fail 的 OR 语义、D_reg 的 `[-Δ]_+`）。β 重标定忠实 WikiTrace regression-to-noise：损伤超过噪声才阻止。论文数字只在 reference 字段，从不参与 verdict。
+
+**方向正确性。** 直击 directive #8：负效果不仅来自"用法"（R340/R341），也来自"写入"——一个 gain-only writer 会把看起来有用、实际拖后腿的 `examine` 写进记忆。写入端证伪门在经验进入持久状态前就把它挡住，与读端因果门形成写入/使用双保险。
+
+**可证伪验证。** 九 verdict（cleanLessonsCommitted / harmfulLessonRejected / gainOnlyAdmitsHarm / falsificationGateActive / regressionGateActive / cleanBelowNoise / betaRecalibrated / ablationGuardActive / replicationVerified）各有专用扰动输入翻转并联动 replicationVerified；check 从夹具字节重建拒绝 verdict/β/decision/计数漂移；CLI 16 行 grep 逐条核对输出。
+
+**诚实边界。** 单一 backbone、kind 粒度 harm、单付费 reading；噪声底线来自 tau2-bench 重复网格作跨 lane 参考；论文消融数字（P_fail 5.0→18.6%、有害更新 3.6→10.6%）仅在 reference 与图中标注，不参与本地判定，并更正了早前 18.6% 的笔误归属。新模块带领域词 deny-list，coupling 判 deferred、core coupled=0。
+
+**门禁与副作用。** `pnpm check` 全链（typecheck + tests + lanes + vitest + audit:repo + 全部 eval --check 含 R342）；host-arms.yml 16 行 grep；README eval 表 240 模块 / 73,729 行、coupled 44；coupling 370 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。

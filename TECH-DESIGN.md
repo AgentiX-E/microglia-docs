@@ -15983,3 +15983,18 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **可证伪 verdict。** 七项：harmIsLowGain / causalExcludesHarm / alwaysInAdmitsHarm / cleanGainPreserved / gainRetained / netGainExceedsNoise / regressionBelowNoise；replicationVerified = 七者全真。每项有专用扰动输入翻转并联动。`check` 从夹具字节重建、拒绝漂移；published 数字只在 reference。
 
 **成本。** 零调用 / ¥0；CLI `eval:adversarial-subleaderboard-replay --write/--check`；四维覆盖 100%（52 例）。
+
+
+## R342 技术设计 — 写入端证伪门（FGSE Eq.6/7/8 零调用复刻）
+
+**模块。** `packages/microglia/src/eval/falsification-write-gate.ts`（schema `microglia.falsification-write-gate/1`，metric `falsification-write-gate@fgse-eq6-8-wikitrace-noise@1`）+ bin CLI（`--write/--check`）+ fixture `eval/fixtures/falsification-write-gate.json` + record `eval/results/poc-falsification-write-gate-r342.json` + 55 例单测。
+
+**数据模型。** 每个候选 lesson = 一个 kind，字段 `(id, kindId, label, games, treatmentOnly, controlOnly)`；四元组 `h=(precondition, behaviorChange, expectedEffect, verifier)` 作为结构化假设字段放在 fixture 的 `hypothesisStructure`。真实 R323 计数派生三探针族：target = `[+1 × treatmentOnly, −1 × controlOnly, 0 × 其余]`；falsification = `[{delta:−1,E:0} × controlOnly, {delta:+1,E:1} × 其余]`；regression = `[−1 × controlOnly, 0 × 其余]`。这样 `Ĝ=(t−c)/games=pairedDelta`，逐字节对齐真实读数。
+
+**纯函数。** `delta(with,without)`（Eq.6）；`measuredGain`（空集拒绝）；`falsificationFailureRate(probes,eps)` 按 `delta<−eps ∨ E=0` 计数（空集拒绝）；`regressionDamage` 取 `[-delta]_+` 均值（空集拒绝）；`recalibratedBeta(flipRate)` 把噪声底线映射为 β（rate 校验）；`commitDecision(G,P,D,{eta,delta,beta})` 返回 commit/refine/reject：低增益→reject，双风险失败→reject，单风险失败且高增益→refine，否则 commit。
+
+**验证。** `validateInput` 覆盖 schema/source path/source sha256/空 hypotheses/重复 id/games 非正/非整数/controlOnly|treatmentOnly 越界/合计越界/eta 非有限或负/delta 越界/epsilon 负/betaSource 未知/noise flipRate 越界/minGainEpsilon 非有限。领域词 deny-list（nl2sql/text2charts/data2chart/select * from/sql query）命中即 `MicrogliaError`；coupling 账本记为 written deferral，core coupled=0。
+
+**可证伪 verdict。** 九个 verdict 皆夹具派生、无硬编码；每个有专用扰动输入翻转并联动 replicationVerified。`buildFalsificationWriteGate` 纯；`checkFalsificationWriteGate` 从夹具字节重建、JSON 全等比对拒绝漂移。readback 15 行（含 metric/β/β source/8 状态/决策/消融计数/replication）。
+
+**接线。** package.json（`eval:falsification-write-gate` + check 链末尾 `--check`）；eval/index.ts 导出（`GateVerdict`/`NoiseReading` 因与既有导出冲突加别名 `FalsificationGateVerdict`/`FalsificationNoiseReading`）；host-arms.yml 16 行 grep；coupling deferral；README 层表 239→240 / 73,313→73,729 / coupled 43→44。四维覆盖 100/100/100/100，零 mock、零模型/嵌入调用。
