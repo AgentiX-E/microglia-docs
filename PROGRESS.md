@@ -35170,3 +35170,25 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 3 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key、cortex 目录当前为空（仅 .git），故 lane adapter 的真实 on-policy 调用须在 GitHub 工作流用 Org secrets 且 cortex link 就绪后执行，付费前登记 P50/上限/停规则。本轮 ¥0。
+
+## R345 — 决策关键记忆门：DC-Bench「记忆保留的字段必须改变下一步动作」（2026-12-19，¥0 新增）
+
+**结论先行。** R344 断言"零调用机制维度已覆盖 write/recall/select/judge/retention 全链路、不再新增零调用高价值项"；本轮联网复核 2026-12-01 最新一手工作 DC-Bench（arXiv 2612.01503）后再次判定该断言过早：此前所有门都默认"记忆里有相关信息"就算保留成功，**没有任何门问「被保留的究竟是让下一步动作翻转的决策关键字段吗」，也没有任何评估用成对准确率惩罚"总答默认动作、只蒙对一条轨迹"**。DC-Bench 把决策关键信息形式化为「任务与当前观测固定、改变该早期信息的值会改变正确下一步动作」，用 800 对轨迹（8 领域）测 L1 可恢复率与 L2 决策使用，并证明 (a) 成对准确率严格于单轨迹边际准确率；(b) L1 可恢复 ≠ L2 会用（最佳基线 L1 57.5% / L2 27.9%）；(c) 决策账本只留"反事实改值会改动作"的字段即可在 1/3 token 下逼近全历史（64.6/37.5 @5.7k vs 76.0/41.7 @17.6k），且在 >20 步远的观测改变上远胜 recency/similarity。本轮把它复刻为零调用纯函数 `decision-critical-memory-gate.ts`，在领域中立演示集上完成全部可证伪判定。
+
+**门算术（全部夹具派生）。** `critical(f)=[valueA≠valueB ∧ actionA≠actionB]`；`selectDecisionLedger` 把已观测关键字段保留、已观测无关字段丢弃、未观测字段标 unresolved；`paired(bothCorrect/of)`、`marginal=(2·bothCorrect+oneCorrect)/(2·of)`、`recoverable=recoverable/of`；`recall/precision(S,C)`；长距子集与 event-log 消融的百分点 lift；token ratio 与 history token ratio。全部 round4。
+
+**演示读数（领域中立，非论文数字）。** 成对准确率严格低于边际：full history 46.25% vs 66.25%（差 20pp）、decision ledger 42.5% vs 63.75%（差 21.25pp）；常量默认动作边际 27.5% 而成对 0%。可恢复≠会用：账本 recoverable 65% vs paired 42.5%，gap 22.5pp。账本成对 42.5% 超过最佳内存基线 27.5%（+15pp），但落后 full history 3.75pp（≤5pp 预算）且只用其 0.3239 倍 token（history token 比 3.0877x）→ 历史边际收益递减成立。>20 步长距：账本 35% vs 最佳基线 12.5%（+22.5pp）。字段选择：账本 recall 1 / precision 1；similarity 基线 recall 0.3333 且保留无关字段（f3/f4），recency 0；f5 未观测保持 unresolved。event-log 消融：recoverable +15pp、paired use 仅 +1.25pp → 事件日志主要抬可恢复率而非决策使用。论文数字（L1 最佳 MemGPT 57.5、L2 最佳基線 Magentic-One 27.9、DC-Ledger 64.6/37.5、full 76.0/41.7）只进 reference；并如实记录原文 Table 2 的 37.5 与 Table 3 的 41.8 冲突，不取平均。
+
+**可证伪性。** 十一个 verdict（pairedStricterThanMarginal / defaultActionZeroPairedCredit / recoverableNotEnoughForUse / ledgerBeatsBestBaseline / diminishingHistoryReturn / ledgerCutsTokens / ledgerHandlesLongDistance / decisionCriticalSelectionBeatsBaseline / ledgerDropsActionIrrelevantFields / unresolvedFieldsTracked / eventLogLiftsRecoveryNotUse）+ 复合 replicationVerified，均由夹具派生、各有专用扰动输入翻转并联动 replicationVerified；`--check` 从夹具字节重建、拒绝任何漂移。
+
+**门禁。** 新模块 + CLI + fixture + record（schema `microglia.decision-critical-memory-gate/1`）；44 例单测，四维覆盖 100/100/100/100（无 mock）。`package.json` check 链 + host-arms.yml（metric + 关键读数 + verdict grep 16 行）。README eval 层表 242→243 模块 / 74,658→75,260 行、coupled 42→43；coupling 账本 372→373 模块 / core coupled=0（领域词 deny-list 记 written deferral）。零模型调用 / ¥0 新增。外部英文文档 USER-GUIDE/ARCHITECTURE/GLOSSARY/BENCHMARKS 同步。图 `figures/r345-decision-critical-memory-gate.png`。
+
+**R345 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链 + 可运行 harness + 真实回放 + 写入端证伪门 + judge 方差分解 + 有界淘汰门 + 决策关键记忆门（R324–R345） | 完成 | 22 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key、cortex 目录当前为空（仅 .git），故 lane adapter 的真实 on-policy 调用须在 GitHub 工作流用 Org secrets 且 cortex link 就绪后执行，付费前登记 P50/上限/停规则。本轮 ¥0。

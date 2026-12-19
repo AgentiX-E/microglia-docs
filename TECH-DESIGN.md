@@ -16023,3 +16023,13 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **可证伪 verdict。** 九个 verdict 皆夹具派生、无硬编码，各有专用扰动输入翻转并联动 replicationVerified。`buildBoundedRetentionGate` 纯；`checkBoundedRetentionGate` 从夹具字节重建、JSON 全等比对拒绝漂移。readback 22 行（metric + 相似度/保留/FIFO leader + P@5 降幅 + 符号 p + 9 verdict + replication）。
 
 **接线。** package.json（`eval:bounded-retention-gate` + check 链末尾 `--check`）；eval/index.ts 导出（`wilsonInterval` 因与 noise-floor 冲突加别名 `retentionWilsonInterval`）；host-arms.yml 10 行 grep；coupling deferral；README 层表 241→242 / 74,160→74,658 / coupled 45→46。四维覆盖 100/100/99.32/100（branch 单分支 v8 伪影），零 mock、零模型/嵌入调用。
+
+### R345 — 决策关键记忆门（`decision-critical-memory-gate.ts`）
+
+**设计。** 复刻 DC-Bench（arXiv 2612.01503）决策关键性与成对准确率协议：`isDecisionCritical(f) = valueA≠valueB ∧ actionA≠actionB`（同任务、同当前观测）；`selectDecisionLedger` 按观测状态与反事实动作分流为 kept/dropped/unresolved；`pairedRate`、`marginalRate`、`recoverableRate`、`selectionRecall/Precision` 纯算术；长距与 event-log 消融用百分点 lift；token 比与 history 比均带正分母守卫。所有数值 round4。
+
+**验证。** `validateInput` 覆盖 schema/source path/sha256/reference/thresholds 11 键逐项 finite≥0/fields 非空且 id 唯一、六字段非空、observed 布尔/selectionBaselines 两键数组、未知 id 与重复 id/六 policy 存在、of 正整数、三类计数整数且和为 of、recoverable 范围、tokens 非负且 full 与 ledger token 必须为正/longDistance of 与五 memory 计数/eventLogAblation 两 cell 的 of 与计数范围；领域词 deny-list 命中抛 `MicrogliaError('MG_E_CONFIG')`，coupling 记 written deferral、core coupled=0。
+
+**可证伪 verdict。** 十一个 verdict 皆夹具派生、无硬编码，各有专用扰动输入翻转并联动 replicationVerified。`buildDecisionCriticalMemoryGate` 纯函数；`checkDecisionCriticalMemoryGate` 从夹具字节重建并 JSON 全等比对拒绝漂移。readback 26 行（metric + full/ledger paired 与 marginal + default + 账本可恢复与 use gap + best baseline gain + token ratio + long-distance + field recall + precision + unresolved + event lift + 11 verdict + replication）。
+
+**接线。** package.json（`eval:decision-critical-memory-gate` + check 链 `--check`）；eval/index.ts 导出（round4/sha256Hex 加别名 `decisionCriticalRound4/decisionCriticalSha256Hex` 防冲突）；host-arms.yml 16 行 grep；coupling deferral；README 层表 242→243 / 74,658→75,260 / coupled 42→43。四维覆盖 100/100/100/100，零 mock、零模型/嵌入调用、零新付费。

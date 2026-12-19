@@ -21558,3 +21558,9 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **可证伪验证。** 九 verdict 各有专用扰动输入翻转并联动 replicationVerified；check 从夹具字节重建拒绝 verdict/读数/决策漂移；CLI 10 行 grep 逐条核对输出。就近修正两处：`wilsonInterval` 对 x=0 产出 -0 的浮点伪影改为钳制到 0；readback 排序稳定化。
 
 **门禁与副作用。** `pnpm check` 全链（typecheck + tests + lanes + vitest + audit:repo + 全部 eval --check 含 R344）；host-arms.yml 10 行 grep；README eval 表 242 模块 / 74,658 行、coupled 46；coupling 372 模块。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。
+
+### R345 审计
+
+**诚实边界。** 演示集是领域中立已提交读数，不是付费 on-policy agent 运行；source.sha256 锚定真实 R323 付费产物（418f880d）但门本身零调用；DC-Bench 论文全部数字只在 reference、不参与 verdict；原文 Table 2（37.5）与 Table 3（41.8）冲突如实标注不平均；模块带领域词 deny-list（排除 nl2sql/text2chart/data2chart），coupling 判 deferred、core coupled=0；cortex 记忆层本地为空，不 link、不锁定后端。
+
+**可证伪验证。** 十一 verdict 各有专用扰动输入翻转并联动 replicationVerified；check 从夹具字节重建拒绝 verdict/读数漂移；CLI 16 行 grep 逐条对账。TDD 红阶段先确认模块缺失（测试加载失败），实现后 44 例全绿；逐分支补齐至四维 100/100/100/100（消除 v8 未覆盖分支）。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。
