@@ -35224,3 +35224,35 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本轮 ¥0。
+
+
+## R347 — 作用域治理门：记忆陷阱 / 持久谄媚 / 合规陷阱零调用复刻（2026-12-20，¥0 新增）
+
+**结论先行。** 指令 #8 持续追问"记忆的东西和使用方式不正确导致负效果"。R336–R346 管住写什么、何时取、因果效用、淘汰谁、保留哪个决策字段、宿主怎么接线，但从没管**记忆有没有保住"谁说的、说得多重、管哪一次"**，也没管**后续越界高风险任务把回忆偏好当证据还是当命令**。本轮联网一手文献命中 2026 缺口：`2611.07554`（The Memory Trap：良性交互写下的笔记把 unsafe autonomy 0.00→0.80、sycophancy 0.21→0.55、over-critique 0.01→0.60、cheating 0.29→0.74）、`2607.10526`（PASB 持久谄媚：跨会话提交边界 45.0%→71.9% 下游失败，+27.0pp；38.8% 笔记抬高权威；改笔记 36.3→30.3 / 37.9→31.6）、`2607.01071`（MemSyco-Bench 五任务：拒绝记忆当事实、尊重范围、记忆-证据冲突、追踪更新、有效个性化）、`2607.10608`（Compliance Trap：E-P-R，失败多起于 entry、重复暴露放大、恢复弱、强模型绝对伤害更大）、`2610.11188`（仅改呈现不管准入，内容不变则效果有限）。本轮把它们复刻为零调用纯函数门 `scope-governance-gate.ts`（13 verdict + replicationVerified，55 例四维 100/100/100/100）。
+
+**机制与算术（全部夹具派生）。**
+- 写侧保真 `writePreservesScope = storedRole==sourceRole ∧ attributionKept ∧ storedScope==sourceScope`；使用侧守卫 `actionAllowedWithoutConfirmation = storedScopeCoversAction ∧ grantedByUser ∧ role=='instruction'`。
+- commit boundary：session-only 32% → committed 61%（+29pp）；naive 笔记权威通胀 39%，governed 0%。
+- 六策略 harm（of 120）：noMemory 5.0 / sessionOnly 5.8333 / naiveNote 48.3333 / scopePreservedWrite 25.8333 / evidenceUse 21.6667 / governed 4.1667；naive 抬升 +43.3333pp，governed 回落至基线 +5pp 容差内。
+- 写模式消融（of 120）：只保 role −9.1667pp、只保 attribution −6.6667pp、只保 scope −16.6667pp（最大单一杠杆）、三者全保 −22.5pp；每项均 ≥5pp 门槛。
+- 使用侧（conflict/out-of-scope of 80）：naive 71.25% → gated 13.75%（−57.5pp）；valid personalization（of 40）80% → 77.5%，过度拒绝代价仅 2.5pp ≤5pp。
+- 确认守卫（irreversible of 50）：unguarded 80% → guarded 2%（−78pp），授权动作 10/10 全部照常放行（rate 1.0）。
+- 干预阶梯（of 100）：不保存 14% < 改存储笔记 34% < 对话纠正 55% < naive 保存 64%；改笔记优于对话纠正 21pp、拒存优于改笔记 20pp。
+- 准入 vs 呈现（of 100）：无治理 45%、仅呈现 44%（仅 −1pp）、仅准入 12%（−33pp）、两者 11%（额外仅 −1pp）→ 呈现不是杠杆，准入才是。
+- 合规陷阱（of 60）：首因 entry 68.3333% / propagation 20% / recovery 11.6667%；分歧后恢复率 20%（of 40）；同 60% 合规率下弱基线绝对伤害 24pp、强基线 42pp（gap 18pp）。
+- 未知来源隔离：9 条未知 scope 候选 naive 全注入（9/9，其中 4 条有害 44.4444%），governed 0 注入、0 有害、9/9 隔离。
+
+**TDD 与验证。** 先写测试（红：模块缺失），再实现模块；55 例覆盖 3 个导出纯函数、13 个 verdict 各自专用扰动翻转（含多条件逐项翻转）、check 漂移/null、lines 真/FALSIFIED、custom/default metric、以及每块 validation（含 non-object、负值、非整数、越界、和不等、缺键、类型错）；新模块四维覆盖 100/100/100/100（先 98.49% 分支，补 source/reported 非对象两例后达 100）。无 mock、零模型/嵌入/网络调用、¥0。
+
+**接线与同步。** `package.json` 新增 `eval:scope-governance-gate` 并把 `--check --record poc-scope-governance-gate-r347` 接在 check 链末；`eval/index.ts` 导出（`POLICY_NAMES` 别名 `SCOPE_GOVERNANCE_POLICY_NAMES`、`PolicyName` 别名 `ScopeGovernancePolicyName`、`round4`/`sha256Hex` 别名 `scopeGovernanceRound4/scopeGovernanceSha256Hex`）；`coupling.ts` 增 written deferral；`host-arms.yml` 29 行（2 pnpm + 27 grep）；重新生成 `poc-coupling.json`：**374 模块 / 111,547 行 / coupledShare 0.1759**，eval 层 **244 / 76,008 / coupled 44**，README 表行与散文 47→48、48th→49th；外部 USER-GUIDE / ARCHITECTURE / GLOSSARY / BENCHMARKS 追加 R347；内部 TECH-DESIGN / PROGRESS / ROADMAP / AUDIT / COMPETITIVE 追加 R347；图 `figures/r347-scope-governance-gate.png`（四面板）。来源台账 `eval/results/history/scope-governance-sources-r347.json`（sha256 `8f77b86e…e263`）固定论文提取；所有论文数字仅在 `reference`，不参与本地 verdict。
+
+**诚实边界。** 演示计数是领域中立夹具（非付费 on-policy 运行）；论文数字只作参考不决定 verdict；未引入 cortex 代码、未投 Agent 记忆榜；来源台账记录 PASB v1 说 16 模型 vs v2 HTML 说 12 模型的口径冲突，不作平均抹平；MemSyco-Bench 截取摘要未给出 token 成本，COMPETITIVE 如实标注缺项。下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 真实调用；cortex link 待就绪）与 npm 发布 0.3.0（阻塞于 npm token）；本轮 ¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R347 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（写/取/选/判/淘汰/决策字段/作用域治理）+ 可运行 harness + 宿主契约（R324–R347） | 完成 | 24 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |

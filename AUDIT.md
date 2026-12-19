@@ -21573,3 +21573,10 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **算术正确性（可执行测试而非文字）。** 新增 `packages/microglia/src/capture/__tests__/host-integration.test.ts` 7 例：outcome code 第 8 个不同 task 激活（7 个仍 candidate）；reasoned down-rating 第 17 个（16 个仍 candidate）；clarify/abstain 第 2 个；同一 taskId 20 次尝试 0 active；scope 缺字段仍匹配/冲突 present 字段拒绝/reasonCode 省略可 fallback；host reason 映射到失败类后可召回。全部真实 `EmbeddedMemory`（`MemoryJournal`/`JsonlJournal`）运行，无 mock、零模型/嵌入/网络调用，¥0。
 
 **诚实边界。** 图 `figures/r346-host-corroboration-arithmetic.png` 为公式曲线（默认策略 `BASE_PRIOR 0.35`、`activationThreshold 0.60`、`minSupport 0.80`、未应用经验项 0.5），非 benchmark 读数；未改任何 benchmark 声明。npm 发布阻塞（无 token）。本轮仅新增测试与文档，coupling 计数不变（373 模块 / 110,799 行；eval 243 / 75,260 / coupled 43）。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。
+
+
+### R347 审计
+
+**结论。** 本轮以零调用纯函数门复刻 2026 作用域治理机制（Memory Trap / PASB / MemSyco-Bench / Compliance Trap / Admit-Present），并完成与源码/门禁/文档的双仓同步。**算术正确性**由 55 例可执行测试反证：commit jump 32→61（+29pp）、naive inflation 0.39、六策略 harm 5.0/5.8333/48.3333/25.8333/21.6667/4.1667、写模式降幅 9.1667/6.6667/16.6667/22.5pp、reliance 71.25→13.75（−57.5pp）、valid loss 2.5pp、guard 80→2（−78pp）与 authorized 10/10、阶梯 14/34/55/64%、准入 45/44/12/11（增益 1/33/1pp）、合规陷阱 68.3333/20/11.6667/20%、伤害 24/42/18pp、隔离 9/9 与 harm 44.4444%。13 个 verdict 各有专用扰动翻转并联动 `replicationVerified`；`checkScopeGovernanceGate` 以夹具字节重建并 JSON 全等拒绝漂移；`validateInput` 每块边界（类型/范围/和/缺键）均有抛出用例；领域词 deny-list 命中即 `MicrogliaError('MG_E_CONFIG')`。
+
+**评估方法与方向。** 领域中立夹具（非付费 on-policy），论文数字隔离在 `reference` 且记录 PASB 16 vs 12 模型口径冲突不抹平；不将论文榜位当作本地分数。来源台账 sha256 `8f77b86e…e263` 真实固定。**覆盖率**：新模块 statement/branch/function/line 均 100%（先 98.49% 分支，补 source/reported 非对象两例后 100）。**接线**：package.json check 链、eval/index.ts 导出别名、coupling written deferral、host-arms.yml 29 行（2 pnpm + 27 grep）、README 层表 244 / 76,008 / coupled 44 与散文 48 模块/49th、`poc-coupling.json` 374 模块 / 111,547 行 / coupledShare 0.1759、图四面板无重叠。**诚实边界**：无 mock、无 skip/continue-on-error/|| true、无字面 PAT/API Key；未改任何 benchmark 声明；未引入 cortex；未投公开榜；无新增付费调用（¥0，总账期望 ¥15–25 / 硬顶 ¥45）。

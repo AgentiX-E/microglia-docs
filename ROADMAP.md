@@ -13570,3 +13570,14 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 两仓 issue #1（Lambertyan 以 nl2charts 真实接入实测提出）逐条经代码核验并关闭：修正 `TECH-DESIGN.md §5.1` 失效包名（统一为 13 导出的 `@agentix-e/microglia` 及 12 subpaths）、`USER-GUIDE.md` 导出计数（11→13）、`TECH-DESIGN.md §4.2/§5.6/§5.7/§6.2/§7.1` 信任数值（事件信任 vs `distill/rules.ts` 候选上限 0.55/0.60/0.80/0.80），新增通用宿主集成章节（`TECH-DESIGN.md §5.9`、`USER-GUIDE.md §4.4`）与 7 例可执行契约测试（8/17/2 个不同 task 激活；同一 taskId 永不佐证；scope 非对称；host reason reach gap）。图 `figures/r346-host-corroboration-arithmetic.png`。
 
 **当前位置与剩余步骤。** 零调用证据链与文档/契约一致性已闭环（R324–R346）。最优路径下一门槛仍是 **6 条 lane adapter**（顶 ¥20，需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪）；随后 **npm 发布 0.3.0**（issue #1 请求 1，阻塞于 npm token，¥0，<1 天）与公开榜提交（待外部，¥0 / 外部）。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜；microglia 仍被测为对 cortex 的增益。
+
+
+## R347 — 作用域治理门：写侧保真 + 用侧证据化 + 确认守卫（2026-12-20，¥0 新增）
+
+本轮对指令 #8 的"记忆内容与使用方式均可能出错"再补一维：**记忆有没有保住来源角色、归属与适用场合**，以及**越界高风险任务是否把回忆偏好当命令**。一手文献 2611.07554（The Memory Trap）/ 2607.10526（PASB）/ 2607.01071（MemSyco-Bench）/ 2607.10608（Compliance Trap）/ 2610.11188（准入 vs 呈现）在零调用门 `scope-governance-gate.ts` 中复刻：13 verdict 皆可扰动翻转，55 例四维 100/100/100/100，夹具 `eval/fixtures/scope-governance-gate.json`，记录 `eval/results/poc-scope-governance-gate-r347.json`；来源台账 `eval/results/history/scope-governance-sources-r347.json`（sha256 `8f77b86e…e263`）；图 `figures/r347-scope-governance-gate.png`。
+
+**关键读数（夹具算术）。** 提交边界失败 32%→61%（+29pp）、权威通胀 39% vs 0%；写模式降幅 role 9.1667 / attribution 6.6667 / scope 16.6667 / all 22.5pp；六策略 harm naive 48.3333% vs noMemory 5% vs governed 4.1667%；使用侧依赖 71.25→13.75%（−57.5pp）且 valid personalization 仅损 2.5pp；确认守卫 80→2%（−78pp）且授权 10/10 全放行；干预阶梯 14/34/55/64%；准入 33pp vs 呈现 1pp；entry 68.3333% + recovery 20% + 强模型绝对伤害 gap 18pp；未知 scope 9/9 隔离。
+
+**接线。** `package.json`（`eval:scope-governance-gate` + check 链 `--check`）、`eval/index.ts`（别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 29 行断言；`poc-coupling.json` 重生成：374 模块 / 111,547 行 / coupledShare 0.1759，eval 244 / 76,008 / coupled 44；README 表行与散文同步（47→48 / 49th）；外部四文档与内部五文档追加 R347。
+
+**诚实边界。** 演示集领域中立、非付费 on-policy；论文数字只在 reference、不参与 verdict；未引入 cortex、未打 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R346 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。

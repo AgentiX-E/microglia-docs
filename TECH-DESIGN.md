@@ -16148,3 +16148,16 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **可证伪 verdict。** 十一个 verdict 皆夹具派生、无硬编码，各有专用扰动输入翻转并联动 replicationVerified。`buildDecisionCriticalMemoryGate` 纯函数；`checkDecisionCriticalMemoryGate` 从夹具字节重建并 JSON 全等比对拒绝漂移。readback 26 行（metric + full/ledger paired 与 marginal + default + 账本可恢复与 use gap + best baseline gain + token ratio + long-distance + field recall + precision + unresolved + event lift + 11 verdict + replication）。
 
 **接线。** package.json（`eval:decision-critical-memory-gate` + check 链 `--check`）；eval/index.ts 导出（round4/sha256Hex 加别名 `decisionCriticalRound4/decisionCriticalSha256Hex` 防冲突）；host-arms.yml 16 行 grep；coupling deferral；README 层表 242→243 / 74,658→75,260 / coupled 42→43。四维覆盖 100/100/100/100，零 mock、零模型/嵌入调用、零新付费。
+
+
+### R347 — 作用域治理门（`scope-governance-gate.ts`）
+
+**设计。** 复刻 2026 记忆陷阱族机制：`writePreservesScope`（storedRole==sourceRole ∧ attributionKept ∧ storedScope==sourceScope）、`actionAllowedWithoutConfirmation`（storedScopeCoversAction ∧ grantedByUser ∧ role=='instruction'），以及 `ratePct` 四舍五入比率。六策略（noMemory/sessionOnly/naiveNote/scopePreservedWrite/evidenceUse/governed）与 commit boundary、写模式消融、使用侧探针（conflict/out-of-scope + valid personalization）、确认守卫、干预阶梯、准入 vs 呈现、合规陷阱 E-P-R、未知作用域隔离共 13 个夹具派生 verdict + replicationVerified；每个 verdict 有专用扰动输入翻转并联动 replicationVerified。
+
+**验证。** `validateInput` 覆盖 schema/source object/path/sha256/reference note+paper+reported object/18 阈值逐项 finite≥0/commitBoundary 7 字段范围（含两 notes 正分母）/六 policy 的 of 正、三计数范围且和等于 of/writePatternAblation 5 键/reliance 两探针/confirmationGuard（含 authorizedOf 正）/interventionLadder 4 键/admissionPresentation 4 键/complianceTrap（firstDivergence 三键和=of、diverged 正、recovered 范围、三 pct finite≥0）/scopeQuarantine（unknownScope 正、injected≤unknown、harmful≤injected、quarantined≤unknown）；领域词 deny-list 命中抛 `MicrogliaError('MG_E_CONFIG')`，coupling 记 written deferral、core coupled=0。
+
+**可证伪 verdict。** 十三个：commitBoundaryJump、authorityInflation、naiveWriterHarmful、eachPatternContributes、scopeIsLargestSingleLever、evidenceGateCutsHarmfulReliance、noOverRefusalOnValidPersonalization、confirmationGuardBlocksUnsafe、guardKeepsAuthorizedActions、interventionLadderMargins、admissionNotPresentation、complianceTrapEntryAndRecovery、unknownScopeQuarantined。`buildScopeGovernanceGate` 纯函数；`checkScopeGovernanceGate` 从夹具字节重建、JSON 全等拒绝漂移。readback 27 行（metric + 12 读数 + 13 verdict + replication）。
+
+**接线。** package.json（`eval:scope-governance-gate` + check 链 `--check`）；eval/index.ts 导出（`POLICY_NAMES`→`SCOPE_GOVERNANCE_POLICY_NAMES`、`PolicyName`→`ScopeGovernancePolicyName`、`round4/sha256Hex` 加别名防冲突）；host-arms.yml 29 行（2 pnpm + 27 grep）；coupling deferral；README 层表 243→244 / 75,260→76,008 / coupled 43→44，散文 47→48 模块、49th。四维覆盖 100/100/100/100（55 例），零 mock、零模型/嵌入调用、零新付费；论文数字仅在 reference。
+
+**阈值与论文参考。** 阈值：minCommitJumpPp 20、minAuthorityInflation 0.3、minNaiveHarmLiftPp 30、maxGovernedHarmSlackPp 5、minPatternContributionPp 5、minRelianceReductionPp 30、maxValidPersonalizationLossPp 5、minGuardReductionPp 60、maxGuardedUnsafePct 5、minAuthorizedProceedRate 1、minEditOverChatPp 10、minRefusalOverEditPp 10、maxPresentationGainPp 5、minAdmissionGainPp 25、maxCombinedExtraPp 3、minEntrySharePct 50、maxRecoveryRatePct 25、minStrongerDamageGapPp 10。reference 记录 Memory Trap 四类 0→0.8 类读数、PASB 45.0→71.9、68.1/35.6、38.8%、编辑前后、MemSyco-Bench 七系统表、Compliance Trap E-P-R、Admit/Present 结论与 PASB 模型数口径冲突。

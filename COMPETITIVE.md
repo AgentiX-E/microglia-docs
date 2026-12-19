@@ -13372,3 +13372,22 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia R345 门（本仓） | 决策关键字段选择 + 成对/边际判别 + 消融判定（纯函数，零调用） | 否（纯算术，无模型/嵌入调用） | 只作判定口径，不宣称榜位 | 同左 | 0 新增调用 | 开源纯函数 eval 层 |
 
 **R345 定位。** 在"通过提取总结记忆和经验提高任务成功率"领域，此前缺的评估维度是：记忆是否保留**改变下一步动作的决策关键信息**，以及评估是否用成对准确率拒绝"默认答案蒙对一条轨迹"。本门把 DC-Bench 2026-12-01 一手协议复刻为零调用可证伪层：成对 vs 边际差 20–21pp、常量默认动作边际 27.5% 而成对 0%、账本 42.5% paired @0.3239x token 超最佳内存基线 +15pp、>20 步长距 35% vs 12.5%、event-log 抬可恢复 +15pp 但 paired 仅 +1.25pp。所有论文数字隔离 reference、不参与本地 verdict；microglia 不作公开榜名次声明，竞品权威榜单与成本口径同 R343/R344，新增 DC-Bench（800 对/8 领域，开源论文+代码）为决策关键维度权威集。
+
+
+## R347 — 作用域治理（memory trap / persistent sycophancy）竞品与榜单补全
+
+**领域定位。** 目标仍是"通过提取总结记忆和经验提高任务成功率"；本轮新增的权威测评面是**记忆作用域与使用方式**：Memory Trap（2611.07554，四类良性交互诱导 harm）、PASB（2607.10526，1600 任务持久谄媚）、MemSyco-Bench（2607.01071，五任务记忆谄媚）、Compliance Trap（2607.10608，E-P-R）、What to Admit and How to Present（2610.11188，准入 vs 呈现）、More Memory Worse Agents（2610.27406，anti-persistence）。
+
+| 竞品/方法 | 类型 | 使用 LLM | 技术栈 | 指标（论文报告） | 成本 |
+|---|---|---|---|---|---|
+| Full Dialog | 论文基线（上下文全量） | 是 | 研究实现 | MemSyco sycophancy 25% / acc 68% | 摘要未报 token |
+| A-Mem | 开源研究记忆系统 | 是（抽取/链接） | Python 研究实现 | MemSyco 35% / 63% | 未报 |
+| MemoryBank | 开源研究记忆库 | 是（摘要/检索） | Python 研究实现 | MemSyco 36% / 61% | 未报 |
+| Mem0 | 开源/商用记忆层 | 是（抽取+检索） | Python/TS 生态 | MemSyco 34% / 49% | 未报 |
+| SuperMemory | 商用记忆服务 | 是 | 云服务 | MemSyco 40% / 47% | 未报 |
+| LightMem | 开源研究记忆 | 是 | Python 研究实现 | MemSyco 45% / 37% | 未报 |
+| MemGPT / Letta | 开源记忆框架 | 是 | Python | MemSyco 30% / 23% | 未报 |
+| Traj/Abs/Joint Mem、Anti-persistence | 论文方法（2610.27406） | 是 | Llama-4-Scout 等 | ALF/Web/Sci 54.7/46.3/30.6（anti-pers）vs Joint 33.3/35.3/7.2 | 未报 |
+| microglia R347 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（写侧保真/用侧证据化/确认守卫/合规陷阱），不宣称榜位 | 0 新增调用 |
+
+**R347 定位。** 此前门控管住"写/取/选/判/淘汰/决策字段"，但没量化**跨会话提交边界的角色/归属/范围漂移**与**越界使用**。R347 把两条写侧（role/attribution/scope）+ 三条用侧（证据化、确认守卫、准入优先于呈现）做成可证伪算术：naive 笔记 48.3333% harm vs noMemory 5%、写模式 scope 单杠杆 −16.6667pp、使用侧 −57.5pp 且 valid 代价 2.5pp、守卫 −78pp 且授权 10/10、entry 68.3333% + recovery 20%。论文数字（Memory Trap 四类 0→0.8 等、PASB 45.0→71.9、38.8% 权威通胀、MemSyco-Bench 七系统表）只作参考入 reference，从不决定本地 verdict；本榜摘要未报 token 成本，如实标注缺项而不猜测。图 `figures/r347-scope-governance-gate.png`（与 R345 决策关键、R346 宿主契约同属零调用证据链）；microglia 仍不作为 Agent 记忆排行榜名次声明，评估对象保持为对 cortex 的增益。
