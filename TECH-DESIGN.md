@@ -320,7 +320,7 @@ sequenceDiagram
 | `preference` | `chosenRunId`, `rejectedRunId`, `criterion?` | 0.7 |
 | `outcome` | `ok`, `code?`, `detail?` | 0.95 |
 | `clarification` | `question≤300`, `answer≤1000` | 0.85 |
-| `abstain` | `reason≤200` | 0.4 |
+| `abstain` | `reason≤200` | 0.8 |
 
 ### 4.3 Knowledge schema (`microglia.knowledge/1`)
 
@@ -374,46 +374,58 @@ two sources of truth that can disagree.
 
 ### 5.1 Quick start
 
+One package, `@agentix-e/microglia`, publishes thirteen entries: the root plus twelve subpaths —
+`protocol`, `capture`, `apply`, `distill`, `memory`, `memory/node`, `transport`, `browser`, `eval`,
+`sql`, `store`, `control-plane`. No `@agentix-e/microglia-capture`/`-memory`/`-distill` package exists;
+those names are stale. The core quick start is domain-neutral and imports no domain pack:
+
 ```ts
-import { openMicroglia } from '@agentix-e/microglia-capture';
-import { EmbeddedMemory, JsonlJournal } from '@agentix-e/microglia-memory';
-import { chartInterpreter, chartEditDistance } from '@agentix-e/microglia-nl2charts';
-import { combineInterpreters, ruleInterpreter } from '@agentix-e/microglia-distill';
+import { openMicroglia } from '@agentix-e/microglia';
+import { EmbeddedMemory } from '@agentix-e/microglia/memory';
+import { JsonlJournal } from '@agentix-e/microglia/memory/node';
+import { ruleInterpreter } from '@agentix-e/microglia/distill';
 
 const store = await EmbeddedMemory.open(
   new JsonlJournal({ dir: '.microglia', compactOnOpen: true }),
 );
 
 const mg = await openMicroglia({
-  app: 'nl2charts',
+  app: 'my-app',
   namespace: 'acme',
   store,
-  // Domain pack first, generic fallback second: ratings and clarifications
-  // still produce lessons when the chart interpreter has nothing to say.
-  interpreter: combineInterpreters(chartInterpreter, ruleInterpreter),
-  editSemantics: chartEditDistance, // a mark change is a big edit
+  // The generic fallback: negatives from outcome codes and ratings, plus
+  // clarifications and abstentions. A domain pack, when you have one, goes
+  // first: combineInterpreters(yourPack, ruleInterpreter).
+  interpreter: ruleInterpreter,
 });
 
-// 1. Recall
+// 1. Recall (after a failure, before the repair turn — §5.9)
 const pack = await mg.recall({
-  task: 'chart.recommend',
+  task: 'ticket.classify',
   text: question,
-  scope: { domain: 'sales', intent: 'trend' },
+  scope: { domain: 'billing', intent: 'refund' },
 });
 
 // 2. Generate with `pack.rendered` in the prompt
 const output = await host.generate(question, pack.rendered);
 
 // 3. Record
-const run = mg.begin({ task: 'chart.recommend', input: { question, domain: 'sales' }, pack });
+const run = mg.begin({ task: 'ticket.classify', input: { question }, pack });
 await run.complete(output);
 
-// 4. Capture the human correction
-await run.edit(editedSpec);
+// 4. Capture feedback (after `complete`)
+await run.outcome(false, 'E_TIMEOUT');
+await run.rate('down', ['too_narrow']);
 
 // 5. Learn (offline; safe to call on a cron)
 await mg.distill();
+await mg.close();
 ```
+
+A domain pack (for example a chart pack) is a separate package or repository — the chart pack this
+repository benchmarks with lives under `packages/microglia/src/eval/workload`, and the `AgentiX-E/nl2charts`
+host owns its own connector. It is passed through `combineInterpreters(pack, ruleInterpreter)` and
+`editSemantics`, as §5.8 describes; it is never imported by the core quick start.
 
 ### 5.2 Types
 
@@ -511,43 +523,51 @@ integration contract:
 
 | Host UI event | SDK call | Signal | Default trust |
 |---|---|---|---|
-| Thumbs up/down with a reason chip | `run.rate('down', ['wrong_chart_type'])` | `rating` | 0.60 (0.45 bare) |
-| Inline editor saves a new chart spec / SQL | `run.edit(after)` | `edit` | 0.50–0.90 by semantic distance |
+| Thumbs down with a reason chip | `run.rate('down', ['too_narrow'])` | `rating` | 0.60 with reasons; 0.45 bare; 0.50 up |
+| Inline editor saves a new output | `run.edit(after)` | `edit` | 0.50–0.90: `0.5 + 0.4·clamp(distance/0.3)` |
 | Two candidate answers compared, one chosen | `run.feedback({type:'preference', …})` | `preference` | 0.70 |
-| SQL runs; error toast or success | `run.outcome(ok, code?)` | `outcome` | 0.95 |
+| An execution runs; error toast or success | `run.outcome(ok, code?)` | `outcome` | 0.95 |
 | User answers "what do you mean by active?" | `run.clarify(q, a)` | `clarification` | 0.85 |
-| User dismisses the result | `run.abstain(reason)` | `abstain` | 0.40 (no credit) |
+| User dismisses the result | `run.abstain(reason)` | `abstain` | 0.80 |
 | Feedback arrives from an external channel | `run.edit(after, { trustCeiling: 0.2 })` | `edit` | capped at 0.20 → quarantine |
+
+**Event trust is not the learned-rule trust.** The values above are `capture/trust.ts` event trusts.
+The default rule interpreter (`distill/rules.ts`) caps the candidate it writes:
+`candidate.trust = Math.min(event.trust, ceiling)`, with ceilings `explicitReason 0.55`,
+`outcomeCode 0.60`, `clarification 0.80`, `abstention 0.80`; the candidate's weight is that ceiling.
+§6.2 lists the ceilings and §5.9 gives the activation counts they produce.
 
 ### 5.7 Host integration recipes
 
 **A. Thumbs with reasons**
 
 ```ts
-await run.rate('down', ['wrong_chart_type'], { comment: 'should be a line chart' });
-// → trust 0.6, negative candidate scoped by reasonCode
+await run.rate('down', ['too_narrow'], { comment: 'should also allow refunds' });
+// → event trust 0.60; ruleInterpreter writes a negative candidate capped at
+//   trust 0.55, weight 0.55, scoped {task, reasonCode: 'too_narrow'}
 ```
 
 **B. Silent edit**
 
 ```ts
-await run.edit(editedSpec);
-// → structural ops, distance (semantic if editSemantics is set), trust 0.5..0.9
+await run.edit(editedOutput);
+// → structural ops, distance (semantic if editSemantics is set), event trust 0.5..0.9
 ```
 
 **C. Execution outcome (the cheapest label)**
 
 ```ts
-try { await db.run(sql); await run.outcome(true); }
-catch (e) { await run.outcome(false, 'SQL_ERROR', String(e)); }
-// → trust 0.95, credits applied items, creates a negative candidate
+try { await host.execute(action); await run.outcome(true); }
+catch (e) { await run.outcome(false, 'E_TIMEOUT', String(e)); }
+// → event trust 0.95; credits applied items; ruleInterpreter writes a negative
+//   candidate capped at trust 0.60, weight 0.60, scoped {task, reasonCode: 'E_TIMEOUT'}
 ```
 
 **D. Clarification**
 
 ```ts
 await run.clarify('active customer', 'ordered in the last 90 days');
-// → lexicon candidate scoped to the task
+// → event trust 0.85; lexicon candidate capped at trust 0.80, scoped to the task
 ```
 
 **E. Untrusted source**
@@ -572,6 +592,83 @@ The pack does **not** import `distill`; it matches the `Interpreter` shape struc
 the dependency graph acyclic and lets a host publish its pack without depending on the pipeline
 version.
 
+### 5.9 Generic host integration
+
+The minimal contract a host implements once, with no domain pack and no scenario vocabulary. The same
+sequence is executed end to end by `packages/microglia/src/capture/__tests__/host-integration.test.ts`
+against a real `EmbeddedMemory`; the counts below are assertions, not prose.
+
+```ts
+import { openMicroglia } from '@agentix-e/microglia';
+import { EmbeddedMemory } from '@agentix-e/microglia/memory';
+import { JsonlJournal } from '@agentix-e/microglia/memory/node';
+
+const store = await EmbeddedMemory.open(new JsonlJournal({ dir: './.microglia' }));
+const mg = await openMicroglia({ app: 'my-app', namespace: 'tenant-42', store });
+
+// one openTask per request/trace; one begin per attempt
+const task = mg.openTask({ taskId: 'trace-4711', taskType: 'ticket.classify' });
+const pack = await mg.recall({ task: 'ticket.classify', text: question, scope: { reasonCode: 'E_TIMEOUT' } });
+const run = task.begin({ attempt: 1, input: { question }, pack });
+await run.complete({ answer });                         // always before feedback
+
+await run.outcome(false, 'E_TIMEOUT');                  // event trust 0.95
+await run.rate('down', ['too_narrow']);                 // event trust 0.60
+await run.edit(editedOutput);                            // event trust 0.50–0.90
+await run.clarify('what is active?', 'ordered in the last 90 days'); // 0.85
+await run.abstain('no source covers this');             // 0.80
+await run.feedback({ type: 'preference', chosenRunId: run.id, rejectedRunId: otherRunId, criterion: 'accuracy' });
+
+await task.complete({ status: 'escalated' });            // accepted writes a positive outcome
+await mg.distill();                                      // evidence -> knowledge; idempotent
+await mg.close();                                        // idempotent; starts no timers
+```
+
+**Corroboration identity and activation arithmetic.** `scoreKnowledge` keeps only the strongest
+observation per `taskId ?? run:${runId}`, then sums across identities. Repeating events under one
+`taskId` never corroborates; passing a session id as `taskId` for many questions therefore learns
+nothing. Under the default policy (`BASE_PRIOR 0.35`, `activationThreshold 0.6`, `minSupport 0.8`,
+and an untested item's empirical term 0.5):
+
+| Signal | Event trust | Candidate ceiling (`distill/rules.ts`) | Distinct tasks to `active` |
+|---|---|---|---|
+| `outcome(false, code)` | 0.95 | 0.60 (weight 0.60) | **8** |
+| `rate('down', [reason])` | 0.60 | 0.55 (weight 0.55) | **17** |
+| `abstain` | 0.80 | 0.80 (weight 0.80) | **2** |
+| `clarify` | 0.85 | 0.80 (weight 0.80) | **2** |
+
+(`task.complete` writes its decision as an outcome event on the final attempt; `abandoned` with a
+`reasonCode` therefore also contributes an outcome-code rule under that code. Acceptance is positive
+evidence; `abandoned` and `escalated` are not.)
+
+**Scope matching is asymmetric** (`protocol/knowledge.ts`, `scopeMatches`, lines 62–89). `task` must
+be equal. For every other dimension (`domain`, `intent`, `field`, `schemaDigest`, `reasonCode`), the
+check only rejects when **both** the stored scope and the query filter carry the field and they
+differ. An absent field on the stored scope matches any filter value; a recall query that omits a
+dimension matches rules carrying it. Two rules follow for a host:
+
+1. A rule scoped `{task, reasonCode}` (no `schemaDigest`) matches a recall query carrying
+   `schemaDigest`.
+2. A host that records a rating reason outside its failure-class vocabulary (for example a grader
+   bucket) creates a rule whose `reasonCode` is that reason. A later failure hook querying
+   `{reasonCode: failureClass}` carries a *present, different* value and cannot recall the rule.
+   Close the reach gap at record time by mapping host reasons to the closed failure-class vocabulary
+   passed to `outcome`, or pre-recall with `reasonCode` omitted. Host vocabulary never enters the
+   library.
+
+**Timing.** Recall after a non-terminal failure, before the repair turn: packing before the first
+answer cost −3.7pp in the live lanes, packing after a failed answer gained 0.0pp. An empty
+`rendered` leaves the repair prompt byte-identical, so calling recall on a cold store is safe.
+
+**Node matrix.** `engines.node >=20.11.0`, ESM only; `/memory/node` is the only entry importing
+`node:` builtins. CI runs the full suite on Node 22.x; the downstream `AgentiX-E/nl2charts` host
+builds and tests against the linked package on Node 22.22.
+
+**Stable surface for structural hosts.** A host that talks through shapes rather than imports needs
+`openTask({ taskId, taskType, sessionId? })` and `recall(query)` returning `KnowledgePack.rendered`,
+plus `task.begin`, `run.complete`, `run.outcome`/`rate`/`edit`/`clarify`/`abstain`, `task.complete`,
+`distill`, `close`. Changes to these are called out in release notes across 0.x.
+
 ---
 
 ## 6. Algorithms
@@ -594,15 +691,28 @@ this reason. The pack now returns 1.0 for a mark change, which is the correct se
 ### 6.2 Trust
 
 ```
-edit:          0.5 + 0.4 · clamp01(distance / 0.3)
+edit:          0.5 + 0.4 · clamp01(distance / 0.3)   # 0.50..0.90
 rating down:   0.6 if reasons else 0.45
 rating up:     0.5
 outcome:       0.95
 clarification: 0.85
 preference:    0.70
-abstain:       0.40
+abstain:       0.80
 final = min(derived, trustCeiling ?? 1)
 ```
+
+These are **event trusts** (`capture/trust.ts`). The default rule interpreter
+(`distill/rules.ts`) caps the candidate it learns from an event:
+
+```
+explicitReason 0.55 · outcomeCode 0.60 · clarification 0.80 · abstention 0.80
+candidate.trust  = min(event.trust, ceiling)
+candidate.weight = ceiling
+```
+
+A candidate from a domain pack or a structured edit is not capped this way. The gap between the
+outcome event's 0.95 and the code rule's 0.60 is why the activation counts in §5.9 are 8 distinct
+tasks for an outcome code and 17 for a reasoned down-rating.
 
 ### 6.3 Confidence (log-odds fusion)
 
@@ -750,11 +860,16 @@ forgets the hint produces confident, empty lessons.
 |---|---|---|
 | Verified execution | 0.95 | Measured, not judged |
 | Clarification | 0.85 | The user is teaching a definition |
+| Abstention | 0.80 | A claim that the workspace cannot answer; speaks only when no positive rule is active |
+| Preference | 0.70 | A choice between two concrete outputs |
 | Substantive edit | 0.90 | Direct correction of the output |
 | Small edit | 0.50–0.70 | Often formatting |
 | Reasoned thumbs-down | 0.60 | Direction without a fix |
 | Bare thumbs-down | 0.45 | Weakest explicit signal |
 | External/unverified | capped by host (e.g. 0.2) | Quarantined |
+
+Event trust only; the default rule interpreter caps the candidate it writes at 0.55 / 0.60 / 0.80 /
+0.80 for explicit reasons, outcome codes, clarifications and abstentions (§6.2).
 
 ### 7.2 Quarantine
 

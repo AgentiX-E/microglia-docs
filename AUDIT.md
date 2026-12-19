@@ -21564,3 +21564,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** 演示集是领域中立已提交读数，不是付费 on-policy agent 运行；source.sha256 锚定真实 R323 付费产物（418f880d）但门本身零调用；DC-Bench 论文全部数字只在 reference、不参与 verdict；原文 Table 2（37.5）与 Table 3（41.8）冲突如实标注不平均；模块带领域词 deny-list（排除 nl2sql/text2chart/data2chart），coupling 判 deferred、core coupled=0；cortex 记忆层本地为空，不 link、不锁定后端。
 
 **可证伪验证。** 十一 verdict 各有专用扰动输入翻转并联动 replicationVerified；check 从夹具字节重建拒绝 verdict/读数漂移；CLI 16 行 grep 逐条对账。TDD 红阶段先确认模块缺失（测试加载失败），实现后 44 例全绿；逐分支补齐至四维 100/100/100/100（消除 v8 未覆盖分支）。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。零新模型调用，¥0。
+
+
+### R346 审计
+
+**结论。** issue #1 两仓请求逐条核验：13 导出、`trustFor` 0.8/0.6/0.45/0.95/0.85/0.7、`rules.ts` 候选上限 0.55/0.60/0.80/0.80、`scopeMatches` 非对称、`scoreKnowledge` 按 `taskId ?? run:${runId}` 保留最强证据——均与代码一致。文档修订覆盖 `TECH-DESIGN.md §4.2/§5.1/§5.6/§5.7/§6.2/§7.1` + 新增 `§5.9`，`USER-GUIDE.md §1/§4/§5` + 新增 `§4.4`，`README.md` Node 矩阵与宿主契约链接，外部 ARCHITECTURE/GLOSSARY/BENCHMARKS 追加 R346。
+
+**算术正确性（可执行测试而非文字）。** 新增 `packages/microglia/src/capture/__tests__/host-integration.test.ts` 7 例：outcome code 第 8 个不同 task 激活（7 个仍 candidate）；reasoned down-rating 第 17 个（16 个仍 candidate）；clarify/abstain 第 2 个；同一 taskId 20 次尝试 0 active；scope 缺字段仍匹配/冲突 present 字段拒绝/reasonCode 省略可 fallback；host reason 映射到失败类后可召回。全部真实 `EmbeddedMemory`（`MemoryJournal`/`JsonlJournal`）运行，无 mock、零模型/嵌入/网络调用，¥0。
+
+**诚实边界。** 图 `figures/r346-host-corroboration-arithmetic.png` 为公式曲线（默认策略 `BASE_PRIOR 0.35`、`activationThreshold 0.60`、`minSupport 0.80`、未应用经验项 0.5），非 benchmark 读数；未改任何 benchmark 声明。npm 发布阻塞（无 token）。本轮仅新增测试与文档，coupling 计数不变（373 模块 / 110,799 行；eval 243 / 75,260 / coupled 43）。无 skip/continue-on-error/|| true；无字面 PAT/API Key，只 `${{ secrets.* }}`。

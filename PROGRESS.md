@@ -35192,3 +35192,35 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 3 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
 
 **总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本地无 key、cortex 目录当前为空（仅 .git），故 lane adapter 的真实 on-policy 调用须在 GitHub 工作流用 Org secrets 且 cortex link 就绪后执行，付费前登记 P50/上限/停规则。本轮 ¥0。
+
+
+## R346 — 宿主集成契约修订：对齐已发布包与 issue #1（2026-12-19，¥0 新增）
+
+**结论先行。** 用户约束 #3 要求每轮跟进两仓 issues。`AgentiX-E/microglia#1` 与 `AgentiX-E/microglia-docs#1`（Lambertyan 以 `AgentiX-E/nl2charts` 真实接入提出的文档/契约请求）逐条对代码核验属实，本轮修正文档并新增**可执行**宿主契约测试 `packages/microglia/src/capture/__tests__/host-integration.test.ts`（7 例，真实 `EmbeddedMemory` + `MemoryJournal`，无 mock，零调用 / ¥0）。
+
+**核实与修订。**
+- `TECH-DESIGN.md §5.1` quick start 旧包名（`@agentix-e/microglia-capture` / `-memory` / `-nl2charts` / `-distill`）不存在 → 改为 `@agentix-e/microglia` + `/memory` + `/memory/node` + `/distill`；`chartInterpreter` / `chartEditDistance` 移出核心 quick start，标注为独立域包（基准 chart 包在 `packages/microglia/src/eval/workload`，nl2charts 宿主自有 connector）。
+- `USER-GUIDE.md §1` "eleven entries" → **thirteen entries**（root + 12 subpaths：protocol / capture / apply / distill / memory / memory/node / transport / browser / eval / sql / store / control-plane）；§4 feedback 表 `abstain` 0.40 → **0.80**。
+- 信任数值对齐代码：`capture/trust.ts` 事件信任（outcome 0.95 / clarification 0.85 / abstain 0.80 / preference 0.70 / rating-with-reason 0.60 / bare 0.45 / up 0.50 / edit 0.50–0.90）；`distill/rules.ts` 候选上限 `TRUST = { explicitReason 0.55, outcomeCode 0.60, clarification 0.80, abstention 0.80 }`，且 `candidate.trust = min(event.trust, ceiling)`、`weight = ceiling`。修正 `TECH-DESIGN.md §4.2 / §5.6 / §5.7(recipe A,C,D) / §6.2 / §7.1`。
+- 新增 `TECH-DESIGN.md §5.9` 与 `USER-GUIDE.md §4.4` 通用宿主集成章节：生命周期片段；`taskId` 佐证身份（`taskId ?? run:${runId}`）；默认策略激活算术；`scopeMatches` 非对称语义；宿主 reason 可达性缺口与两种闭合方式（记录时映射到封闭失败类词表 / 预召回省略 `reasonCode`）；召回时机（−3.7pp vs 0.0pp）；Node 矩阵（`engines >=20.11.0`，CI 22.x）；稳定结构面（`openTask` / `recall` → `KnowledgePack.rendered`）。
+- `README.md`：Node 表述明确为 `engines >=20.11.0` + CI Node 22.x，并链接通用宿主契约章节。
+
+**算术与可执行证据（host-integration.test.ts，7 例全绿）。** 默认策略（`BASE_PRIOR 0.35`，`activationThreshold 0.60`，`minSupport 0.80`，未应用经验项 0.5）下逐任务置信度 `sigmoid(logit(0.35)+n·w·logit(t))·0.775`：
+- outcome code（trust 0.60, weight 0.60）第 **8** 个不同 task 激活（第 7 个仍 candidate）；
+- down-rating + reason（0.55 / 0.55）第 **17** 个不同 task 激活（第 16 个仍 candidate）；
+- clarify / abstain（0.80 / 0.80）第 **2** 个不同 task 激活；
+- 同一 `taskId`（会话 id 误用）下 20 次尝试永不佐证 → 0 条 active；
+- 存储 scope 缺 `schemaDigest` 仍匹配携带 `schemaDigest` 的 query；携带**不同** `reasonCode` 的 query 拒绝该 rule（reach gap），省略 `reasonCode` 或以失败类映射记录可召回。
+
+**诚实边界。** npm 发布（issue 请求 1）无 npm token，**阻塞**未做；图 `figures/r346-host-corroboration-arithmetic.png`。本轮未改源码模块（仅新增测试与文档），coupling 账本与 README 层表维持 `373 modules / 110,799 lines`（eval `243 / 75,260`，coupled 43）。
+
+**R346 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链 + 可运行 harness + 真实回放 + 写入端证伪门 + judge 方差分解 + 有界淘汰门 + 决策关键记忆门 + 宿主契约修订（R324–R346） | 完成 | 23 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token / 发布权限） | 阻塞 | <1 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+**总账不变**：全杠杆接线后期望 ¥15–25 / 硬顶 ¥45。`deepseek-v4-pro` 新付费调用冻结；本轮 ¥0。

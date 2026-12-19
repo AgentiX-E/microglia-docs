@@ -13563,3 +13563,10 @@ R343 断言零调用机制库已穷尽；本轮联网复核发现该判断过早
 R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench（arXiv 2612.01503）发现结构性缺口——既有门只问记忆写/取/选/判/淘汰是否正确，从不问**保留的字段是否改变下一步动作**，评估本身也用边际准确率给"常量默认答案"发分。新模块 `decision-critical-memory-gate.ts` 复刻决策关键定义、账本字段选择（反事实改值→改动作才保留）、成对 vs 边际准确率、L1 可恢复 vs L2 决策使用、>20 步长距、event-log 消融与 token 比；十一 verdict 全 hold、各有负例翻转，44 例四维 100/100/100/100、零调用 / ¥0。论文数字（L1 最佳 57.5 MemGPT、L2 最佳基线 27.9 Magentic-One、DC-Ledger 64.6/37.5、full 76.0/41.7 @17.6k、原文 37.5/41.8 口径冲突）全部隔离 reference、不参与判定。
 
 **下一步仍是 6 条 lane adapter**（顶 ¥20，需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪），其后公开榜提交（待外部）。本轮再次证明"零调用已穷尽"不可轻信：只要坚持按最新一手文献核对机制维度，仍能找到可量化、可证伪的零调用门。
+
+
+## R346 — 宿主集成契约修订（2026-12-19，¥0 新增）
+
+两仓 issue #1（Lambertyan 以 nl2charts 真实接入实测提出）逐条经代码核验并关闭：修正 `TECH-DESIGN.md §5.1` 失效包名（统一为 13 导出的 `@agentix-e/microglia` 及 12 subpaths）、`USER-GUIDE.md` 导出计数（11→13）、`TECH-DESIGN.md §4.2/§5.6/§5.7/§6.2/§7.1` 信任数值（事件信任 vs `distill/rules.ts` 候选上限 0.55/0.60/0.80/0.80），新增通用宿主集成章节（`TECH-DESIGN.md §5.9`、`USER-GUIDE.md §4.4`）与 7 例可执行契约测试（8/17/2 个不同 task 激活；同一 taskId 永不佐证；scope 非对称；host reason reach gap）。图 `figures/r346-host-corroboration-arithmetic.png`。
+
+**当前位置与剩余步骤。** 零调用证据链与文档/契约一致性已闭环（R324–R346）。最优路径下一门槛仍是 **6 条 lane adapter**（顶 ¥20，需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪）；随后 **npm 发布 0.3.0**（issue #1 请求 1，阻塞于 npm token，¥0，<1 天）与公开榜提交（待外部，¥0 / 外部）。第 9 问：未引入 cortex 代码、未就 Agent 记忆打榜；microglia 仍被测为对 cortex 的增益。
