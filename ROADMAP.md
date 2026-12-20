@@ -13614,3 +13614,13 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 **接线。** `package.json`（`eval:poison-utility-gate` + check 链 `--check`）、`eval/index.ts`（导出别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 37 行断言；`poc-coupling.json` 重生成：377 模块 / 114,661 行 / coupledShare 0.1982，eval 247 / 79,122 / coupled 47，deferred 51；README 表行与散文 51 模块 / 52th；外部四文档与内部五文档追加 R350。
 
 **诚实边界。** 演示集与占用候选集为领域中立合成夹具（非付费 on-policy）；论文数字只在 reference、不参与 verdict；占用约束为论文提出未实现设计，本门仅做可证伪机制演示；论文攻击者非自适应，单系统/单嵌入/单一读者，对话域不外推；未引入 cortex、未投 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R349 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R351 — 关系性记忆干扰门：重复历史/同槽冲突 + 路径分解 + 键控控制器（2026-12-20，¥0 新增）
+
+本轮对指令 #8 补出"记忆项之间关系与访问路径"负效果维度：**等量增加记忆时，无关项几乎无害，重复历史与同槽冲突显著抑制更新塑性，稠密访问同槽冲突同时损伤稳定性**。一手文献 2608.07622v2 在零调用门 `memory-interference-gate.ts` 中复刻规模非单调、关系组合、路径分解、投毒框架、跨源增长、编码器鲁棒性、选择器增强与冻结迁移算术，并以 9 个领域中立合成场景演示键控读控制器（去重/时效应解冲突/槽位锁定/冲突信号混合）。14 verdict 皆可扰动翻转，39 例四维 100/100/100/100，夹具 `eval/fixtures/memory-interference-gate.json`，记录 `eval/results/poc-memory-interference-gate-r351.json`；来源台账 `eval/results/history/memory-interference-sources-r351.json`（sha256 `b00b230f…b5dc2`）；图 `figures/r351-memory-interference-gate.png`。
+
+**关键读数（夹具算术）。** 塑性跨度 lexical 0.12（L4 最小、回升 0.12）/ dense 0.21（L5 最小、回升 0.07）；count8 ΔP lexical 0/−0.02/−0.34/−0.50、dense −0.04/−0.18/−0.46/−0.44，唯一显著稳定性下降 dense conflict ΔS −0.38（0.92→0.54）；路径：lex conflict R@3 34%/C-only 66%/P(A|T) 100%/A 34%，dense repeated 48%/8%/79.1667%/38%，分解差全 0pp；投毒框架 2/2/23/26% 与 0/0/12/14%；跨源 lexical 塌缩 0.72–0.86、dense 0.04–0.12；编码器 repeated 损失 0.22–0.68、conflict 0.42–0.58；选择器 ΔR@3 0.457/0.443/0.114/0.415/0.615、ΔMRR 0.253/0.168/0.04/0.135/0.426；噪声更新回答 +30.0/+44.3/+11.4/+41.5/+61.5pp，未加噪 ≤+1.5pp；冻结跨编码器 −0.009/−0.003/−0.053，重训 +0.150/+0.022/+0.003；控制器朴素 33.3333% top-1/66.6667% 竞争采纳 → 受控 100%/0%。
+
+**接线。** `package.json`（`eval:memory-interference-gate` + check 链 `--check`）、`eval/index.ts`（导出别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 30 行断言；`poc-coupling.json` 重生成：378 模块 / 116,042 行 / coupledShare 0.2078，eval 248 / 80,503 / coupled 48，deferred 52；README 表行与散文 52 模块 / 53th；外部四文档与内部五文档追加 R351。
+
+**诚实边界。** 演示集与 9 场景为领域中立合成夹具（非付费 on-policy）；论文数字只在 reference、不参与 verdict；键控控制器为机制演示而非论文 IAAR 训练路由器；论文无总 token/价格列；CMI 非原生榜分且每源 46–50 对 base；未引入 cortex、未投 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R350 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。

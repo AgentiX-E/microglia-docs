@@ -13451,3 +13451,20 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia R350 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（筛查盲区/阶段消融/权重边际/混合语料/占用演示），不宣称榜位 | 0 新增调用 |
 
 **相关攻击与测评面（论文引用）。** PoisonedRAG（约 90% ASR，每目标问题 5 条恶意文本，需优化）、AgentPoison（嵌入空间触发 token，低投毒率）、MINJA（查询交互诱导）、InjecGuard 与 NotInject（过防御测量来源）、AgentDojo 与 InjecAgent（注入测评）、LongMemEval（记忆基准）、MemGPT / A-MEM（记忆系统）、CaMeL 与设计模式目录（约束不可信数据能导致什么）、Dash 等 2026 MPBench（4 写入信道×9 结构脆弱性×6 攻击税则）、Pulipaka 等 2026（跨会话休眠投毒）、Louck 2026（机器验证证明无内容/血缘防御在洗白下不可靠、写入时来源绑定必要）。本轮横向定位：**内容筛查对无载荷假事实结构性盲区（0/360）**；**加性 provenance 在 0.15–0.35 区间不存在可用工作点**（要么无效、要么硬排除并造成证据召回 0%/弃答 96.2%）；**有界占用约束**是论文给出但未评测的方向，本轮以 14 verdict 可证伪门将其转为可检验演示，同时保留诚实边界（非论文级测量、未引入 cortex、未投 Agent 记忆榜；论文未报告 token 消耗列，仅报延迟与四臂 $11.22 成本，如实标注缺项）。图 `figures/r350-poison-utility-gate.png`。
+
+## R351 — 记忆干扰、访问族与选择器竞品/测评面补全
+
+**领域定位。** 目标仍是"通过提取总结记忆和经验提高任务成功率"；本轮新增权威测评面是**记忆项关系性干扰与读写访问族（词法/稠密/学习路由器）**：arXiv 2608.07622v2（CMI，5 源：TravelPlanner、PERMA、LongMemEval、HorizonBench、MEME Tracking；4 编码器；DeepSeek-v4-pro/flash 答案与 judge）测量塑性、镜像稳定性、路径分解、固定 L3 投毒框架、跨源增长、选择器增强与冻结迁移。
+
+| 竞品/方法 | 类型 | 使用 LLM | 技术栈 | 指标（论文报告） | 成本 |
+|---|---|---|---|---|---|
+| BM25 lexical 访问 | 论文基线 | 仅答案 reader 用 DeepSeek-v4-pro | Python 3.10.19 / PyTorch 2.10.0 / transformers 5.12.1 / scikit-learn 1.7.2 / rank-bm25 0.2.2 | count8 repeated ΔP −0.34、conflict −0.50（ΔS −0.04）；lex conflict R@3 0.34、P(A\|T)=1.00；跨源增长 −0.72～−0.94 | 无嵌入推理；reader 输出上限 512 tokens |
+| Qwen3-Embedding-8B dense 访问 | 论文基线（开源权重 4096 维） | 同上 | Python/PyTorch（GPU 8×RTX 4090） | count8 neutral −0.04、unrelated −0.18、repeated −0.46、conflict −0.44（ΔS −0.38）；dense repeated R@3 0.48、P(A\|T) 0.792；跨源增长 −0.04～−0.12 | 嵌入推理（序列 ≤2048）；token 成本未报告 |
+| E5-Mistral-7B-Instruct / NV-Embed-v2 / Linq-Embed-Mistral | 编码器鲁棒性替换（开源） | 同上 | Python/PyTorch | C8–C0 Recall@3 损失：repeated 0.22–0.68、conflict 0.42–0.58，无免疫编码器 | 嵌入推理（512 长度）；成本未报告 |
+| 固定 RRF（κ=60）与固定融合（α=0.25） | 论文基线 | 同上 | 确定性融合 | 作为 IAAR 对照；跨源 answer success 见下方 clean 列 | 零额外模型调用 |
+| IAAR 学习选择器（clean-only 训练） | 论文方法（开源 repo `Dawn-Buendia/...`，MIT） | 答案 reader 相同 | scikit-learn 随机森林 300 树（min leaf 2, seed 42, 18 特征） | noisy-update 回答成功 Travel .386、PERMA .386、LongMemEval .886、Horizon .514、MEME .314；R@3 .529/.486/.886/.514/.314；MRR .283/.430/.486/.324/.330 | 仅检索侧路由，无额外 API；token 成本未报告 |
+| IAAR 学习选择器（CMI 增强训练） | 论文方法 | 同上 | 同上 | noisy-update 回答 .686/.829/1.000/.929/.929（+30.0/+44.3/+11.4/+41.5/+61.5pp）；R@3 .986/.929/1.000/.929/.929（+0.457/+0.443/+0.114/+0.415/+0.615）；MRR +0.253/+0.168/+0.040/+0.135/+0.426；未加噪队列 ≤1.5pp | 训练用增强数据；运行期无额外调用 |
+| 冻结 Qwen 训练路由器跨编码器迁移 | 论文失败案例 | 同上 | 同上 | 在 Qwen +0.144，但在 E5/NV/Linq 为 −0.009/−0.003/−0.053（负迁移）；按源重训 +0.150/+0.022/+0.003 | 同上 |
+| microglia R351 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（关系组合/路径分解/投毒框架/增长/编码器/选择器/键控控制器演示），不宣称榜位 | 0 新增调用（¥0） |
+
+**相关测评与竞品面（论文覆盖）。** MemoryArena / TravelPlanner（工具环境）、PERMA、LongMemEval、HorizonBench、MEME Tracking；Long-MemEval、MemoryAgentBench 等记忆基准；对比的 continual-learning/检索干扰与记忆更新文献（recency、update-versus-history、temporal conflict）。本轮横向定位：**重复历史/同槽冲突在等量记忆下造成选择性更新抑制乃至联合稳定性下降**；**词法 vs 稠密访问的瓶颈不同（lexical 冲突纯检索、dense 重复双损）**；**框架（persistent update）而非 recency 驱动投毒接受**；**干扰增强训练显著救回噪声更新，但冻结路由器不跨编码器迁移，需按源重训**；**键控读控制器在合成场景把 top-1 从 33.3% 提到 100%、竞争采纳从 66.7% 降到 0%**。microglia 仍不宣称原生榜位；论文未报告 token/价格列（仅输出 token 上限 512/128 与 2,800 条回答），如实标注缺项。图 `figures/r351-memory-interference-gate.png`。

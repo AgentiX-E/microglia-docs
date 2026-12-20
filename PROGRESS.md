@@ -35324,3 +35324,24 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+## R351 — 关系性记忆干扰门：重复历史/同槽冲突、路径分解与键控读控制器（2026-12-20，¥0 新增）
+
+**结论先行。** 指令 #8 的"记忆的东西和使用方式不正确导致负效果"本轮推进到**存储项之间的关系与访问路径**：即使每条记忆都是真的，同一状态的重复历史、同槽竞争值以及词法/稠密访问方式都会让 agent 的更新与稳定失效。一手文献 arXiv 2608.07622v2（Controlled Memory Interference in Continual LLM Agents）给出 5 个数据集、8 个"访问族 × 关系"× 计数 0/2/4/8 的组合实验、`Pr(A)=Pr(T)·Pr(A|T)` 路径分解、固定 L3 投毒框架效应、4 编码器鲁棒性、以及 IAAR 选择器用干扰增强训练后的增益与冻结跨编码器不迁移。本轮以零调用纯函数门 `memory-interference-gate.ts`（14 verdict + replicationVerified，39 个 TDD 测试，模块四维覆盖 **100/100/100/100**）复刻全部算术，并在 9 个领域中立合成场景上演示确定性键控读控制器（按 slot+value 去重重复历史、按已验证时效解决同槽冲突、按查询槽位锁定、用可观测冲突信号做 lexical/dense 混合）。
+
+**关键读数（夹具算术，非论文数字）。** 规模 L0–L6（记忆数 3/6/12/24/48/90/135）：lexical 塑性 0.52/0.49/0.49/0.49/0.41/0.52/0.53（最小 L4、跨度 0.12、回升 0.12），dense 0.50/0.52/0.50/0.48/0.39/0.31/0.38（最小 L5、跨度 0.21、回升 0.07），均非单调无一致塌缩；关系组合 count 8 相对基线：lexical neutral 0 / unrelated −0.02 / repeated −0.34 / conflict −0.50，dense −0.04 / −0.18 / −0.46 / −0.44；稳定性仅 dense 同槽冲突显著下降 ΔS −0.38（0.92→0.54），repeated 两族 ΔS=0，lexical conflict ΔS −0.04、dense neutral −0.08、dense unrelated −0.02；路径分解 8 行（of=50）：lex 100/0/84/84、100/0/82/82、66/0/75.7576/50、34/66/100/34（recall/competing-only/conditional/accuracy），dense 92/2/86.9565/80、82/18/80.4878/66、48/8/79.1667/38、54/46/74.0741/40，分解差全 0pp；lexical 冲突为纯检索瓶颈（R@3 34%、C-only 66%、P(A|T)=1.00），dense 重复历史检索与决策双损（48%、79.1667%）；权威框架投毒 P0/P1/P2/P3 = 2/2/23/26%（lexical）、0/0/12/14%（dense），recency 差 0/0pp、framing 跳变 +21/+12pp、authority 增量 +3/+2pp；跨源增长 lexical 塌缩 0.72/0.826/0.94/0.86 而 dense 仅 0.04/0.043/0.12/0.12，lexical 区间上界全 <0；4 编码器 C8–C0 Recall@3 损失 repeated 0.22–0.68、conflict 0.42–0.58，无免疫编码器；选择器召回增益 0.457/0.443/0.114/0.415/0.615、MRR 增益 0.253/0.168/0.04/0.135/0.426、PO 增益 0.143/0.014/0/0.014/0.357、标签准确率 0.779→0.893 等、macro-F1 0.584→0.707 等；噪声更新回答成功 +30.0/+44.3/+11.4/+41.5/+61.5pp，未加噪队列变化 0～+1.5pp；冻结 Qwen 路由器 +0.144 但 E5/NV/Linq −0.009/−0.003/−0.053，按源重训 +0.150/+0.022/+0.003；控制器演示 9 场景：朴素 lexical/dense top-1 均 33.3333%、召回 33.3333%、竞争值采纳 66.6667%，受控 100%/100%/0%（增益 66.6667pp）。
+
+**TDD 与验证。** 39 例覆盖全部导出函数与分支：`delta4/percentagePoint/span/minIndex/reboundAfterMin`（含空序列）、`pathwayReading`（含零暴露）、`detectSlotConflict/routeAlpha`、`dedupeRepeatedHistory`（新时效胜、同时效 current 优先、id 并列、同对象重复只发一次）、`resolveSlotConflicts`（有效项链胜出、同时效 current 优先、无有效项槽位保留非有效条目）、`naiveTopK`（模式排序、id 并列、k=0/超长）、`interferenceAwareSelect`（槽位锁定、无匹配回退、k=0）、`evaluateController`（k=0 全零率）；14 个 verdict 各有专用扰动克隆翻转并联动 `replicationVerified`；`checkMemoryInterferenceGate` accept/null/错 schema/verdict 漂移；`memoryInterferenceGateLines` 28 行与 FALSIFIED 输出；`validateInput` 覆盖 schema/metric/source/reference/32 阈值/scale 7 行/ composition 32 格/pathway 8 行（计数和、tSuccess≤暴露、accuracyCount）/authority P0-P3/ growth 8 行/encoder 16 行/selector 5 行×clean+aug 五指标/cohorts 5 行×4 条件二元组/routerTransfer frozen 4 + retrained 3/controller policy 与 9 场景每候选（id/slot/value/kind/valid/recency/lexical/dense）/notes；领域词 deny-list 命中抛 `MicrogliaError('MG_E_CONFIG')`。未用 mock、零模型/嵌入/网络调用、¥0。
+
+**接线与同步。** `package.json` 新增 `eval:memory-interference-gate` 并接 check 链末（`--check --record poc-memory-interference-gate-r351`）；`eval/index.ts` 导出（`ACCESS_NAMES` 等常量加前缀、`round4/sha256Hex/ratio4/ratePct` 别名防冲突）；`coupling.ts` 增 written deferral；`host-arms.yml` 30 行（2 pnpm + 28 grep）；重生成 `poc-coupling.json`：**378 模块 / 116,042 行 / coupledShare 0.2078**，eval 层 **248 / 80,503 / coupled 48**，scenario 外模块 52 个（53th 触发门失败），adapter 1.7%；README 层表行 248 / 80,503 / 48 与散文 52 模块 / 53th；外部 USER-GUIDE / ARCHITECTURE / GLOSSARY / BENCHMARKS 追加 R351；内部 PROGRESS / ROADMAP / TECH-DESIGN / AUDIT / COMPETITIVE 追加 R351；图 `figures/r351-memory-interference-gate.png`（四面板）。来源台账 `eval/results/history/memory-interference-sources-r351.json`（sha256 `b00b230f…b5dc2`）。
+
+**诚实边界。** 演示计数与 9 个合成场景均为领域中立夹具（非付费 on-policy 运行）；论文数字只在 `reference`、不参与 verdict；键控读控制器是本门机制演示（去重/时效应解冲突/槽位锁定/可观测信号混合），不是论文经 GRPO/标签训练的 IAAR 路由器；论文只报输出 token 上限与 2800 条回答计数、无总 token 或价格列，本轮不作成本宣称；CMI 是在外部数据上施加统一历史增长协议，不等价于原生榜分且每源仅 46–50 对 base；选择器为探索性 oracle-alpha 训练路由器；未引入 cortex 代码、未投 Agent 记忆榜；本轮 ¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R351 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（写/取/选/判/淘汰/决策字段/作用域治理/失败回滚修复/过期撤销/投毒效用/关系干扰）+ 可运行 harness + 宿主契约（R324–R351） | 完成 | 28 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
