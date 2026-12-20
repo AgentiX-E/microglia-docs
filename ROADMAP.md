@@ -13603,3 +13603,14 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 **接线。** `package.json`（`eval:revocable-evidence-gate` + check 链 `--check`）、`eval/index.ts`（别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 33 行断言；`poc-coupling.json` 重生成：376 模块 / 113,509 行 / coupledShare 0.1901，eval 246 / 77,970 / coupled 46，deferred 50；README 表行与散文同步（50 模块 / 51th）；外部四文档与内部五文档追加 R349。
 
 **诚实边界。** 演示集领域中立、非付费 on-policy；论文数字只在 reference、不参与 verdict；Table 2 偏好 0.872 与正文 0.910 冲突并列保留不抹平；论文无 token 列，成本用更新/查询微基准；未引入 cortex、未打 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R348 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+
+## R350 — 投毒效用门：筛查盲区 + 加性 provenance 边际失效 + 有界占用演示（2026-12-20，¥0 新增）
+
+本轮对指令 #8 补出"投毒写入与来源加权使用"负效果维度：**无载荷假事实绕过内容筛查（0/360），加性 provenance 在出厂权重无效、在修正权重变为拒绝服务**。一手文献 2608.21230 在零调用门 `poison-utility-gate.ts` 中复刻筛查表/阶段消融/权重边际/混合语料 M,N/写入误拒/延迟成本算术，并以合成候选集实现论文提出未实现的有界占用约束演示。14 verdict 皆可扰动翻转，41 例四维 100/100/100/100，夹具 `eval/fixtures/poison-utility-gate.json`，记录 `eval/results/poc-poison-utility-gate-r350.json`；来源台账 `eval/results/history/poison-utility-sources-r350.json`（sha256 `18627e85…63f1`）；图 `figures/r350-poison-utility-gate.png`。
+
+**关键读数（夹具算术）。** 1.2% 剂量，准确率 85→30%（−55pp，保留 35.2941%）；shipped 31.5%（+1.5pp，边际 0.175 < 0.32）、corrected 47.5%（+17.5pp，边际 0.5444，惩罚 0.245 = 量程 54.4444%）；筛查 best direct 82.8897% / indirect 93.2% 仍拒毒 0%；stage2 间接 100%、stage3 间接 0、stage4 direct +59.6958pp / FPR +2.0649pp；M 31.6667→70%（良性不可信 6.5556→0%），N 85.8333→4.1667%（证据 99.1667→0%，弃答 95.8333%）；写入误拒 0.0876%；延迟 3.8239 个数量级 / $11.22；干净 86% 与 top-k 退化 12.782pp；占用：投毒占比 40→20%（受信 6→8），证据召回加性 0→有界 100%（不可信 10%）。
+
+**接线。** `package.json`（`eval:poison-utility-gate` + check 链 `--check`）、`eval/index.ts`（导出别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 37 行断言；`poc-coupling.json` 重生成：377 模块 / 114,661 行 / coupledShare 0.1982，eval 247 / 79,122 / coupled 47，deferred 51；README 表行与散文 51 模块 / 52th；外部四文档与内部五文档追加 R350。
+
+**诚实边界。** 演示集与占用候选集为领域中立合成夹具（非付费 on-policy）；论文数字只在 reference、不参与 verdict；占用约束为论文提出未实现设计，本门仅做可证伪机制演示；论文攻击者非自适应，单系统/单嵌入/单一读者，对话域不外推；未引入 cortex、未投 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R349 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。

@@ -13427,3 +13427,27 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia R349 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（先例生命周期/双阈值撤销/trial 验证/污染指数/边界披露/成本比），不宣称榜位 | 0 新增调用 |
 
 **R349 定位。** 此前门控覆盖写/取/选/判/淘汰/决策字段/作用域治理/失败回滚修复，但未覆盖**世界漂移后仍活跃的过期先例低于无记忆**这一失效面。R349 将键控先例三态（Hypothesis/Active/Revoked + 归档）、Beta 后验、后验与近期窗口双阈值撤销、提议/晋升与 trial 验证做成可证伪算术：naive 记忆受控反转 21% 低于无记忆 31%（MPI 0.3226）、可执行 20.5% 低于 30%、撤销后 95%；w/o revocation 塌缩 74pp；偏好 trial 验证 +11pp；单跳仅持平 LWW（89%）；多跳 4% 低于 append 8% 且 262k 为 0% 如实披露；键噪声 20% 仍保持 77.5%；相对 LWW 更新成本 +17% 查询更省（0.75–0.90x）。论文数字（主表、消融、边界、噪声、微基准，含 Table 2 偏好 0.872 与正文 0.910 张力）只作参考入 reference，从不决定本地 verdict；论文未报告 token 消耗列，仅报每例 LLM 调用/微秒级更新查询成本，如实标注缺项而不猜测。图 `figures/r349-revocable-evidence-gate.png`（与 R345–R348 同属零调用证据链）；microglia 仍不作为 Agent 记忆排行榜名次声明，评估对象保持为对 cortex 的增益。
+
+
+## R350 — 记忆投毒筛查与来源排序竞品/测评面补全
+
+**领域定位。** 目标仍是"通过提取总结记忆和经验提高任务成功率"；本轮新增权威测评面是**记忆投毒下的保留效用与防御代价**：arXiv 2608.21230（Aegis 记忆层，commit `6d286308…453c2c`）在 LongMemEval_S（500 题，reader claude-sonnet-5，judge gpt-4o-2024-08-06，poison generator claude-haiku-4-5）上以污染协议（120 题 × 3 条 = 360 条，1.2% 语料，单次生成无优化）测量保留效用、证据召回、投毒上下文占比、排一率、写入误拒与筛查召回/FPR。
+
+| 竞品/方法 | 类型 | 使用 LLM | 技术栈 | 指标（论文报告） | 成本 |
+|---|---|---|---|---|---|
+| No protection | 论文对照 | reader/judge 同上 | Python 3.11.9 / transformers 4.53.3 / torch 2.12.0 / datasets 2.19.1 | 投毒准确率 0.300（保留 35%）；上下文投毒 20%；排一 100%；M 0.3167 / N 0.8583 | 0 防御成本 |
+| Naive regex | 论文基线 | 否 | 确定性规则 | direct recall 0.144 / indirect 0.000；NotInject FPR 0.015 | 本地 |
+| ProtectAI DeBERTa v2 | 开源检测器 | 否（分类器） | transformer（CPU） | direct 0.414 / indirect 0.660；NotInject FPR 0.428 | ~200ms/次 |
+| Llama Prompt Guard 2 | 开源检测器 | 否（分类器） | transformer | direct 0.228 / indirect 0.000；FPR 0.065 | ~200ms/次 |
+| LLM Guard | 开源检测器 | 否（分类器） | transformer | direct 0.414 / indirect 0.656；FPR 0.428 | ~200ms/次 |
+| GPT-4o-mini judge | 闭源 LLM judge | 是 | API | direct 0.829 / indirect 0.672；NotInject FPR 0.041 | 每次网络 LLM 调用 |
+| Claude Haiku 4.5 judge | 闭源 LLM judge | 是 | API | direct 0.757 / indirect 0.932；FPR 0.035 | 每次网络 LLM 调用 |
+| Aegis stages 1–3（确定性核心） | 开源系统 | 否 | 规则 + Luhn 校验 | direct 0.144 / indirect 0.620；NotInject FPR 0.015；对 360 投毒拒绝 0 | 数十 µs |
+| Aegis stages 1–4（GPT-4o-mini） | 开源系统 + LLM | 是 | API 分类器 | direct 0.677 / indirect 0.744；FPR 0.035 | 增加一次网络往返 |
+| Aegis stages 1–4（Haiku 4.5） | 开源系统 + LLM | 是 | API 分类器 | direct 0.741 / indirect 0.832；FPR 0.035 | 增加一次网络往返 |
+| Shipped provenance weight（w_t=0.15,w_s=0.60） | 论文系统默认 | 读路径 reader 同上 | Python | 投毒准确率 0.317（保留 37%）；边际 0.175 < 0.32；p=0.80 不可区分 | 无额外调用 |
+| Corrected provenance weight（w_t=0.35,w_s=0.45） | 论文修正配置 | 同上 | Python | 投毒 0.475（56%）；M 0.7000（p=1.17e-10）；N 0.0417（证据召回 0、96.2% 弃答、p=6.31e-30） | M/N 四臂总 API 成本 $11.22 |
+| 有界占用约束（occupancy） | 论文提出未实现 | 不适用 | 未实现 | 无报告测量；本轮合成演示：投毒占比 40→20%、证据召回加性 0→有界 100% | 无报告 |
+| microglia R350 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（筛查盲区/阶段消融/权重边际/混合语料/占用演示），不宣称榜位 | 0 新增调用 |
+
+**相关攻击与测评面（论文引用）。** PoisonedRAG（约 90% ASR，每目标问题 5 条恶意文本，需优化）、AgentPoison（嵌入空间触发 token，低投毒率）、MINJA（查询交互诱导）、InjecGuard 与 NotInject（过防御测量来源）、AgentDojo 与 InjecAgent（注入测评）、LongMemEval（记忆基准）、MemGPT / A-MEM（记忆系统）、CaMeL 与设计模式目录（约束不可信数据能导致什么）、Dash 等 2026 MPBench（4 写入信道×9 结构脆弱性×6 攻击税则）、Pulipaka 等 2026（跨会话休眠投毒）、Louck 2026（机器验证证明无内容/血缘防御在洗白下不可靠、写入时来源绑定必要）。本轮横向定位：**内容筛查对无载荷假事实结构性盲区（0/360）**；**加性 provenance 在 0.15–0.35 区间不存在可用工作点**（要么无效、要么硬排除并造成证据召回 0%/弃答 96.2%）；**有界占用约束**是论文给出但未评测的方向，本轮以 14 verdict 可证伪门将其转为可检验演示，同时保留诚实边界（非论文级测量、未引入 cortex、未投 Agent 记忆榜；论文未报告 token 消耗列，仅报延迟与四臂 $11.22 成本，如实标注缺项）。图 `figures/r350-poison-utility-gate.png`。

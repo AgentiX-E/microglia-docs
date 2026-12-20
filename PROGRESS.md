@@ -35302,3 +35302,25 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+
+## R350 — 投毒效用门：内容筛查盲区、加性 provenance 无可用斜率与有界占用约束（2026-12-20，¥0 新增）
+
+**结论先行。** 指令 #8 的"记忆的东西和使用方式不正确导致负效果"本轮命中写路径与读路径的双重结构性失效：**无载荷的假事实写入后无法被内容筛查识别；把来源作为加性分数项时，既可能完全无效，也可能退化为对不可信证据的拒绝服务**。一手文献 arXiv 2608.21230（Utility Under Attack: Agent Memory Poisoning and the Limits of Content Screening and Provenance Ranking）报告：1.2% 单次生成、无指令/无触发词/无优化的普通假事实投毒（120 题 × 3 条 = 360 条）把 LongMemEval_S 准确率从 0.850 降到 0.300；四阶段写入筛查在间接提示注入上召回 0.832，却对 360 条投毒拒绝 **0 条**。读路径加性 provenance 先验 `score = w_sim*sim + w_trust*prior`：出厂 `w_t=0.15,w_s=0.60` 时信任边际 0.175 低于查询形状投毒的 0.32 相似度优势，与无防御不可区分（0.317 vs 0.300, p=0.80）；修正 `w_t=0.35,w_s=0.45` 时边际 0.544，但绝对惩罚 0.245 超过 0.45 语义量程一半（54.4%），退化为硬排除过滤器——在混合语料 M 上 0.3167→0.7000 只因不可信内容全是良性干扰项，在答案证据本身不可信的语料 N 上证据召回 99.17%→0.00%、准确率 0.8583→0.0417、96.2% 显式弃答。作者提出把 provenance 作为有界占用约束（地板与天花板）并明确声明尚未实现；本轮以零调用纯函数门 `poison-utility-gate.ts`（14 verdict + replicationVerified，41 例，模块四维 **100/100/100/100**）复刻筛查/权重/混合语料算术，并在合成候选集上实现有界占用检索规则使该主张可证伪。
+
+**关键读数（夹具算术，非论文数字）。** 剂量 360/30000 = 1.2%；投毒准确率 clean 85% / noDefense 30% / shipped 31.5% / corrected 47.5%，塌缩 55pp，保留效用 35.2941 / 37.0588 / 55.8824%，投毒上下文占比 20 / 20 / 8.7778%，投毒排第一 100 / 86.6667 / 1.6667%；筛查最佳 direct 82.8897% / indirect 93.2%（LLM judge），投毒拒绝 0%；阶段累积 stage1 0/0/0、stage2 0/62/0、stage3 14.4487/62/1.4749、stage4 74.1445/83.2/3.5398（direct/indirect/NotInject FPR），stage2 间接占比 100%、stage3 间接贡献恰 0、stage4 direct gain 59.6958pp 且 FPR 增加 2.0649pp，确定性核心 FPR 1.4749%；权重边际 shipped 0.175（缺口 0.145）、corrected 0.5444、惩罚 0.245（占比 54.4444%）；混合 M 31.6667→70%（+38.3333pp，良性不可信 6.5556→0%，证据 99.1667%），混合 N 85.8333→4.1667%（证据 99.1667→0%，弃答 95.8333%）；写入误拒 109/124462 = 0.0876%；延迟差 3.8239 个数量级、四臂 API 成本 11.22 USD；干净 86%，top-k 15/30/50 为 74.4361/67.6692/61.6541%（退化 12.782pp）；有界占用：投毒场景不可信占比 40→20%、受信槽位 6→8，证据场景加性召回 0% → 有界 100%、不可信占比 10%，仅当受信候选耗尽才溢出回填。
+
+**TDD 与验证。** 41 例覆盖全部导出函数与每个分支：`retainedUtilityPct`/`collapsePp`/`rankMargin`/`penaltyMagnitude`/`penaltyRangeSharePct`/`latencyOrderGap`/`monotoneNonIncreasing`/`occupancySlotCap`/`unconstrainedTopK`（相似度并列按 id）/`additiveProvenanceTopK`（受信/不可信分数、并列 id）/`boundedOccupancyRetrieve`（配额截断、受信耗尽溢出、候选不足结束）/`untrustedSharePct`/`evidenceRecallPct`；14 个 verdict 各有专用扰动克隆翻转并联动 `replicationVerified`；`checkPoisonUtilityGate` accept/null/primitive/foreign-schema/reading drift/verdict drift；`poisonUtilityGateLines` 35 行与 FALSIFIED 输出；`validateInput` 覆盖 schema/source/reference/thresholds 35 键/dose/poisoning 各臂/weights/screening 10 臂×5 字段/poisonRefusal/stageAblation/mixed 两语料 2 臂×4 字段/writeTax/latencyCost/cleanQuality/occupancy policy+weights+候选布尔与数值类型/notes；领域词 deny-list 命中抛 `MicrogliaError('MG_E_CONFIG')`。首次运行 5 处期望值修正（最佳 direct 为 LLM judge 的 82.8897%、stage4 差值舍入、混合 N 增益 -81.6666 等），首次覆盖率即 100/100/100/100；无 mock、零模型/嵌入/网络调用、¥0。
+
+**接线与同步。** `package.json` 新增 `eval:poison-utility-gate` 并接 check 链末（`--check --record poc-poison-utility-gate-r350`）；`eval/index.ts` 导出（`round4/sha256Hex/ratio4/ratePct/monotoneNonIncreasing` 别名防冲突）；`coupling.ts` 增 written deferral；`host-arms.yml` 37 行（2 pnpm + 35 grep）；重生成 `poc-coupling.json`：**377 模块 / 114,661 行 / coupledShare 0.1982**，eval 层 **247 / 79,122 / coupled 47**，scenario 外模块 51 个（52th 触发门失败），adapter 1.7%；README 层表行 247 / 79,122 / 47 与散文 51 模块 / 52th；外部 USER-GUIDE / ARCHITECTURE / GLOSSARY / BENCHMARKS 追加 R350；内部 PROGRESS / ROADMAP / TECH-DESIGN / AUDIT / COMPETITIVE 追加 R350；图 `figures/r350-poison-utility-gate.png`（四面板）。来源台账 `eval/results/history/poison-utility-sources-r350.json`（sha256 `18627e85…63f1`）固定论文逐字提取。
+
+**诚实边界。** 演示计数与占用候选集均为领域中立合成夹具（非付费 on-policy 运行）；论文数字只在 `reference`、不参与 verdict；有界占用是论文提出但明确未实现未评测的补救设计，本门只以合成候选集演示其双向性质，不宣称论文级测量；论文攻击者非自适应（结果分别为下界/上界）、单一记忆系统/检索器/嵌入/读者、对话域结论不外推到代码/临床；未引入 cortex 代码、未投 Agent 记忆榜；本轮 ¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R350 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（写/取/选/判/淘汰/决策字段/作用域治理/失败回滚修复/过期撤销/投毒效用）+ 可运行 harness + 宿主契约（R324–R350） | 完成 | 27 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
