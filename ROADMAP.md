@@ -13581,3 +13581,14 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 **接线。** `package.json`（`eval:scope-governance-gate` + check 链 `--check`）、`eval/index.ts`（别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 29 行断言；`poc-coupling.json` 重生成：374 模块 / 111,547 行 / coupledShare 0.1759，eval 244 / 76,008 / coupled 44；README 表行与散文同步（47→48 / 49th）；外部四文档与内部五文档追加 R347。
 
 **诚实边界。** 演示集领域中立、非付费 on-policy；论文数字只在 reference、不参与 verdict；未引入 cortex、未打 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R346 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+
+## R348 — 依赖引导回滚修复门：失败后记忆恢复 + 选择性重放（2026-12-17，¥0 新增）
+
+本轮对指令 #8 补出记忆负效果的失败后维度：**已诊断错误记忆后，哪些动作/派生记忆必须撤销、哪些无害状态应保留、重放哪些步骤**。一手文献 2608.10502 在零调用门 `rollback-repair-gate.ts` 中复刻：typed provenance 图、排除 chain 的传播闭包、闭包外独立支持检查、派生记忆可信根、选择性重放；13 verdict 皆可扰动翻转，78 例四维 100/100/100/100，夹具 `eval/fixtures/rollback-repair-gate.json`，记录 `eval/results/poc-rollback-repair-gate-r348.json`；来源台账 `eval/results/history/rollback-repair-sources-r348.json`（sha256 `60b0f85b…352a`）；图 `figures/r348-rollback-repair-gate.png`。
+
+**关键读数（夹具算术）。** 受控 150 例 recovery rollback 85.3333% vs LLM-judge 77.3333%（+8pp）vs trace 60.6667% vs full reset 40.6667% vs delete-retrieved 34% vs MemAudit 32%；调用 5.7 vs 9.8（−41.8%）、replay 0.123 vs 0.217；faultyRemoval 1 / benign 1（reset benign 0、delete benign 0.789）；claim F1 0.566 vs 0.946 披露；recurrence 26.5625% vs 12.069%（gap 14.4935pp，stale 78.125%）；逐故障恢复 80.9524/94.1176/70.5882/95%；adapted 50 例 68% vs 54% vs 26%；消融 w/o support 88%（benign 0.986）、w/o planner 71.3333%（recurrence 42.9907）、w/o selective 84%（recurrence 7.1429、replay 0.755、calls 24.0133）；derived 141/143 支持保留、controlled 隔离 0、adapted 1。
+
+**接线。** `package.json`（`eval:rollback-repair-gate` + check 链 `--check`）、`eval/index.ts`（别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 29 行断言；`poc-coupling.json` 重生成：375 模块 / 112,504 行 / coupledShare 0.1829，eval 245 / 76,965 / coupled 45，adapter 1.7%；README 表行与散文同步（49 模块 / 50th / 1.7%）；外部四文档与内部五文档追加 R348。
+
+**诚实边界。** 演示集领域中立、非付费 on-policy；论文数字只在 reference、不参与 verdict；未引入 cortex、未打 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R347 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。

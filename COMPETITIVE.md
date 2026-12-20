@@ -13391,3 +13391,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia R347 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（写侧保真/用侧证据化/确认守卫/合规陷阱），不宣称榜位 | 0 新增调用 |
 
 **R347 定位。** 此前门控管住"写/取/选/判/淘汰/决策字段"，但没量化**跨会话提交边界的角色/归属/范围漂移**与**越界使用**。R347 把两条写侧（role/attribution/scope）+ 三条用侧（证据化、确认守卫、准入优先于呈现）做成可证伪算术：naive 笔记 48.3333% harm vs noMemory 5%、写模式 scope 单杠杆 −16.6667pp、使用侧 −57.5pp 且 valid 代价 2.5pp、守卫 −78pp 且授权 10/10、entry 68.3333% + recovery 20%。论文数字（Memory Trap 四类 0→0.8 等、PASB 45.0→71.9、38.8% 权威通胀、MemSyco-Bench 七系统表）只作参考入 reference，从不决定本地 verdict；本榜摘要未报 token 成本，如实标注缺项而不猜测。图 `figures/r347-scope-governance-gate.png`（与 R345 决策关键、R346 宿主契约同属零调用证据链）；microglia 仍不作为 Agent 记忆排行榜名次声明，评估对象保持为对 cortex 的增益。
+
+
+## R348 — 失败后记忆回滚修复（rollback repair）竞品与榜单补全
+
+**领域定位。** 目标仍是"通过提取总结记忆和经验提高任务成功率"；本轮新增权威测评面是**失败后的记忆状态修复**：arXiv 2608.10502（Dependency-Guided Rollback Repair for Memory-Augmented Agents）提出 typed memory-to-action provenance 图上的依赖引导回滚，受控 150 例（shopping 48/travel 49/support 53；poisoned 42/stale 34/wrong-user 34/drift 40；single 128/multi 22）比较 7 种方法，并在 LongMemEval-V2 改编 50 例（poisoned）验证。
+
+| 竞品/方法 | 类型 | 使用 LLM | 技术栈 | 指标（论文报告） | 成本（每例调用） |
+|---|---|---|---|---|---|
+| No repair | 论文基线 | 否 | 研究实现 | recovery 0% | 0 |
+| Full memory reset | 论文基线 | 是（重跑） | 研究实现 | recovery 40.7%、recurrence 19.7%、benign 0 | 4.03 |
+| Delete retrieved | 论文基线 | 是（重跑） | 研究实现 | recovery 34.0%、recurrence 43.1%、benign 0.789 | 4.05 |
+| MemAudit-style | 论文基线 | 是 | 研究实现 | recovery 32.0%、faulty removal 0.311、recurrence 29.2% | 10.43 |
+| AgentTrace-style | 论文对比 | 是 | 研究实现 | recovery 60.7%、recurrence 34.1%、claim F1 0.853、faulty removal 0 | 4.69 |
+| LLM-judge repair | 论文对比（闭源模型 GPT-4o 环境） | 是 | 研究实现 | recovery 77.3%、recurrence 12.1%、claim F1 0.946 | 9.80 |
+| **Rollback repair（论文方法）** | 论文开源方法 | 规划器否（LLM 仅重放） | 研究实现（工具环境） | controlled 85.3%（+8.0pp）、adapted 68% vs trace 54% vs judge 26%、recurrence 26.6%（stale 78.1%）、claim F1 0.566 | 5.70（judge 的 0.5816x） |
+| microglia R348 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（回滚规划/支持检查/选择性重放/恢复-复发-F1-调用算术），不宣称榜位 | 0 新增调用 |
+
+**R348 定位。** 此前门控覆盖写/取/选/判/淘汰/决策字段/作用域治理，但未覆盖**失败后已污染状态的修复**。R348 把 provenance 图的传播闭包（排除 chain）、闭包外独立支持、派生记忆可信根、observation 以生成动作替代重放、最终答案必重生做成可证伪算术：全量重置虽清错但 benign 归零、只删检索项残留派生污染、LLM-judge F1 更高但调用多 41.8% 且恢复低 8pp、回滚复发率更高且集中在 stale（78.125%）已如实门控披露；消融显示 planner 是恢复杠杆（−14pp）、selective replay 以复发换成本（0.755 replay、24.01 calls）、support check 以 2.7pp 恢复换 benign 保留。论文数字（受控/改编/消融/逐故障表）只作参考入 reference，从不决定本地 verdict；本榜摘要未报 token 成本，只报每例 LLM 调用数，如实标注缺项而不猜测。图 `figures/r348-rollback-repair-gate.png`（与 R345–R347 同属零调用证据链）；microglia 仍不作为 Agent 记忆排行榜名次声明，评估对象保持为对 cortex 的增益。

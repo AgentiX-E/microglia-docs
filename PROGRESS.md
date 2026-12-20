@@ -35256,3 +35256,25 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+
+## R348 — 依赖引导回滚修复门：失败后的记忆恢复与选择性重放（2026-12-17，¥0 新增）
+
+**结论先行。** 记忆的第三种负效果不在写入也不在取用，而在**失败已经发生之后**：上游诊断出一批错误记忆，若全量重置则丢掉无害状态，若只删被检索到的那几条则派生记忆、下游动作与最终答案继续被污染。本轮复刻 arXiv 2608.10502（From Faulty Memories to Corrected Actions: Dependency-Guided Rollback Repair for Memory-Augmented Agents）为零调用纯函数门 `rollback-repair-gate.ts`（952 行，13 verdict + replicationVerified，78 例四维 100/100/100/100）。**关键读数（夹具算术）**：受控 150 例 recovery rollback 85.3333% vs LLM-judge 77.3333%（+8pp）vs trace 60.6667% vs full reset 40.6667% vs delete-retrieved 34% vs MemAudit 32% vs none 0%；LLM 调用 5.7 vs 9.8（ratio 0.5816，−41.8%）、replay 0.123 vs 0.217；错误记忆清除 1.0 且 benign 保留 1.0（full reset benign 0、delete-retrieved 0.789）；claim F1 0.566 vs 0.946 如实披露；recurrence 26.5625% vs judge 12.069%（gap 14.4935pp，stale 78.125%、poisoned 0%）；改配 50 例（LongMemEval-V2 poisoned）rollback 68% vs trace 54% vs judge 26%，调用 8.22 vs 10.64、replay 0.179；消融 w/o support check 88%（benign 0.986、replay 0.154、calls 6.5133）、w/o planner 71.3333%（−14pp、recurrence 42.9907、calls 9.1933）、w/o selective replay 84%（recurrence 7.1429、replay 0.755、calls 24.0133）；逐故障恢复 poisoned 80.9524 / stale 94.1176 / wrong-user 70.5882 / drift 95%；derived cleanup 143 候选 141 保支持、controlled 隔离 0、adapted 隔离 1。
+
+**机制。** 类型化 provenance 图（memory/step/userInput；label chain/cite/support/produce/delete/update/consolidate/supersede/derive/initiate）：传播闭包排除仅表顺序的 `chain`，答案相关性检查保守地包含 `chain`；种子为错误记忆的 producing step（注入式错误记忆则为自身）；独立支持必须在 F∪A0 之外且排除 userInput，派生记忆需经 produce/support/cite/derive（不含 supersede）回溯到可信根（非派生记忆、userInput 或未受影响的 toolObservation），toolAction 继承被引 cite 的 plan、toolObservation 继承生成动作；保留候选从不佐证其他节点；受影响答案相关且无支持的步骤失效并按闭包重放，observation 不直接重放而替换为其生成动作，最终答案始终重新生成。
+
+**TDD 与验证。** 先写测试（红：模块缺失），再实现模块并逐片修补覆盖至 100/100/100/100（先 94.56% 分支：清理不可达 `if (!plan) continue`、`isTrustedRoot` 去 undefined、去掉 observation 前提重放分支，并新增重复 `produce` 边、`obsRoot` 可信根、零分母 F1 等用例）。78 例覆盖 round4/sha256/ratePct、图 A/B/cut-node 三组 `rollbackPlan`、13 个 verdict 各自专用扰动翻转（如 audit baseline 501、adapted recovery 26、claim F1 480）、check accept/refuse/null/schema、28 行 readback、custom/default metric 以及每块 validation guard（阈值循环、非对象顶层、方法表、reading 非对象、缺方法、ablation/fault/derived 异常、空 claim 矩阵 F1=0）。无 mock、零模型/嵌入/网络调用、¥0。
+
+**接线与同步。** `package.json` 新增 `eval:rollback-repair-gate` 并接 check 链末（`--check --record poc-rollback-repair-gate-r348`）；`eval/index.ts` 导出（`round4`→`rollbackRepairRound4`、`sha256Hex`→`rollbackRepairSha256Hex`、`ratePct`→`rollbackRepairRatePct`）；`coupling.ts` 增 written deferral；`host-arms.yml` 29 行（2 pnpm + 27 grep）；重生成 `poc-coupling.json`：**375 模块 / 112,504 行 / coupledShare 0.1829**，eval 层 **245 / 76,965 / coupled 45**，adapter 1,956/112,504=1.7%；README 层表行 245 / 76,965 / 45 与散文 "The 49 modules…" / "50th" / "1.7% of the production tree"；外部 USER-GUIDE / ARCHITECTURE / GLOSSARY / BENCHMARKS 追加 R348；内部 PROGRESS / ROADMAP / TECH-DESIGN / AUDIT / COMPETITIVE 追加 R348；图 `figures/r348-rollback-repair-gate.png`（四面板）。来源台账 `eval/results/history/rollback-repair-sources-r348.json`（sha256 `60b0f85b…352a`）固定论文逐字提取；所有论文数字仅在 `reference`，不参与本地 verdict。
+
+**诚实边界。** 演示计数是领域中立夹具（非付费 on-policy 运行）；论文数字只作参考不决定 verdict；故障诊断来自上游检测器不在门范围；受控集为注入构造不代表自然故障发生率；support check 结构上偏宽松（单一合格前驱即足，不验内容覆盖）；recurrence 高于 judge 已如实门控披露；未引入 cortex 代码、未投 Agent 记忆榜。下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 真实调用；cortex link 待就绪）与 npm 发布 0.3.0（阻塞于 npm token）；本轮 ¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R348 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（写/取/选/判/淘汰/决策字段/作用域治理/失败回滚修复）+ 可运行 harness + 宿主契约（R324–R348） | 完成 | 25 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
