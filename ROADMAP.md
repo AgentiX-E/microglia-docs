@@ -13592,3 +13592,14 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 **接线。** `package.json`（`eval:rollback-repair-gate` + check 链 `--check`）、`eval/index.ts`（别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 29 行断言；`poc-coupling.json` 重生成：375 模块 / 112,504 行 / coupledShare 0.1829，eval 245 / 76,965 / coupled 45，adapter 1.7%；README 表行与散文同步（49 模块 / 50th / 1.7%）；外部四文档与内部五文档追加 R348。
 
 **诚实边界。** 演示集领域中立、非付费 on-policy；论文数字只在 reference、不参与 verdict；未引入 cortex、未打 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R347 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+
+## R349 — 可撤销证据门：键控先例撤销 + 过期记忆污染量化（2026-12-20，¥0 新增）
+
+本轮对指令 #8 补出"世界漂移后旧先例仍活跃"这一负效果维度：**append-only / last-write-wins 在完全反转后可低于无记忆，撤销被冲突否定的同键值才能恢复**。一手文献 2608.07429v2（TEPA）在零调用门 `revocable-evidence-gate.ts` 中复刻：键控先例三态、Beta 后验、双阈值撤销、提议/晋升与 trial 验证；13 verdict 皆可扰动翻转，50 例四维 100/100/100/100，夹具 `eval/fixtures/revocable-evidence-gate.json`，记录 `eval/results/poc-revocable-evidence-gate-r349.json`；来源台账 `eval/results/history/revocable-evidence-sources-r349.json`（sha256 `3b504cc7…1403`）；图 `figures/r349-revocable-evidence-gate.png`。
+
+**关键读数（夹具算术）。** 受控反转 append 21% / lww 21% < noMemory 31%，TEPA 95%（MPI 0.3226，+74pp）；可执行 20.5/20.5/30 vs 95%（MPI 0.3167）；w/o revocation 21%（塌缩 74pp）；selective 超 reactive +15.5pp、超 oracle +14pp；偏好 91% vs w/o trial 80%、lww 68.5%、noMemory 83.5%（trial gain 11pp）；单跳 89=89 parity、无撤销 63%；多跳 4% < append 8%，32k 68%，262k 0%；键噪声 95→77.5 vs append 21.5（+56pp，退化 17.5pp）；更新溢价 17.0909%/16.5909%，查询比 0.8963/0.7544，append 查询爆炸 3814.6806x/13309.8007x。
+
+**接线。** `package.json`（`eval:revocable-evidence-gate` + check 链 `--check`）、`eval/index.ts`（别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 33 行断言；`poc-coupling.json` 重生成：376 模块 / 113,509 行 / coupledShare 0.1901，eval 246 / 77,970 / coupled 46，deferred 50；README 表行与散文同步（50 模块 / 51th）；外部四文档与内部五文档追加 R349。
+
+**诚实边界。** 演示集领域中立、非付费 on-policy；论文数字只在 reference、不参与 verdict；Table 2 偏好 0.872 与正文 0.910 冲突并列保留不抹平；论文无 token 列，成本用更新/查询微基准；未引入 cortex、未打 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R348 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。

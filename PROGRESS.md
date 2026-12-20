@@ -35278,3 +35278,27 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
+
+
+## R349 — 可撤销证据门：键控先例生命周期与过期记忆污染（2026-12-20，¥0 新增）
+
+**结论先行。** 指令 #8 的"记忆的东西和使用方式不正确导致负效果"本轮命中一个更早的失效面：**世界/工具/偏好已变，但同键旧先例仍可检索并污染上下文**。一手文献 arXiv 2608.07429v2（TEPA: Revoking Stale Memories for Conflict-Robust Language Agents）报告完全反转阶段 append-only 与 last-write-wins 仅 0.210，低于无记忆 0.309（记忆反而有害），可撤销键控先例生命周期保持 0.950；可执行文件工具环境复现（0.203 vs 0.298 vs 0.950），偏好更新需 trial 验证（0.910），干净单跳仅与 LWW 持平（0.890），多跳 MH-6k 0.040 与 SH-262k 0.000 暴露检索规划天花板。本轮复刻为零调用纯函数门 `revocable-evidence-gate.ts`（1000 行，13 verdict + replicationVerified，50 例四维 100/100/100/100）。
+
+**机制。** 键控先例 p=(key,value,support,conflict,state)，状态 Hypothesis/Active/Revoked（Revoked 入审计归档不物理删除）；冲突=`isKeyConflict`（同键异值）；后验 `posteriorMean=(s+α)/(s+f+α+β)`（α=β=1）；撤销双阈值 `shouldRevoke`（观测≥5 且后验<0.3，或近 3 次成功率<0.34）；晋升 `promotionReady`（支持≥3 且后验≥0.6 或 trialPassed）；`trialValidationPasses`（budget 3，正向占比≥0.6 且至少 1 次 support 成功）；`memoryPollutionIndex=(noMem-mem)/noMem`；`retrieveActive` 仅 Active；`replayLifecycle` 按事件流更新冲突、撤销、假设与晋升。
+
+**关键读数（夹具算术，非论文数字）。** 受控反转（of 200）：append 21% / lww 21% / noMemory 31% / reactive 79.5% / oracle 81% / TEPA 95%，MPI 0.3226 / 0.3226，相对最佳基线 +74pp、相对无记忆 +64pp；w/o revocation 21%（塌缩 74pp、slack 0pp）；可执行反转 append 20.5% / lww 20.5% / noMemory 30% / TEPA 95%（gain 74.5pp，MPI 0.3167）；fresh stable 95/95/95/31（+64pp）；偏好更新 append 14% / lww 68.5% / noMemory 83.5% / w/o trial 80% / TEPA-Full 91%（trial gain 11pp，trial share 0.6667 通过）；干净单跳 TEPA 89% = LWW 89%（parity 0pp），无撤销 63%、append 58.3333%（+26pp）；边界多跳 TEPA 4% < append 8%（delta −4pp），32k 68%，262k 0%；键噪声 TEPA 95/91/88.5/77.5 vs append 21/21/21/21.5（20% 优势 56pp、退化 17.5pp）；可扩展更新溢价 17.0909%（100k）/16.5909%（1M），查询比 0.8963/0.7544，append 查询爆炸 3814.6806x/13309.8007x。
+
+**TDD 与验证。** 50 例覆盖全部导出纯函数与每个分支（冲突/后验/近期窗口各子句、晋升与 trial 覆盖、生命周期多键隔离、竞争假设、proposalSupport=1、重复提案等），13 个 verdict 各有专用扰动克隆翻转并逐位覆盖 replicationVerified 链与内部 &&/|| 短路，readback 31 行、check 漂移/null/schema、validateInput 每块边界（阈值循环、源、reference、lifecycle 9 键、7 个计数表、boundary、keyNoise 4 levels/4 行、scalability 6 单元、notes 与领域词 MG_E_CONFIG）。新模块四维 100/100/100/100（首次 99.07% 分支，补多假设 map 分支与缺省 metric 回退后达 100）。无 mock、零模型/嵌入/网络调用、¥0。
+
+**接线与同步。** `package.json` 新增 `eval:revocable-evidence-gate` 并接 check 链末（`--check --record poc-revocable-evidence-gate-r349`）；`eval/index.ts` 导出（别名防冲突：round4/sha256Hex/ratePct/ratio4 与 `SolvedReading as RevocableSolvedReading`）；`coupling.ts` 增 written deferral；`host-arms.yml` 33 行（2 pnpm + 31 grep）；重生成 `poc-coupling.json`：**376 模块 / 113,509 行 / coupledShare 0.1901**，eval 层 **246 / 77,970 / coupled 46**，scenario 外模块 50 个（51th 触发门失败），adapter 1.7%；README 层表行 246 / 77,970 / 46 与散文 49→50、50th→51th；外部 USER-GUIDE / ARCHITECTURE / GLOSSARY / BENCHMARKS 追加 R349；内部 PROGRESS / ROADMAP / TECH-DESIGN / AUDIT / COMPETITIVE 追加 R349；图 `figures/r349-revocable-evidence-gate.png`（四面板）。来源台账 `eval/results/history/revocable-evidence-sources-r349.json`（sha256 `3b504cc7…1403`）固定论文逐字提取；所有论文数字仅在 `reference`，不参与本地 verdict；台账如实并列保留 Table 2 偏好行 0.872 与正文 TEPA-Full 0.910 的口径张力，不平均抹平。
+
+**诚实边界。** 演示计数是领域中立夹具（非付费 on-policy 运行）；论文数字只作参考不决定 verdict；TEPA 依赖上游可提取的冲突键，开放域隐式冲突更难；事实级撤销不解决多跳链构建与超长上下文选择（边界读数如实门控披露，多跳 TEPA 4% 低于 append 8%）；来源论文未报告 token 消耗列，成本证据仅为更新/查询微基准与零调用门本身；未引入 cortex 代码、未投 Agent 记忆榜；本轮 ¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R349 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（写/取/选/判/淘汰/决策字段/作用域治理/失败回滚修复/过期撤销）+ 可运行 harness + 宿主契约（R324–R349） | 完成 | 26 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** ‖ | 3–5 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 + 外部 | ¥0 / 外部 |
