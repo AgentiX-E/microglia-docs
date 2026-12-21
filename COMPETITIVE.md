@@ -13673,3 +13673,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 398 模块 / 136,254 行 / coupledShare 0.2886；520 测试文件 / 10,420 项（10,417 passed、3 既有 skipped），四维 `99.88 / 99.60 / 99.94 / 99.88`；¥0 |
 
 **排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference；论文无 token/价格账单，不作 CNY 成本宣称；12-episode 重放为合成状态机，产品读数为论文对 Mem0/Graphiti 的自测而非本仓重跑。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R364 — 使用时记忆幻觉门后的竞品与复刻审计
+
+**结论。** R364 复刻 arXiv 2611.34762v2 “TASK Memory: Beyond Text-Only Memory with Activation Steering and Knowledge Editing against Memory Hallucination”（Jinkun Zhao / Yanjun Pu / Junle Wang / Wenjun Wu，v1 2026-11-25、v2 2026-11-30，cs.AI，无代码仓链接）的**使用时记忆幻觉**协议：Type I 记忆忽略（4.9–46.3%，steering 后 ≤1.5%）、Type II 记忆误用（5.3–24.3%，RAG+编辑 49%）、Type III 版本混淆（53%），三载体 T（文本）/E（闭式权重补丁）/S（adopt/restrain 激活对）与地址门；5 模型 4 族、6 基准、预注册 2,000 bootstrap；12 载体消融、10 cell 冲突、300→3,000 记忆库、同主语 154/323 兄弟、100 插入+50 修订与自动链接、MQuAKE 7 组合与 4 编辑器、23 比较（21 显著）与 6 条 steering 基线、LoCoMo token-matched（298 vs 294 tok）、LongMemEval/AppWorld/WISE 负结果、共享方向/残差分解、鲁棒性与 edit-aware、A6000 成本、12-episode 六策略状态机。论文的独特价值是：**存储正确且已检索仍会答错**——需同时修“用不用”（S/地址门）与“怎么组合”（E）并逐查询 gating；以及**不给地址门时全局向量只是把 Type I 换成 Type II**（0.780、misuse 43.5%），而 shared direction 已恢复几乎全部收益（0.909 vs 0.919，残差仅 5.3pp）。复刻穷尽度约 **90%+**：全部可打印表行、消融与机制已入零调用门；剩余为论文在线模型评测重跑（需模型调用）以及 6 条 lane adapter 把地址门接入 cortex 真实读写路径。
+
+**对比表（公开口径 vs 本仓）。**
+
+| 项目 | 开源/闭源 | 技术栈 | LLM 使用 | 公开读数 | 本仓状态（R364） |
+|---|---|---|---|---|---|
+| TASK Memory（arXiv 2611.34762v2） | 开源自托管（论文公开，无代码仓链接） | Python（论文实验；未执行） | 是（冻结开源 5 模型 + 判官，抽取/编辑/激活） | T 0.811→T+S 0.919 CF；ungated 0.780 misuse 43.5；300 记忆 0.782→0.946；3,000 记忆 0.731→0.926；修订 50.7%→0% stale；LoCoMo 34.2 vs 28.6 token-matched；23 比较 21 显著；12-episode 重放；无论文 token/价格账单 | 机制与全部表行复刻为 `use-time-memory-hallucination@adopt-restrain/1` 零调用门（21 verdict、54 测试、100/100/100/100、¥0）；不宣称榜位 |
+| Mem0 | 开源自托管 | Python / TypeScript | 是（LLM 抽取 + 向量） | LoCoMo top-5 17.9/16.1/19.5（257 tok），top-30 26.1/24.2/30.4（1,226 tok） | 入 dialogue 夹具行 |
+| A-Mem | 开源自托管 | Python | 是（LLM 笔记链接） | token-matched 28.6/27.1/30.7（294 tok），top-5 39.4/37.5/42.8，top-30 51.5/48.0/55.9 | 入 dialogue 夹具行；token-matched 0.4% 以内可比 |
+| ROME / MEMIT / AlphaEdit | 开源自托管 | Python / PyTorch | 否（知识编辑） | MQuAKE 编辑器 0.756 / 0.739 / 0.720，加 S 后均增益 | 入 editors 夹具行；本仓闭式 E 0.866 领先 |
+| 激活 steering 基线（IKE/CAD/CAA/KSD/ContextFocus/CAST） | 开源 | Python | 视方法 | 本仓 T+S 在 10 model·dataset cell 中胜 6/9/9/9/9/9 | 入 crossModel.baselineRows |
+| 其他记忆系统（LangMem / Letta 等） | 开源为主 | Python/TS | 是 | 本轮非直接对比对象 | 由 R359–R363 门覆盖；microglia 不耦合下游领域 |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 399 模块 / 138,257 行 / coupledShare 0.2989；521 测试文件 / 10,474 项（10,471 passed、3 既有 skipped）；四维 `99.88 / 99.61 / 99.94 / 99.88`；¥0 |
+
+**排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference；论文无 token/价格账单，不作 CNY 成本宣称；12-episode 重放为合成状态机；产品读数为论文自测（Mem0/A-Mem）而非本仓重跑。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。

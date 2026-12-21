@@ -13786,3 +13786,17 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
 | 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
+
+## R364 — 使用时记忆幻觉门：三载体（T/E/S）与地址门、同主语兄弟与 12-episode 重放（2026-12-21，¥0 新增）
+
+对指令 #8 补出“使用时”维度：一手文献 2611.34762v2（TASK Memory）指出存储正确且已在 prompt 中的记忆仍会输给参数陈旧事实（Type I 4.9–46.3%）、错误实体归属（Type II 5.3–24.3%，RAG+编辑 49%）或被取代版本（Type III 53%）。零调用门 `use-time-memory-hallucination-gate.ts`（1,998 行）复刻：5 模型 4 族 6 基准、12 载体消融（T 0.811 → T+S 0.919；ungated global 0.780 换 Type I 为 Type II misuse 43.5；T+E 0.745 misuse 52.7；S only 0.014）、10 cell 冲突算术、300 记忆库 0.782→0.946 loc +32pp、3,000 记忆扩展 0.731→0.926 loc≥91%、同主语 154/323 兄弟混淆 ~10%、100 插入+50 修订（naive append 50.7% stale → supersession 0.7% → addr T 0% / 93.3% loc → +gated E 99.0% / 95.0%）、自动链接 +48.67/+54.67pp、judge calls 1.98→0.35、MQuAKE T+E+S 76.5（+7.5pp）、闭式 E 0.866 胜 ROME/MEMIT/AlphaEdit、23 比较 21 显著、6 条 steering 基线 6–9/10 cell、LoCoMo token-matched 34.2 vs 28.6（298 vs 294 tok）+16.3 vs Mem0 top5、LongMemEval literal key 仅 39/128 与 paired S −25pp、AppWorld +2.21 不显著、分解 shared 0.909 / residual 0.866 / recovery 59.3%、robustness 与 13 edit-aware（2 正/3 负）、cost 4 s vs 25 s；12-episode 六策略 TASK 11/12 vs textOnly 2/12；21 verdict 皆可独立扰动翻转，54 项测试四维 100/100/100/100；夹具 sha256 `d320de26…fb48085`，台账 sha256 `3135f80a…051c3970`。接线：`eval:use-time-memory-hallucination-gate` 入 check 链、`eval/index.ts` 导出、`coupling.ts` deferral、`host-arms.yml` 2 命令 + 36 grep、耦合台账 399/138,257/0.2989（eval 259/98,744/58，deferred 62，adapter 1.4%，11 边全向下）、README 层表与散文（62/63rd）同步；全量 `pnpm check` 通过：521 测试文件 / 10,474 项（10,471 passed、3 既有 skipped），四维 `99.88 / 99.61 / 99.94 / 99.88`。未完成不变：6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 0.3.0（阻塞）、公开榜提交（待外部）、付费 provider 臂在线 readout（计入 ¥20 顶）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R364 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 评估器 P1–P4（R356–R358）+ 稳健记忆门（R359）+ 生命周期门（R360）+ 过期检索门（R361）+ 使用校准门（R362）+ 推测污染门（R363）+ 使用时幻觉门（R364） | 完成 | 41 | ¥0 |
+| 2 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；需 Org secrets 真实调用 + cortex 本地 link） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
