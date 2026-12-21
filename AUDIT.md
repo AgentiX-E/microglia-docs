@@ -21751,3 +21751,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 校验分支：根/schema/metric/source/reference（含 27 个 reported 键与 extra 键拒绝）、177 阈值键与 5 种规则类型（含未知键/缺键/越界/NaN/Infinity）、dataset 全部子块、protocol 22+8 字段、primary 9 方法 × 16 列（ghost/重复 id/越界）、secondary 9 块（含 sensitivity 两序列与 cost 两侧各字段与 truncations 非负）、replay 12 ep 与 6 策略、notes，以及五个下游域名词大小写归一拒绝；畸形输入逐字段拒绝。
 - 结构门禁：新模块代码零场景词，routing 为 general，无新增 deferral；台账 404 模块 / 146,767 行 / coupledShare 0.3097（<1/3 且 >1/10），deferred 65，adapter 1,956 行 / 1.3%；`check-coupling-ledger` 12 checks pass，`check-workflows.py` 14 files parse 通过；README 层表 eval 264/107,254/61、散文 1.3%，`readme-layers.test.ts` 7 项通过。
 - 诚实边界：论文无 token/美元账本，成本只作 token/延迟读数不作 CNY 宣称；DRM-bench 为论文自建合成基准；单协议（Qwen-Flash + GLM-5.3 + top k=10 两轮）；Tool 旧答案残留全 0 但 derived ≤65.3 为论文读数；外部三案含一 loss（MAB-SF 34 vs 54）；敏感性表值一位小数、正文 7.7/7.8 与印刷表 7.1–7.7 有出入，本门按印刷表钉住；12-episode 重放为确定性合成状态机非真实运行；未执行论文代码；未投公开榜。
+
+## R369 审计
+
+- 夹具、来源台账、结果记录 sha256 钉子：`be088615cdc192226e9286bdf86af757be3174f6c73057f2e9041aec9320ce1b`（68,226 B 夹具）、`802ebfd2c2d50ffa2e0d2931ebd6492522e51a15b3bd3aa87bf0b0faf9dce938`（3,588 B 台账）、`536e8e6d32973f650336166286bed0ad2a2401c15c9af99ef670b28d2559dd0a`（记录，22 verdict 全 true，37 行输出末行 `replication verified: true`，`--check` 输出 `byte-for-byte recompute: ok`）。
+- 22 个 verdict 全部逐一独立扰动验证可翻转；`replicationVerified` 仅在全部核心为真时为 true，输出末行 `true` / `FALSIFIED`。
+- 全量 `pnpm check`：EXIT=0；**526 测试文件 / 10,581 项（10,578 passed、3 既有 skipped）**；四维覆盖 **99.89 / 99.63 / 99.95 / 99.89**；新模块 2,555 行四维 100/100/100/100，共享 guard 16 行 100/100/100/100；无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`。
+- 校验分支：根/schema/metric/source/reference（25 个 reported 键与 extra 拒绝）、213 阈值键与 6 种规则类型（含未知键/缺键/越界/NaN/Infinity）、dataset 全部子块（含 suites/comparison 空位/重复/越界/未知键）、main 30 行（重复 key/非法 arm/model/cell 越界）、detail 3×30 行（重复/未知 suite/越界，含 detail 缺行触发读取异常）、lessonGaps/marathon/seedCases/extractor/findings/replay 各字段、notes，以及五个下游域名词大小写归一拒绝；畸形输入逐字段拒绝。
+- 结构门禁：新模块代码零场景词，routing 为 general，无新增 deferral；台账 405 模块 / 149,323 行 / coupledShare 0.3044，deferred 65，adapter 1,956 行 / 1.3%；`check-coupling-ledger` 12 checks pass，`check-workflows.py` 14 files parse 通过；README 层表 eval 265 / 109,810 / 61，`readme-layers.test.ts` 7 项通过。
+- 诚实边界：论文无美元/CNY 账本，token 读数不含 Mem0 提取器调用，不作货币宣称；DejaVuBench 为论文自建任务、代码未公开；主表 7 模型/2 原生 harness/3 seeds；Table 13 seed 44 印 −5.2 与计算 −5.3 有 0.1 出入，本门钉住计算值；12-episode 重放为确定性合成状态机非真实运行；未执行论文代码；未投公开榜。

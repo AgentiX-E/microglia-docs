@@ -13852,3 +13852,16 @@ R367 新增用户记忆控制门（MemCtrl：共享 131 指令、40 personas/10 
 | 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
 
 R368 新增派生记忆维护门（DUNE，DRM-bench：3,200 场景 / 6,400 QA / SE 2,400 · EP 400 · Tool 400 / 派生跳数 3-3-2、9 方法主表 16 列、传播与旧答案残留、belief 56.77 vs 37.04、外部 win/win/loss、组件与两轮消融、敏感性、50 场景成本 3.16×/6.32×/3.26× token、12-episode 六策略重放），零调用 ¥0；耦合台账 404 模块 / 146,767 行 / 0.3097。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。
+
+## R369 之后剩余步骤
+
+| 里程碑 | 内容 | 预计时间 | 预计成本 | 状态 |
+| --- | --- | --- | --- | --- |
+| 已完成 46 轮（R324–R369） | 机制复刻门 + TDD + CI 门禁，全部零调用 | — | ¥0 | 完成 |
+| P0 下一门槛 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；接 Org secrets 与 cortex 本地 link） | 3–5 天 | 计入 ¥20 顶 | 进行中 |
+| P1 | npm 发布 0.3.0（阻塞 npm token） | <1 天 | ¥0 | 阻塞 |
+| P2 | 公开榜提交（待外部） | 1–2 周+ | ¥0 / 外部 | 待外部 |
+| P3 | 付费 provider 臂在线读数 | 1 天 | 计入 ¥20 顶 | 待 P0 |
+| 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
+
+R369 新增超长程经验门（DejaVuBench，arXiv 2612.10884v1：6 套件 / 2,017 任务 / 1,747 核心 / cross-task 1,947 + cross-attempt 70 / 6–35M token 流 / 3 seeds / 10 attempts / 75% 压缩 / Mem0 top-10 / 9 模型 7 主表 / 4 臂 + 2 原生 harness；主表 21 格平均 delta +2.43/+0.03/+1.45、std 40.99 vs 4.48、18/63 记忆格 ≥10、harm 1/6/7、APIArch file −13.78、ICL 输入 3.36×、lesson gap +13.25/+9.06/−4.19、SWE-Marathon oracle−binary +28.85/+30.02 12/12、seed range 100/89/0/14、extractor −6.8、审计常数 10k/93,869/45-of-54/103-of-120/102、13 基准对比 flags 4、12-episode 六策略重放 9/4/7/7/3/0），零调用 ¥0；耦合台账 405 模块 / 149,323 行 / 0.3044；eval 265 / 109,810 / 61。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。

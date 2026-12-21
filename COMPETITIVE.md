@@ -13759,3 +13759,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 无 | 门零调用 ¥0 | 404 模块 / 146,767 行 / coupledShare 0.3097；eval 264/107,254/61；deferred 65；adapter 1.3%；模块四维 100/100/100/100 |
 
 **排名与诚实边界。** DRM-bench 主表上 DUNE 在四个 derived 列全第一（最小 margin 4.8），平均 F1 52.0/Judge 69.2/Source 84.8/Derived 73.6；最强单基线 A-MEM 50.0/74.5/84.5/61.4（Judge 列 A-MEM 74.5 高于 DUNE 69.2，故 DUNE 并非全列 SOTA，仅 derived 四列与平均 F1/Source 领先——需诚实标注）；mem0 在派生与判官均垫底。8 基线中 7 个 derived<source，说明“只更新源”是行业通病；简单下游失效在 derived 上几乎追平 DUNE（差 0.5）但 source 丢 7.5；去掉 depends-on/传播使 derived 掉 9.0 而 F1 反升 2.6–3.2，F1 不能作为修订正确性的指标。microglia 未提交任何公开榜、无榜位可报；本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；论文无 token/美元账本，表中成本为 token/延迟读数而非 CNY；12-episode 重放为合成状态机；产品读数取自论文而非本仓重跑。下一门槛仍为 6 条 lane adapter（顶 ¥20）、npm 0.3.0（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R369 竞品对比与榜位（DejaVuBench 超长程经验）
+
+| 方法/系统 | 类型 | 技术栈 | 是否用 LLM/嵌入 | DejaVuBench 主表平均 pass 增量（21 格） | 胜格 | 输入 token 比 | 输出 token 比 | 效率格 / harm 格 | 成本读数（inputK / outputK 每任务均值） |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| control（无持久记忆） | 基线 | harness | 是（底模 API） | 基准 | — | 1.00× | 1.00× | — | 405.58 / 19.88 |
+| ICL（上下文经验） | 基线 | 提示拼接 | 是（底模 API） | **+2.43** | 12/21 | **3.36×** | 0.12× | 2 / 1 | 1,364.04 / 2.44 |
+| file store（外部笔记文件） | 基线（开源自托管实现） | 文件系统 | 是（底模 API） | **+0.03** | 13/21 | **0.62×** | 0.38× | 9 / 6 | 252.76 / 7.51 |
+| Mem0（top-10 notes） | 开源自托管 | Python | 是（底模 API） | **+1.45** | 13/21 | 0.77× | 0.71× | 10 / 7 | 314.14 / 14.09 |
+| Claude Code（原生 harness） | 闭源服务 | Anthropic agent harness | 是 | 仅 Sonnet-5.5 一行（主表 69.4 DABStep、claudeCode 行）；无跨模型平均 | — | — | — | — | 322.9 / 4.0（DABStep control 79.8/3.8 对照） |
+| Codex（原生 harness） | 闭源服务 | OpenAI agent harness | 是 | 仅 GPT-6.1-Sol 一行；无跨模型平均 | — | — | — | — | — |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | — | — | — | — | 门零调用 ¥0 |
+
+**模型侧对比。** 主表含 7 个模型（Claude-Sonnet-5.5、GPT-6.1-Sol、DeepSeek-V4.1-Flash-1017、Claude-Haiku-5.5、GPT-6-Luna、Qwen3.8-27B、Nemotron-3.5-Super-VL），均为闭源 API 或自有权重；marathon 另含 GPT-6-Astra 与 Claude-Opus-5.5。开源可复现资产只有 Mem0 与基线（ICL/file store 为协议构造），DejaVuBench 代码与任务尚未公开，论文为 arXiv preprint。**没有公开第三方排行榜条目**，论文只报告自有臂在 9 模型上的结果；因此本表为同一论文内部的臂级排名，不构成跨团队榜位宣称。
+
+**排名（论文主表，按平均 pass 增量与 token 效率并列）。** 按 pass 增量：ICL（+2.43）> Mem0（+1.45）> file store（+0.03）> control（0）。按输入 token 节省：file（0.62×）< Mem0（0.77×）<< ICL（3.36×）。按 harm 格数（更省 token 且更差）：ICL 1 < file 6 < Mem0 7。套件方向反转：ICL DABStep −8.13 但 PolicyDesk +8.68、APIArch +6.73；file APIArch −13.78（35.80 vs 49.58）。SWE-Marathon：ICL-oracle 71.12 > file-oracle 67.77 > Best-of-N 45.55 > ICL-binary 41.10 > file-binary 38.92。Lesson gap 均值：file−control +13.25 > Mem0−control +9.06 > Mem0−file −4.19（仅 2/7 模型为正）。Seed 案例 range：file 100/100/80 > Mem0 89/9/48 > control 4/2/14 > ICL 0/0/0。
+
+**领域定位与榜位。** 13 个对比基准中 DejaVuBench 是唯一同时 agentic、online memory、cross-task、cross-attempt 且 scale 6–35M token（flags 4）的评测；其余 12 个基准 flags 0–3、最大 scale 最高 10,000K。microglia 在 DejaVuBench 无公开榜提交、无榜位可报；本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；产品侧尚未把 DejaVuBench 信号接入自动配置选择，仍以内部 22 verdict 与 lane adapter 计划为主。下一门槛为 6 条 lane adapter（3–5 天，顶 ¥20）、npm 0.3.0（阻塞 npm token）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
