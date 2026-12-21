@@ -13621,3 +13621,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 395 模块 / 129,575 行 / coupledShare 0.2519；517 文件 / 10,308 项（3 跳过），四维 `99.87 / 99.58 / 99.94 / 99.87`；¥0 |
 
 **排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R361 — 过期检索门后的竞品与复刻审计
+
+**结论。** R361 复刻 arXiv 2611.19752v1（StaleBench，EACL 2027 Findings）的 stale retrieval 隔离协议：892 条 TempLAMA/Wikidata 真实更新事实、current@1/current@5/stale@1/miss@1/contamination@5/reader accuracy 六类指标、anchored 与 anchor-free（5 档别名撤回）、keying ladder（exact/threshold/fuzzy/linker+aliases/read-path/symmetric）、controlled pair、三个部署系统（Mem0 两版本、Graphiti、LangMem）与 ERASE 重实现、版本数分层、迟到报告、时钟/到达顺序双信号破坏与 inventory 规模。该基准的独特价值是用同 rank-1 对照对证明 current@k 无法度量 freshness，并把每种修复按准确率点数定价。复刻穷尽度约 **90%+**：全部可打印表行与机制已入零调用门；剩余为论文的隔离运行器重跑（需付费 LLM/嵌入调用与数据集）以及 6 条 lane adapter。
+
+**对比表（公开口径 vs 本仓）。**
+
+| 项目 | 开源/闭源 | 技术栈 | LLM 使用 | 公开读数 | 本仓状态（R361） |
+|---|---|---|---|---|---|
+| StaleBench（arXiv 2611.19752v1） | 开源论文/数据（CC BY 4.0） | Python（评测器与基线） | 是（reader qwen2.5:14b / glm-4.6、部分 keyer 与 ERASE 判官；30,818 次缓存短调用） | 892 事实；对照对 reader 差 65.6/29.5 点；current@1 倒置 13/42 vs contamination@5 2/42；cosine stale 0.530；retention 槽位减半 | 机制与全部表行复刻为 `stale-retrieval@current-vs-contamination@1` 零调用门（18 verdict、29 测试、100/100/100/100）；不宣称榜位 |
+| Mem0（0.1.118 / 2.0.11） | 开源 | Python | 是（ingestion/记忆侧模型） | anchored cur@1 by id 0.913/0.180、by text 0.573/0.480；2.0.11 62% 记忆 id 与文本实体不一致；不返回 validity timestamp | 两版本表行与固定事实入夹具；anchor-free 降幅 32.7 |
+| Graphiti（Zep） | 开源 | Python | 是 | 写路径触发 157/179 supersession 但默认 search 忽略 → 0.347（低于 store-all 0.460）；尊重 validity 后 0.833、reader 0.593→0.893 | 恢复/污染降幅/reader 增益入读数 |
+| LangMem | 开源 | Python | 是 | qwen 下 375 更新保留 327 槽（cur 0.773）；glm 改写为 chronology（id 0.800，by text hedge 0.720） | 表行与固定事实入夹具 |
+| ERASE（重实现） | 开源论文/本仓重实现 | Python | 是（每入站一次 keep/rewrite/delete 调用） | glm cur 0.953、cont 0.060、reader 0.980（距 oracle 3.4）；qwen 删/改波及未提及事实（13.3% 事实无版本留存，147 删/88 改/1395 留） | 表行与固定事实入夹具 |
+| 既有记忆基准（LoCoMo / LongMemEval / MemoryAgentBench / STALE 等） | 开源论文 | Python | 是 | 长期记忆综合能力；未隔离 stale retrieval（对照见附录 A Table 6） | 作为定位背景入表；机制由 R347–R360 分别覆盖 |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 396 模块 / 131,278 行 / coupledShare 0.2616；518 文件 / 10,337 项（3 跳过），四维 `99.87 / 99.58 / 99.94 / 99.87`；¥0 |
+
+**排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。

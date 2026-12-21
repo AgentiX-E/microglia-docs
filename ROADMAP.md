@@ -13744,3 +13744,17 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
 | 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
+
+## R361 — 过期检索门：当前版本、污染与指标倒置（2026-12-21，¥0 新增）
+
+对指令 #8 补出“同一事实多版本共存、值无关查询、检索决定哪版入上下文”维度：一手文献 2611.19752v1（StaleBench）在零调用门 `stale-retrieval-gate.ts` 中复刻 anchored 8 行主表、anchor-free 13 策略×5 别名级别与 keying deficit、reader 表与对照对/普查/呈现顺序、12 系统 anchored/anchor-free 表与固定事实、版本数分层、迟到 stale 报告、时钟/到达顺序信号破坏、inventory 规模表与 10-episode 对照对重放；18 verdict 皆可独立扰动翻转，29 例四维 100/100/100/100；夹具 `eval/fixtures/stale-retrieval-gate.json`（sha256 `a88408ea…0194ec`），记录 `eval/results/poc-stale-retrieval-gate-r361.json`，来源台账 `eval/results/history/stale-retrieval-sources-r361.json`（sha256 `073d783a…def42b`）。关键语义：rank 1 完全相同的对照对仅因 ranks 2–5 污染不同就在 reader 上差 65.6/29.5 点；current@1 在 42 对策略中倒置 13 对、contamination@5 仅 2 对；时间戳重排只降 stale 不移除污染，且无日期时可使 qwen reader 从 0.558 降到 0.329；日期显示近乎免费关闭差距；时钟与到达顺序是两个独立信号，每种修复只读其一；inventory 越大 exact/fuzzy keying 衰减越深，对称 keying 优势带 9.0–12.6 点。接线：`eval:stale-retrieval-gate` 入 check 链、`eval/index.ts` 导出、`coupling.ts` deferral、`host-arms.yml` 2 命令 + 12 grep、耦合台账 396/131,278/0.2616（eval 256/91,765/55，deferred 59，adapter 1.5%，11 边全向下）、README 层表同步；全量 10,337 项（3 跳过），四维 `99.87 / 99.58 / 99.94 / 99.87`。未完成不变：6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 0.3.0（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R361 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 评估器 P1–P4（R356–R358）+ 稳健记忆门（R359）+ 记忆生命周期门（R360）+ 过期检索门（R361） | 完成 | 38 | ¥0 |
+| 2 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；需 Org secrets 真实调用 + cortex 本地 link） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
