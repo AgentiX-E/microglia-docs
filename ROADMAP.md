@@ -13772,3 +13772,17 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
 | 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
+
+## R363 — 推测污染门：写入时证据分类、暂存晋升与 12-episode 重放（2026-12-21，¥0 新增）
+
+对指令 #8 补出“写入时的证据类型”维度：一手文献 2610.07707v1（AgentMemGate，Distyl AI）在零调用门 `speculation-contamination-gate.ts` 中复刻 194 hedge / 16 可测审计、三 split 数据（core 60、held-out 147、controlled 179）、pending 与 at-end 污染四配置 Wilson 区间（pending core literal ungated 87.5%→gated 0%；held-out literal 23.9%→3.4%、cautious 10.2%→5.7%）、core/held-out 准确率与排序反转（core literal 65.0→95.0 +30pp 为最差到最好，cautious 88.3→90.0；held-out +9.5 / +12.9pp）、辅助题与 240 次 correction 控制、四档 hedge 与四档措辞曲线、字段匹配消融（retry 移除 −24 staging / −21.2 promotion / −7.5 污染降幅 / −8.2 held-out 准确率；给 ungated 加 retry 污染 +37.5pp、准确率 −15.1pp）、plan-typed 读时掩码基线（held-out 暴露 4.5% 但 85–90% 未解析，严格读法 cautious 56.3% / literal 5.0%，literal 94.4% 依赖 equality 规则）、第二模型族 claude-opus-4-8（15/18 转移，cautious +8.3）、163 条分类器（69.9% argmax、AUROC 0.93 [0.89,0.96] 较 direct truth 0.69 +0.24、store 0.62 +0.31，over-commit 51.5%，5 次重复极差 0.017）、判官 90.7% 与人工 87.0% [75.6,93.6]（κ 0.74，严 5 松 2）、Mem0 35.2%/78.9% 与 Graphiti 27.3%/48.3%（差 30.6pp）、12-episode 四策略状态机重放；21 verdict 皆可独立扰动翻转，51 项四维 100/100/100/100；夹具 `eval/fixtures/speculation-contamination-gate.json`（sha256 `7341d561…b205f5`），记录 `eval/results/poc-speculation-contamination-gate-r363.json`，来源台账 `eval/results/history/speculation-contamination-sources-r363.json`（sha256 `e65ca60a…f351d8f`）。接线：`eval:speculation-contamination-gate` 入 check 链、`eval/index.ts` 导出、`coupling.ts` deferral、`host-arms.yml` 2 命令 + 37 grep、耦合台账 398/136,254/0.2886（eval 258/96,741/57，deferred 61，adapter 1.4%，11 边全向下）、README 层表与散文（61/62nd）同步；全量 520 测试文件 / 10,420 项（10,417 passed、3 既有 skipped），四维 `99.88 / 99.60 / 99.94 / 99.88`。未完成不变：6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 0.3.0（阻塞）、公开榜提交（待外部）、付费 provider 臂在线 readout（计入 ¥20 顶）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R363 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 评估器 P1–P4（R356–R358）+ 稳健记忆门（R359）+ 生命周期门（R360）+ 过期检索门（R361）+ 使用校准门（R362）+ 推测污染门（R363） | 完成 | 40 | ¥0 |
+| 2 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；需 Org secrets 真实调用 + cortex 本地 link） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |

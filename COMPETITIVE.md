@@ -13657,3 +13657,19 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 397 模块 / 133,698 行 / coupledShare 0.275；519 文件 / 10,369 项（3 跳过），四维 `99.87 / 99.59 / 99.94 / 99.87`；¥0 |
 
 **排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference；论文无 token/价格账单，不作 CNY 成本宣称。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R363 — 推测污染门后的竞品与复刻审计
+
+**结论。** R363 复刻 arXiv 2610.07707v1（AgentMemGate，Distyl AI，2026-10-06，cs.AI，PALM workshop，代码 github.com/DistylAI/agentmemgate-artifacts）的写入时猜测污染协议：194 hedge 中 16 可测（8.2%）、三 split（core 60、held-out 147 含 88 at-risk 计划、controlled 179 含 160 计划与 19 完成控制）、四类证据（speculation / completedEvent / correction / other）与暂存—晋升/丢弃、四配置（literal/cautious × gated/ungated）、pending 与 at-end 污染、core/held-out 准确率排序反转、四档 hedge 强度与四档确认措辞曲线、字段匹配 retry 消融、plan-typed 读时掩码基线、第二模型族 claude-opus-4-8、163 条分类器（AUROC 0.93 对 direct truth 0.69 / store 0.62）、判官 90.7% 与人工盲审 87.0%（κ 0.74）、Mem0/Graphiti 暴露与终答、12-episode 状态机。论文的独特价值是：**终态指标看不到 pending window**——literal ungated 的 pending 污染 87.5% 在终态仍剩 47.5%，而门把 pending 与终态都压到 0%，同时把 literal 准确率从 65.0% 推到 95.0%；以及**低污染不等于已解析**——plan-typed 掩码只有 4.5% 暴露却留下 85–90% 未解析计划。复刻穷尽度约 **90%+**：全部可打印表行、消融与机制已入零调用门；剩余为论文在线会话评测重跑（需模型调用）以及 6 条 lane adapter 把写入门接入 cortex 真实读取路径。
+
+**对比表（公开口径 vs 本仓）。**
+
+| 项目 | 开源/闭源 | 技术栈 | LLM 使用 | 公开读数 | 本仓状态（R363） |
+|---|---|---|---|---|---|
+| AgentMemGate（arXiv 2610.07707v1） | 开源自托管（论文与 artifact 仓库公开） | Python（论文实验；未执行仓库） | 是（抽取/确认判定需 LLM；原文 LLM-dependent 组件） | 194 hedge / 16 可测；pending core literal 87.5%→gated 0%；core 准确率 65.0→95.0（literal）/88.3→90.0（cautious）；held-out +9.5/+12.9pp；分类器 AUROC 0.93；判官 90.7%、人工 87.0%；无论文 token/价格账单 | 机制与全部表行复刻为 `speculation-contamination@pending-window/1` 零调用门（21 verdict、51 测试、100/100/100/100、¥0）；不宣称榜位 |
+| Mem0（产品基线） | 开源自托管（Apache 风格开源核心） | Python / TypeScript | 是（LLM 抽取 + 向量存储） | at-risk 暴露 31/88=35.2%，终答 78.9% | 入 products 夹具行 |
+| Graphiti（Zep） | 开源自托管 | Python（Neo4j/FalkorDB） | 是（LLM 实体/关系抽取） | at-risk 暴露 24/88=27.3%，终答 48.3%；与 Mem0 终答差 30.6pp、边际暴露 31.3% | 入 products 夹具行 |
+| 记忆系统（LangMem / Letta / A-Mem 等） | 开源为主 | Python/TS | 是 | 本轮非直接对比对象；其写入证据类型问题由本门与 R359–R362 门覆盖 | 作为上游/下游边界入表；microglia 不耦合下游领域 |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 398 模块 / 136,254 行 / coupledShare 0.2886；520 测试文件 / 10,420 项（10,417 passed、3 既有 skipped），四维 `99.88 / 99.60 / 99.94 / 99.88`；¥0 |
+
+**排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference；论文无 token/价格账单，不作 CNY 成本宣称；12-episode 重放为合成状态机，产品读数为论文对 Mem0/Graphiti 的自测而非本仓重跑。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
