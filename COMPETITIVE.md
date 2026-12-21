@@ -13577,3 +13577,17 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **测评集与权威来源。** EvalOpt 自述 19 个留出域（跨四类任务族，cluster bootstrap by input task；Seed 保留与 rater 迁移限制）；microglia P4 离线证据读数将按 issue #2 §9 的 ≥5 域框架（偏好/正确性两类标签；如 MT-Bench/JudgeBench/RewardBench/SummEval/WildBench）在零调用夹具或注册 provider 下产出；本轮不作任何跨域或榜位宣称。**相关但不耦合的领域**：nl2sql、text2charts、data2charts 属 `AgentiX-E/nl2charts`，`protocol/evaluator-trace.ts` 与 evaluator 层受词汇门禁（16 文件）拒绝耦合。
 
 **结论。** 机制形状与 EvalOpt 一致（数据定义评估器 + 偏好挖掘 + 状态机演化 + M/G/validate 分离 + fail-closed 门），**复刻穷尽度 = 约 80%**（P1–P3 合同/评分/挖掘/演化/验证/门/接收缝完成；§3.10 harness-card `/2` 可选联动与 P4 离线证据读数未完成）。R358 先做零调用 P4 读数（付费仅当注册 provider），再决定是否提交公开评估器结果。
+
+## R358 — EvaluatorOpt P4 完成后的竞品与复刻穷尽度审计
+
+**结论。** R358 交付 `harness-card /2`（把演进后的评估器摘要与校准统计绑定进 harness 卡，`/1` 向后兼容）与离线 `evaluator-readout`（真实 `EvaluatorEvolver` 重放 + 任务聚类 bootstrap + kappa/翻转率/裁决协议校验 + lineage 消融 + V52–V56 + `/2` 卡 QCRI）。至此 EvalOpt 论文（arXiv 2612.02431，MIT 参考实现）在产品侧可复刻的公开组件——评估器程序即数据、确定性评分、偏好挖掘、双标注+第三裁决协议、盲化与锚点抽样、演进状态机（reweight/discover/correct、FIT/CHECK/CONFIRM、W→R→B、M/G/validate(k)、alpha-spending）、provider 无关 proposer、V52–V56 门、harness-card `/2` 绑定与离线证据读数——已全部落地并由 4 轮 TDD（P1–P4，共 15+ 个新模块、~300 测试）覆盖。**复刻穷尽度估计约 90%**；剩余差距是论文原实现的多域离线评测规模（19 域 held-out）与在线付费 provider 臂，本轮因零调用约束与无 provider 注册未运行，属读数规模差距而非机制缺口。
+
+**对比表（公开口径 vs 本仓）。**
+
+| 项目 | 开源/闭源 | 技术栈 | LLM 使用 | 公开读数 | 本仓状态（R358） |
+|---|---|---|---|---|---|
+| Microsoft EvalOpt（arXiv 2612.02431） | 开源（MIT 参考实现） | Python | 是（proposer / judge） | 19 域 decisive-pair 69.6% vs Seed 61.5%、GEPA 64.1%、SkillOpt 63.9%、Meta-Harness 63.7%、signal fusion 63.0%（论文，reference-only） | 机制全部复刻（P1–P4）；离线夹具 instrument 读数 48.33%→88.33% (+40.00pp, CI [23.33,56.67]pp, p=0.000058, kappa 1.0, QCRI 9/9)；不宣称榜位 |
+| 其他 Agent 记忆框架（ReAct / Reflexion / ExpeL / AutoRefine / Trajectory / Abstraction / Joint / Anti-Persistence 等） | 开源 | Python | 是 | 见 R355 反持久化门复刻（anti 59.8778 最高） | 机制复刻+门锚定；无新公开榜读数 |
+| microglia 自身 | 开源（自托管） | TypeScript / Node.js | 产品路径默认零调用；付费 lane 经 Org secrets 注入 | 无公开榜提交（待外部） | EvaluatorOpt P1–P4 完成；393 模块 / 126,775 行 / coupledShare 0.2354；全量 515 文件 / 10,239 项（3 跳过），四维 `99.87 / 99.57 / 99.94 / 99.87`；¥0 |
+
+**排名与诚实边界。** microglia 未提交任何公开榜，因此无榜位可报；EvalOpt 的 69.6% 是论文数字，不是本仓读数。本仓的 +40.00pp 来自仓库自有合成夹具，仅证明仪器与判定规则（CI 下限 >0 且 delta ≥ MDE 才判 improved）可复算、可审计。下一阶段仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 0.3.0 发布（阻塞 npm token）与公开榜提交（待外部）；付费 provider 臂在线读数在注册 provider 后按预算执行。总账不变（期望 ¥15–25 / 硬顶 ¥45）。

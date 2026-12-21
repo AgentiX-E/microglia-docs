@@ -13700,3 +13700,19 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 | 3 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | 待外部 | 3–5 天 | 顶 ¥20 |
 | 4 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+
+## R358 — EvaluatorOpt P4：离线证据读数与 harness-card `/2` 联动（2026-12-21，¥0 新增）
+
+兑现 issue #2 的最后两项（§9 离线证据读数 + §3.10 可选联动）。① `harness-card /2`：`microglia.harness-card/2` 增 `evaluatorDigest`（evolution scorer 必填）/`evaluatorPromptVersion`/`calibration {kappa∈[-1,1], positionFlipRate∈[0,1], n≥1}`，`harnessHash` 覆盖新字段，`/1` 仍可读；`harnessCardV2`、`parseHarnessCard`（JSON/对象解析、规范化、重算哈希校验）、`verifyHarnessCard` 接受 `/1`/`/2`、`harnessCardDrift` 增 `schema` 与五个新字段、`QcriReading.card` 接受两种 schema。② `eval/evaluator-readout.ts` + bin + 夹具 + 记录：真实 `EvaluatorEvolver`（`fixedClock(0)`、零调用脚本化 proposer）重放演进；disjoint evaluation split 上比较 seed/evolved；任务聚类配对 bootstrap CI、精确单边符号 p、Cohen's kappa（CI/MCC）、AB/BA 翻转率、双标注+第三裁决校验、lineage 逐版本消融、V52–V56 门、`/2` 卡 + QCRI 9/9；`improved` 仅当 CI 下限 >0 且 delta ≥ mdePp，否则 `no-improvement`；畸形输入 fail-closed。读数（夹具 instrument，非公开榜）：n=60/12 tasks，48.33%→88.33%，+40.00pp，CI [23.33,56.67]pp，p=0.000058，seedKappa 0.5210/evolvedKappa 1.0000/interRaterKappa 0.8337/flip 0/0/disputes 5，gates 5/5，ablation 48.33%→88.33%，qcri 9/9，¥0，`--check` 逐字节复算 ok。接线：`eval->evaluator` 向下边（共 11 条）、耦合台账 393/126,775/0.2354、eval 层 253/87,262/52、adapter 1.5%；host-arms.yml 镜像 2 pnpm + 6 grep；15+7 测试两文件 100/100/100/100；全量 515 文件 / 10,239 项（3 跳过），四维 `99.87 / 99.57 / 99.94 / 99.87`。
+
+**未完成（下一阶段）。** issue #2 全部 P1–P4 已交付；后续为 6 条 lane adapter（付费，顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 0.3.0 发布（阻塞 npm token）、公开榜提交（待外部）。Kill 条件：默认路径字节漂移、固定种子重放发散、门在缺失证据时假绿、`--check` 不可复算。
+
+**R358 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 评估器 P1–P4（R356–R358） | 完成 | 35 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
