@@ -13624,3 +13624,13 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 **接线。** `package.json`（`eval:memory-interference-gate` + check 链 `--check`）、`eval/index.ts`（导出别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 30 行断言；`poc-coupling.json` 重生成：378 模块 / 116,042 行 / coupledShare 0.2078，eval 248 / 80,503 / coupled 48，deferred 52；README 表行与散文 52 模块 / 53th；外部四文档与内部五文档追加 R351。
 
 **诚实边界。** 演示集与 9 场景为领域中立合成夹具（非付费 on-policy）；论文数字只在 reference、不参与 verdict；键控控制器为机制演示而非论文 IAAR 训练路由器；论文无总 token/价格列；CMI 非原生榜分且每源 46–50 对 base；未引入 cortex、未投 Agent 记忆榜；未新增付费调用（¥0）。**剩余步骤与 R350 相同**：下一门槛仍是 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link 就绪），随后 npm 发布 `@agentix-e/microglia@0.3.0`（阻塞于 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R352 — 基底路由门：无一基底通吃 + 读宽度任务域权衡 + 预算重放（2026-12-21，¥0 新增）
+
+本轮对指令 #8 补出"记忆介质与读宽度"维度：**没有单一基底通吃；宽读提升事实问答 P4 却压低顺序决策成功率，按任务域路由读宽度可同时恢复两者**。一手文献 2608.15008v1 在零调用门 `substrate-routing-gate.ts` 中复刻 3 骨干 × 29 行 QA × 5 列、32 行 agentic、k 扫描、注意力质量、6K→262K 可扩展与 8 槽预算重放；12 verdict 皆可扰动翻转，31 例四维 100/100/100/100，夹具 `eval/fixtures/substrate-routing-gate.json`，记录 `eval/results/poc-substrate-routing-gate-r352.json`；来源台账 `eval/results/history/substrate-routing-sources-r352.json`（sha256 `65cbc7da…5098`）；图 `figures/r352-substrate-routing-gate.png`。
+
+**关键读数（夹具算术）。** QA 胜者 {M1,M3,M5,M10}（4 个），M5 领先边际 0.014，延迟比 84.3636x/12.3291x/52.9592x；agentic qwen32 QA M5 / ALF M7 32.1（+9.7pp @1.2281x）/ BCB M2 19.6（+2.0pp @1.25x）；重基底 7.75x/−1.4、3.75x/−3.4、5.25x/−4.1；k：M7 32.1→25.0、noMem 22.4、扁平跌穿 2 个、QA 10/10 单调；注意力 context/retrieved 0.10/0.66 与 0.17/0.44、cue 损失 4%；可扩展最小增益 0.19、M9 跨度 0.04；重放 naive wide 50%（100/0）、naive narrow 50%（0/100）、routed 100%（100/100）。
+
+**接线。** `package.json`（`eval:substrate-routing-gate` + check 链 `--check`）、`eval/index.ts`（导出别名防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 29 行；`poc-coupling.json` 重生成 379 模块 / 117,034 行 / coupledShare 0.2145，eval 249 / 81,495 / coupled 49，deferred 53；README 表行与散文 53 模块 / 54th；外部四文档与内部五文档追加 R352。
+
+**诚实边界与待办。** 预算重放为合成 8 槽（非付费 on-policy）；论文数字只在 reference；论文无 token/价格列，不作成本宣称；Gemma M9、agentic M10 按论文原样排除；路由仅按声明任务域，历史深度以 scalability verdict 表达；未引入 cortex、未投 Agent 记忆榜；¥0。**新增待办：** microglia-docs issue #2 为 EvaluatorOpt 产品侧评估者演化层规格（偏好对挖掘 + 评估程序演化 + M/G 分离 + CONFIRM 验证 + 审计门），已分诊记录为下一步 P1 工作项（产品侧、零外部依赖、需新模块与测试），不改变零调用总账。**剩余步骤**：下一门槛仍为 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link），随后 npm 发布 0.3.0（阻塞 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。

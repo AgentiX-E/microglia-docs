@@ -35345,3 +35345,27 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** | 3–5 天 | 顶 ¥20 |
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+
+## R352 — 基底路由门：无一基底通吃、读宽度是任务域权衡、按域路由恢复双任务（2026-12-21，¥0 新增）
+
+**结论先行。** 指令 #8 的"记忆的东西和使用方式不正确导致负效果"本轮推进到**存储基底的介质与读宽度**：一手文献 arXiv 2608.15008v1（Harness the Memory）在 11 种记忆基底（flat dense/sparse、text、structural graph、hierarchical tree、refinement、weight、activation re-prefill）× 3 个骨干 × 4 个基准套件 × 26 指标上证明不存在通吃基底：结构化双层图 M5 在三个模型上均领跑 LoCoMo 与 LongMemEval-S 事实问答（0.648/0.683/0.719 与 0.537/0.627/0.667），但每查询延迟是最快扁平索引 M2 的 12.3x–84.4x；稀疏扁平 M2 在 Qwen3-32B-AWQ 上以 1.25x 成本取得代码任务 +2.0pp Pass@1 且三骨干均高于 no-memory；蒸馏策略 M7 在同一骨干以 1.23x 成本取得具身规划 +9.7pp TSR；重基底（M5/M9/M11）在代码任务支付 3.75x–7.75x 成本却 ΔPass@1 −1.4 至 −4.1pp。读宽度扫描揭示同一机制的两种结果：LoCoMo 的 P4 随 k 对 10/10 基底单调上升；ALFWorld 上 M7 从 k=1 的 32.1% 降到 k=5 的 25.0%（仍高于 no-memory 22.4%），扁平 M1/M2 则跌破 no-memory。机制测量为注意力转移：retrieved 质量升至 0.66（QA）/0.44（agentic），context 降至 0.10/0.17，cue 质量在 k=1→5 损失约 4%，足以让编码了可行动作列表的 cue 被误路由。冲突消解 P4 从 6K→262K tokens 对 M8/M5/M10 提升 +0.19/+0.20/+0.20，而 adapter tuning M9 平坦（跨度 0.04）。
+
+本轮以零调用纯函数门 `substrate-routing-gate.ts`（12 verdict + replicationVerified，31 个 TDD 测试，模块四维覆盖 **100/100/100/100**）复刻上述全部算术，并在 4 个领域中立合成场景上做 8 槽预算重放：朴素宽读（k=5）QA 100% 但决策 0%；朴素窄读（k=1）QA 0% 但决策 100%；按域路由（事实召回宽、顺序决策窄）双 100%。路由表由算术给出：factualQa→M5、sequentialDecision→M7（互异）。
+
+**关键读数（夹具算术，非论文数字）。** QA 胜者矩阵：qwen3-8b loCoMo/lmeS/lru/ttl/cr = M5/M5/M10/M3/M5，qwen3-32b-awq = M5/M5/M3/M3/M1，gemma-4-26b = M5/M5/M3/M1/M5；15 格 4 个不同胜者 {M1,M3,M5,M10}；M5 事实问答最小领先边际 0.014；延迟比 M5/最快扁平 84.3636x/12.3291x/52.9592x（最小 12.3291x）。Agentic 胜者：ALF qwen8 M11 11.9、qwen32 M7 32.1、gemma M1 10.4；BCB qwen8 M5 15.5、qwen32 M2 19.6、gemma M5 20.9；qwen32 上 QA M5 / ALF M7 / BCB M2 三者互异；M7 规划 Δ+9.7pp、成本 1.2281x；M2 代码 Δ+2.0pp、成本 1.25x、三骨干均 > no-memory；重基底代码成本/ΔPass：M5 7.75x/−1.4pp、M9 3.75x/−3.4pp、M11 5.25x/−4.1pp；同族内翻转：M2 代码 Pass@1 19.6 > M1 18.2 而 M1 规划 TSR 27.6 > M2 21.6；refinement 内 M7 规划 32.1 > M8 22.4 而 M8 代码 13.5 < no-memory 17.6。k 扫描：M7 32.1→25.0（降 7.1pp，仍高于 no-memory +2.6pp），M1/M2 k=5 低于 no-memory；QA 10/10 基底单调。注意力：QA shift 0.56、ALF shift 0.27、QA 比 ALF retrieved 高 0.22、cue 损失 min 4%。可扩展：最小增益 0.19、M9 跨度 0.04。预算重放：naive wide 50%（QA 100/决策 0）、naive narrow 50%（QA 0/决策 100）、routed 100%（100/100）。
+
+**TDD 与验证。** 31 例覆盖全部导出函数与分支：`round4/sha256Hex/ratio4/ratePct/percentagePoint`（含零分母）、常量表、`sortedRetrieved`（同分按 id）、`sortedContext`、`selectUnderBudget`（宽读留槽、k>budget 时 context 0 槽）、`scenarioSucceeds`（两 regime 各正反）、全部 reading 精确值（QA 胜者/边际/延迟比、agentic 胜者/Delta/成本/家族翻转、kSweep/attention/scalability/routing）、12 个 verdict 各由专用扰动克隆翻转并联动 `replicationVerified`（阈值与数据两路）、`checkSubstrateRoutingGate` accept/错 schema/verdict 漂移、`substrateRoutingGateLines` 27 行与 FALSIFIED、自定义 metric 与缺省回退；`validateInput` 覆盖 schema/metric/source/reference/20 阈值/notes（含领域词 deny-list 命中）/qa 29 行（model/substrate/family/gemma-M9/重复/5 列/单位区间/e15）/agentic 32 行（model/substrate/NoMem/M10 与 gemma-M9 排除/重复/tsr 与 pass1 百分数/alfE15/bcbE15）/kSweep（对象、noMemoryPct、monotone 上下界、3 行 M7,M1,M2、k1/k5、布尔）/attention（qa 与 alf 三段）/scalability 4 行（M8,M5,M10,M9）/routing（budget/wideK/narrowK/大小关系/场景非空/id/regime/entries 非空/entry id/region/score/essential）。未用 mock、零模型/嵌入/网络调用、¥0。
+
+**接线与同步。** `package.json` 新增 `eval:substrate-routing-gate` 并接 check 链末（`--check --record poc-substrate-routing-gate-r352`）；`eval/index.ts` 导出（`round4/sha256Hex/ratio4/ratePct/percentagePoint` 与 `PolicyReading` 别名防冲突）；`coupling.ts` 增 written deferral；`host-arms.yml` 29 行（2 pnpm + 27 grep）；重生成 `poc-coupling.json`：**379 模块 / 117,034 行 / coupledShare 0.2145**，eval 层 **249 / 81,495 / coupled 49**，scenario 外模块 53 个（54th 触发门失败），adapter 1.7%；README 层表行 249 / 81,495 / 49 与散文 53 模块 / 54th；外部 USER-GUIDE / ARCHITECTURE / GLOSSARY / BENCHMARKS 追加 R352；内部 PROGRESS / ROADMAP / TECH-DESIGN / AUDIT / COMPETITIVE 追加 R352；图 `figures/r352-substrate-routing-gate.png`（四面板）。来源台账 `eval/results/history/substrate-routing-sources-r352.json`（sha256 `65cbc7da…5098`）。
+
+**诚实边界。** 预算重放为 8 槽合成场景（非付费 on-policy 运行）；论文数字只在 `reference`、不参与 verdict；论文代码待录用后发布、无 token/价格列（仅每查询延迟与 26 指标），本轮不作成本宣称，延迟比由论文表格算术得出并在 limitations 披露；Gemma 缺 M9、agentic 缺 M10 按论文原样保留；路由只按声明任务域（事实召回/顺序决策），历史深度路由以 scalability verdict 表示而非第二路由器；未引入 cortex 代码、未投 Agent 记忆榜；本轮 ¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R352 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（写/取/选/判/淘汰/决策字段/作用域治理/失败回滚修复/过期撤销/投毒效用/关系干扰/基底路由）+ 可运行 harness + 宿主契约（R324–R352） | 完成 | 29 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | microglia-docs issue #2（EvaluatorOpt 产品侧评估者演化层规格） | 已分诊、待实现 | 1 轮 | ¥0 |

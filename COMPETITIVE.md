@@ -13468,3 +13468,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia R351 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（关系组合/路径分解/投毒框架/增长/编码器/选择器/键控控制器演示），不宣称榜位 | 0 新增调用（¥0） |
 
 **相关测评与竞品面（论文覆盖）。** MemoryArena / TravelPlanner（工具环境）、PERMA、LongMemEval、HorizonBench、MEME Tracking；Long-MemEval、MemoryAgentBench 等记忆基准；对比的 continual-learning/检索干扰与记忆更新文献（recency、update-versus-history、temporal conflict）。本轮横向定位：**重复历史/同槽冲突在等量记忆下造成选择性更新抑制乃至联合稳定性下降**；**词法 vs 稠密访问的瓶颈不同（lexical 冲突纯检索、dense 重复双损）**；**框架（persistent update）而非 recency 驱动投毒接受**；**干扰增强训练显著救回噪声更新，但冻结路由器不跨编码器迁移，需按源重训**；**键控读控制器在合成场景把 top-1 从 33.3% 提到 100%、竞争采纳从 66.7% 降到 0%**。microglia 仍不宣称原生榜位；论文未报告 token/价格列（仅输出 token 上限 512/128 与 2,800 条回答），如实标注缺项。图 `figures/r351-memory-interference-gate.png`。
+
+## R352 — 记忆基底、读宽度与注意力分流竞品/测评面补全
+
+**领域定位。** 目标仍是"通过提取总结记忆和经验提高任务成功率"；本轮新增权威测评面是**记忆基底横评与读宽度/注意力机制**：arXiv 2608.15008v1（Harness the Memory，52 系统调研 + 3 骨干 × 11 基底 × 4 套件 × 26 指标受控网格；辅助 LLM 与 judge 为 gpt-4o-mini；代码待录用发布）。该文将"多检索几条经验"在自主决策任务中量化为负效应，与 microglia 记忆负效应主线一致。
+
+| 竞品/基底 | 类型 | 使用 LLM | 技术栈 | 关键指标（论文报告） | 成本 |
+|---|---|---|---|---|---|
+| M5 Dual-Level Graph（结构化） | 开源自托管基底 | 是（Qwen3-8B / Qwen3-32B-AWQ / Gemma-4-26B-A4B-IT 骨干；vLLM 4×H200） | Python 研究实现（论文代码待录用） | LoCoMo 0.648/0.683/0.719、LME-S 0.537/0.627/0.667 三模型第一；每查询延迟 27.84/29.22/25.95 s（最快扁平 12x–84x）；BCB 重成本 7.75x 且 −1.4pp | 无 token/价格列；报延迟 |
+| M2 Sparse Vector（扁平） | 开源基底 | 同上 | 同上 | 代码 BCB qwen32 19.6%（+2.0pp @1.25x），三骨干 > NoMem；QA 平庸（LoCoMo 0.470/0.487/0.555） | 延迟最低（0.33–2.37 s） |
+| M7 Distilled Strategies（refinement） | 开源基底 | 同上 | 同上 | ALFWorld qwen32 32.1%（+9.7pp @1.23x）；k=1→5 32.1%→25.0% | 延迟 716 ms |
+| M8 Skill Bundles（refinement） | 开源基底 | 同上 | 同上 | qwen32 ALF 22.4、BCB 13.5（< NoMem 17.6）；6K→262K CR 0.32→0.51 | 延迟约 1s→10s |
+| M9 Adapter Tuning（weight） | 开源基底 | 同上 | 同上 | 各表普遍偏弱（LME-S 0.25/0.29）；BCB qwen32 14.2%（−3.4pp，成本 3.75x）；CR 平坦 0.18–0.22 | 成本 3.75x |
+| M10 Full Context（activation） | 开源基底 | 同上 | 同上 | LoCoMo 0.589/0.669/0.688；LME-S 0.120/0.190/0.110 崩；agentic 排除 | 线性读成本 |
+| M11 Episode-Clustered Re-prefill（activation） | 开源基底 | 同上 | 同上 | qwen8 ALF 11.9（NoMem 5.7 翻倍）；BCB qwen32 13.5%（−4.1pp，成本 5.25x） | 成本 5.25x |
+| Zep / Mem0 / MemGPT | 开源/闭源记忆系统（辅助成本对照，不入主网格） | 是 | 多种 | 辅助 LLM 预算差异过大，仅作成本分析 | 不直接可比 |
+| microglia R352 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（基底胜者/延迟比/读宽度/注意力/历史深度/8 槽预算重放），不宣称榜位 | 0 新增调用（¥0） |
+
+**相关测评与竞品面（论文覆盖）。** LoCoMo（10 会话 1986 题 5 类）、MemoryAgentBench（AR/LRU/TTL/CR）、ALFWorld unseen（134 任务）、BigCodeBench-Hard（148 题）；横向还覆盖 MemGPT、Mem0/Graph、A-MEM、HippoRAG-v2、REMem、SimpleMem、LightMem、Reflexion/Skill 库等（52 系统调研：62% 集中于 LoCoMo/LongMemEval、仅 21% 报任一效率指标、81% 只用 GPT 家族）。本轮定位：**不存在通吃基底；同一读宽度机制在 QA（答案在 retrieved）与顺序决策（答案在 observation/cue）间给出相反结果；注意力从 context/cue 被吸向 retrieved 是测得机制；历史深度改变基底质量并带来延迟上限**；microglia 的通用目标据此支持"按任务域与历史深度路由读预算"的机制演示，不耦合任何具体业务领域（deny-list 运行时拒绝）。论文无 token/价格列，如实标注缺项；图 `figures/r352-substrate-routing-gate.png`。
