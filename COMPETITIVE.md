@@ -13639,3 +13639,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 396 模块 / 131,278 行 / coupledShare 0.2616；518 文件 / 10,337 项（3 跳过），四维 `99.87 / 99.58 / 99.94 / 99.87`；¥0 |
 
 **排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R362 — 记忆使用校准门后的竞品与复刻审计
+
+**结论。** R362 复刻 arXiv 2609.24259v3（MemCalib，USTC / 阿里 Qwen / 复旦，2026-09-21，代码 github.com/Quark-Medical/memcalib）的记忆使用校准协议：15,000 例 / 74,800 blocks / 234,220 atoms、三域（health/general/coding）、影响等级 Ignore/Bound/Control、六项指标（SCS/Exact/sMOS/sMUS/AOR/AUR）、9 个前沿模型、3 模型×8 后训练方法、校准跷跷板、句/token×绝对/有序定位消融、η 奖励混合扫描、替代判官 Qwen3.8-Max 相关性/原子一致、人工自然与分层协议、九通道奖励、信用富集与定位机制、RPEval 迁移及分区恒等式、以及 10-episode 同分反向重放。该基准的独特价值是：**复合分 SCS 看不见方向**——同样 18.13% SCS、0% Exact 的过度使用与使用不足策略在十个 episode 上误差方向相反；以及**跷跷板**——五种基线降低过用却抬高使用不足，只有 MemCalib-RL 双向皆降。复刻穷尽度约 **90%+**：全部可打印表行与机制已入零调用门；剩余为论文的在线训练/评测重跑（需 GPU 与 LLM 调用）以及 6 条 lane adapter。
+
+**对比表（公开口径 vs 本仓）。**
+
+| 项目 | 开源/闭源 | 技术栈 | LLM 使用 | 公开读数 | 本仓状态（R362） |
+|---|---|---|---|---|---|
+| MemCalib（arXiv 2609.24259v3） | 开源自托管（论文/代码 MIT 风格公开） | Python（训练与评测） | 是（主判官 DeepSeek-V4-Pro、替代判官 Qwen3.8-Max；SFT/RL 后训练需 GPU） | 前沿最佳 SCS 46.25 / Exact 28.40（GPT-5.6-SOL）；8/9 模型过用偏斜；MemCalib-RL 三模型第一（79.54/67.89、79.00/66.31、81.12/70.16）；RPEval macro 33.78 / micro 78.12；无 token/价格账单 | 机制与全部表行复刻为 `memory-use@scs-vs-exact/1` 零调用门（21 verdict、32 测试、100/100/100/100、¥0）；不宣称榜位 |
+| GPT-5.6-SOL（闭源前沿） | 闭源 | API | 是 | 46.25 / 28.40；sMOS 38.45、sMUS 22.92、AOR 53.33、AUR 35.82 | 入前沿夹具行 |
+| Claude Sonnet 4.6 / Gemini 3.5 Flash（闭源） | 闭源 | API | 是 | 36.44/19.09；34.96/17.96 | 入前沿夹具行 |
+| Kimi-K2.6 / GLM-5.2 / Qwen3.8-Max（开源权重） | 开源自托管 | API/本地 | 是 | 35.54/20.00；34.40/18.20；34.22/17.80 | 入前沿夹具行 |
+| DeepSeek-V4-Flash / Qwen3-8B / Qwen3.5-35B-A3B（开源权重） | 开源自托管 | API/本地 | 是 | 33.72/16.96；31.17/15.29；26.54/12.24（小模型胜大模型） | 入前沿夹具行 |
+| 记忆系统（Mem0 / Zep-Graphiti / LangMem / Letta / A-Mem） | 开源为主 | Python/TS | 是 | 本轮非直接对比对象；其记忆写入与过期机制由 R359–R361 门分别覆盖；MemCalib 结论是“使用校准”独立于检索/写入 | 作为上游/下游边界入表；microglia 不耦合下游领域 |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 397 模块 / 133,698 行 / coupledShare 0.275；519 文件 / 10,369 项（3 跳过），四维 `99.87 / 99.59 / 99.94 / 99.87`；¥0 |
+
+**排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference；论文无 token/价格账单，不作 CNY 成本宣称。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。

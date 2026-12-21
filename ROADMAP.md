@@ -13758,3 +13758,17 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
 | 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
+
+## R362 — 记忆使用校准门：方向性指标、跷跷板与同分反向重放（2026-12-21，¥0 新增）
+
+对指令 #8 补出“检索之后每个原子命题该被给多少影响”维度：一手文献 2609.24259v3（MemCalib）在零调用门 `memory-use-calibration-gate.ts` 中复刻 9 行前沿校准表（SCS/Exact/sMOS/sMUS/AOR/AUR）、3 模型×8 方法训练表与校准跷跷板计数、句/token 级×绝对/有序四消融、η 0–1 扫描、替代判官 Qwen3.8-Max 与 Spearman/Pearson/原子一致、人工自然与分层协议、九通道比例与和账、信用份额/富集比/定位率/Top-3、RPEval 迁移五指标与分区恒等式，以及 10-episode 三策略确定性重放；21 verdict 皆可独立扰动翻转，32 例四维 100/100/100/100；夹具 `eval/fixtures/memory-use-calibration-gate.json`（sha256 `fb774ab6…73ad08`），记录 `eval/results/poc-memory-use-calibration-gate-r362.json`，来源台账 `eval/results/history/memory-use-calibration-sources-r362.json`（sha256 `e373fbfd…f107ec`）。关键语义：前沿最佳 SCS 仅 46.25/Exact 28.40，8/9 模型过度使用偏斜；小模型 Qwen3-8B 胜更大 Qwen3.5-35B-A3B；五种基线出现 9 项跷跷板而 MemCalib-RL 0 项且双向皆降；tokenOrdered 复合最优却过用最差；η=0.75 达峰后六项全反转；替代判官保留排名但整体更低；RPEval 最强基线从 GDPO 变为 OPSD-PG，OPB/RII 下降被 UPB 上升部分抵消；重放中 over/under 两策略 SCS 与 Exact 完全相同（18.13%/0%）但误差方向相反，calibrated 85%/70% 且每例错误更少。接线：`eval:memory-use-calibration-gate` 入 check 链、`eval/index.ts` 导出、`coupling.ts` deferral、`host-arms.yml` 2 命令 + 35 grep、耦合台账 397/133,698/0.275（eval 257/94,185/56，deferred 60，adapter 1.5%，11 边全向下）、README 层表同步；全量 519 文件 / 10,369 项（3 跳过），四维 `99.87 / 99.59 / 99.94 / 99.87`。未完成不变：6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 0.3.0（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R362 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 评估器 P1–P4（R356–R358）+ 稳健记忆门（R359）+ 记忆生命周期门（R360）+ 过期检索门（R361）+ 记忆使用校准门（R362） | 完成 | 39 | ¥0 |
+| 2 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；需 Org secrets 真实调用 + cortex 本地 link） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
