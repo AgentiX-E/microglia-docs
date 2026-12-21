@@ -13839,3 +13839,16 @@ R366 新增说话人相对指代门（Friends/LoCoMo 语料普查、分组精度
 | 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
 
 R367 新增用户记忆控制门（MemCtrl：共享 131 指令、40 personas/10 域/128 sessions/1,311 turns/579 target facts/814 MCQs、J 选择性控制、Table 1 八系统 + 两基线、阶段三瓶颈、追踪相关、范围与操作消融、adapter、grounded rationales、12-episode 六策略重放），零调用 ¥0；同时抽出共享 `domain-guard.ts` 修复耦合占比越界（0.33002→0.3141）。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。
+
+## R368 之后剩余步骤
+
+| 里程碑 | 内容 | 预计时间 | 预计成本 | 状态 |
+| --- | --- | --- | --- | --- |
+| 已完成 45 轮（R324–R368） | 机制复刻门 + TDD + CI 门禁，全部零调用 | — | ¥0 | 完成 |
+| P0 下一门槛 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；接 Org secrets 与 cortex 本地 link） | 3–5 天 | 计入 ¥20 顶 | 进行中 |
+| P1 | npm 发布 0.3.0（阻塞 npm token） | <1 天 | ¥0 | 阻塞 |
+| P2 | 公开榜提交（待外部） | 1–2 周+ | ¥0 / 外部 | 待外部 |
+| P3 | 付费 provider 臂在线读数 | 1 天 | 计入 ¥20 顶 | 待 P0 |
+| 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
+
+R368 新增派生记忆维护门（DUNE，DRM-bench：3,200 场景 / 6,400 QA / SE 2,400 · EP 400 · Tool 400 / 派生跳数 3-3-2、9 方法主表 16 列、传播与旧答案残留、belief 56.77 vs 37.04、外部 win/win/loss、组件与两轮消融、敏感性、50 场景成本 3.16×/6.32×/3.26× token、12-episode 六策略重放），零调用 ¥0；耦合台账 404 模块 / 146,767 行 / 0.3097。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。

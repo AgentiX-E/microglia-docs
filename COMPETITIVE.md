@@ -13742,3 +13742,20 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 无 | 403 模块 / 144,696 行 / coupledShare 0.3141；eval 263/105,183/61；deferred 65；adapter 1.4%；新模块与 guard 四维 100/100/100/100；¥0 |
 
 **排名与诚实边界。** MemCtrl 上 Incognito 控制最强为 mem0（0.780 recall / 0.535 application）与 MemOS（0.700/0.653），均靠写入时过滤；Withhold 普遍失败（无系统 recall J 超 0.137，8 系统均值 −0.030）；生产聊天机器人 Claude ChatGPT 综合 J 低且因部署层 disregard/memory scoping 失败；LangMem 两臂控制与 utility 权衡最差；In-context/CLM 为带全历史的上界非记忆系统。microglia 未提交任何公开榜、无榜位可报；本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；论文无 token/美元账本，不作 CNY 成本宣称；12-episode 重放为合成状态机；产品读数取自论文而非本仓重跑。下一门槛仍为 6 条 lane adapter（顶 ¥20）、npm 0.3.0（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R368 竞品对比与榜位（DRM-bench 派生记忆维护）
+
+| 方法 | 类型 | 技术栈 | 是否用 LLM/嵌入 | 平均 F1 / Judge / Source / Derived（%） | 传播 / 旧答案残留（avg，%） | 成本读数（50 SE，Qwen-Flash） | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hash RAG | 基线 | 检索（哈希分块） | 嵌入+LLM | 47.7 / 66.4 / 70.1 / 60.7 | 67.8 / 6.3 | — | 派生 60.7；旧答案残留 6.3；Tool 派生与 BM25 并列 RAG 最高 60.5 |
+| Dense RAG | 基线 | 检索（稠密向量） | 嵌入+LLM | 47.4 / 64.4 / 70.7 / 58.0 | 62.1 / 6.4 | — | 派生 58.0 |
+| BM25 RAG | 基线 | 检索（BM25） | 嵌入+LLM | 47.3 / 64.6 / 69.1 / 58.0 | 65.4 / 7.4 | 4 调用，3,524.76/108.22 tok，10.667s，758 MiB，cap 2,048，0 截断 | 成本对照 |
+| Mem0 | 开源自托管 | Python | 是 | 39.5 / 18.4 / 55.7 / 27.0 | 34.5 / 18.9 | — | 派生全场最低 27.0；判官 18.4；旧答案残留平均最高 18.9（SE 20.8 / EP 35.8） |
+| A-MEM | 开源自托管 | Python | 是 | 50.0 / 74.5 / 84.5 / 61.4 | 62.6 / 6.8 | — | 最强单基线（F1/Source/Derived）；仍 derived<source 23.1 |
+| LangMem | 开源自托管 | Python | 是 | 37.4 / 58.3 / 61.4 / 55.3 | 67.2 / 4.8 | — | SE prop 最高 80.1 |
+| LightMem | 开源自托管 | Python | 是 | 29.2 / 37.8 / 38.8 / 36.9 | 51.1 / 12.0 | — | 派生 36.9，gap 1.9 |
+| PowerMem | 开源自托管 | Python | 是 | 40.7 / 51.2 / 50.8 / 51.6 | 59.2 / 9.6 | — | 唯一 derived>source（超 0.8） |
+| **DUNE** | 论文方法（arXiv，未见公开代码） | Python 图求解 + LLM 抽取 | 是（Qwen-Flash 生成/记忆，GLM-5.3 判官，Claude Haiku 4.5 敏感性） | **52.0 / 69.2 / 84.8 / 73.6** | **69.7 / 2.4** | **4 调用，11,149.76/683.86 tok，17.912s，1,736 MiB，cap 256，12/200 截断** | 4 derived 列全第一，最小 margin 4.8；派生领先最强基线 12.2；belief 56.77 vs 37.04；外部 win/win/loss；自身 source−derived 仍差 11.2 |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 无 | 门零调用 ¥0 | 404 模块 / 146,767 行 / coupledShare 0.3097；eval 264/107,254/61；deferred 65；adapter 1.3%；模块四维 100/100/100/100 |
+
+**排名与诚实边界。** DRM-bench 主表上 DUNE 在四个 derived 列全第一（最小 margin 4.8），平均 F1 52.0/Judge 69.2/Source 84.8/Derived 73.6；最强单基线 A-MEM 50.0/74.5/84.5/61.4（Judge 列 A-MEM 74.5 高于 DUNE 69.2，故 DUNE 并非全列 SOTA，仅 derived 四列与平均 F1/Source 领先——需诚实标注）；mem0 在派生与判官均垫底。8 基线中 7 个 derived<source，说明“只更新源”是行业通病；简单下游失效在 derived 上几乎追平 DUNE（差 0.5）但 source 丢 7.5；去掉 depends-on/传播使 derived 掉 9.0 而 F1 反升 2.6–3.2，F1 不能作为修订正确性的指标。microglia 未提交任何公开榜、无榜位可报；本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；论文无 token/美元账本，表中成本为 token/延迟读数而非 CNY；12-episode 重放为合成状态机；产品读数取自论文而非本仓重跑。下一门槛仍为 6 条 lane adapter（顶 ¥20）、npm 0.3.0（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。

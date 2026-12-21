@@ -21742,3 +21742,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 校验分支：根/schema/metric/source/reference、199 个阈值键与 6 种规则类型（含未知键、缺键）、instructionTypes/templates/10 domains/11 coverage/9 funnel 键/8 crossModel/judgeAgreement/caseStudy/protocol 21 字段/11 table1/10 breakdown/secondary 全部子块/replay 12 episodes+6 policies/notes，以及五个下游域名词大小写归一拒绝；畸形输入逐字段拒绝。
 - 结构门禁修复记录：R367 模块内联 deny-list 曾使 coupledShare 达 0.33002（>=1/3 上限），抽出 `domain-guard.ts` 并替换 deferral 后回到 0.3141（>1/10 且 <1/3）；`check-coupling-ledger` 12 checks pass，`check-workflows.py` 14 files parse 通过。
 - 诚实边界：论文无 token/美元账本，不作成本或 CNY 宣称；40 personas 合成对话；单协议/单模型配置；生产聊天机器人经 Patchright 浏览器自动化 2026-09-16 至 09-24 观测；案例研究仅 24/18 字段；Figure 5 阶段占比为图形近似（本仓 phases 占位构造 tolerant ±1.5pp）；印刷相关值与复算有舍入差（最大 0.042）；12-episode 重放为确定性合成状态机非真实系统运行；未执行论文代码；未投公开榜。
+
+## R368 审计
+
+- 夹具、来源台账、结果记录 sha256 钉子：`7b2a2db103ba2c5f97bec3ec5220a5619fd7ac386e4d643df4fc42278c4af55f`（23,732 B 夹具）、`710bf147447a23c20d2f9479a67c4cbe19687a5ec6fd15451fac0af41008dddc`（3,842 B 台账）、`96370ce6e8743214afd5a4d33e702dbe875f023a86fe878e9947c001f5708e6d`（记录，22 verdict 全 true，37 行输出末行 `replication verified: true`，`--check` 输出 `byte-for-byte recompute: ok`）。
+- 22 个 verdict 全部逐一独立扰动验证可翻转；`replicationVerified` 仅在全部核心为真时为 true，输出末行 `true` / `FALSIFIED`。
+- 全量 `pnpm check`：**525 测试文件 / 10,563 项（10,560 passed、3 既有 skipped）**；四维覆盖 **99.89 / 99.62 / 99.95 / 99.89**；新模块 2,070 行四维 100/100/100/100，共享 guard 16 行 100/100/100/100；无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`。
+- 校验分支：根/schema/metric/source/reference（含 27 个 reported 键与 extra 键拒绝）、177 阈值键与 5 种规则类型（含未知键/缺键/越界/NaN/Infinity）、dataset 全部子块、protocol 22+8 字段、primary 9 方法 × 16 列（ghost/重复 id/越界）、secondary 9 块（含 sensitivity 两序列与 cost 两侧各字段与 truncations 非负）、replay 12 ep 与 6 策略、notes，以及五个下游域名词大小写归一拒绝；畸形输入逐字段拒绝。
+- 结构门禁：新模块代码零场景词，routing 为 general，无新增 deferral；台账 404 模块 / 146,767 行 / coupledShare 0.3097（<1/3 且 >1/10），deferred 65，adapter 1,956 行 / 1.3%；`check-coupling-ledger` 12 checks pass，`check-workflows.py` 14 files parse 通过；README 层表 eval 264/107,254/61、散文 1.3%，`readme-layers.test.ts` 7 项通过。
+- 诚实边界：论文无 token/美元账本，成本只作 token/延迟读数不作 CNY 宣称；DRM-bench 为论文自建合成基准；单协议（Qwen-Flash + GLM-5.3 + top k=10 两轮）；Tool 旧答案残留全 0 但 derived ≤65.3 为论文读数；外部三案含一 loss（MAB-SF 34 vs 54）；敏感性表值一位小数、正文 7.7/7.8 与印刷表 7.1–7.7 有出入，本门按印刷表钉住；12-episode 重放为确定性合成状态机非真实运行；未执行论文代码；未投公开榜。
