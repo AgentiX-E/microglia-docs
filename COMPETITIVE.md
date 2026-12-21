@@ -13691,3 +13691,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 399 模块 / 138,257 行 / coupledShare 0.2989；521 测试文件 / 10,474 项（10,471 passed、3 既有 skipped）；四维 `99.88 / 99.61 / 99.94 / 99.88`；¥0 |
 
 **排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference；论文无 token/价格账单，不作 CNY 成本宣称；12-episode 重放为合成状态机；产品读数为论文自测（Mem0/A-Mem）而非本仓重跑。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R365 竞品对比与榜位
+
+| 系统 | 类型 | 技术栈 | 是否用 LLM/嵌入 | 公开榜读数 | 本仓位置 |
+| --- | --- | --- | --- | --- | --- |
+| Mem0 | 开源自托管 | Python/TS | 是 | HaluMem-Medium: recall 42.91 / F1 57.31 / QA 53.02 / halluc 19.17 | 论文表读数复刻 |
+| Memobase | 开源自托管 | Python | 是 | 14.55 / 25.13 / 35.33 / 29.97 | 论文表读数复刻 |
+| Supermemory | 开源自托管 | TS | 是 | 41.53 / 56.90 / 54.07 / 22.24 | 论文表读数复刻 |
+| Zep | 开源自托管 | Go/Python | 是 | 抽取 – / update correct 47.28 / QA 55.47 | 论文表读数复刻（前沿保留者） |
+| MemOS | 开源自托管 | Python | 是 | 60.20 / 73.90 / 45.23 / 21.06 | 论文表读数复刻 |
+| MemAgent | 开源研究 | Python | 是 | 12.39 / 22.03 / 42.11 / 28.70 | 论文表读数复刻（outcome-RL） |
+| Mem-T | 开源研究 | Python | 是 | 36.60 / 52.69 / 59.43 / 26.11 | 论文表读数复刻（前沿保留者） |
+| AtomMem | 开源研究 | Python | 是 | 0.28 / 0.56 / 31.27 / 5.56 | 论文表读数复刻（前沿保留者） |
+| DoubtMem-Global-GRPO | 研究机制 | Python/vLLM/FSDP | 是 | 61.20 / 74.20 / 62.37 / 17.97 | 论文表读数复刻（消融对照） |
+| DoubtMem-Axis-GRPO | 研究机制 | Python/vLLM/FSDP | 是 | 63.53 / 75.80 / 68.00 / 11.83 | 论文表读数复刻（当前 SOTA） |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 400 模块 / 139,889 行 / coupledShare 0.3071；522 测试文件 / 10,500 项（10,497 passed、3 既有 skipped）；四维 `99.88 / 99.61 / 99.94 / 99.88`；¥0 |
+
+**排名与诚实边界。** 在 HaluMem-Medium 论文表上 DoubtMem-Axis-GRPO 在 10 指标中领先 6、支配 5 个基线，但 Zep/Mem-T/AtomMem 各保留 1–2 项前沿（update/QA omission、QA hallucination），Axis 相对 Global 回退 2 项 ≤0.15pp；microglia 未提交任何公开榜，无榜位可报，本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；论文无 token/价格账单，不作 CNY 成本宣称；12-operation 重放为合成状态机；产品读数为论文自测而非本仓重跑。下一门槛仍为 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。

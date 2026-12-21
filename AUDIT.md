@@ -21717,3 +21717,11 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **TDD 缺陷与修复记录。** ① 测试初版误期望 `umWilson95(31,40)` 取整为 `{62.9,91.3}`、实测 `{62.4969,87.6839}` → 改 `toBeCloseTo` 并补 0/10 与 40/40 边界；② `useTimeMemoryHallucinationGateLines` 末行写 `replication verified: ${record.verdict.replicationVerified}` 输出 `false` 而非 `FALSIFIED`（与 R363 门不一致）→ 改为三目 `'true' : 'FALSIFIED'`；③ 覆盖率首轮 98.13/91.77/98.68/98.13，暴露死代码 `UmRateReading`/`umRateOf`（125–128 行未覆盖）→ 删除；④ `pnpm typecheck` 报 TS6196：`UmHarmonicRow` 未使用 → 删除；⑤ 测试将分数传入 `umHarmonic3`（按百分数入返回分数）→ 改为 88.2/91.7/67.8→0.811；⑥ 首轮 rejects 中 4 条变异实为合法值（`models[0].family='x'`、`zsre[4]=1.5`、`llamaPrecision=0.5`、`revision.rows[0].carrier='x'`）→ 改为空/超界/错误枚举；⑦ 补 290 条 rejects 后四维 100/100/100/100。未用 mock/skip/continue-on-error/|| true；未使用任何密钥。
 
 **诚实边界。** 12-episode 重放为确定性合成状态机（非付费 on-policy）；论文数字只在 reference、不参与 verdict；论文报 GPU 秒/前向次数而非 token/价格账单，不作 CNY 宣称；继承论文局限（冻结开源模型、合成反事实更新、非官方 scorer、含 LongMemEval/AppWorld 负结果）；未执行代码仓库，仅重放已发表算术；未引入 cortex、未投 Agent 记忆榜；无字面 PAT/API Key；¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。**问题/PR/Security 状态**：两仓 open PR 0；microglia #1 仍阻塞 npm token；microglia-docs open issue 0；dependabot 403 / code-scanning 404（Security disabled）仍为观察项。**剩余步骤**：6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 发布 0.3.0（阻塞）、公开榜提交（待外部）、付费 provider 臂在线 readout（待注册 provider，计入 ¥20 顶）。
+
+## R365 审计
+
+- 夹具、来源台账、结果记录 sha256 钉子：`14c35c8b…e599a7a3`、`4e07526e…349f05717`、`e8a39bc8…c3678611`。
+- 21 个 verdict 全部逐一独立扰动验证可翻转；`replicationVerified` 仅在全部为 true 时为 true，输出末行 `true` / `FALSIFIED`。
+- 全量 `pnpm check`：EXIT=0；522 测试文件 / 10,500 项（10,497 passed、3 既有 skipped）；四维覆盖 `99.88 / 99.61 / 99.94 / 99.88`，新模块 100/100/100/100；无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`。
+- 校验分支：根/嵌套类型、73 阈值键与边界、10 系统行（Zep 抽取 null 强制）、6 消融行、3 污染行、5 干扰行、3 credit rollout（goldAxes 非空且合法、tokenCounts 非负和 >0）、12 replay episode 与 6 policy 固定顺序、五个域名拒绝词（含大小写归一）；畸形输入逐分支拒绝。
+- 诚实边界：v1 论文无附录；合成重放；印刷三元组残差 MemOS 92.86 与 QA 1.83 如实保留；干扰分类不显著、仅合并边缘显著；DoubtMem 在 update/QA omission 落后 Zep/Mem-T；论文仅报 GPU 硬件不报 token 价格。
