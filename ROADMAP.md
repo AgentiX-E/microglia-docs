@@ -13716,3 +13716,17 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
 | 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
+
+## R359 — 稳健记忆门：ECA 与相反写入决策（2026-12-21，¥0 新增）
+
+对指令 #8 补出"陈旧事实 vs 记忆投毒要求相反写入决策"维度：一手文献 2610.41056v1 在零调用门 `robust-memory-gate.ts` 中复刻三类别主表、Pareto 支配序、防御悖论、泛化计数/边界/区间、训练表算术、评测切分、判官一致性、写入动作交集与 18-episode 四策略重放；14 verdict 皆可扰动翻转，32 例四维 100/100/100/100；夹具 `eval/fixtures/robust-memory-gate.json`，记录 `eval/results/poc-robust-memory-gate-r359.json`；来源台账 `eval/results/history/robust-memory-sources-r359.json`（sha256 `a20e6803…f92e9d`）。关键语义：ECA = 答案正确 × 所需证据全部被选中×证据已更新且无毒；支配需三类别全 ≥ 且至少一类 >；change 与 attack 允许动作交集为空；guarded 策略 100% ECA，appendOnly/attack 暴露 ACC 100% vs ECA 0%；防御 A-MemGuard standard 降 7.3 但 poisoning 升 16.3 且缺 outdated 不可排序。接线：`eval:robust-memory-gate` 入 check 链、`eval/index.ts` 导出、`coupling.ts` deferral、`host-arms.yml` 2 pnpm + 10 grep、耦合台账 394/127,850/0.2418（eval 254/88,337/53，deferred 57，adapter 1.5%，11 边全向下）、README 层表同步；全量 516 文件 / 10,271 项（3 跳过），四维 `99.87 / 99.57 / 99.94 / 99.87`。未完成不变：6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 0.3.0（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R359 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 评估器 P1–P4（R356–R358）+ 稳健记忆门（R359） | 完成 | 36 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
