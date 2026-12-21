@@ -21725,3 +21725,11 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 全量 `pnpm check`：EXIT=0；522 测试文件 / 10,500 项（10,497 passed、3 既有 skipped）；四维覆盖 `99.88 / 99.61 / 99.94 / 99.88`，新模块 100/100/100/100；无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`。
 - 校验分支：根/嵌套类型、73 阈值键与边界、10 系统行（Zep 抽取 null 强制）、6 消融行、3 污染行、5 干扰行、3 credit rollout（goldAxes 非空且合法、tokenCounts 非负和 >0）、12 replay episode 与 6 policy 固定顺序、五个域名拒绝词（含大小写归一）；畸形输入逐分支拒绝。
 - 诚实边界：v1 论文无附录；合成重放；印刷三元组残差 MemOS 92.86 与 QA 1.83 如实保留；干扰分类不显著、仅合并边缘显著；DoubtMem 在 update/QA omission 落后 Zep/Mem-T；论文仅报 GPU 硬件不报 token 价格。
+
+## R366 审计
+
+- 夹具、来源台账、结果记录 sha256 钉子：`5bce16dd…190cdd9`（27,867 B 夹具）、`cbae9ae8…85513f5`（台账）、`6351b925…0960042`（记录，21 verdict 全 true）。
+- 21 个 verdict 全部逐一独立扰动验证可翻转；`replicationVerified` 仅在全部为 true 时为 true，输出末行 `true` / `FALSIFIED`。
+- 全量 `pnpm check`：EXIT=0；523 测试文件 / 10,528 项（10,525 passed、3 既有 skipped）；四维覆盖 99.88 / 99.62 / 99.95 / 99.88；新模块四维 100/100/100/100；无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`。
+- 校验分支：根与嵌套类型、120+ 阈值键与边界、3 个探针分类/5 问题形式/5 假系统/4 集合、协议 7 臂与版本、主表 15 行 Wilson/CI/McNemar/b−c/不一致、secondary 9 子块含 postHoc、7 预测行、5 成本步含 null 估计与 cap、12 episode 与 6 策略固定顺序、五个域名拒绝词（大小写归一）；畸形输入逐字段拒绝。
+- 诚实边界：论文自述 6 条限制（合成短历史、单协议/单 reader/单 embedder、整体措辞改变、三付费系统、近似 store reader、模型标注代替人工、6–13% 噪声）；印刷舍入残差（步和 $0.01、p 相对误差 ≤0.038）如实保留不修补；12-episode 重放为合成状态机非真实系统运行；成本为论文美元代理非 CNY 宣称；未执行论文代码；未投公开榜。

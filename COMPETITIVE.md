@@ -13709,3 +13709,18 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 400 模块 / 139,889 行 / coupledShare 0.3071；522 测试文件 / 10,500 项（10,497 passed、3 既有 skipped）；四维 `99.88 / 99.61 / 99.94 / 99.88`；¥0 |
 
 **排名与诚实边界。** 在 HaluMem-Medium 论文表上 DoubtMem-Axis-GRPO 在 10 指标中领先 6、支配 5 个基线，但 Zep/Mem-T/AtomMem 各保留 1–2 项前沿（update/QA omission、QA hallucination），Axis 相对 Global 回退 2 项 ≤0.15pp；microglia 未提交任何公开榜，无榜位可报，本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；论文无 token/价格账单，不作 CNY 成本宣称；12-operation 重放为合成状态机；产品读数为论文自测而非本仓重跑。下一门槛仍为 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R366 竞品对比与榜位
+
+| 系统 | 类型 | 技术栈 | 是否用 LLM/嵌入 | 相对 vs 显式写误差（120） | 交叉归属 rel/exp | 本仓位置 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Graphiti 0.32.1 | 开源自托管 | Python | 是（reader gpt-6-luna / embedder text-embedding-3-small） | 39 / 3（+30.0pp，CI 21.7–39.2） | 24 / 2 | 论文表读数复刻；唯一 CI 超 MID |
+| Cognee 1.6.13 | 开源自托管 | Python | 是 | 19 / 3（+13.3pp） | 9 / 0 | 论文表读数复刻；C3 拆 55/55 |
+| Mem0 2.2.1 | 开源自托管 | Python/TS | 是 | 11 / 3（+6.7pp） | 5 / 0 | 论文表读数复刻 |
+| Mem0 + speaker rewrite | 开源自托管（改写变体） | Python/TS | 是（另加 LLM 改写） | 7 / 5（+1.7pp，p=0.39） | 1 / 0（p=0.22） | 论文表读数复刻；差异不显著 |
+| Long context | 基线 | 任意 LLM | 是 | - | 8 / 0（+6.7pp） | 论文表读数复刻 |
+| Top-10 turns | 基线 | 任意 LLM | 是 | - | 2 / 0（+1.7pp） | 论文表读数复刻 |
+| Oracle planted lines | 上界 | - | 否 | - | 0 / 0 | 论文表读数复刻 |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 无 | 401 模块 / 142,368 行 / coupledShare 0.3191；eval 261/102,855/60；deferred 64；adapter 1.4%；模块四维 100/100/100/100；¥0 |
+
+**排名与诚实边界。** 在论文表上 Graphiti 效应最大且唯一两个结局 CI 下限超过 10pp MID，Cognee 次之（写误差 +13.3pp），Mem0 最小（+6.7pp）且交叉归属不显著（p=0.063）；Mem0 加说话人改写后差距收窄 5pp 至 1.7pp 但不显著；long context 交叉归属 +6.7pp，top-10 turns +1.7pp，oracle 0；identity 回答掩盖合并（2/1,680）、store 级读回暴露拆分（Cognee 55/55）。microglia 未提交任何公开榜，无榜位可报，本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；论文无 token 发票仅美元代理，不作 CNY 成本宣称；12-episode 重放为合成状态机；产品读数为论文自测而非本仓重跑。下一门槛仍为 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。

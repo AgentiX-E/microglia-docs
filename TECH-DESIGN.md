@@ -16382,3 +16382,15 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **Verdict。** `OfVerdict = OfVerdictCore & {replicationVerified: boolean}`，21 个核心布尔由 thresholds 与读数派生，每项可独立扰动翻转；`replicationVerified` 为全部 21 项的逻辑与。校验失败抛 `RangeError`/`Error`，记录重算不一致抛 `record drifted from the fixture recompute`。
 
 **接线。** `package.json` `eval:operation-faithfulness-gate` 并接 `check` 链末；`eval/index.ts` 导出；`coupling.ts` 书面 deferral（仅拒绝耦合输入，不开放下游领域）；`host-arms.yml` 2 条命令 + 32 条逐行 grep；耦合台账 400 模块 / 139,889 行 / 0.3071。
+
+## R366 — speaker-relative-merge-gate 设计
+
+**模块布局。** `src/eval/speaker-relative-merge-gate.ts`（2,474 行，纯函数 + 校验 + 读数 + verdict + 34 行输出）与 `src/eval/bin/speaker-relative-merge-gate.ts`（112 行 CLI，支持 `--record/--write/--check`），测试 `src/eval/__tests__/speaker-relative-merge-gate.test.ts`（1,077 行 / 28 用例）。依赖仅 `node:crypto`，零模型/嵌入/网络。
+
+**输入结构。** 顶层 `schema`（严格 `microglia.speaker-relative-merge-gate/1`）、`metric`（严格 `memory-speaker-relative-merge@store-read/1`）、`source`（台账 path + sha256）、`reference`（论文元数据 + 10 项 reported 数字）、`thresholds`（120+ 键）、`dataset`（corpus、kinds、census、grouping、locomo、probe、fakeChecks、sets、pilot）、`protocol`（reader/embedder/provider/versions、7 臂、bootstrap 10,000、MID 10pp、6 主检验、5 标志）、`primary`（15 行三结局与 p 值、summary、discordance）、`secondary`（reader/rewrite/identity/shared/partner/swap/noise/filler/audit 含 postHoc）、`predictions`（P1–P7 与派生标志）、`cost`（5 步 + cap）、`replay`（12 episodes × 6 策略）、`notes`；顶层 `JSON.stringify(...).toLowerCase()` 命中 `DOMAIN_WORDS` 任一关键词即拒绝。
+
+**读数与不变量。** 普查和与占比；分组精度、lift、dropped pairs；LoCoMo 轮占比、共享对话数、时间需求；探针算术与假系统极值（alwaysMerge 100%、perfect 0%）；主表 15 行逐行重算 Wilson 95% 区间（内部不舍入，调用方一次 `srRound1`）、双侧精确 McNemar p、百分残差、差值、CI 括号、b−c 一致、不一致聚合与分系统计数、6 个 p 值与 Holm 校正、wording 9 行最大/最小；secondary 的 reader、rewrite McNemar、identity、C3 拆分、C4 提前伴侣名、swap 移动、6 行噪声、filler 方向、审计折扣与 post-hoc；预测由计数派生零失配；成本步和与 cap；重放策略错误集。
+
+**Verdict。** 21 个核心布尔（corpusCensusReconciles、groupingPrecisionRisesWithSpeaker、locomoRelativePatternHolds、probeSetsRoundTrip、primaryTableCountsRoundTrip、graphitiEffectExceedsMid、primarySignificancePattern、wordingTwinsAllRaiseMerges、readerShareIsMeasured、rewriteNarrowsGapExploratory、identityUnderstatesMerges、sharedReferentSplitsInStore、partnerChangeHandled、registeredPredictionsSplit、noiseBoundsHold、fillerStyleDirectionHolds、auditDiscountsReaderFalsePositives、discordantComparisonsConsistent、protocolConfigurationPinned、costLedgerCloses、replaySeparatesMergePolicies）加 `replicationVerified`（21 项逻辑与）。每个核心可被单个阈值扰动独立翻转；`checkSpeakerRelativeMergeGate` 重算并在 schema 不符或字节漂移时抛错。
+
+**接线。** `package.json` 增 `eval:speaker-relative-merge-gate` 并接 `check` 链末；`eval/index.ts` 导出；`coupling.ts` 书面 deferral（重放已发表表格与确定性 keying 状态机，不开放下游）；`host-arms.yml` 2 条命令 + 34 条逐行 grep。耦合台账 401 模块 / 142,368 行 / coupledShare 0.3191；eval 261 模块 / 102,855 行 / 60 coupled；deferred 64；SQL adapter 1,956 行 7 模块（1.4%）；core 0/84；11 条边全向下。
