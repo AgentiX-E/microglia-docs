@@ -13541,3 +13541,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia R355 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 机制判定口径（16 verdict：主表、成本、丢弃对照、7 行统计、三条扫描、技能/留存、描述性溯源、UCB 例、λ 探针、12-episode 选择器重放），不宣称榜位 | 0 新增调用（¥0） |
 
 **相关测评与竞品面。** 本轮覆盖三套件（ALFWorld 留出 134、WebShop 100、ScienceWorld 60；训练 180/200/150）与四记忆配置 + 四 agent 基线、三 backbone；模态（none/imitation/strategic/corrective）、outcome log 与相关度×时效加权 UCB 上下文老虎机；γ / B / B̂ 三条扫描显示"中间默认值最佳"与"非单调"；受控技能内容与选择性留存把"持久化该不该开"量化为 toxic < no-skill 与过滤层反噬；描述性溯源（最大 +0.55，6 设置中多数为正，明确非因果）。本轮定位：**"用后即弃的按需综合"是把经验变成可复用知识的安全默认，持久化必须由验证或不确定度证据证明其正当性；在无证明时，系统应保留原始轨迹并用 outcome log 学习"何时综合、用哪种模式"**；microglia 通用目标据此支持"轨迹与反馈计数持久、综合指导默认不落库（或必须经过验证门）"，不耦合具体业务领域（deny-list 运行时拒绝）。论文无 token/价格列，如实标注缺项；图 `figures/r355-anti-persistence-gate.png`。
+
+## R356 — EvalOpt 机制移植与评估器演化竞品面
+
+**领域定位。** 目标是"通过提取总结记忆和经验提高任务成功率"的通用数据飞轮；EvaluatorOpt 属于其**评估者侧**：经验（偏好对与标注）如何变成可演化、可审计、可回滚的评估器程序，从而让"什么算更好"随证据演化而不是锁定在提示词常量里。本轮完成 issue #2 的 P1+P2（程序即数据、摘要、评分、偏好标注协议、分组去相关挖掘、困难对选择），零调用（¥0）。
+
+| 竞品/方案 | 类型 | 使用 LLM | 技术栈 | 机制/关键读数（论文口径） | 成本 |
+|---|---|---|---|---|---|
+| Seed evaluator | 基线（声明式评估程序） | 是 | Python 参考实现 | 19 个留出域 decisive-pair 准确率 61.5% | 论文未列 token/价格 |
+| **EvalOpt（Microsoft Research，MIT）** | 开源参考实现（评估器程序演化：偏好挖掘 + reweight/discover/correct + M/G + validate(k)） | 是 | Python（`evalopt/{evaluator,program,directions,evolve,verify,mining}.py`） | **69.6%（+8.0pp vs Seed）**；discover 72.1% vs 固定耐心 68.2%；critique-guided 60.8% vs reward-guided 59.1%；偏好挖掘多选出约 37% 决定性标签（324 vs 236/400）；局限：跨域不迁移、换 rater 人群掉 7–8pp | 论文未列 token/价格 |
+| GEPA | 开源评估器/提示演化基线 | 是 | Python | 64.1% | 未列 |
+| SkillOpt | 开源技能/评估器优化 | 是 | Python | 63.9% | 未列 |
+| Meta-Harness | 开源评估器演化 | 是 | Python | 63.7% | 未列 |
+| learned signal fusion | 开源信号融合基线 | 是 | Python | 63.0% | 未列 |
+| **microglia R356（本仓）** | 开源产品层（`./evaluator` + protocol 合同） | **否（本轮零模型调用）** | TypeScript/Node（零运行时依赖） | 实现程序 schema/校验/摘要/diff、确定性评分（decisive×1000）、偏好对身份/交换/双标注+第三裁决/盲化/锚点、分组投票与困难对选择；**演进循环、validate(k)、M/G、V52–V56、capture 接收缝为 R357**；不宣称榜位 | 新增 0 调用（¥0） |
+
+**测评集与权威来源。** EvalOpt 自述 19 个留出域（跨四类任务族，cluster bootstrap by input task；Seed 保留与 rater 迁移限制）；microglia 后续 P4 的离线证据读数将按 issue #2 §9 的 ≥5 域框架（偏好/正确性两类标签；如 MT-Bench/JudgeBench/RewardBench/SummEval/WildBench）在零调用夹具或注册 provider 下产出；本轮不作任何跨域或榜位宣称。**相关但不耦合的领域**：nl2sql、text2charts、data2charts 属 `AgentiX-E/nl2charts`，本层 denylist 运行时与 CI 词汇门禁双保险拒绝耦合。
+
+**结论。** 机制形状与 EvalOpt 一致（数据定义评估器 + 偏好挖掘 +  sunk-cost-aware 验证 + fail-closed 门），但本轮只交付 P1/P2 的纯函数与合同，**复刻穷尽度 = 约 40%（程序/评分/挖掘/协议完成；演化/验证/门/接收缝/离线读数未完成）**，R357 完成 P3 后进入 P4 证据读数。

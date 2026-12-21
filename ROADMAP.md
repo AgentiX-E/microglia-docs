@@ -13664,3 +13664,21 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 **接线。** `package.json`（`eval:anti-persistence-gate` + check 链 `--check`）、`eval/index.ts`（别名导出防冲突）、`coupling.ts`（written deferral）、`host-arms.yml` 33 行（2 pnpm + 31 grep）；`poc-coupling.json` 重生成 382 模块 / 121,764 行 / coupledShare 0.245，eval 252 / 86,225 / coupled 52，deferred 56；README 表行与散文 56 模块 / 57th / 1.6%；外部四文档与内部五文档追加 R355。
 
 **诚实边界与待办。** 重放为 12 个确定性合成 episode（非付费 on-policy）；论文数字只在 reference；Table 17 reward 已含 λ 惩罚、门只验 UCB 加法；溯源为描述性且论文明确不称因果；论文无 token/价格列，仅报每任务调用数，不作 CNY 宣称；未引入 cortex、未投 Agent 记忆榜；¥0。**待办不变**：microglia-docs issue #2（EvaluatorOpt 产品侧评估者演化层）仍为已分诊待实现 P1；两仓 open PR 0；microglia #1（npm 发布 0.3.0）仍阻塞于 npm token；两仓 Security and Quality 设置显示 secret scanning / push protection / dependabot 均为 disabled（需管理员在仓库设置开启，记录为观察项）。**剩余步骤**：下一门槛仍为 6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link），随后 npm 发布 0.3.0（阻塞 npm token，<1 天，¥0）与公开榜提交（待外部，¥0/外部）。总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R356 — EvaluatorOpt P1+P2：产品侧 `./evaluator` 子路径落地（2026-12-21，¥0 新增）
+
+兑现 microglia-docs issue #2 分诊单的第 (1)(2) 步：中性评估器程序 schema + 摘要 + 确定性评分；配对偏好挖掘与试点协议类型。新增产品子路径 `@agentix-e/microglia/evaluator`（层序 protocol 0 < evaluator 1 < core 2 < sql 3 < eval 4），4 个模块：`protocol/evaluator-program.ts`、`protocol/preference.ts`、`evaluator/score.ts`、`evaluator/mining.ts`；99 个 TDD 测试，四维覆盖 100/100/100/100；`MG_E_EVAL_PROGRAM`/`MG_E_EVAL_INPUT` 错误码（HTTP 400）；词汇门禁 `scripts/check-generic-vocabulary.mjs` + `pnpm audit:vocabulary`；耦合台账 386 模块 / 123,323 行 / coupledShare 0.242（evaluator 2 / 710 / 0，protocol 22 / 6,875 / 0，eval 252 / 86,230 / 52，10 边全向下，deferred 56，adapter 1.6%）；README 与外部四文档、内部五文档同步。
+
+**关键语义。** decisive 规则×1000 支配加法；校验器返回全部 issue；摘要对默认值归一与键序无关；`normalisePreferencePair` 内容校验 `pairId` 并 redact 自由文本；`resolveAnnotation` 分歧无第三裁决者即 abstain；`blindPair`/`sampleWithAnchors` 种子确定性且与输入顺序无关；评分对未声明字段/域外值/重复观测/未声明 na 的 null 全部 fail-closed；`groupVotes` 每组一票、组内多数、平/空弃权、`minVotes` 过滤；`selectHardPairs` 最小 margin→种子哈希、`maxPerTask`、锚点全局抽样、补齐、报告 `microglia.evaluator-mining/1`。
+
+**未完成（R357 计划）。** 演进状态机 `EvaluatorEvolver`（reweight/discover/correct、W→R→B 回滚、lessons、validate(k) with z_k）、`EvaluatorProposer` 注入端口与 transport provider 解析（`MG_E_PROVIDER_MISSING` 失败关闭）、M/G 分离校验、V52–V56 门（需接入 `gateOrder` 与 gate-matrix 相关测试）、`capture` 的 `evaluatorIntake` 选项（默认关闭字节等价黄金夹具）、harness-card `/2` 可选联动、跨阶段离线夹具读数。均不改变零调用总账；Kill 条件：默认路径字节漂移、固定种子重放发散、超预算无记录即回滚。
+
+**R356 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 产品侧评估器 P1/P2（R356） | 完成 | 33 | ¥0 |
+| 2 | R357：EvaluatorOpt P3（evolve/verify/gates + preference intake） | **下一零调用项** | 1–2 | ¥0 |
+| 3 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | 待外部 | 3–5 天 | 顶 ¥20 |
+| 4 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
