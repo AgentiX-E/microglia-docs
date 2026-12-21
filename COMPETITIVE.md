@@ -13504,3 +13504,22 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia R353 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 只作判定口径（经验腐化算术、读回条件率、补救对比、15-episode 漂移重放），不宣称榜位 | 0 新增调用（¥0） |
 
 **相关测评与竞品面。** 本文覆盖 3 个合成小服务（calendar / task list / mail）、7 类接口细节变更（字段名、结构、取值、优先级方向、星期编号、月份编号、时长单位）与无代价的 reply-default；6 模型（GLM-5.3-Flash、Muse-Glimmer-30B、DeepSeek-V4-Flash 0731、MiniMax-M3、Qwen3.8-Flash、Inkling）；四种记忆形式（conversation、memory file、retrieved memory top-3、skill）；经验来源（自身 1/3/10 个早前任务、手写含/不含读回）；基线对照包括 React 式最小 agent loop、MCP 类型化工具定义与标准 tool-calling 协议。本轮定位：**接口含义可见性决定是否抄旧用法（类型化定义 69% vs 仅文档 99%）；读回是唯一跨模型有效的解码器（Qwen3.8 readback 1.00 且过期 1.00）；版本门控在合成重放中把净收益从 0.27 提高到 0.60 代价（100% 成功 @1.8 calls、fresh lookup 0%）**；microglia 通用目标据此支持"复用前按版本/接口核验 + 写后读回 + 任务内联当前契约"，不耦合具体业务领域（deny-list 运行时拒绝）。论文无 token/价格列，如实标注缺项；图 `figures/r353-experience-rot-gate.png`。
+
+## R354 — 证据链接记忆、下降触发与失败归因竞品/测评面补全
+
+**领域定位。** 目标仍是"通过提取总结记忆和经验提高任务成功率"；本轮新增权威测评面是**证据链接记忆与记忆诱导退化**：arXiv 2611.14320v1（Don't Just Trust Your Memory，8 个套件 × 3 trials，agent 与构建器 deepseek-v4-flash，判官 gpt-5.6-sol / GLM-5.3，无 token/价格列，仅 1.17x 测试倍率与构建预算倍率）。该文在相同 insights 条件下只改变"是否携带源运行证据"，把"记忆条目不可核对导致退化"量化为总体回归 4.5% vs 6.5% vs 重跑 9.7%。
+
+| 竞品/方案 | 类型 | 使用 LLM | 技术栈 | 关键指标（论文报告） | 成本 |
+|---|---|---|---|---|---|
+| No Memory | 无记忆基线 | 是（deepseek-v4-flash，high reasoning，Pi terminal agent） | Python 研究 harness（ReAct + 终端工具） | 8 套件均值 79.5；ALF/Sci/PC/Tau/App 各 suite 见主表 | 0 记忆；基线 builder 1x |
+| AWM | 开源过程记忆（仅成功） | 是 | 同上 | 均值 81.6；增益总量 61.3、回归总量 52.9 | 论文放大构建 ×9 仍 83.8 |
+| ReasoningBank | 开源格式化规则记忆 | 是 | 同上 | 均值 81.7；增益总量 66.0、回归总量 53.2 | 放大 ×3 仍 82.8 |
+| ExpeL | 开源规则记忆（仅成功） | 是 | 同上 | 均值 80.3；增益总量 61.7、回归总量 63.6 | 放大 ×3 仍 83.3 |
+| Insights Only（同 insights 无链接） | 核心消融基线 | 是 | 同上 | 均值 87.0；回归 6.5%；增益超重跑 +27pp；8 套件 7 个回归高于 WikiTrace | 1x 测试成本 |
+| **WikiTrace（证据链接，论文 SOTA）** | 开源证据链接记忆 | 是 | 同上（insight→compilation→raw，read/bash 下降） | **均值 90.2（8/8 套件最高）；+3.2 vs 同 insights；回归 4.5%；增益超重跑 +35pp；4/5 最高增益、5/5 最低回归** | 测试 1.17x；构建默认 1x |
+| GLM-5.3-flash 复现：NM / AWM / RB / ExpeL / IO / WT | 跨模型复现 | 是（GLM-5.3-flash） | 同上 | PlanCraft/Sci 均值 71.2 / 68.2 / 73.0 / 78.2 / 90.9 / 92.7（WT +21.5 vs NM、+1.8 vs IO） | 未报告 token |
+| 失败归因与下降标注判官 | 评估组件（闭源） | 是（gpt-5.6-sol，第二判官 GLM-5.3） | 闭源 API | 52% 强退化追溯到被遵循条目（20% 错误条目）；触发 36%；改变计划 43%；触 / 目标 κ 0.77/0.63 | 未报告 |
+| Mem0 / Zep / MemGPT / A-MEM / HippoRAG-v2 | 开源/闭源记忆系统（非本轮主网格） | 是 | 多种 | 本文未直接评测；作为相邻竞品口径保留 | 未报告 token/价格 |
+| microglia R354 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 机制判定口径（15 verdict：主表算术、增益/回归重算、归因/触发、子集、成本/预算/跨模型、12-episode 下降重放），不宣称榜位 | 0 新增调用（¥0） |
+
+**相关测评与竞品面。** 本轮论文覆盖 8 个套件（ALFWorld seen/unseen 101/134、ScienceWorld seen/unseen 100、PlanCraft normal/challenge 100/100、τ³-bench retail 76、AppWorld test-normal/challenge 111/99，每套件训练 50/54/38）与五类记忆访问方式（Injected/Retrieve/Traverse：AWM 仅成功+procedure+注入、ExpeL 仅成功+规则+注入、ReasoningBank 成功+失败+格式化规则+检索、Insights Only 成功+失败+格式化规则+全量注入、WikiTrace 成功+失败+链接证据+注入+遍历）；失败类别 A–E（仅给出 A 错条目 20% 与 A–D 合计 52%，其余未单列）；下降触发器（缺细节/冲突/失败源/受阻）与统计（36% 触发、难 44% vs 易 22%、例行检查 38% 其中 90% 读相似运行、改变计划 43% = 24/14/4）；子集（仅失败优于仅成功、混合最佳，仅失败回归 IO 9.3/9.4 vs WT 7.1/8.9）；构建预算放大不改变排序。本轮定位：**证据溯源把"该不该信这条记忆"从模型直觉变成可执行的下降动作；证据门在合成重放中把恢复率从 16.7% 拉到 91.7% 且每 episode 读层不超过 0.92，同时逐 episode 不劣于仅 insights**；microglia 通用目标据此支持"记忆条目必须可回溯到源运行（或等价证据）并在高风险时下降核验 + 缺失证据时退避到无记忆路径"，不耦合具体业务领域（deny-list 运行时拒绝）。论文无 token/价格列，如实标注缺项；图 `figures/r354-evidence-link-gate.png`。

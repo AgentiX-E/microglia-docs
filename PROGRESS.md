@@ -35393,3 +35393,27 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
 | 5 | microglia-docs issue #2（EvaluatorOpt 产品侧评估者演化层规格） | 已分诊、待实现 | 1 轮 | ¥0 |
+
+## R354 — 证据链接门：洞察携带源运行证据可恢复记忆诱导退化（2026-12-21，¥0 新增）
+
+**结论先行。** 指令 #8 的"记忆的东西和使用方式不正确导致负效果"本轮推进到**证据溯源**维度：一手文献 arXiv 2611.14320v1（Don't Just Trust Your Memory: Evidence-Linked Memory Reduces Memory-Induced Degradation in LLM Agents，8 个套件 × 3 次试验，agent 与构建器均为 deepseek-v4-flash，失败归因与下降标注由 gpt-5.6-sol / GLM-5.3 双判官完成）证明：用二值成功/失败标签从轨迹蒸馏出的 lesson 通常脱离原轨迹注入，agent 无从核对；一旦 lesson 错误、越出适用范围、被误读或与其它 lesson 冲突，就会在无记忆本可成功的任务上失败。52% 的强退化案例可追溯到被遵循的记忆条目，其中 20% 是条目本身错误。WikiTrace 把每条 insight 链接到说明源运行成败原因的 compilation 摘要和 raw trajectory，初始注入全部 insights，仅在缺少细节、相互冲突、来自失败运行或动作受阻时沿链接下降（descent）；测试时成本 1.17x 换来平均 +3.2 分，即便把基线构建预算放大 AWM ×9 / ReasoningBank ×3 / ExpeL ×3，仍停留在 83.8/82.8/83.3，低于同 insights 无链接的 87.0 与证据链接的 90.2；跨模型 GLM-5.3-flash 上排序复现（92.7 vs 90.9 vs 71.2）。下降在困难任务上更频繁（44% vs 22%），触发占比 36%，打开源运行后 43% 运行改变计划（修订 insight 24%、补细节 14%、补无覆盖事实 4%）；总体回归 4.5% 低于同 insights 6.5% 与重跑基线 9.7%，8 套件中 7 个更低，错误/越界回归约减半，超出重跑基线增益 +35pp（同 insights +27pp，既有方法 +7–14pp）。
+
+本轮以零调用纯函数门 `evidence-link-gate.ts`（1596 行，15 verdict + replicationVerified，39 个 TDD 测试，模块四维覆盖 **100/100/100/100**）复刻主表、增益/回归、退化归因、下降触发、子集排序、成本/预算/跨模型与确定性证据下降重放；12 个领域中立合成 episode 上四策略读数：仅 insights 16.67%（0.00 reads）、总是下降 58.33%（1.17 reads）、触发式下降 58.33%（0.92 reads）、证据门 91.67%（0.92 reads，仅未链接且未触发的越界 episode 失败，逐 episode 不劣于仅 insights，错误 0→3、越界 0→1、冲突 0→1、失败源 0→2 全部恢复）。
+
+**关键读数（夹具算术，非论文数字）。** 主表均值 79.4875/81.5875/81.725/80.2875/87.025/90.2125（最大舍入差 0.025）；相对无记忆 +10.725、相对同 insights +3.1875、相对最佳既有基线 +8.4875；8 套件胜者全为 evidence-linked；增益率重算最大差 1pp（容差 1.5pp 并披露）；增益计数 WikiTrace 8.7/20.0/52.7/2.3/29.0（总计 112.7，4/5 基准最高），回归计数 1.7/3.3/3.0/5.3/12.7（总计 26.0，5/5 最低）；总体回归 4.5/6.5/9.7，7/8 套件更低，增益超重跑 35/27/既有 7–14，错误回归比 0.5；归因 52/20/其余链接 32/未链接 48；下降难易 44/22（2.0x），优势 1.6–4.7，相对停留 1.8/3.7/4.1 单调，停留优势 0.6–12.4，使用 insights 比例停留 19–28% vs 下降 38–57%（差 10–38）；触发 36% 领先 10.4、无错误下降领先 3.7、受阻后查源最大领先 17.3、例行检查 38%（90% 读相似运行，领先 3.4）、改变计划 43%（24/14/4，和 42 差 1）、改变计划领先 8.3 vs 仅确认 4.4、κ 0.77/0.63；子集仅失败回归 PC 7.1 vs 9.3（降 2.2）、Sci 8.9 vs 9.4（降 0.5），排序 mixed < failureOnly < successOnly；成本测试 1.17x/+3.2/额外 17pp/每 pp 5.3125%；预算最佳增强基线 83.8、基线最大 87.0、WikiTrace 90.2 且倍率 1；跨模型均值 71.2/68.2333/72.9667/78.2/90.8667/92.6667（最大差 0.0333，+21.4667 vs 无记忆，+1.8 vs 同 insights）。
+
+**TDD 与验证。** 39 例覆盖全部导出函数与分支：`round4/sha256Hex/ratio4/ratePct/percentagePoint/mean4`（含零分母空均值）、常量表、`simulateEvidenceEpisode` 全策略/全分支（四策略 × 触发/未触发 × linkDepth 0/1/2 × 正确/错误/缺失细节/越界/冲突/失败源）、`evaluateEvidencePolicy` 与 `evaluateEvidenceKinds`（含空列表与全 kind 初始化）、全部 reading 精确值、15 个 verdict 各有专用扰动克隆翻转并联动 `replicationVerified`（含平局、每条 && 边界、weak/triggered 相等/更差/失败源/加性分支）、`checkEvidenceLinkGate` accept/null/foreign-schema/verdict drift、`evidenceLinkGateLines` 33 行与 FALSIFIED、自定义/缺省 metric；`validateInput` 覆盖 envelope、source、reference/ledger、28 个阈值（每个负值逐一触发 + 非数值 finite 分支）、notes、main 套件唯一与行/分数/标准差/均值、gainReg 基准顺序/eligible/行/cells 四字段/overall 六块、degradation 归因/下降/触发三段、subsets 行与排名唯一及枚举、cost testTime/buildRows/crossModel、demo 13 episode 元素/唯一/枚举/布尔/linkDepth/难度、以及领域词 deny-list（nl2sql 等 5 词）。未用 mock、零模型/嵌入/网络调用、¥0。
+
+**接线与同步。** `package.json` 新增 `eval:evidence-link-gate` 并接 check 链末（`--check --record poc-evidence-link-gate-r354`）；`eval/index.ts` 导出（常量加 `EVIDENCE_LINK_` 前缀、工具函数加 `evidenceLink` 前缀、类型加 `EvidenceLink` 前缀防冲突）；`coupling.ts` 增 written deferral；`host-arms.yml` 31 行（2 pnpm + 29 grep）；重生成 `poc-coupling.json`：**381 模块 / 120,095 行 / coupledShare 0.2345**，eval 层 **251 / 84,556 / coupled 51**，scenario 外模块 55 个（56th 触发门失败），adapter 1.6%；README 层表行 251 / 84,556 / 51 与散文 55 模块 / 56th / 1.6%；外部 USER-GUIDE / ARCHITECTURE / GLOSSARY / BENCHMARKS 追加 R354；内部 PROGRESS / ROADMAP / TECH-DESIGN / AUDIT / COMPETITIVE 追加 R354；图 `figures/r354-evidence-link-gate.png`（四面板，已目检无重叠）。来源台账 `eval/results/history/evidence-link-sources-r354.json`（sha256 `258bfe3b…9adfd`），夹具 sha256 `91496211…593098`。
+
+**诚实边界。** 下降重放为 12 个确定性合成 episode（非付费 on-policy 运行）；论文数字只在 `reference`、不参与 verdict；论文印刷的增益/回归率由未舍入试验均值四舍五入而来，与 count/eligible 重算最多差 1pp，门以 1.5pp 容差校验并披露；论文无 token/价格列，仅报 1.17x 测试倍率与构建预算倍率，本轮不作人民币成本宣称；论文未单列失败类别 B–D、无逐层/逐工具消融表，归因与下降标签依赖 LLM 判官；demo 为确定性机制演示；未引入 cortex 代码、未投 Agent 记忆榜；本轮 ¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R354 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（写/取/选/判/淘汰/决策字段/作用域治理/失败回滚修复/过期撤销/投毒效用/关系干扰/基底路由/经验腐化/证据链接）+ 可运行 harness + 宿主契约（R324–R354） | 完成 | 31 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | microglia-docs issue #2（EvaluatorOpt 产品侧评估者演化层规格） | 已分诊、待实现 | 1 轮 | ¥0 |
