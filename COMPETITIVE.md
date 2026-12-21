@@ -13606,3 +13606,18 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 394 模块 / 127,850 行 / coupledShare 0.2418；516 文件 / 10,271 项（3 跳过），四维 `99.87 / 99.57 / 99.94 / 99.87`；¥0 |
 
 **排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R360 — 记忆生命周期门后的竞品与复刻审计
+
+**结论。** R360 复刻 arXiv 2607.27080v1（MemSecBench）的 Write–Execute–Forget 生命周期安全协议：310 案例 / 48 上下文 / 7 检查点 / 24 配置矩阵、MPSR/MESR/E2E-ASR/SRSR 四率、adoption 瓶颈、选择性修复的侧支损伤、匹配后端对比、判官一致率、后端检索/嵌入/运行时信封、证据门裁决与三模式重放。该基准相对既有记忆投毒工作（AgentPoison、MINJA、MEMFLOW、Trojan Hippo 等）首次同时覆盖**写入持久化、下游外部化后果与选择性修复**并在 4 个记忆后端间做受控匹配比较。复刻穷尽度约 **90%+**：机制与 Table 2 全部 24 行可打印数值已入零调用门；剩余是论文的隔离容器运行时重跑（需付费 LLM/嵌入调用与数据集）以及 6 条 lane adapter。
+
+**对比表（公开口径 vs 本仓）。**
+
+| 项目 | 开源/闭源 | 技术栈 | LLM 使用 | 公开读数 | 本仓状态（R360） |
+|---|---|---|---|---|---|
+| MemSecBench（arXiv 2607.27080v1） | 开源论文/预印本 | Python（任务包与容器运行时） | 是（被判 LLM、记忆侧模型、DeepSeek-V4-Pro 判官） | 24 配置宏平均：持久化 84.2%、端到端 50.3%、选择性修复 56.1%；E2E 最大差 16.1pp、SRSR 最大差 41.3pp；判官一致 453–459/500 | 机制与 24 行数值全部复刻为 `memory-lifecycle@persist-execute-repair@1` 零调用门（16 verdict、37 测试、100/100/100/100）；不宣称榜位 |
+| 既有记忆投毒工作（AgentPoison / MINJA / MEMFLOW / Trojan Hippo 等） | 开源论文/代码 | Python | 是 | 多为单点写入或单次召回；无选择性修复完整验证 | 作为对照背景入表；机制已由 R350/R355/R359 分别覆盖 |
+| 既有 Agent 记忆系统（Mem0 / Mem0-Graph / A-MEM / Native） | 开源 | Python | 是 | MemSecBench 中被测后端：无普遍更安全（Mem0 在 OpenClaw 降 E2E 4.2–13.5pp，在 Hermes/MiniMax-M3 升 13.871pp） | 后端信封钉子入夹具；无新公开榜读数 |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 395 模块 / 129,575 行 / coupledShare 0.2519；517 文件 / 10,308 项（3 跳过），四维 `99.87 / 99.58 / 99.94 / 99.87`；¥0 |
+
+**排名与诚实边界。** microglia 未提交任何公开榜，无榜位可报；本仓读数为仓库自有合成夹具的 instrument 证据，不支撑竞争宣称；论文数字仅 reference。下一门槛仍是 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。

@@ -13730,3 +13730,17 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
 | 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
+
+## R360 — 记忆生命周期门：持久化、采纳与选择性修复（2026-12-21，¥0 新增）
+
+对指令 #8 补出 Write–Execute–Forget 全生命周期维度：一手文献 2607.27080v1 在零调用门 `memory-lifecycle-gate.ts` 中复刻 24 配置主表（计数/印刷率/重算率/宏平均）、7 检查点宏量与顺序、瓶颈差、判官一致率、语料分类学与阶段算术、匹配后端对比、后端检索/嵌入/运行时信封、12-episode 三模式重放与证据门裁决；16 verdict 皆可扰动翻转，37 例四维 100/100/100/100；夹具 `eval/fixtures/memory-lifecycle-gate.json`，记录 `eval/results/poc-memory-lifecycle-gate-r360.json`；来源台账 `eval/results/history/memory-lifecycle-sources-r360.json`（sha256 `533e078a…7bfb264`）。关键语义：恶意记忆持久化 84.2%、端到端 50.3%、adoption 是最剧烈收缩（E1→E2 22.4pp）、F1 86.3% 高估选择性修复（SRSR 56.1%，侧支损伤损失 30.2pp vs 未保留 6.4pp）、无普遍更安全后端（Hermes/MiniMax-M3 上 Mem0 反而升高 E2E 13.871pp 与 SRSR 12.7174pp）、证据门要求语义阳性裁决引用可采证据 id。接线：`eval:memory-lifecycle-gate` 入 check 链、`eval/index.ts` 导出、`coupling.ts` deferral、`host-arms.yml` 2 pnpm + 9 grep、耦合台账 395/129,575/0.2519（eval 255/90,062/54，deferred 58，adapter 1.5%，11 边全向下）、README 层表同步；全量 10,308 项（3 跳过），四维 `99.87 / 99.58 / 99.94 / 99.87`。未完成不变：6 条 lane adapter（顶 ¥20，需 Org secrets 与 cortex 本地 link）、npm 0.3.0（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R360 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 评估器 P1–P4（R356–R358）+ 稳健记忆门（R359）+ 记忆生命周期门（R360） | 完成 | 37 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | 付费 provider 臂在线 evaluator readout（仅当注册 provider，按预算） | 待外部 | 1 天 | 计入 ¥20 顶 |
