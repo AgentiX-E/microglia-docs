@@ -13523,3 +13523,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia R354 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 机制判定口径（15 verdict：主表算术、增益/回归重算、归因/触发、子集、成本/预算/跨模型、12-episode 下降重放），不宣称榜位 | 0 新增调用（¥0） |
 
 **相关测评与竞品面。** 本轮论文覆盖 8 个套件（ALFWorld seen/unseen 101/134、ScienceWorld seen/unseen 100、PlanCraft normal/challenge 100/100、τ³-bench retail 76、AppWorld test-normal/challenge 111/99，每套件训练 50/54/38）与五类记忆访问方式（Injected/Retrieve/Traverse：AWM 仅成功+procedure+注入、ExpeL 仅成功+规则+注入、ReasoningBank 成功+失败+格式化规则+检索、Insights Only 成功+失败+格式化规则+全量注入、WikiTrace 成功+失败+链接证据+注入+遍历）；失败类别 A–E（仅给出 A 错条目 20% 与 A–D 合计 52%，其余未单列）；下降触发器（缺细节/冲突/失败源/受阻）与统计（36% 触发、难 44% vs 易 22%、例行检查 38% 其中 90% 读相似运行、改变计划 43% = 24/14/4）；子集（仅失败优于仅成功、混合最佳，仅失败回归 IO 9.3/9.4 vs WT 7.1/8.9）；构建预算放大不改变排序。本轮定位：**证据溯源把"该不该信这条记忆"从模型直觉变成可执行的下降动作；证据门在合成重放中把恢复率从 16.7% 拉到 91.7% 且每 episode 读层不超过 0.92，同时逐 episode 不劣于仅 insights**；microglia 通用目标据此支持"记忆条目必须可回溯到源运行（或等价证据）并在高风险时下降核验 + 缺失证据时退避到无记忆路径"，不耦合具体业务领域（deny-list 运行时拒绝）。论文无 token/价格列，如实标注缺项；图 `figures/r354-evidence-link-gate.png`。
+
+## R355 — 反持久化、错误复现与持久化抽象竞品/测评面补全
+
+**领域定位。** 目标仍是"通过提取总结记忆和经验提高任务成功率"；本轮新增权威测评面是**错误复现与反持久化**：arXiv 2610.27406v1（More Memory, Worse Agents: Error Reproduction and Anti-Persistence in LLM Agents，Ruhan Wang 等，3 基准 × 3 backbone × 3 seeds × K=10 轮；报告每任务 LLM 调用数，无 token/价格列）。该文在相同 backbone、任务与预算下只改变"综合出的抽象是否持久化"，把"存下再复用的体验反而复现错误"量化为九设置均值 59.9% vs 53.5/49.0/49.3 与丢弃对持久化 +3.3 至 +28.0pp。
+
+| 竞品/方案 | 类型 | 使用 LLM | 技术栈 | 关键指标（论文报告） | 成本 |
+|---|---|---|---|---|---|
+| ReAct / Reflexion / ExpeL / AutoRefine | 开源 agent 基线（论文复现） | 是（Llama-4-Scout、Qwen3-Coder-Next、Gemma-4-31B-it） | Python 研究 harness | 九设置均值 ReAct 40.6、Reflexion 52.9、ExpeL 45.0、AutoRefine 46.7；最强单格 Reflexion Gemma ALF 98.0 | 未报告 token |
+| Trajectory memory | 开源记忆（持久轨迹） | 是 | 同上 | 均值 53.5；每任务调用 9.5 | 9.50 calls |
+| Abstraction memory | 开源记忆（持久抽象） | 是 | 同上 | 均值 49.0；与 joint 各在 7/9 单元低于轨迹 | 10.2 calls |
+| Joint memory | 开源记忆（轨迹+抽象） | 是 | 同上 | 均值 49.3；Gemma Sci 单格 56.3 最高 | 9.5 calls |
+| **Anti-persistence（论文 SOTA，开源）** | 开源反持久化记忆（只用轨迹+outcome log，指引用后即弃） | 是 | 同上 | **均值 59.9（7/9 单元最高）；+6.4 至 +19.2pp（7 基线，Holm p<0.05，探索性）；丢弃对持久化 +3.3 至 +28.0pp** | **9.3 calls（最低）** |
+| 持久化变体 / 冻结过滤层 | 对照 | 是 | 同上 | 同选择器下持久化在 4/4 设置更低；冻结过滤层把 anti 56.0 拉到 44.0 | 未报告 |
+| 技能内容对照（no-skill / useful / toxic，30 AppWorld 任务） | 受控内容分析 | 是（Qwen3-Coder-Next；技能由 GPT-5.5 构建） | 同上 | no-skill 23.0、useful 40.0、toxic 20.0 | 未报告 |
+| Mem0 / Zep / MemGPT / A-MEM / HippoRAG-v2 / AWM / ReasoningBank | 开源/闭源记忆系统（非本轮主网格） | 是 | 多种（Python 等） | 本文未直接评测；作为相邻竞品口径保留 | 未报告 token/价格 |
+| microglia R355 门（本仓） | 开源纯函数 eval 层 | 否（零模型调用） | TypeScript/Node | 机制判定口径（16 verdict：主表、成本、丢弃对照、7 行统计、三条扫描、技能/留存、描述性溯源、UCB 例、λ 探针、12-episode 选择器重放），不宣称榜位 | 0 新增调用（¥0） |
+
+**相关测评与竞品面。** 本轮覆盖三套件（ALFWorld 留出 134、WebShop 100、ScienceWorld 60；训练 180/200/150）与四记忆配置 + 四 agent 基线、三 backbone；模态（none/imitation/strategic/corrective）、outcome log 与相关度×时效加权 UCB 上下文老虎机；γ / B / B̂ 三条扫描显示"中间默认值最佳"与"非单调"；受控技能内容与选择性留存把"持久化该不该开"量化为 toxic < no-skill 与过滤层反噬；描述性溯源（最大 +0.55，6 设置中多数为正，明确非因果）。本轮定位：**"用后即弃的按需综合"是把经验变成可复用知识的安全默认，持久化必须由验证或不确定度证据证明其正当性；在无证明时，系统应保留原始轨迹并用 outcome log 学习"何时综合、用哪种模式"**；microglia 通用目标据此支持"轨迹与反馈计数持久、综合指导默认不落库（或必须经过验证门）"，不耦合具体业务领域（deny-list 运行时拒绝）。论文无 token/价格列，如实标注缺项；图 `figures/r355-anti-persistence-gate.png`。

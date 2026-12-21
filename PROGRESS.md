@@ -35417,3 +35417,27 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
 | 5 | microglia-docs issue #2（EvaluatorOpt 产品侧评估者演化层规格） | 已分诊、待实现 | 1 轮 | ¥0 |
+
+## R355 — 反持久化门：存下再复用的综合指引会复现其来源错误（2026-12-21，¥0 新增）
+
+**结论先行。** 指令 #8 的"记忆的东西和使用方式不正确导致负效果"本轮推进到**错误复现（error reproduction）**维度：一手文献 arXiv 2610.27406v1（More Memory, Worse Agents: Error Reproduction and Anti-Persistence in LLM Agents，Ruhan Wang / Kishan Panaganti / Dongruo Zhou，Indiana University 与 Tencent HY，2026-10-19）指出：从失败运行蒸馏出的 abstraction 若被持久化并在之后检索复用，会让 agent 再次执行同一错误；失败后的轨迹进入下一轮综合又会把同一错误编码进新的 abstraction（error reproduction）。该文跨 ALFWorld / WebShop / ScienceWorld × 三个 backbone（Llama-4-Scout、Qwen3-Coder-Next、Gemma-4-31B-it）× 3 seeds × K=10 轮记忆更新比较 4 个 agent 基线与 4 个记忆配置，发现 **anti-persistence（只用轨迹与 outcome log，不存综合指引，用后即弃）** 九设置均值 **59.9%**，高于 trajectory memory 53.5%、abstraction memory 49.0%、joint memory 49.3% 与 Reflexion 52.9%；九单元格中 **7 个最高**（仅输 Gemma ALF 的 Reflexion 98.0 vs 97.3 与 Gemma Sci 的 joint 56.3 vs 54.1），对 trajectory / abstraction 9/9 全胜、对 joint 8/9 胜；abstraction 与 joint 各自在 7/9 单元格低于 trajectory。它同时具有最低平均每任务 LLM 调用成本（9.3 vs 9.5 / 10.2 / 9.5）。四个同选择器对照设置中，丢弃指引全部胜过持久化：Llama ALF 54.7 vs 26.7（+28.0）、Llama Web 46.3 vs 34.0（+12.3）、Qwen ALF 96.0 vs 92.7（+3.3）、Qwen Web 54.0 vs 47.3（+6.7）。30 个 AppWorld 任务上，toxic 技能内容 20.0 低于不给技能 23.0，而 useful 技能 40.0；一个把 abstraction memory 从 38.7 提到 46.0 的过滤器，把其冻结技能作为持久层加到 anti-persistence 上时反而把 56.0 拉低到 44.0。
+
+本轮以零调用纯函数门 `anti-persistence-gate.ts`（1664 行，**16 个可独立扰动翻转的 verdict** + replicationVerified，55 个 TDD 测试，模块四维覆盖 **100/100/100/100**）复刻主表、调用成本、丢弃/持久化对照、7 行配对统计、三条敏感性扫描、技能内容与选择性留存、描述性溯源审计、Table 17 UCB 手算例、成本惩罚选择探针与 12-episode 确定性重放（Eq 2–3：相关度×时效加权均值 + UCB 探索奖励，cost-adjusted reward clip(y−λκ,−1,1)）。
+
+**关键读数（夹具算术，非论文数字）。** 九设置均值 anti 59.8778、traj 53.5、abs 48.9556、joint 49.3222、reflexion 52.8667、autoRefine 46.7111、expeL 44.9889、react 40.6444（五印刷均值最大差 0.0444）；anti 平均增益对 traj +6.3778、Reflexion +7.0111、abs +10.9222、joint +10.5556；调用均值 traj 9.4978、abs 10.17、joint 9.4811、anti 9.3056（汇总最大差 0.0444）；丢弃 delta 28/12.3/3.3/6.7（最小 3.3，重算差 0）；Table 7 重算均值 19.2333/7.0111/14.8889/13.1667/6.3778/10.9222/10.5556（最大差 0.0444），positive cells 9/8/9/9/9/9/8，七个名义 CI 均含重算均值，七个 Holm p 均 <0.05（论文强调为探索性、共享 backbone/benchmark 限制推断）；γ 扫描默认 0.998 最佳（96.0/54.0）且非单调（.980 90.0/48.7 高于 .990 87.3/44.7），相对次优领先 5.3pp；轨迹预算 B=1/5/10 → 86.0/96.0/91.3（领先 4.7pp），日志预算 B̂=3/5/10/20 → 90.0/92.0/96.0/92.0（领先 4pp）；Table 17 手算例 UCB none 0.6365、imitation 0.4794、strategic 0.8365、corrective 1.1865（最大差 0.0035，corrective 胜）；探针 λ=0 选 strategic、λ=0.2 选 none；技能内容 useful +17.0、toxic −3.0；留存 abs +7.3、anti −12.0；溯源 6 设置中至少 4 个为正（"most" 下界）最大差 +0.55（Llama-4-Scout ALF），显式非因果；重放：noMemory 33.33% @0 calls、noneOnly 33.33% @0、alwaysStrategic 58.33% @1.0（5 次复现）、banditPersist 50.0% @0.8333（4 次复现）、banditDiscard **91.67% @0.9167**（0 次复现，每成功调用 1.0 vs strategic 1.7143），探索奖励在索引 5/6/8/9 改变选择。
+
+**TDD 与验证。** 55 例覆盖全部导出与分支：`round4/sha256Hex/ratio4/ratePct/mean4`（含零分母）、`adjustedReward` 截断、`ucbScore`（含 totalEntries=0）、`selectMode`（空历史、λ 翻转、时效权重、邻域外全局回退、零权重、平局顺序、探索奖励覆盖更高均值、未知 mode 保持全函数）、`simulateDemo` 五策略与全分支（warmup 超过 episode 数、二次 toxic 不再重复污染、零成功 callsPerSuccess=0）、全部 reading 精确值、16 个 verdict 各有专用扰动翻转并联动 `replicationVerified`、`checkAntiPersistenceGate` accept/null/foreign-schema/drift、`antiPersistenceGateLines` 的 metric/FALSIFIED/`bonus differs at none`/缺省 metric、`validateInput` 全部对象守护与字段范围/顺序/长度/枚举/一致性（含 `points must include the default`、`positiveSettingsLowerBound must not exceed settings`、κ.none 必须 0、sims 长度等于索引、outcomes/kappa 逐 mode）、领域词 deny-list（5 词）。未用 mock、零模型/嵌入/网络调用、¥0。
+
+**接线与同步。** `package.json` 新增 `eval:anti-persistence-gate` 并接 check 链末（`--check --record poc-anti-persistence-gate-r355`）；`eval/index.ts` 导出（常量加 `ANTI_PERSISTENCE_*`/工具函数 `antiPersistence*`/类型 `AntiPersistence*` 别名防冲突）；`coupling.ts` 增 written deferral；`host-arms.yml` 33 行（2 pnpm + 31 grep）；重生成 `poc-coupling.json`：**382 模块 / 121,764 行 / coupledShare 0.245**，eval 层 **252 / 86,225 / coupled 52**，scenario 外模块 **56 个**（57th 触发门失败），adapter **1.6%**；README 层表 252 / 86,225 / 52 与散文 56 模块 / 57th 同步；外部 USER-GUIDE / ARCHITECTURE / GLOSSARY / BENCHMARKS 追加 R355；内部 PROGRESS / ROADMAP / TECH-DESIGN / AUDIT / COMPETITIVE 追加 R355；图 `figures/r355-anti-persistence-gate.png`（四面板，首版 C 面板文本溢出与 B 面板图例遮挡已修正并目检）。来源台账 `eval/results/history/anti-persistence-sources-r355.json`（sha256 `75a5c908…3bba8`），夹具 sha256 `8b7a5498…400aa3`，记录 `eval/results/poc-anti-persistence-gate-r355.json`。
+
+**诚实边界。** 重放为 12 个确定性合成 episode（非付费 on-policy）；论文数字只在 `reference`、不参与 verdict；论文 Table 17 的 reward 已含 λ=0.05 综合惩罚，门只核验 UCB 加法；溯源审计为描述性、聚合数据缺计数与不确定度程序、论文明确不称因果；论文无 token/价格列，仅报每任务 LLM 调用数，本轮不作 CNY 成本宣称；论文固定 backbone 与三套文本基准，未测其他模型或长期收益；demo 为确定性机制演示；未引入 cortex 代码、未投 Agent 记忆榜；本轮 ¥0，总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+**R355 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（写/取/选/判/淘汰/决策字段/作用域治理/失败回滚修复/过期撤销/投毒效用/关系干扰/基底路由/经验腐化/证据链接/反持久化）+ 可运行 harness + 宿主契约（R324–R355） | 完成 | 32 | ¥0 |
+| 2 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | **下一门槛** | 3–5 天 | 顶 ¥20 |
+| 3 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 4 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+| 5 | microglia-docs issue #2（EvaluatorOpt 产品侧评估者演化层规格） | 已分诊、待实现 | 1 轮 | ¥0 |
