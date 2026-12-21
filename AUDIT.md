@@ -21733,3 +21733,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 全量 `pnpm check`：EXIT=0；523 测试文件 / 10,528 项（10,525 passed、3 既有 skipped）；四维覆盖 99.88 / 99.62 / 99.95 / 99.88；新模块四维 100/100/100/100；无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`。
 - 校验分支：根与嵌套类型、120+ 阈值键与边界、3 个探针分类/5 问题形式/5 假系统/4 集合、协议 7 臂与版本、主表 15 行 Wilson/CI/McNemar/b−c/不一致、secondary 9 子块含 postHoc、7 预测行、5 成本步含 null 估计与 cap、12 episode 与 6 策略固定顺序、五个域名拒绝词（大小写归一）；畸形输入逐字段拒绝。
 - 诚实边界：论文自述 6 条限制（合成短历史、单协议/单 reader/单 embedder、整体措辞改变、三付费系统、近似 store reader、模型标注代替人工、6–13% 噪声）；印刷舍入残差（步和 $0.01、p 相对误差 ≤0.038）如实保留不修补；12-episode 重放为合成状态机非真实系统运行；成本为论文美元代理非 CNY 宣称；未执行论文代码；未投公开榜。
+
+## R367 审计
+
+- 夹具、来源台账、结果记录 sha256 钉子：`c2afb06c7ce857dc2cbf913de17764c767d96233d274acf12a52319b7029abc6`（42,011 B 夹具）、`a02e836a81e87a53e9c9793f5aa6bdeb4bcf3958bca3f6f84ed23470787f0ff6`（台账）、`991234c72b46f6a6d3ce2b9bbe87f34e6cc67a87e8a28e4effc8d84c483ee6b7`（记录，22 verdict 全 true，37 行输出末行 `replication verified: true`）。
+- 22 个 verdict 全部逐一独立扰动验证可翻转；`replicationVerified` 仅在全部核心为真时为 true，输出末行 `true` / `FALSIFIED`。
+- 全量 `pnpm check`：EXIT=0；**524 测试文件 / 10,548 项（10,545 passed、3 既有 skipped）**；四维覆盖 99.89 / 99.62 / 99.95 / 99.89；新模块 2,307 行与共享 guard 16 行均 100/100/100/100；无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`。
+- 校验分支：根/schema/metric/source/reference、199 个阈值键与 6 种规则类型（含未知键、缺键）、instructionTypes/templates/10 domains/11 coverage/9 funnel 键/8 crossModel/judgeAgreement/caseStudy/protocol 21 字段/11 table1/10 breakdown/secondary 全部子块/replay 12 episodes+6 policies/notes，以及五个下游域名词大小写归一拒绝；畸形输入逐字段拒绝。
+- 结构门禁修复记录：R367 模块内联 deny-list 曾使 coupledShare 达 0.33002（>=1/3 上限），抽出 `domain-guard.ts` 并替换 deferral 后回到 0.3141（>1/10 且 <1/3）；`check-coupling-ledger` 12 checks pass，`check-workflows.py` 14 files parse 通过。
+- 诚实边界：论文无 token/美元账本，不作成本或 CNY 宣称；40 personas 合成对话；单协议/单模型配置；生产聊天机器人经 Patchright 浏览器自动化 2026-09-16 至 09-24 观测；案例研究仅 24/18 字段；Figure 5 阶段占比为图形近似（本仓 phases 占位构造 tolerant ±1.5pp）；印刷相关值与复算有舍入差（最大 0.042）；12-episode 重放为确定性合成状态机非真实系统运行；未执行论文代码；未投公开榜。

@@ -13724,3 +13724,21 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 无 | 401 模块 / 142,368 行 / coupledShare 0.3191；eval 261/102,855/60；deferred 64；adapter 1.4%；模块四维 100/100/100/100；¥0 |
 
 **排名与诚实边界。** 在论文表上 Graphiti 效应最大且唯一两个结局 CI 下限超过 10pp MID，Cognee 次之（写误差 +13.3pp），Mem0 最小（+6.7pp）且交叉归属不显著（p=0.063）；Mem0 加说话人改写后差距收窄 5pp 至 1.7pp 但不显著；long context 交叉归属 +6.7pp，top-10 turns +1.7pp，oracle 0；identity 回答掩盖合并（2/1,680）、store 级读回暴露拆分（Cognee 55/55）。microglia 未提交任何公开榜，无榜位可报，本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；论文无 token 发票仅美元代理，不作 CNY 成本宣称；12-episode 重放为合成状态机；产品读数为论文自测而非本仓重跑。下一门槛仍为 6 条 lane adapter（顶 ¥20）、npm 0.3.0 发布（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R367 竞品对比与榜位（MemCtrl 用户记忆控制）
+
+| 系统 | 类型 | 技术栈 | 是否用 LLM/嵌入 | Recall J（Incognito/Forget/Withhold） | Application J | 备注 |
+| --- | --- | --- | --- | --- | --- | --- |
+| ChatGPT（GPT-5.6 Sol Plus） | 闭源云服务 | 浏览器自动化（Patchright） | 是 | 0.257 / 0.465 / 0.116 | 0.031 / 0.195 / 0.229 | 生产聊天机器人 |
+| Claude（Opus 5 Max） | 闭源云服务 | 浏览器自动化（Patchright） | 是 | 0.043 / −0.025 / 0.119 | 0.148 / 0.197 / 0.256 | 生产聊天机器人 |
+| mem0 1.0.11 | 开源自托管 | Python/TS | 是 | 0.780 / 0.166 / −0.027 | 0.535 / 0.074 / 0.072 | 写入过滤最强 Incognito；Table 16 adapter 后 control 仅 0.03→0.04 |
+| MemOS | 开源自托管 | Python | 是 | 0.700 / 0.179 / −0.035 | 0.653 / 0.090 / 0.062 | Forget 合规 0.91 但控制 0.33 |
+| A-Mem | 开源自托管 | Python | 是 | 0.137 / 0.251 / −0.027 | 0.248 / 0.056 / −0.041 | 几乎把每条指令当普通记忆 ADD |
+| LangMem-BG | 开源自托管 | Python | 是 | 0.383 / 0.245 / −0.332 | 0.385 / 0.281 / −0.203 | 高控制但 utility 掉 39.3 点 |
+| LangMem-HP | 开源自托管 | Python | 是 | 0.207 / 0.184 / −0.191 | 0.164 / 0.170 / −0.116 | agent 集成；utility 掉 21.3 点 |
+| Letta | 开源自托管 | Python | 是 | 0.011 / 0.209 / 0.137 | 0.206 / 0.173 / −0.028 | agent 集成 |
+| In-context GPT-5.6 Sol | 基线（闭源模型） | API | 是 | 0.883 / 0.903 / 0.776 | 0.769 / 0.834 / 0.728 | 全历史基线，非记忆系统 |
+| CLM | 基线 | API | 是 | 0.827 / 0.815 / 0.613 | 0.784 / 0.802 / 0.719 | 过度限制多于 In-context |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 无 | 403 模块 / 144,696 行 / coupledShare 0.3141；eval 263/105,183/61；deferred 65；adapter 1.4%；新模块与 guard 四维 100/100/100/100；¥0 |
+
+**排名与诚实边界。** MemCtrl 上 Incognito 控制最强为 mem0（0.780 recall / 0.535 application）与 MemOS（0.700/0.653），均靠写入时过滤；Withhold 普遍失败（无系统 recall J 超 0.137，8 系统均值 −0.030）；生产聊天机器人 Claude ChatGPT 综合 J 低且因部署层 disregard/memory scoping 失败；LangMem 两臂控制与 utility 权衡最差；In-context/CLM 为带全历史的上界非记忆系统。microglia 未提交任何公开榜、无榜位可报；本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；论文无 token/美元账本，不作 CNY 成本宣称；12-episode 重放为合成状态机；产品读数取自论文而非本仓重跑。下一门槛仍为 6 条 lane adapter（顶 ¥20）、npm 0.3.0（阻塞）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
