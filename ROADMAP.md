@@ -13682,3 +13682,21 @@ R344 断言零调用机制库已穷尽；本轮复核 2026-12-01 一手 DC-Bench
 | 3 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | 待外部 | 3–5 天 | 顶 ¥20 |
 | 4 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
 | 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
+
+## R357 — EvaluatorOpt P3：演进状态机、M/G/validate(k)、V52–V56 与偏好接收缝（2026-12-21，¥0 新增）
+
+兑现 microglia-docs issue #2 的 P3：把 R356 的合同/评分/挖掘接成闭环。新增 6 个模块（2,377 行）：`protocol/evaluator-trace.ts`、`evaluator/verify.ts`、`evaluator/evolve.ts`、`evaluator/propose.ts`、`evaluator/gates.ts`、`capture/preferences.ts`；99 个 TDD 测试、每模块四维 100/100/100/100；`GATE_ORDER` 40→45（V52–V56）；`ProtocolGateInput.evaluatorGates` 注入；`capture` opt-in `evaluatorIntake` 默认关闭字节等价；`tau2-gates.ts` 索引 14 supplyable / 31 arm-indexed 与 CI/测试计数同步；耦合台账 392 模块 / 125,760 行 / coupledShare 0.2373（protocol 23/7,328/0，evaluator 6/2,557/0，core 84/23,322/0，eval 252/86,247/52，10 边全向下，deferred 56，adapter 1.6%）；README 层表与外部四文档、内部五文档同步；microglia-docs `GATE-COVERAGE-MATRIX.md` 重生成 45/14/31。
+
+**关键语义。** ① FIT/CHECK/CONFIRM 种子拆分互斥；② M 重新应用声明编辑比较规范摘要，no-op 失败，可在 `maxRepairs` 内带详情修复；③ FIT 预过滤 `improved > regressed` 才进 CHECK，并计 `prefilterHits`；④ G 在 CHECK 做精确单边符号检验、正增益、切片显著回归拒绝；⑤ `validate(k)` 在 CONFIRM 用 `alpha/(k*(k+1))` 的 `z_k`，第 k 次选择门槛递增；⑥ lineage W→R→B，失败候选不入 lineage；⑦ discover 的 G/validate 失败按目标 id 退役并写原因；⑧ lessons/rationale redact+注入扫描 `[withheld]`+300 截断；⑨ proposer 仅看 FIT/CHECK 行与 CONFIRM 摘要，safeText 处理全部自由文本，解析 fail-closed，provider 缺失 `MG_E_PROVIDER_MISSING`，调用异常转 no-op；⑩ V52–V56 防御式读取畸形 evidence 永不通过空泛阅读；⑪ `evaluatorIntake` 只在 preference 事件附加 `{programId, pair}` 于 `provenance.metadata`，不写 knowledge、不改 `creditOf`，`preferencePairsOf` 过滤/去重/保序。
+
+**未完成（R358 计划）。** issue #2 §3.10 harness-card `/2` 可选联动、§9 P4 离线证据读数（零调用夹具先行；付费仅当注册 provider），以及 6 条 lane adapter、npm 发布、公开榜提交。均不改变零调用总账；Kill 条件：默认路径字节漂移、固定种子重放发散、超预算无记录即回滚、门在缺失证据时假绿。
+
+**R357 之后剩余步骤（成本最优路径）。**
+
+| # | 步骤 | 状态 | 轮次 | 金钱 |
+|---|---|---|---|---|
+| 1 | 零调用证据链（R324–R355）+ 评估器 P1–P3（R356–R357） | 完成 | 34 | ¥0 |
+| 2 | R358：EvaluatorOpt P4（离线证据读数、harness-card `/2` 可选联动） | **下一零调用项** | 1–2 | ¥0（付费仅注册 provider） |
+| 3 | 6 条 lane adapter（需 GitHub Org secrets 真实调用；cortex 记忆层本地 link 待就绪） | 待外部 | 3–5 天 | 顶 ¥20 |
+| 4 | npm 发布 `@agentix-e/microglia@0.3.0`（issue #1 请求 1，需 npm token） | 阻塞 | <1 天 | ¥0 |
+| 5 | 公开榜提交（真实子榜口径） | 待外部 | 1–2 周+ 外部 | ¥0 / 外部 |
