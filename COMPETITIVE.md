@@ -13931,3 +13931,14 @@ P0a 六条 lane adapter 全部完成；下一门槛 P0b 付费 dispatch。竞品
 | tau2 interactive | 环境奖励 pass^k（DB 状态 + 自然语言断言） | 夹具 4 题：动作序列预检 0/4（只有首步 CALL 或单条 COMMUNICATE）；¥0.0209 | 结构预检不是模拟器奖励；非榜位 | τ²-bench 公开榜 airline SOTA IBM gpt-5.5 82.0 pass^4（未复核）；retail ALTK-Evolve 67.5（本仓 R307 记） |
 
 归因：JudgeBench 达 0.9412，说明适配器提示与标签对照在真实端点可用；RM-Bench 0.7593 已过 0.5 基线但仍有 13 格失分（含 1 空回复），chosen 偏好对位置/长度敏感；SWE 与 tau2 的 0 分是**输出协议不合格**而非评分器问题——SWE 的 thinking 消耗 4,096 额度并给出 DSML 工具调用，tau2 的模型只输出第一步 `CALL` 或一条 `COMMUNICATE` 而没有完整顺序动作序列，两条限制行把“结构预检 ≠ 官方容器/模拟器”写明。四 lane 都在空 pack `no-memory-baseline` 臂上，验证的是付费 dispatch 路径/ceiling/重放，不是记忆机制增益。公开矩阵 `poc-public-matrix-r381` 将 6 条 R324 gaps（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、tau2 interactive）关闭为 6 条 lane arm 行（Harness Card、Wilson 区间、QCRI 9/9、成本），矩阵 9 arms / 11 contrasts / 20 rows / QCRI 20/20 / 63 dimensions / gaps=0 / $9.8271（CNY 70.7555）/ 81,719 calls；新逐榜图 `docs/benchmarks/lane-frontier.svg` 把两记忆 lane 的实测点（LME 83.33%、LoCoMo F1 83.81%，n=6/5）与厂报/第三方横条（Synap 95.6、Mem0 94.4、Zep 94.7、Agent Zero 93.6、Mem0 hosted 92.5 等，三色区分 ours/open/cloud，附 token 成本或 not disclosed）并排。microglia 仍无公开榜位、不宣称 SOTA；累计付费 ¥0.9728（顶 ¥45）。下一步 P1 npm 0.3.0（阻塞）、P2 公开榜提交（1–2 周，¥0 外部）与记忆杠杆（LoCoMo q2 多证据召回、LME a2f3aa27、SWE 额度与 diff、tau2 多步动作、RM-Bench 余域）。
+
+## R383 — 语义（embedding）检索对照：hybrid/dense 在夹具上的边界
+
+R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为全量数据集 + embedding 检索 + 生产级检索栈（分段、多路召回、重排）；本仓 R383 首次把 embedding 语义检索接入同一 dispatch 协议，用智谱 Embedding-3 在两条记忆 lane 的夹具上做机制对照，读数如下（n=6/5，非榜位）：
+
+| lane | 词法基线（R380 最优） | hybrid（weight 0.5） | dense（weight 1） | 观察 |
+|---|---|---|---|---|
+| LongMemEval-S | 0.8333（5/6 judge），¥0.0317 | 0.8333（5/6，det 4/6），¥0.0208 | 0.8333（5/6，det 3/6），¥0.0187 | 准确率持平，总成本低于词法；hybrid 多 1 题确定性判对 |
+| LoCoMo | F1 0.8381（4/5），¥0.0166 | F1 0.8381（4/5），¥0.0181 | F1 0.4286（2/5），¥0.0224 | hybrid 持平但总成本略高；dense 负效果 |
+
+**归因与边界。** 夹具 pack 预算仅 6k–16k 字符、与题无关的对话轮次也进入同一 namespace，纯余弦（dense）在小样本上把无关会话排到金标证据前，说明 embedding 检索的收益依赖分段/候选集/重排与 pack 预算，不是“换 embedding 即涨分”。hybrid 保留 BM25 归一化项后不劣于词法，但仍不足以超越 R380 调优过的词法臂；厂报的高分来自全量数据与完整检索栈，不能与本仓夹具机制读数直接比较。结论：默认清单继续锁定词法最优臂；语义 4 臂作为消融/后续更大 pack 或重排实验的入口，与 `cortex` 记忆层目标（正确时机使用最合适记忆）一致但尚未证明增量。

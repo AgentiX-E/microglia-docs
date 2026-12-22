@@ -21886,3 +21886,11 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **验证。** 新增 `packages/microglia/src/transport/__tests__/rate-limit.test.ts`（13 用例：限流参数拒绝、并发/FIFO、异常释放、间隔排程、默认计时器、Retry-After、抖动退避、可重试状态），扩展 `packages/server/src/providers/__tests__/providers.test.ts`（22 用例：1302/1305 退避、Retry-After、terminal 1113/named type 立即停、尝试耗尽、无 code 429 重试、网络故障重试与耗尽、403 空 body、配置校验、默认计时器）。两模块四维覆盖率 100/100/100/100；相关测试 107 通过；`pnpm typecheck`、`pnpm typecheck:tests`、`pnpm audit:vocabulary`、`python3 scripts/check-workflows.py`、README 层表测试通过。
 
 **诚实边界。** 本轮无真实 Zhipu 付费调用；429 是限流而非余额不足的判断依据 BigModel 官方错误码（1302/1305 为限流，403 为余额，1113/1308-1321 为余额/窗口/套餐停止）。Embedding-3 全量成本 ¥28.86（Batch ¥14.43）为官方单价 × 公布数据集规模估算，不是账单；密集检索默认未启用，实际 token 计数可能因分词器略有偏差。
+
+## R383 — 审计：Embedding-3 语义检索实现与两批付费
+
+**本轮变更。** 新增 `memory-lane-embedder.ts`（预算/文本缓存）、3 个测试文件（`semantic-search.test.ts` 7 例、`memory-lane-embedder.test.ts` 6 例、`zhipu-embed-usage.test.ts` 2 例）并扩展 cortex-arm/dispatch/recall 测试；修改 `memory/store.ts`、`protocol` 无、`eval/memory-lane-cortex-arm.ts`、`eval/memory-lane-dispatch.ts`、`eval/memory-lane-recall.ts`、`eval/bin/lib.ts`、`eval/bin/memory-lane-dispatch.ts`、`eval/index.ts`、`.github/workflows/memory-lanes.yml`、`package.json`（4 条 `--check`）、`README.md` 层表与测试数、`eval/fixtures/lanes/README.md`、`eval/results` 4 条记录；耦合台账同步 420 模块（core 85/23,651、eval 277/123,297）。
+
+**验证。** 全量 `pnpm test` EXIT=0：**543 文件 / 11,138 项（11,135 passed、3 skipped）**，四维 **99.90 / 99.63 / 99.95 / 99.90**；四条记录 `--check` 逐字节 `byte-for-byte replay: ok`；`scripts/check-workflows.py` 16 文件通过；`pnpm audit:vocabulary` 0 命中；`typecheck`/`typecheck:tests`/`build`/`bundle:size` 通过。
+
+**诚实边界。** ① 夹具 n=6/5，语义臂结果只作机制读数，不是榜位；② 两批付费仅覆盖两记忆 lane 夹具，未做全量数据集 embedding（全量按 R382 估算 ¥28.86）；③ 第一批与第二批 LLM 输出存在非确定性差异（第一批 LME hybrid det 2、dense 0.6667；第二批 hybried det 4、dense 0.8333），入库的是第二批带缓存记录，批次差异来自模型采样而非缓存逻辑；④ 缓存以完整文本为键，跨题重复历史去重，但不跨 run 持久化；⑤ 默认未切换语义臂，`memory_layer: auto` 仍走词法，工作流门控仅在显式语义臂时要求 `ZHIPU_API_KEY`；⑥ 429 限流逻辑沿用 R382，本轮实付嵌入未出现配额耗尽，限流环境变量默认并发 2/间隔 200ms。

@@ -14053,3 +14053,24 @@ R381 完成：四 lane 付费 dispatch 落地并跑 4 次真实工作流（Judge
 **完成。** `transport/rate-limit.ts` 共享限流原语 + `zhipuEmbeddings` 限流/退避/Retry-After/terminal 429 停止 + eval `embed()` 分批与指数退避 + `embed-probe.ts` 复用；README 耦合台账同步；测试四维 100/100/100/100。
 
 **剩余步骤。** ① 在付费预算审批后用本限流器重跑小样本 embedding 探针（记录真实 429 重试次数与等待）；② 若启用密集检索，按 Q2 估算 LME ~¥28.75 + LoCoMo ~¥0.10（Batch 半价）申请提高 ceiling；③ 维持现行词法默认与 cortex 本地 fallback，不让 429 阻塞 benchmark 调度。总账不变（¥0 新增）。
+
+## R383 — 语义检索 4 臂（Embedding-3 hybrid/dense）完成
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0a 六 lane 离线 adapter | **完成（R373–R375）** | — | ¥0 |
+| P0b 付费 dispatch 接线（基线臂） | **完成（R376）** | — | 实付 ¥0.0835 |
+| P0c-1 cortex 记忆臂 + 两记忆 lane 配对 | **完成（R377）** | — | 实付 ¥0.0324 |
+| P0c-2 证据召回探针 + 词干/session/notes 消融 | **完成（R378）** | — | 实付 ¥0.3197 |
+| P0c-2 续 邻居窗口 + 简洁风格消融 | **完成（R379）** | — | 实付 ¥0.1022 |
+| R380 相对时间归一 + 逐 lane 默认清单 | **完成（R380）** | — | 实付 ¥0.0821 |
+| P0c-3 judge/agent 四 lane dispatch + P0c-4 矩阵 gaps 关闭 | **完成（R381）** | — | 实付 ¥0.3529 |
+| R382 智谱 429 限流/退避/Retry-After | **完成（R382）** | — | ¥0 |
+| R383 Embedding-3 语义检索（hybrid/dense × LME/LoCoMo）+ 文本缓存 | **完成（R383）** | — | 实付 ¥0.2788（两批） |
+| P1 npm 0.3.0（issue #1 阻塞） | 阻塞 | — | ¥0 |
+| P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
+| 卫生项：`microglia eval` 投影扩到 9 臂 | 待做 | 0.5 天 | ¥0 |
+| 记忆杠杆：LoCoMo q2 多证据召回 / LME a2f3aa27 / SWE 额度与 diff / tau2 多步动作 / RM-Bench 余域 | 候选 | 1–3 天 | 顶 ¥5 |
+| 语义检索：默认保持词法；dense 需更大 pack 或重排先离线探针 | 结论冻结 | — | ¥0 |
+
+R383 完成：store 语义融合、4 个 semantic preset、字符上界嵌入预算、文本级向量缓存、CLI/工作流 Zhipu 门控与记录重放；四臂无超基线（LME hybrid/dense 0.8333、LoCoMo hybrid 0.8381、dense 0.4286），默认清单不变；两批付费 ¥0.2788，累计 ¥1.2516。

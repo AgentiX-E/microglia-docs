@@ -35976,3 +35976,28 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **Embedding-3 全量成本（Q2）：** 官方价 ¥0.5/M tokens（Batch ¥0.25/M）。LongMemEval-S 500 题 × ~115k tokens ≈ 57.5M → ¥28.75；LoCoMo 10 对话 × ~16,618 tokens + 1,986 查询 ≈ 0.2M → ¥0.10；合计 **≈¥28.86/轮**（Batch ¥14.43），叠加六 lane LLM 离峰 ~¥68.5 → **≈¥97.4**（Batch ≈¥82.9；峰值 LLM 翻倍 ≈¥165.9）。仅 LoCoMo 嵌入 ≈¥0.10。估算为官方价目表 × 已发表数据集规模，本轮 ¥0 调用。
 
 **验证。** 新增 `rate-limit.test.ts` 13 例、扩展 `providers.test.ts` 至 22 例，两模块四维 **100/100/100/100**；`pnpm typecheck`、`pnpm typecheck:tests`、`pnpm audit:vocabulary`、`python3 scripts/check-workflows.py` 通过；耦合台账 419 模块（core 85/23,516、eval 276/123,077、node 14/3,185），README 层表同步。下一步：恢复付费 embedding 探针前先用本限流器小批验证，再按预算审批开启密集检索对照。
+
+## R383 — 智谱 Embedding-3 语义检索 4 臂（hybrid/dense × LME/LoCoMo）落地与两批实测（本轮 ¥0.2788，累计 ¥1.2516）
+
+**结论先行。** 按批准口径（harness 执行方式 + 智谱 Embedding-3）完成语义检索全链路并跑 4 条真实工作流（第二批带缓存，均 success）：**hybrid LME 0.8333（5/6 judge，deterministic 4/6，LLM ¥0.0158 + 嵌入 ¥0.0050 = ¥0.0208）**、**dense LME 0.8333（5/6，det 3/6，¥0.0137 + ¥0.0050 = ¥0.0187）**、**hybrid LoCoMo F1 0.8381（4/5，¥0.0036 + ¥0.0145 = ¥0.0181）**、**dense LoCoMo F1 0.4286（2/5，¥0.0079 + ¥0.0145 = ¥0.0224）**。与 R380 词法基线（LME 0.8333/¥0.0317；LoCoMo 0.8381/¥0.0166）相比：**没有任何语义臂超越基线准确率**；LME hybrid 以更低总成本持平并多 1 题确定性判对，LoCoMo hybrid 持平但总成本略高，dense LoCoMo 明显负效果（纯余弦在 5 题小夹具上把无关会话挤入 6k 字符 pack）。**默认清单未改**：`eval/manifests/memory-lane-defaults.json` 仍绑定 R380 词法最优臂，`memory_layer: auto` 不触发 Zhipu 校验，语义 4 臂为可选消融臂。两批付费：第一批无缓存 ¥0.1988（LoCoMo 每 run 40 calls/2,100 inputs/144,823 tokens/¥0.0724），第二批加文本级向量缓存后 ¥0.0800（LoCoMo 降到 12 calls/424 inputs/29,015 tokens/¥0.0145，约省 80% 嵌入 token；LME 因各题历史不同仍 12/14/10,073/¥0.0050），两批合计 **¥0.2788**，自 R373 累计 **¥1.2516 / ¥45 硬顶**。
+
+**读数表（已入库第二批带缓存记录）。**
+
+| lane | 臂 | n | 指标 | 确定性 | LLM prompt（缓存） | LLM CNY | 嵌入 calls/inputs/tokens | 嵌入 CNY | 合计 CNY |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| LME | R380 `cortex-notes-session-stem-time` | 6 | 0.8333（5/6 judge） | 3/6 | 10,944（7,680） | 0.0317 | — | — | 0.0317 |
+| LME | `…-hybrid` | 6 | 0.8333（5/6） | 4/6 | 10,726（8,448） | 0.0158 | 12/14/10,073 | 0.0050 | 0.0208 |
+| LME | `…-dense` | 6 | 0.8333（5/6） | 3/6 | 10,995（8,320） | 0.0137 | 12/14/10,073 | 0.0050 | 0.0187 |
+| LoCoMo | R380 `cortex-notes-stem-window-concise-time` | 5 | F1 0.8381（4/5） | 4/5 | 6,093（1,024） | 0.0166 | — | — | 0.0166 |
+| LoCoMo | `…-hybrid` | 5 | F1 0.8381（4/5） | 4/5 | 6,060（4,992） | 0.0036 | 12/424/29,015 | 0.0145 | 0.0181 |
+| LoCoMo | `…-dense` | 5 | F1 0.4286（2/5） | 2/5 | 6,086（4,608） | 0.0079 | 12/424/29,015 | 0.0145 | 0.0224 |
+
+**记录。** `poc-memory-lane-hybrid-lme-r383.json`（49,636 B，run 51103985427）、`poc-memory-lane-dense-lme-r383.json`（51,118 B，run 51104002735）、`poc-memory-lane-hybrid-locomo-r383.json`（28,643 B，run 51104008763）、`poc-memory-lane-dense-locomo-r383.json`（28,479 B，run 51104022393）；四条均 `stop=completed`、`verdicts` 全 true、`--check` 逐字节 `byte-for-byte replay: ok`。第一批 run 为 51102500862（hybrid-lme）、51102508717（dense-lme）、51102520976（hybrid-locomo）、51102533269（dense-locomo），第一批 LME hybrid 0.8333/det 2、dense 0.6667/det 3，LoCoMo 与第二批同分。四记录已并入 `package.json` `check` 链 4 条 `eval:memory-lane-dispatch -- --check --record …`。
+
+**实现。** ① `memory/store.ts`：`MemoryEmbedder` / `EmbeddedMemorySemantic`、`assertSemantic`（weight∈(0,1]、model 非空）、`cosineSimilarity`（维度/有限值校验、零向量 0）、`EmbeddedMemory.open(journal, semantic?)`、`vectors` 按 id 存 `{text,vector}`、语义模式候选为命名空间内全部 active 项并仍过 namespace/status/scope/watermark 过滤、`semanticHits` 批量嵌入缺失/改写项并计算 `relevance=(1-weight)*normalizedBM25+weight*cosine`（score 仍 0.65/0.35/0.02）、`putKnowledge` 失效与 `forget` 清理；无 embedder 路径与旧记录字节兼容；`SearchHit.semantic?` 仅语义命中携带并 clamp [0,1]。② `eval/memory-lane-cortex-arm.ts`：`CortexArmSemantic`、4 个新 preset、`cortexArmNeedsEmbedding`、`openCortexLaneArm` 校验 embedder 存在与 model 匹配、限制行追加语义配置与 hybrid 说明。③ `eval/memory-lane-embedder.ts`：`createBudgetedEmbedder` 文本级缓存 + 字符上界预算门禁（¥0.5/M，默认 ceiling ¥0.5）+ 返回向量数校验 + `usage()` 取 meter 差值。④ `eval/memory-lane-dispatch.ts`：`embedding` 记录字段（仅调用时写入）、`checkedEmbedding`（模型非空、非负整数、`calls===0` 时 inputs/tokens 必须 0）、cny/usd 换算、ceiling 计入 embedding CNY、replay 回填与 readback 追加 embedding 行。⑤ `eval/bin/lib.ts`：`embeddingMeter`、`zhipuEmbeddingModel()`（`ZHIPU_MODEL` 覆盖）、`ZHIPU_URL` 覆盖、强制 `usage.prompt_tokens`、重试计数计入同一 meter。⑥ `eval/bin/memory-lane-dispatch.ts`：语义臂要求 `ZHIPU_API_KEY`、`--embedding-ceiling-cny`；⑦ `memory-lanes.yml` 增加语义臂前置检查（缺 `ZHIPU_API_KEY` exit 11）与 dispatch env；⑧ `memory-lane-recall.ts` 默认改 `LEXICAL_RECALL_PRESETS`（13 词法臂），R378–R380 记录逐字节重放保持。
+
+**门禁。** 全量 `pnpm test` EXIT=0：**543 文件 / 11,138 项（11,135 passed、3 skipped）**，四维 **99.90 / 99.63 / 99.95 / 99.90**；耦合台账 420 模块 / 163,812 行 / coupledShare 0.2811（core 85 / 23,651，eval 277 / 123,297）；README 层表同步；`scripts/check-workflows.py` 16 文件通过；`pnpm audit:vocabulary` 0 命中；`typecheck`/`typecheck:tests`/`build`/`bundle:size` 通过；API key/PAT 未入库。
+
+**方向与 judge 讨论同步。** harness 相对官方协议逐 lane：JudgeBench、LongMemEval-S、LoCoMo 高估（单序单判/自评 judge+n=6/5 题单对话与 F1 调优），SWE-bench Pro V2、tau2 interactive 低估（单轮无仓库/无模拟器、4,096 thinking 耗尽空回复与首步动作），RM-Bench 方向不定（6 chat 行 n=6 vs 官方 1,327×4 域 RM）；两口径不可互换，也不互为严格上下界。judge 换 `deepseek-v4-pro` 或 judge 开推理只让 LME 判分更严（5/6 可能降 4/6），不消除小样本/自评/notes-only 高估；LoCoMo 为确定性 token-F1 不受 judge 影响；judge lane 的 judge 本身是被测对象；推理答案变长降低 F1、加速 4,096 额度耗尽加重 SWE/tau2 低估。全量复现成本：harness 六 lane ~¥68.5 离峰（峰值 ~¥137–140），加 Embedding-3 LME 57.51M tokens ¥28.76 + LoCoMo ¥0.10 ≈ **¥97.4**（Batch ≈¥82.9）；官方协议中心 ~¥550 离峰（区间 ¥300–850，峰值 ¥900–1,600）。
+
+**下一步。** ① P1 npm 0.3.0（issue #1 阻塞）；② P2 公开榜提交（1–2 周，¥0）；③ 记忆杠杆候选：LoCoMo q2 多证据召回缺口、LME `a2f3aa27` knowledge-update 冲突、SWE 输出协议/额度、tau2 多步动作、RM-Bench 余域；④ 语义检索结论：默认保持词法；如继续 dense 路线需更大 pack 预算或跨轮重排，先离线探针估算再付费；⑤ 全量复现需预算审批（harness+Embedding-3 ~¥97.4 离峰）。
