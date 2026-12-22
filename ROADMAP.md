@@ -13891,3 +13891,16 @@ R370 新增环境漂移修复门（WebArena-Drift，arXiv 2612.11614v1：4 站�
 | 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
 
 R371 新增长时记忆确定答案门（CertMem，arXiv 2612.24625v1：MEME 1,168 = 948 answerable + 220 undetermined；FC 600 = 3×200；FC-PO 586 = 195/199/192、462/124；3 backbone×2 harness×8 方法×3 基准 = 18 settings、2,354 题 / CertMem 唯一 18/18 Acc>80 且 Wr<15 / MEME 84.3–94.7 Acc 与 4.1–6.8 Wr、基线 Wr 19.0–51.3 / FC 差距 ≤2.4 / FC-PO Wr 1.0–3.8 vs 单赢家 13.1–34.8、Mem0 7.5–32.9 / 不可判定弃权 90.7-89.9、误答 2.2-9.7 vs 基线 27.7–74.2 与 55.7–94.4 / token 少 2.08–45.68×、262K ~11K vs 551K / 尺寸 FC loss 31.2 vs 10.8、FC-PO Wr 32.3→63.3 vs ≤2.9、262K 低 3.52–21.83× / 消融 arrival 25.2/46.7、validTime 25.9/33.2、totalPriority 14.6、noRules 25、noTopics 7.6、relax +4.6、singleLookup −5.1/−0.4 / 错误 293/2372、129 label / 95 extraction / 51 translation / 18 agent / judge 140-144 κ0.931 vs 142-144 κ0.965 / relabel 582/600 后 CertMem 90.0 vs 89.6 / build 0.41M vs 4.15M 10.12× / 扰动 0→30% CertMem ≤1.5 / 顺序 12/12 不变、arrival 8/12 / 12-scenario 重放 certMem 12/0/0、noRules 9/0/3、totalPriority 8/4/0、arrival/validTime 2/7/3、alwaysAbstain 5/0/7），零调用 ¥0；耦合台账 407 模块 / 155,362 行 / 0.2926；eval 267 / 115,849 / 61。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。
+
+## R372 之后剩余步骤
+
+| 里程碑 | 内容 | 预计时间 | 预计成本 | 状态 |
+| --- | --- | --- | --- | --- |
+| 已完成 49 轮（R324–R372） | 机制复刻门 + TDD + CI 门禁，全部零调用 | — | ¥0 | 完成 |
+| P0 下一门槛 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；接 Org secrets 与 cortex 本地 link） | 3–5 天 | 计入 ¥20 顶 | 进行中 |
+| P1 | npm 发布 0.3.0（阻塞 npm token） | <1 天 | ¥0 | 阻塞 |
+| P2 | 公开榜提交（待外部） | 1–2 周+ | ¥0 / 外部 | 待外部 |
+| P3 | 付费 provider 臂在线读数 | 1 天 | 计入 ¥20 顶 | 待 P0 |
+| 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
+
+R372 新增单调检索悖论门（MRP，arXiv 2612.28115v1：候选局部支持单调而对话有效性非单调；6 基准特征矩阵 explicit carrier 0 yes/2 partial/4 absent、superseded 1/2/3、provenance 4/1/1；Protocol 1 500 对比 cosine 分数不变 1.4e-7、rank 45/500（−1:12,+1:33）、top-5 0/500、eligibility 100/500、neutral 0/100；BM25 0.41–2.23、drop 0.032/0.093、ε≤0.093；regex 1/5、20% threshold、recall 16–21、precision 1.0；随机臂 entity RIS 0.05 vs marker 0.70、d 0.63/1.63 vs 0.17、p 6.0e-4/5.0e-5、HR 30/30、HN 0/30、test 20/20、HC 19/30 58/90；校准 Δb ±0.005、Δh −1/−2/−2、inversion 52/42/52；main m=1/2/8 cosine 48/28/10、witness 54/44/24、topical 54/46/32、lexical 54/36/20、slot 48/30/18、Mem0 100/80/36；retrieval coverage@5 m8 48/74/76/66、Mem0 mention 100、unresolved 10/42/88；failure Mem0 100/0/0、80/14/6、36/46/18、m8 23=15+8、finality 15/23（7/8）、m2 7/7；干预 current-only 88%、bare +28pp p=1.2e-4、finality +6 p=0.55、stale-only 50/50；paired Mem0−two-channel 46→4 p=0.83、two-channel/cosine p≤0.012、witness m2 p=0.022、Mem0 m8 p=0.00098、witness Hit@1 +22/Hit@3 +30 p=6.1e-5、PersonaMem +14.39→+0.7 n=139、cosine m1 22/30；snapshot 400/400、marked 37→2/24/11、unmarked 13→8、stale 32、coverage 21/50；completeness pCal .16、obs 16/10/0 vs pred 16/2.6/4e-7、last 16/18/12、tail .057；escape 7 行 5 exit 4 measured；compaction 10 对话 3263–4336 轮保 400、0/10 摘要、8 未触及、2 无关；closed-family 100 [92.9,100] 零嵌入零 LLM 2 检查；64 Wilson 区间 max residual 0.04939；12-scenario 重放 closed 8/0/4、candidate 4/8/0、snapshot 2/10/0），零调用 ¥0；耦合台账 408 模块 / 158,147 行 / 0.2874；eval 268 / 118,634 / 61。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。
