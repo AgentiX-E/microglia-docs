@@ -14026,3 +14026,23 @@ R379 完成 P0c-2 续：离线探针证明邻居窗口以 3,887 平均 pack 字�
 | P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
 
 R380 完成：`normalizeRelativeTime(text, at)` 在抽取时把 “yesterday” 归一为 “on 7 May 2023”；LoCoMo `window+concise+time` 达 F1 0.8381（4/5）、6,093 prompt token、¥0.0166，q1 从 0 升至 1.0000；LongMemEval `session-stem+time` judge 5/6、确定性 3/6、10,944 token、¥0.0317；`memory-lane-defaults.json` 升为 confirmed 且工作流 `memory_layer` 默认 `auto` 按 lane 解析。累计付费 ¥0.6199（顶 ¥45）。下一步 P0c-3/P0c-4。
+
+
+## R381 — P0c-3 四 lane 付费 dispatch + P0c-4 公开矩阵 gaps 关闭 完成
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0a 六 lane 离线 adapter | **完成（R373–R375）** | — | ¥0 |
+| P0b 付费 dispatch 接线（基线臂） | **完成（R376）** | — | 实付 ¥0.0835 |
+| P0c-1 cortex 记忆臂 + 两条记忆 lane 配对 | **完成（R377）** | — | 实付 ¥0.0324 |
+| P0c-2 证据召回探针 + 词干/session/notes-only 消融 | **完成（R378）** | — | 实付 ¥0.3197 |
+| P0c-2 续 邻居窗口 + 简洁风格消融 | **完成（R379）** | — | 实付 ¥0.1022 |
+| R380 相对时间抽取归一 + 逐 lane 默认清单（auto） | **完成（R380）** | — | 实付 ¥0.0821 |
+| P0c-3 judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane dispatch | **完成（R381）** | — | 实付 ¥0.3529 |
+| P0c-4 关闭 `poc-public-matrix` 6 条 gaps + 分榜准确率×成本图 | **完成（R381）** | — | ¥0（复用既有记录） |
+| P1 npm 0.3.0（issue #1 阻塞） | 阻塞 | — | ¥0 |
+| P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
+| 卫生项：`microglia eval` 投影扩到 9 臂 | 待做 | 0.5 天 | ¥0 |
+| 记忆杠杆：LoCoMo q2 多证据召回 / LME a2f3aa27 / SWE 额度与 diff / tau2 多步动作 / RM-Bench 余域 | 候选 | 1–3 天 | 顶 ¥5 |
+
+R381 完成：四 lane 付费 dispatch 落地并跑 4 次真实工作流（JudgeBench 0.9412、RM-Bench 0.7593、SWE-bench Pro V2 0、tau2 interactive 0，合计 ¥0.3529，累计 ¥0.9728）；`poc-public-matrix-r381.json` 关闭 6 条 gaps（9 arms / 11 contrasts / 20 rows / QCRI 20/20 / 63 dimensions / gaps=0，$9.8271 / 81,719 calls）；新增逐榜准确率×成本图 `docs/benchmarks/lane-frontier.svg`。剩余 P1 npm（阻塞）、P2 公开榜（1–2 周）与上述记忆杠杆。

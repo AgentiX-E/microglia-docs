@@ -13919,3 +13919,15 @@ P0a 六条 lane adapter 全部完成；下一门槛 P0b 付费 dispatch。竞品
 | LoCoMo | R376 0.2696（1/5）、¥0.0072；R377 cortex 0.2786（1/5）、¥0.0108 | `cortex-notes-stem-window-concise-time` F1 **0.8381**（4/5）、¥0.0166、6,093 prompt token（1,024 缓存） | 对 R376 基线 +0.5685 F1、正确 +3/5；对 R379 transcript-concise 0.6286 +0.2095 且 prompt 仅约 1/20 | 对 R379 同臂 0.6381 +0.2000，费用 −8% | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
 
 归因：LoCoMo q1 的 0 分是“记忆内容”问题——抽取时未解析 “yesterday”，与检索和使用方式无关；`normalizeRelativeTime` 以 turn 时间戳归一为 “7 May 2023” 后 q1 直接 1.0000，剩下唯一失分 q2 是对话未明说 “Psychology/certification”（gold 超出原文）。LongMemEval 的 judge 口径不与简洁风格兼容，逐 lane 最优因此不同：token-F1 lane 用 concise+window+time，judge lane 用 plain+session-stem+time；两者都已作为 `memory-lane-defaults.json` 的 confirmed 默认，由工作流 `memory_layer: auto` 自动选用。microglia 仍无公开榜位；累计付费 ¥0.6199。下一步 P0c-3 四 lane 付费与 P0c-4 gaps/分榜成本图，继续推进公开榜提交。
+
+
+## R381 — judge/agent 四 lane 付费读数与公开矩阵（夹具 harness 读数，非榜位）
+
+| 榜 | 官方口径 | microglia 本轮读数（空 pack 基线臂） | 说明 | 当前公开参考（未复核） |
+|---|---|---|---|---|
+| JudgeBench | 673 对客观正确性二选一，判别 accuracy | 夹具 17 对（每源 1 对）：16/17 = 0.9412；17 调用；¥0.0749 | 夹具 harness 读数、非官方全量、非榜位 | 论文（arXiv 2410.12784）报告强 judge 仅略优于随机；本仓 R343 已记，未复核 |
+| RM-Bench | 3×3 chosen-by-rejected 矩阵 accuracy（Chat/Math/Code/Safety） | 夹具 chat 6 行 → 54 格：41/54 = 0.7593（53 解析，1 条空回复）；54 调用；¥0.2189 | 仅 chat 域，math/code/safety 未入夹具；非榜位 | 参考 DPSK-R1 85.28（R374 已记，未复核） |
+| SWE-bench Pro V2 | 容器内 fail-to-pass/pass-to-pass 测试通过率 | 夹具 3 实例：结构预检 0/3（2 条空回复 thinking 耗尽 4,096 额度、1 条输出 DSML 工具调用而非 unified diff）；¥0.0382 | 结构预检不是容器执行；非榜位 | 官方榜为容器验证口径，未在本仓复核 |
+| tau2 interactive | 环境奖励 pass^k（DB 状态 + 自然语言断言） | 夹具 4 题：动作序列预检 0/4（只有首步 CALL 或单条 COMMUNICATE）；¥0.0209 | 结构预检不是模拟器奖励；非榜位 | τ²-bench 公开榜 airline SOTA IBM gpt-5.5 82.0 pass^4（未复核）；retail ALTK-Evolve 67.5（本仓 R307 记） |
+
+归因：JudgeBench 达 0.9412，说明适配器提示与标签对照在真实端点可用；RM-Bench 0.7593 已过 0.5 基线但仍有 13 格失分（含 1 空回复），chosen 偏好对位置/长度敏感；SWE 与 tau2 的 0 分是**输出协议不合格**而非评分器问题——SWE 的 thinking 消耗 4,096 额度并给出 DSML 工具调用，tau2 的模型只输出第一步 `CALL` 或一条 `COMMUNICATE` 而没有完整顺序动作序列，两条限制行把“结构预检 ≠ 官方容器/模拟器”写明。四 lane 都在空 pack `no-memory-baseline` 臂上，验证的是付费 dispatch 路径/ceiling/重放，不是记忆机制增益。公开矩阵 `poc-public-matrix-r381` 将 6 条 R324 gaps（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、tau2 interactive）关闭为 6 条 lane arm 行（Harness Card、Wilson 区间、QCRI 9/9、成本），矩阵 9 arms / 11 contrasts / 20 rows / QCRI 20/20 / 63 dimensions / gaps=0 / $9.8271（CNY 70.7555）/ 81,719 calls；新逐榜图 `docs/benchmarks/lane-frontier.svg` 把两记忆 lane 的实测点（LME 83.33%、LoCoMo F1 83.81%，n=6/5）与厂报/第三方横条（Synap 95.6、Mem0 94.4、Zep 94.7、Agent Zero 93.6、Mem0 hosted 92.5 等，三色区分 ours/open/cloud，附 token 成本或 not disclosed）并排。microglia 仍无公开榜位、不宣称 SOTA；累计付费 ¥0.9728（顶 ¥45）。下一步 P1 npm 0.3.0（阻塞）、P2 公开榜提交（1–2 周，¥0 外部）与记忆杠杆（LoCoMo q2 多证据召回、LME a2f3aa27、SWE 额度与 diff、tau2 多步动作、RM-Bench 余域）。
