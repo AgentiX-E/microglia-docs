@@ -13973,3 +13973,20 @@ R376 完成 P0b：付费调度 harness 真实跑通两条记忆 lane（LongMemEv
 | P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
 
 R377 完成 P0c 第一段：cortex 记忆臂（无模型抽取、BM25 检索、4000 字预算、pack 入记录可离线重放）真实接入 `memory-lanes.yml` 并在最新 cortex 代码上跑通两条记忆 lane；配对读数显示 LongMemEval judge 持平、确定性 −1、成本 +25%，LoCoMo F1 +0.0090、阈值正确持平、成本 +50%。累计付费 ¥0.1159（顶 ¥45）。下一步 P0c-2 历史裁剪臂与消融，随后 P0c-3/P0c-4 关闭 6 条 gaps。
+
+
+## R378 — P0c-2 完成（负效果量化 + 词干/session/notes-only 消融）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0a 六 lane 离线 adapter | **完成（R373–R375）** | — | ¥0 |
+| P0b 付费 dispatch 接线（基线臂） | **完成（R376）** | — | 实付 ¥0.0835 |
+| P0c-1 cortex 记忆臂接入 + 两条记忆 lane 配对 | **完成（R377）** | — | 实付 ¥0.0324 |
+| P0c-2 证据召回探针 + 词干/session 粒度/notes-only 消融（8 run） | **完成（R378）** | — | 实付 ¥0.3197（单 run 顶 ¥3） |
+| P0c-3 judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane dispatch | 下一步 | 2–4 天 | 顶 ¥14 |
+| P0c-4 关闭 `poc-public-matrix` 6 条 gaps + 分榜准确率×成本图 | 下一步 | 1 天 | ¥0 |
+| LoCoMo 负效果修复（抽取式摘要/混合检索/adversarial 拒答） | 下一步 | 2–3 天 | 顶 ¥8 |
+| P1 npm 0.3.0（issue #1 阻塞） | 阻塞 | — | ¥0 |
+| P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
+
+R378 完成 P0c-2：离线证据召回探针（0 成本）证明逐轮表面 BM25 对 LoCoMo 证据轮召回仅 2/5（排名 132/54/173），词干与 session 粒度把覆盖提升到 3/5 与 4/5；8 条付费运行显示 LongMemEval notes-only session+stem 在无 transcript 下 judge 5/6 持平且 prompt token 减半（10,783 对 20,121），但 LoCoMo 所有 notes-only 臂 F1（0.1195–0.2370）仍低于基线 0.2696——记忆负效果被量化并复现。累计付费 ¥0.4356（顶 ¥45）。下一步 P0c-3/P0c-4 关闭四 lane 与 6 条 gaps，同时修复 LoCoMo 负效果。

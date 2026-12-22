@@ -13889,3 +13889,13 @@ P0a 六条 lane adapter 全部完成；下一门槛 P0b 付费 dispatch。竞品
 | LoCoMo | 官方 F1 均值 0.2696；阈值正确 1/5；¥0.0072 | 官方 F1 均值 0.2786；阈值正确 1/5；¥0.0108 | F1 +0.0090；阈值 0 | +50.0% | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
 
 本夹具（n=6 / n=5）且完整历史本就在 prompt 中，pack 只提供重复证据；两条 lane 的真实付费数据尚不足以支撑任何榜位主张。microglia 仍无公开榜位；下一步以“历史裁剪臂”（记忆成为唯一证据）与抽取粒度/覆盖门消融量化记忆机制的真实增益或负效果，再补齐其余四 lane dispatch 并关闭 public-matrix 6 条 gaps。
+
+
+## R378 — 记忆负效果量化（夹具机制读数，非榜位）
+
+| 榜 | transcript 基线（R376/R378） | notes-only 最优臂（R378） | 差值 | 成本变化 | 当前厂报/第三方参考（未复核） |
+|---|---|---|---|---|---|
+| LongMemEval-S（judge=true） | R376 5/6、¥0.0173；R378 session transcript 5/6、¥0.0605 | session+stem notes-only 5/6（10,783 prompt token）、¥0.0439 | judge 0.00 pp（对 transcript）；prompt token −46.4% | 对 R376 基线 +153.8%，对 session transcript −27.4% | Synap 95.6、Mem0 94.4、Mnemon 91.7、MemOS 89.20；cortex 自测 93.40（N=500） |
+| LoCoMo | R376 0.2696（1/5）、¥0.0072；R378 session transcript 0.2915（1/5）、¥0.0590 | session+stem notes-only 0.2310（1/5）、¥0.0324；最佳成本臂 notes-stem 0.2370（1/5）、¥0.0137 | F1 −0.0386（对 R376 基线）、−0.0605（对 session transcript）；正确数持平 1/5 | 对 R376 基线 +90.3%（session+stem） | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
+
+离线证据召回（无成本）把差距归因落到检索而非摘要：LongMemEval 证据覆盖 turn/surface 4/6 → turn/stem 5/6 → session 6/6；LoCoMo 2/5 → 3/5 → 4/5（session+stem）。剩余失败集中在 LoCoMo q2 多跳（D1:9/D1:11 均未召回）与 q4 adversarial 干扰（gold 为空、全臂被 “necklace” 诱答），属抽取内容与推理方式问题而非预算问题。microglia 仍无公开榜位；下一步 P0c-3 完成 judge/agent 四 lane 付费 dispatch、P0c-4 关闭 6 条 gaps，同时以 LLM 抽取式摘要臂、混合检索与 adversarial 拒答修复 LoCoMo 负效果后再考虑榜位主张。

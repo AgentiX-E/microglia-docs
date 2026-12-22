@@ -35836,3 +35836,47 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **负效果/零收益读数（如实记录）。** 逐项对比：LongMemEval judge 判定 6 题完全一致（都仅 `a2f3aa27` 判否），确定性严格包含预检由 4/6 降到 3/6（`89527b6b` 翻转，但 judge 仍为是）；LoCoMo 均值 F1 +0.0090（q1 +0.0301、q2 +0.0559、q3 −0.0410，q0/q4 相同），阈值正确仍为 1/5。成本分别上升约 25%（+¥0.0043）与 50%（+¥0.0036）。在 n=6 / n=5 且完整对话历史本就随 prompt 送入的设定下，pack 只能起重复提示作用：**不主张收益，也不主张损害**，记录为机制读数而非榜位。下一步 R378：① 历史裁剪臂（prompt 只留记忆 pack，记忆成为唯一证据）以检验“降低上下文冗余后记忆是否真增益”；② 抽取粒度/覆盖门/检索宽度消融；③ judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane 付费 dispatch 并关闭 public-matrix 6 条 gaps。
 
 **门禁。** 全量 `pnpm check` EXIT=0：534 文件 / 11,011 项（11,008 passed、3 skipped），四维 99.90 / 99.62 / 99.95 / 99.90；耦合台账 413 模块 / 161,471 行 / coupledShare 0.2830，eval 273 / 121,958 / 62（新增 `memory-lane-cortex-arm` 以 `sqlite` 关键词进入 DEFERRALS 并写明理由）；两条 cortex 记录加入 check 链并逐字节重放；本轮付费合计 ¥0.0324，远低于 P0c 顶 ¥20 与总硬顶 ¥45。
+
+
+## R378 — P0c-2：记忆负效果量化与检索/粒度/证据模式消融（本轮 ¥0.3197，累计 ¥0.4356）
+
+**结论先行。** 针对“记忆内容与使用方式不正确会导致负效果”的质疑，本轮先用零成本离线证据召回探针定位根因，再实现三项可开关改动（Porter 词干检索、session 粒度记忆、notes-only 证据模式）与 6 个命名臂预设，最后用 8 条真实付费运行量化收益与负效果。量化结论是：**LongMemEval-S 上 notes-only + session + 词干已能以 10,783 prompt token 取得与 transcript 臂持平的 judge 5/6；LoCoMo 上所有 notes-only 配置仍低于 transcript 基线（F1 0.1195–0.2370 对 0.2696），记忆负效果在 LoCoMo 上是真实且可复现的**，根因是逐字逐轮记忆 + 表面 BM25 对多跳/时间题的证据召回不足，以及 session 打包对无关内容的稀释。
+
+**离线证据召回探针（零成本，无模型、无密钥）。** 新增 `packages/microglia/src/eval/memory-lane-recall.ts` 与 `bin/memory-lane-recall.ts`：每个 lane × 粒度开一个 cortex 支持的 store，按 `CORTEX_ARM_PRESETS` 逐臂构建 pack，判断证据轮是否出现在渲染 pack 内；记录 `eval/results/poc-memory-lane-recall-r378.json`（23,920 B，sha256 `133888fada3e`，schema `microglia.memory-lane-recall/1`，metric `memory-lane-recall@evidence-coverage/1`），已加入 `pnpm check` 逐字节重建并在 `host-arms.yml` 断言 4 条读数。此前直接 store 诊断（LoCoMo conv-26，419 轮）显示逐轮表面 BM25 的证据排名为 q0 D2:8 第 132/348（“research”与“Researching”词形不匹配）、q2 第 54/55、q3 第 173，q1 第 1、q4 第 2。
+
+| lane | 预设（粒度/检索） | 覆盖任务 | 覆盖证据 | 覆盖率 | 平均命中 | 平均 pack 字符 |
+|---|---|---|---|---|---|---|
+| LongMemEval-S | turn / surface | 4/6 | 6/8 | 0.7500 | 2.17 | 2,423 |
+| LongMemEval-S | turn / stem | 5/6 | 7/8 | 0.8750 | 2.33 | 2,487 |
+| LongMemEval-S | session / surface 或 stem | 6/6 | 8/8 | 1.0000 | 1.33 | 6,558 |
+| LoCoMo | turn / surface | 2/5 | 2/6 | 0.3333 | 8.00 | 1,672 |
+| LoCoMo | turn / stem | 3/5 | 3/6 | 0.5000 | 8.00 | 1,696 |
+| LoCoMo | session / surface | 3/5 | 3/6 | 0.5000 | 3.40 | 13,957 |
+| LoCoMo | session / stem | 4/5 | 4/6 | 0.6667 | 3.60 | 14,200 |
+
+词干把 LongMemEval 覆盖 4/6→5/6、LoCoMo 2/5→3/5；session 粒度在两条 lane 均提升覆盖，session+词干在 LoCoMo 达 4/5（q0/q3 恢复，q2 的 D1:9/D1:11 仍缺）。
+
+**实现。** ① `protocol/stem.ts` 收录 Porter 词干器（NLTK_EXTENSIONS，3 用例），由 `protocol/domain.ts` 再导出；eval 适配器删除私有副本并以 `porterStem` 复用同一实现，LoCoMo 官方 F1 归一化与存储检索共用一份词干器。② `RecallQuery.stemming?: boolean`，`memory/lexical-index.ts` 维护表面/词干两套倒排与文档频次，`memory/store.ts` 按开关选模式；wire 层 `recall-query.ts` 仅接受 `true`/`false`，其余报 `stemming is not true or false`；缺省保持表面排名，旧调用方零变化。③ `memory-lane-cortex-arm.ts` 增加 `CORTEX_ARM_PRESETS` 六预设、`memoryArmLimitations`、`laneChunks`（session 语句到轮次/会话 id 的归属映射）与 `CortexLaneArm {name, evidence, packFor, close}`。④ `memory-lane-adapters.ts` 增加记忆-only 提示渲染（`Memory notes:` 段，空 pack 为 `(no notes were retrieved)`，不含 `Conversation history:`）；`memory-lane-dispatch.ts` 透传 `evidence` 字段（仅 memory-only 记录写出），拒绝基线臂启用 memory-only，replay 还原 evidence。⑤ `memory-lanes.yml` 的 `memory_layer` 列出全部预设，非 `none` 即克隆构建 cortex。⑥ 包体积预算 core raw 78,750 / gzip 26,600（实测 78,483 / 26,342）。
+
+**六预设。** `cortex-memory`（turn/surface/8/4000/transcript，R377 原样）、`cortex-memory-session`（session/surface/4/16000/transcript）、`cortex-notes`（turn/surface/8/4000/memory-only）、`cortex-notes-stem`（turn/stem/8/4000/memory-only）、`cortex-notes-session`（session/surface/4/16000/memory-only）、`cortex-notes-session-stem`（session/stem/4/16000/memory-only）。
+
+**8 条真实付费运行（`deepseek-flash`，4096/512 生成额度，单 run 顶 24 调用 / ¥3）。**
+
+| lane | 臂 | 运行 | 判官 / 官方指标 | 调用 | prompt（缓存） | completion | 花费 |
+|---|---|---|---|---|---|---|---|
+| LoCoMo | cortex-notes | 50992170918 | F1 0.1195；正确 0/5 | 5 | 2,667（256） | 2,975 | $0.0043 ≈ ¥0.0310 |
+| LoCoMo | cortex-notes-stem | 50992179126 | F1 0.2370；正确 1/5 | 5 | 2,735（0） | 897 | $0.0019 ≈ ¥0.0137 |
+| LoCoMo | cortex-notes-session | 50992183436 | F1 0.1873；正确 1/5 | 5 | 20,448（0） | 872 | $0.0072 ≈ ¥0.0518 |
+| LoCoMo | cortex-notes-session-stem | 50992187872 | F1 0.2310；正确 1/5 | 5 | 20,727（9,472） | 918 | $0.0045 ≈ ¥0.0324 |
+| LoCoMo | cortex-memory-session（transcript） | 50992192094 | F1 0.2915；正确 1/5 | 5 | 139,293（118,400） | 1,036 | $0.0082 ≈ ¥0.0590 |
+| LongMemEval-S judge=true | cortex-notes | 50992155164 | judge 4/6；确定性 2/6 | 12 | 5,269（0） | 1,880 | $0.0038 ≈ ¥0.0274 |
+| LongMemEval-S judge=true | cortex-notes-session-stem | 50992162276 | judge 5/6；确定性 2/6 | 12 | 10,783（128） | 2,427 | $0.0061 ≈ ¥0.0439 |
+| LongMemEval-S judge=true | cortex-memory-session（transcript） | 50992166939 | judge 5/6；确定性 3/6 | 12 | 20,121（8,192） | 3,959 | $0.0084 ≈ ¥0.0605 |
+
+八条合计 ¥0.3197；自 R373 累计 ¥0.4356（R376 0.0835 + R377 0.0324 + R378 0.3197）。八条记录均以 `--check --record` 离线逐字节重放并加入 `pnpm check`。
+
+**逐题与负效果归因。** LoCoMo F1 由基线 0.2696（1/5）→ R377 cortex 0.2786（1/5）→ notes 0.1195（0/5）→ notes-stem 0.2370（1/5）→ notes-session 0.1873（1/5）→ notes-session-stem 0.2310（1/5）→ memory-session（transcript）0.2915（1/5）。`cortex-notes` 的 q0 把 “adoption” 答成收养机构并掺入无关证据（F1 0.2222）；`cortex-notes-stem` 恢复 q0 到 0.6667；`cortex-notes-session` 凭 session 覆盖 D2:14 使 q3 达 0.6667，但长 session 摘要稀释 q0 至 0；`cortex-notes-session-stem` 取回 q0=0.5；q4 全臂 0（fixture gold 为空、adversarial “necklace” 干扰项）；q2 多数臂以 “counseling/psychology” 近义作答，对 gold “Psychology, counseling certification” 结构不足。LongMemEval：基线 5/6、cortex 5/6、notes turn/surface 4/6（丢 `edced276` 的 Hawaii 天数，notes 未命中）、notes-session-stem 5/6（恢复 `edced276`；`89527b6b` 与 `8077ef71` 确定性翻转但 judge 仍 yes）、memory-session 5/6；五臂共同未过 `a2f3aa27`（知识更新题，模型答 1_250 而非 1_300）。关键成本对比：notes-session-stem 以 10,783 prompt token（无 transcript）达到 memory-session 的 judge 5/6 且成本 ¥0.0439 < ¥0.0605，但高于 R377 cortex 臂 ¥0.0216 与基线 ¥0.0173。
+
+**门禁。** 全量 `pnpm check` EXIT=0：536 文件 / 11,038 项（11,035 passed、3 skipped），四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 415 模块 / 162,034 行 / coupledShare 0.2829（protocol 24 / 7,581 / 0，core 84 / 23,361 / 0，eval 274 / 122,229 / 62）；`check-workflows.py` 15 文件通过；密钥扫描通过；本轮付费 ¥0.3197，远低于 P0c 顶 ¥20 与总硬顶 ¥45。
+
+**下一步。** ① P0c-3：judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane 真实付费 dispatch；② P0c-4：关闭 `poc-public-matrix-r324` 6 条 gaps 并补分榜准确率×成本图；③ LoCoMo 负效果修复：LLM 抽取式摘要臂（与逐字臂配对）、多跳/时间推理增强、adversarial 拒答、混合检索（词干 + embedding）与更宽召回；④ P1 npm 0.3.0 解 issue #1；⑤ P2 公开榜提交。

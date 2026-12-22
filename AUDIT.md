@@ -21833,3 +21833,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 真实付费运行：两条 lane 均在 GitHub 工作流内克隆并构建最新 `AgentiX-E/cortex`，写入 cortex 自身 SQLite 存储；上传前重放，记录无密钥泄漏；`--check` 离线重放通过并加入 `pnpm check`。
 - 读数如实：LongMemEval judge 持平（5/6）、确定性 −1（3/6）、成本 +25%；LoCoMo F1 +0.0090、阈值正确持平、成本 +50%；明确标注 n=6/5 夹具且完整历史在 prompt 内，不主张收益。本轮付费 ¥0.0324，累计 ¥0.1159，远低于 P0c 顶 ¥20 与总硬顶 ¥45。
 - 门禁：全量 `pnpm check` EXIT=0；534 文件 / 11,011 项（11,008 passed、3 skipped）；四维 99.90 / 99.62 / 99.95 / 99.90；耦合台账 413 / 161,471 / 0.2830，eval 273 / 121,958 / 62；`readme-layers` 断言同步更新；工作流结构自检通过；两仓 issues/PR 复查：microglia #1 open、PR 0，docs issues/PR 0；code-scanning/dependabot 接口 404/403（既有观察项，token 无权限或未启用）。
+
+
+## R378 — 审计
+
+- 新增 `protocol/stem.ts` 3 用例、`memory-lane-recall.ts` 8 用例（空夹具分支亦覆盖），单文件四维 100/100/100/100；`memory-lane-cortex-arm.ts`、`memory-lane-dispatch.ts`、适配器新增/更新用例覆盖六预设解析、非法臂名、memory-only 拒绝基线臂与非法 evidence、notes-only 两 lane 提示渲染（含空 pack）、session 分块与归属映射、词干检索排序、wire `stemming` 仅真假值、真实 loopback HTTP 全链路。
+- 无 mock 交付：真实 `EmbeddedMemory`/`MemoryJournal`/`CortexJournal`/`InMemoryCortexStorage` 与真实 loopback HTTP 服务驱动；词干用例验证 q0 证据由缺席变为命中与 `averageLength` 变化。
+- 记录层：9 条新记录全部在无密钥环境下 `--check` 逐字节重放通过并加入 `pnpm check`；R376/R377 旧记录逐字节重放不变，证明 schema `/1` 向后兼容；`evidence` 仅 memory-only 写出且 replay 还原。
+- 真实付费运行：8 条均在 GitHub 工作流内以最新 cortex 代码克隆构建并写入 SQLite 存储，单 run 上限 24 调用 / ¥3，全部 success；上传前重放，记录无密钥与 PAT 泄漏；实际花费 ¥0.3197（累计 ¥0.4356），远低于 P0c 顶 ¥20 与总硬顶 ¥45。
+- 读数如实：离线探针 2/5→4/5 的证据覆盖提升与付费臂的负效果同时记录；LoCoMo 全部 notes-only 臂 F1 低于 transcript 基线（0.1195–0.2370 对 0.2696）明确标注为负效果，LongMemEval notes-only session+stem 5/6 持平同时标注 token 减半与成本仍高于 R377 cortex 臂；明确 n=6/5 夹具、非官方判官、逐字转写非 LLM 摘要。
+- 门禁：全量 `pnpm check` EXIT=0；536 文件 / 11,038 项（11,035 passed、3 skipped）；四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 415 / 162,034 / 0.2829；`check-workflows.py` 15 文件通过；bundle:size 通过（core 78,483/78,750 raw，26,342/26,600 gzip）；两仓 issues/PR 复查：microglia #1 open、PR 0，docs issues 0、PR 0；code-scanning 404、dependabot 403（既有观察项）。
