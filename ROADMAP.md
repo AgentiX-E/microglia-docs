@@ -13878,3 +13878,16 @@ R369 新增超长程经验门（DejaVuBench，arXiv 2612.10884v1：6 套件 / 2,
 | 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
 
 R370 新增环境漂移修复门（WebArena-Drift，arXiv 2612.11614v1：4 站点 / 526 train + 129 test = 655 / 80 漂移规则 20 每站 / 四算子 43-19-10-8 / grounding 53.75 vs workflow 46.25 / 主表 10 格 Flash 46.5-52.7-41.1-44.2-51.2、Pro 55.8-61.2-54.3-50.4-54.3 / MSR 25.9-23.1 → 20.5-20.3 / MU 6.2-5.4 → 3.1-−3.9 → 10.1-0.0 / repair occurrence 24.8-19.4 application 9.3-8.5 lift 7.0-3.9 / strategies Base-Repair-Rebuild SR 44.2-51.2-58.1 与 50.4-54.3-61.2 / ablation 50.4-39.3-51.2-46.9 / 精确 McNemar 仅 RB 跨环境显著 p .0433/.0043，修复 .0931/.4421 / MU shift CI 含 0 / Synapse 50.0 RB 52.7 / fire −17.0/-17.5 vs nonFire −3.7/-4.5 / judge 96.8 κ0.917 / tracer TPR 59.3 FPR 32.8 / USD 3.5-21.1 vs 35.2-179.0 ×10.06/8.48 / 12-episode 重放 6-6-5-7-8-11、重放成本 6.4×），零调用 ¥0；耦合台账 406 模块 / 152,790 行 / 0.2975；eval 266 / 113,277 / 61。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。
+
+## R371 之后剩余步骤
+
+| 里程碑 | 内容 | 预计时间 | 预计成本 | 状态 |
+| --- | --- | --- | --- | --- |
+| 已完成 48 轮（R324–R371） | 机制复刻门 + TDD + CI 门禁，全部零调用 | — | ¥0 | 完成 |
+| P0 下一门槛 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；接 Org secrets 与 cortex 本地 link） | 3–5 天 | 计入 ¥20 顶 | 进行中 |
+| P1 | npm 发布 0.3.0（阻塞 npm token） | <1 天 | ¥0 | 阻塞 |
+| P2 | 公开榜提交（待外部） | 1–2 周+ | ¥0 / 外部 | 待外部 |
+| P3 | 付费 provider 臂在线读数 | 1 天 | 计入 ¥20 顶 | 待 P0 |
+| 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
+
+R371 新增长时记忆确定答案门（CertMem，arXiv 2612.24625v1：MEME 1,168 = 948 answerable + 220 undetermined；FC 600 = 3×200；FC-PO 586 = 195/199/192、462/124；3 backbone×2 harness×8 方法×3 基准 = 18 settings、2,354 题 / CertMem 唯一 18/18 Acc>80 且 Wr<15 / MEME 84.3–94.7 Acc 与 4.1–6.8 Wr、基线 Wr 19.0–51.3 / FC 差距 ≤2.4 / FC-PO Wr 1.0–3.8 vs 单赢家 13.1–34.8、Mem0 7.5–32.9 / 不可判定弃权 90.7-89.9、误答 2.2-9.7 vs 基线 27.7–74.2 与 55.7–94.4 / token 少 2.08–45.68×、262K ~11K vs 551K / 尺寸 FC loss 31.2 vs 10.8、FC-PO Wr 32.3→63.3 vs ≤2.9、262K 低 3.52–21.83× / 消融 arrival 25.2/46.7、validTime 25.9/33.2、totalPriority 14.6、noRules 25、noTopics 7.6、relax +4.6、singleLookup −5.1/−0.4 / 错误 293/2372、129 label / 95 extraction / 51 translation / 18 agent / judge 140-144 κ0.931 vs 142-144 κ0.965 / relabel 582/600 后 CertMem 90.0 vs 89.6 / build 0.41M vs 4.15M 10.12× / 扰动 0→30% CertMem ≤1.5 / 顺序 12/12 不变、arrival 8/12 / 12-scenario 重放 certMem 12/0/0、noRules 9/0/3、totalPriority 8/4/0、arrival/validTime 2/7/3、alwaysAbstain 5/0/7），零调用 ¥0；耦合台账 407 模块 / 155,362 行 / 0.2926；eval 267 / 115,849 / 61。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。
