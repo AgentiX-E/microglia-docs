@@ -13865,3 +13865,16 @@ R368 新增派生记忆维护门（DUNE，DRM-bench：3,200 场景 / 6,400 QA / 
 | 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
 
 R369 新增超长程经验门（DejaVuBench，arXiv 2612.10884v1：6 套件 / 2,017 任务 / 1,747 核心 / cross-task 1,947 + cross-attempt 70 / 6–35M token 流 / 3 seeds / 10 attempts / 75% 压缩 / Mem0 top-10 / 9 模型 7 主表 / 4 臂 + 2 原生 harness；主表 21 格平均 delta +2.43/+0.03/+1.45、std 40.99 vs 4.48、18/63 记忆格 ≥10、harm 1/6/7、APIArch file −13.78、ICL 输入 3.36×、lesson gap +13.25/+9.06/−4.19、SWE-Marathon oracle−binary +28.85/+30.02 12/12、seed range 100/89/0/14、extractor −6.8、审计常数 10k/93,869/45-of-54/103-of-120/102、13 基准对比 flags 4、12-episode 六策略重放 9/4/7/7/3/0），零调用 ¥0；耦合台账 405 模块 / 149,323 行 / 0.3044；eval 265 / 109,810 / 61。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。
+
+## R370 之后剩余步骤
+
+| 里程碑 | 内容 | 预计时间 | 预计成本 | 状态 |
+| --- | --- | --- | --- | --- |
+| 已完成 47 轮（R324–R370） | 机制复刻门 + TDD + CI 门禁，全部零调用 | — | ¥0 | 完成 |
+| P0 下一门槛 | 6 条 lane adapter（LongMemEval-S、LoCoMo、JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive；接 Org secrets 与 cortex 本地 link） | 3–5 天 | 计入 ¥20 顶 | 进行中 |
+| P1 | npm 发布 0.3.0（阻塞 npm token） | <1 天 | ¥0 | 阻塞 |
+| P2 | 公开榜提交（待外部） | 1–2 周+ | ¥0 / 外部 | 待外部 |
+| P3 | 付费 provider 臂在线读数 | 1 天 | 计入 ¥20 顶 | 待 P0 |
+| 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
+
+R370 新增环境漂移修复门（WebArena-Drift，arXiv 2612.11614v1：4 站点 / 526 train + 129 test = 655 / 80 漂移规则 20 每站 / 四算子 43-19-10-8 / grounding 53.75 vs workflow 46.25 / 主表 10 格 Flash 46.5-52.7-41.1-44.2-51.2、Pro 55.8-61.2-54.3-50.4-54.3 / MSR 25.9-23.1 → 20.5-20.3 / MU 6.2-5.4 → 3.1-−3.9 → 10.1-0.0 / repair occurrence 24.8-19.4 application 9.3-8.5 lift 7.0-3.9 / strategies Base-Repair-Rebuild SR 44.2-51.2-58.1 与 50.4-54.3-61.2 / ablation 50.4-39.3-51.2-46.9 / 精确 McNemar 仅 RB 跨环境显著 p .0433/.0043，修复 .0931/.4421 / MU shift CI 含 0 / Synapse 50.0 RB 52.7 / fire −17.0/-17.5 vs nonFire −3.7/-4.5 / judge 96.8 κ0.917 / tracer TPR 59.3 FPR 32.8 / USD 3.5-21.1 vs 35.2-179.0 ×10.06/8.48 / 12-episode 重放 6-6-5-7-8-11、重放成本 6.4×），零调用 ¥0；耦合台账 406 模块 / 152,790 行 / 0.2975；eval 266 / 113,277 / 61。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。

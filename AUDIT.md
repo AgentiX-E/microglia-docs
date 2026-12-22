@@ -21760,3 +21760,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 校验分支：根/schema/metric/source/reference（25 个 reported 键与 extra 拒绝）、213 阈值键与 6 种规则类型（含未知键/缺键/越界/NaN/Infinity）、dataset 全部子块（含 suites/comparison 空位/重复/越界/未知键）、main 30 行（重复 key/非法 arm/model/cell 越界）、detail 3×30 行（重复/未知 suite/越界，含 detail 缺行触发读取异常）、lessonGaps/marathon/seedCases/extractor/findings/replay 各字段、notes，以及五个下游域名词大小写归一拒绝；畸形输入逐字段拒绝。
 - 结构门禁：新模块代码零场景词，routing 为 general，无新增 deferral；台账 405 模块 / 149,323 行 / coupledShare 0.3044，deferred 65，adapter 1,956 行 / 1.3%；`check-coupling-ledger` 12 checks pass，`check-workflows.py` 14 files parse 通过；README 层表 eval 265 / 109,810 / 61，`readme-layers.test.ts` 7 项通过。
 - 诚实边界：论文无美元/CNY 账本，token 读数不含 Mem0 提取器调用，不作货币宣称；DejaVuBench 为论文自建任务、代码未公开；主表 7 模型/2 原生 harness/3 seeds；Table 13 seed 44 印 −5.2 与计算 −5.3 有 0.1 出入，本门钉住计算值；12-episode 重放为确定性合成状态机非真实运行；未执行论文代码；未投公开榜。
+
+## R370 审计
+
+- 夹具、来源台账、结果记录 sha256 钉子：`bf9796338fdd99b28c50e3cecf7be055a7a936d2bdbd0c4ddf668ab8928fb2f0`（34,854 B 夹具）、`653f23bcdf7ab99062d2b9c88a79c14585062bd0d110888cbf875848920d1d44`（4,970 B 台账）、`4112609a14319051c0a08006060dd30f127333037777ba380c45020d858c3828`（18,491 B 记录，22 verdict 全 true，38 行输出末行 `replication verified: true`，`--check` 输出 `byte-for-byte recompute: ok`）。
+- 22 个 verdict 全部逐一独立扰动验证可翻转；`replicationVerified` 仅在全部核心为真时为 true，输出末行 `true` / `FALSIFIED`。
+- 全量 `pnpm check`：`EXIT=0`；**527 测试文件 / 10,601 项（10,598 passed、3 skipped）**；四维覆盖 **99.89 / 99.61 / 99.95 / 99.89**；新模块 3,466 行四维 99.92 / 98.17 / 100 / 99.92（lines 仅 2 行不可达，branches 98.17），测试文件 717 行 / 20 用例；无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`。
+- 校验分支：根/schema/metric/source/reference（46 个 reported 键与 extra 拒绝）、331 阈值键与 6 种规则类型（含未知键/缺键/越界/NaN/Infinity）、dataset 全部子块（sites/splits/operators/operatorTotals/templates/representative，含重复/越界/未知键）、main 10 行（重复 key/非法 model/condition/environment/cell 越界）、staleness/repairRates/strategies/ablation/paired/muShift/baselines/conflict/judge/tracer/costs/replay 各字段、notes，以及五个下游域名词大小写归一拒绝；畸形输入逐字段拒绝。
+- 结构门禁：新模块代码零场景词，routing 为 general，无新增 deferral；台账 406 模块 / 152,790 行 / coupledShare 0.2975，deferred 65，adapter 1,956 行 / 1.28%；`check-coupling-ledger` 12 checks pass，`check-workflows.py` 通过；README 层表 eval 266 / 113,277 / 61。
+- 诚实边界：论文范围 129 测试任务 / 4 网站 / 80 条人工受控规则；修复相对重建差 6.9pp 且统计不显著；主表仅两个闭源 Gemini 模型；judge 标签为离线重放，本门不做判定；成本仅为 USD 维护调用（不含 actor rollout/嵌入），不作 CNY 宣称；印刷数字 4 处残差已钉住（Table 7 总计 0.2/0.4pp、Table 12 Synapse 总 50.0 vs 48.84 与 gitlab 48.3、步数 6.9 vs 7.2、Table 15 加权 κ 0.917 vs 0.9161、human−judge gap 1.3 vs 1.71）；12-episode 重放为确定性合成状态机非 WebArena；未执行论文代码；未投公开榜。

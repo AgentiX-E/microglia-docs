@@ -13777,3 +13777,22 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **排名（论文主表，按平均 pass 增量与 token 效率并列）。** 按 pass 增量：ICL（+2.43）> Mem0（+1.45）> file store（+0.03）> control（0）。按输入 token 节省：file（0.62×）< Mem0（0.77×）<< ICL（3.36×）。按 harm 格数（更省 token 且更差）：ICL 1 < file 6 < Mem0 7。套件方向反转：ICL DABStep −8.13 但 PolicyDesk +8.68、APIArch +6.73；file APIArch −13.78（35.80 vs 49.58）。SWE-Marathon：ICL-oracle 71.12 > file-oracle 67.77 > Best-of-N 45.55 > ICL-binary 41.10 > file-binary 38.92。Lesson gap 均值：file−control +13.25 > Mem0−control +9.06 > Mem0−file −4.19（仅 2/7 模型为正）。Seed 案例 range：file 100/100/80 > Mem0 89/9/48 > control 4/2/14 > ICL 0/0/0。
 
 **领域定位与榜位。** 13 个对比基准中 DejaVuBench 是唯一同时 agentic、online memory、cross-task、cross-attempt 且 scale 6–35M token（flags 4）的评测；其余 12 个基准 flags 0–3、最大 scale 最高 10,000K。microglia 在 DejaVuBench 无公开榜提交、无榜位可报；本仓读数为自有合成夹具的 instrument 证据，不支撑竞争宣称；产品侧尚未把 DejaVuBench 信号接入自动配置选择，仍以内部 22 verdict 与 lane adapter 计划为主。下一门槛为 6 条 lane adapter（3–5 天，顶 ¥20）、npm 0.3.0（阻塞 npm token）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
+
+## R370 竞品对比与榜位（WebArena-Drift 环境漂移下的过期记忆修复）
+
+| 方法/系统 | 类型 | 技术栈 | 是否用 LLM/嵌入 | SR E1 / E0（Flash, Pro）% | MSR post → repair（Flash, Pro）% | MU pre → post → repair（Flash, Pro）pp | 相对 E1 No Memory 提升（Flash, Pro）pp | 维护成本 USD（Flash, Pro） |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| No Memory | 论文基线（闭源云 API backbone） | WebArena + Playwright/BrowserGym | 是（Gemini-2.5 Flash/Pro） | E1 41.1 / 54.3（E0 46.5 / 55.8） | — | 0 / 0 / 0 | 基准 | 0 / 0 |
+| ReasoningBank（冻结） | 论文基线（开源自托管内存库，配闭源模型） | 检索式经验库 | 是（底模 + 检索） | E1 44.2 / 50.4（E0 52.7 / 61.2） | 25.9 / 23.1 → — | +6.2/+5.4 → +3.1/−3.9 | +3.1 / −3.9 | 0 / 0 |
+| RB + MemoryRepair | 论文方法 | 失败驱动修复 + tracer | 是（底模 + LLM judge） | 51.2 / 54.3 | 25.9→20.5 / 23.1→20.3 | +6.2→+3.1→+10.1 / +5.4→−3.9→0.0 | +10.1 / 0.0 | 3.5 / 21.1（200/184 judge + 387/340 repair 调用） |
+| RB + MemoryRepair-Delete | 论文消融 | 失败驱动删除 | 是 | 50.8 / 53.2 | 25.9→21.1 / 23.1→22.1 | — | +9.7 / −1.1（相对 No Memory 推算） | 0.6 / 3.6（200/184 judge 调用） |
+| RB + Random-Delete | 论文对照 | 随机驱逐 | 是 | 39.5 / 51.2 | 25.9→23.3 / 23.1→23.2 | −4.7 / +0.8 SR delta vs Base | −1.6 / −3.1 | — |
+| Rebuild | 论文方法 | 全量重建经验库 | 是（底模 + 重启 rollout） | 58.1 / 61.2 | →7.9 / →6.3 | — | +17.0 / +6.9 | 35.2 / 179.0（4,334 / 4,513 调用；×10.06 / ×8.48 vs Repair） |
+| Synapse | 论文基线（开源自托管内存） | 外部记忆 | 是（底模） | E0 Flash 50.0 | — | — | +3.5 vs No Memory | — |
+| microglia | 开源自托管 | TypeScript / Node.js | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 门零调用 | 门零调用 | — | 门 ¥0 |
+
+**数据（Table 5–7、10–16）。** 主表（SR%）：Flash NoMem E0 46.5 / RB E0 52.7 / NoMem E1 41.1 / RB E1 44.2 / Repair 51.2；Pro 55.8 / 61.2 / 54.3 / 50.4 / 54.3。MSR post 25.9 / 23.1 → 20.5 / 20.3（drop 5.4 / 2.8）。MU pre +6.2 / +5.4、post +3.1 / −3.9、repair +10.1 / 0.0。Repair occurrence 24.8 / 19.4%、application 9.3 / 8.5%、lift +7.0 / +3.9pp。策略 SR：Base 44.2/50.4、Random 39.5/51.2、RepairDelete 50.8/53.2、Repair 51.2/54.3、Rebuild 58.1/61.2。消融 50.4 / 39.3 / 51.2 / 46.9。精确 McNemar 仅 RB 跨环境显著（Flash −8.5pp p=.0433；Pro −10.9pp p=.0043）；修复不显著（+7.0 p=.0931；+3.9 p=.4421）；MU shift 3.1 / 9.3 均含 0。冲突 fire −17.0 / −17.5（p .039/.003）vs nonFire −3.7 / −4.5。Tracer TPR 59.3%、FPR 32.8%、precision 61.4%。成本：Repair $3.5/$21.1，Rebuild $35.2/$179.0（×10.06/×8.48），调用倍率 ×7.38/×8.61。
+
+**排名。** 按 E1 SR（Flash / Pro）：Rebuild（58.1 / 61.2）> MemoryRepair（51.2 / 54.3）> RepairDelete（50.8 / 53.2）> RB frozen（44.2 / 50.4）> No Memory（41.1 / 54.3）；Flash 上 Random-Delete 39.5 低于无记忆，Pro 51.2 居中。按 MSR 低（Flash / Pro）：Rebuild（7.9 / 6.3）< MemoryRepair（20.5 / 20.3）< RepairDelete（21.1 / 22.1）< RB frozen（25.9 / 23.1）。按成本低：Base（0）< RepairDelete（0.6 / 3.6）< MemoryRepair（3.5 / 21.1）< Rebuild（35.2 / 179.0）。按性价比（相对 E1 No Memory 每美元 SR）：Flash Repair +7.0 / $3.5 ≈ 2.0pp/$, Rebuild +17.0 / $35.2 ≈ 0.48pp/$；Pro Repair 0.0 / $21.1, Rebuild +6.9 / $179.0 ≈ 0.04pp/$。按过期失败召回：tracer 59.3% 召回、61.4% 精度。
+
+**领域定位与榜位。** WebArena-Drift 是**动态网页环境中“外部记忆过期—修复”**方向的受控诊断基准（4 站点 / 80 条人工漂移规则 / 526 训练 + 129 测试 / 两个闭源 Gemini 模型），不是通用任务成功率排行榜；论文本身没有公开第三方榜或提交入口，因此 microglia 无榜位可报，本仓读数为自有零调用仪器证据，不支撑竞争宣称。对 microglia 的启示放在“通过提取总结记忆来提高任务成功率”的数据飞轮里：记忆写入必须附环境版本/适用条件，读取时按时效与触发信号选择性修复或删除，避免“冻结记忆在环境变化后变成负资产”（Pro 上 MU 已为 −3.9）。产品侧尚未把 WebArena-Drift 信号接入自动配置选择；下一门槛仍为 6 条 lane adapter（3–5 天，顶 ¥20）、npm 0.3.0（阻塞 npm token）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。
