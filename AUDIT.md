@@ -21824,3 +21824,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 上限语义：最坏界假设 prompt token 数 ≤ 字符数、按峰值价，正常计费不可能越界；测试中故意返回超量 usage 验证花费上限停止路径。
 - 两条最终记录 `--check` 逐字节重放通过并进入 `pnpm check`；付费合计 ¥0.0835，远低于 ¥3/lane 上限；密钥仅由环境注入、未写入任何文件或日志。
 - 全量门禁 EXIT=0：**533 文件 / 10,985 项（10,982 passed、3 skipped）**；四维 **99.90 / 99.62 / 99.95 / 99.90**。
+
+
+## R377 — 审计
+
+- 新增 `memory-lane-cortex-arm.ts` 20 用例、单文件四维 100；`memory-lane-dispatch.ts` 扩至 44 用例仍四维 100；无 mock 框架：用真实 `EmbeddedMemory`/`MemoryJournal`/`CortexJournal`/`InMemoryCortexStorage` 与真实 loopback HTTP 服务驱动 `LlmClient`，覆盖严格 `--memory` 解析、两 lane 语句渲染（含 caption 与空白折叠）、host-asserted 激活与准入、检索隔离（同问题不同 namespace 不串）、空命中、limit/maxChars 预算与溢出即停、非法预算拒绝、`CortexStorage` 行写入与关闭语义、`openCortexLaneStorage` 缺变量/缺导出/默认与显式文件名。
+- 记录层：基线臂带 pack、记忆臂缺 pack 或 pack 形态错误均在 `buildMemoryLaneDispatchRecord` 拒绝；记录丢失 pack 时 replay 报错；R376 两条旧记录逐字节重放通过，证明 schema `/1` 兼容。
+- 真实付费运行：两条 lane 均在 GitHub 工作流内克隆并构建最新 `AgentiX-E/cortex`，写入 cortex 自身 SQLite 存储；上传前重放，记录无密钥泄漏；`--check` 离线重放通过并加入 `pnpm check`。
+- 读数如实：LongMemEval judge 持平（5/6）、确定性 −1（3/6）、成本 +25%；LoCoMo F1 +0.0090、阈值正确持平、成本 +50%；明确标注 n=6/5 夹具且完整历史在 prompt 内，不主张收益。本轮付费 ¥0.0324，累计 ¥0.1159，远低于 P0c 顶 ¥20 与总硬顶 ¥45。
+- 门禁：全量 `pnpm check` EXIT=0；534 文件 / 11,011 项（11,008 passed、3 skipped）；四维 99.90 / 99.62 / 99.95 / 99.90；耦合台账 413 / 161,471 / 0.2830，eval 273 / 121,958 / 62；`readme-layers` 断言同步更新；工作流结构自检通过；两仓 issues/PR 复查：microglia #1 open、PR 0，docs issues/PR 0；code-scanning/dependabot 接口 404/403（既有观察项，token 无权限或未启用）。

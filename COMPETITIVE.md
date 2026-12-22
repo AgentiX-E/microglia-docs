@@ -13879,3 +13879,13 @@ P0a 六条 lane adapter 全部完成；下一门槛 P0b 付费 dispatch。竞品
 | LoCoMo | conv-26 等，官方 stem+F1 | 单样本 5 题：F1 均值 0.2696、阈值 0.5 正确 1/5；5 调用；¥0.0072（99.4% prefix cache） | 非全量样本，非榜位 | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
 
 两条 lane 现已打通真实付费链路（Org secrets、双上限、可重放记录）并验证官方评分端口（judge prompt / LoCoMo 官方 F1）。空 pack 基线臂仅验证 harness；cortex 记忆臂与全量测量为 P0c。microglia 仍未进入任何公开榜。
+
+
+## R377 — 记忆臂配对读数（夹具机制读数，非榜位）
+
+| 榜 | 基线臂（R376） | cortex 记忆臂（R377） | 差值 | 成本变化 | 当前厂报/第三方参考（未复核） |
+|---|---|---|---|---|---|
+| LongMemEval-S（judge=true） | judge 5/6=83.33%；确定性 4/6；¥0.0173 | judge 5/6=83.33%；确定性 3/6；¥0.0216 | judge 0.00 pp；确定性 −16.67 pp | +25.0% | Synap 95.6、Mem0 94.4、Mnemon 91.7、MemOS 89.20；cortex 自测 93.40（N=500） |
+| LoCoMo | 官方 F1 均值 0.2696；阈值正确 1/5；¥0.0072 | 官方 F1 均值 0.2786；阈值正确 1/5；¥0.0108 | F1 +0.0090；阈值 0 | +50.0% | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
+
+本夹具（n=6 / n=5）且完整历史本就在 prompt 中，pack 只提供重复证据；两条 lane 的真实付费数据尚不足以支撑任何榜位主张。microglia 仍无公开榜位；下一步以“历史裁剪臂”（记忆成为唯一证据）与抽取粒度/覆盖门消融量化记忆机制的真实增益或负效果，再补齐其余四 lane dispatch 并关闭 public-matrix 6 条 gaps。

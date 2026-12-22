@@ -35820,3 +35820,19 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 | `poc-memory-lane-dispatch-r376-pilot.json`（200 token 试运行） | 50976170688 | 2/6 空回答、4/6 触顶 | 6 | 9,295（0） | 922 | $0.0019 ≈ ¥0.0137 |
 
 **试运行暴露并修复的真实缺陷。** 首轮 200 token 上限下，默认 thinking 吃满预算：2 题空回答、4 题截断（含尾句被截断）；1024 token 后仍有 1 题（preference，q-75832dbd）空回答且 completionTokens=1024；4096 token 后 6/6 全部作答。`generation` 字段写入记录（answer 4096 / judge 512），试运行记录保留为证据。两条最终记录 `pnpm eval:memory-lane-dispatch -- --check` 逐字节重放通过，并已加入 `pnpm check` 链。全量 `pnpm check` EXIT=0：**533 文件 / 10,985 项（10,982 passed、3 skipped）**，四维 **99.90 / 99.62 / 99.95 / 99.90**；耦合台账 412 模块 / 161,124 行 / coupledShare 0.2821，eval 272 / 121,611 / 61。三次付费合计 ¥0.0835，远低于每 lane ¥3 上限。下一步 P0c：把 cortex 记忆臂接入同一 harness，跑六 lane 测量并关闭 public-matrix 6 条 gaps（整体顶 ¥20）。
+
+
+## R377 — P0c 第一段：cortex 记忆臂接入 dispatch 并完成两条记忆 lane 的配对付费测量（本轮 ¥0.0324，累计 ¥0.1159）
+
+**结论。** 新增 `packages/microglia/src/eval/memory-lane-cortex-arm.ts`（250 行、20 用例、单文件四维 100/100/100/100）：逐轮把转写句写成 host-asserted exemplar 知识项（namespace=任务 id、scope task=`memory.lane`、trust 0.95、weight 0.9，confidence 0.685 过 0.6 激活线与 cortex 0.5 准入闸），经 `CortexJournal` 写入 cortex `Storage` 的 `memories` 行；检索用存储自身 BM25 top-8，在 4000 字符预算内渲染 `- ` 列表（遇溢出即停，不截断、不跳行）。`memory-lane-dispatch.ts` 增加 `MemoryLaneArm` 接缝：记录逐项写入 pack 与 ids（基线臂不写），prompt 哈希带 pack 计算，限制条款由 `dispatchLimitations(arm)` 按臂选择；`replayMemoryLaneDispatch` 无需 store/密钥/网络即可逐字节重放 pack；R376 两条记录仍逐字节重放通过。bin 增加 `--memory none|cortex`（严格值，拼错直接拒绝）；工作流 `memory-lanes.yml` 增加 `memory_layer` 输入与按条件克隆/安装/构建最新 `AgentiX-E/cortex` 的步骤（作业上限 45 分钟），`CORTEX_STORAGE_DIST` 指向 cortex-storage 自带的 SQLite 模块。两条 lane 在同夹具、同 `deepseek-flash`、同 4096/512 生成额度、同预注册上限下完成真实付费运行：
+
+| lane（臂） | 运行 | 作答 | 判官 / 官方指标 | 调用 | prompt（缓存） | completion | 花费 |
+|---|---|---|---|---|---|---|---|
+| LongMemEval-S judge=true（cortex-memory） | 50982491566 | 6/6 | judge 5/6=83.33%；确定性 3/6 | 12 | 14,421（8,576） | 3,438 | $0.0030 ≈ ¥0.0216 |
+| LongMemEval-S judge=true（no-memory-baseline，R376） | 50977027368 | 6/6 | judge 5/6=83.33%；确定性 4/6 | 12 | 10,978（8,064） | 3,189 | $0.0024 ≈ ¥0.0173 |
+| LoCoMo（cortex-memory） | 50982495842 | 5/5 | 官方 F1 均值 0.2786；阈值 0.5 正确 1/5 | 5 | 121,512（119,040） | 1,356 | $0.0015 ≈ ¥0.0108 |
+| LoCoMo（no-memory-baseline，R376） | 50977032127 | 5/5 | 官方 F1 均值 0.2696；阈值 0.5 正确 1/5 | 5 | 119,162（118,400） | 911 | $0.0010 ≈ ¥0.0072 |
+
+**负效果/零收益读数（如实记录）。** 逐项对比：LongMemEval judge 判定 6 题完全一致（都仅 `a2f3aa27` 判否），确定性严格包含预检由 4/6 降到 3/6（`89527b6b` 翻转，但 judge 仍为是）；LoCoMo 均值 F1 +0.0090（q1 +0.0301、q2 +0.0559、q3 −0.0410，q0/q4 相同），阈值正确仍为 1/5。成本分别上升约 25%（+¥0.0043）与 50%（+¥0.0036）。在 n=6 / n=5 且完整对话历史本就随 prompt 送入的设定下，pack 只能起重复提示作用：**不主张收益，也不主张损害**，记录为机制读数而非榜位。下一步 R378：① 历史裁剪臂（prompt 只留记忆 pack，记忆成为唯一证据）以检验“降低上下文冗余后记忆是否真增益”；② 抽取粒度/覆盖门/检索宽度消融；③ judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane 付费 dispatch 并关闭 public-matrix 6 条 gaps。
+
+**门禁。** 全量 `pnpm check` EXIT=0：534 文件 / 11,011 项（11,008 passed、3 skipped），四维 99.90 / 99.62 / 99.95 / 99.90；耦合台账 413 模块 / 161,471 行 / coupledShare 0.2830，eval 273 / 121,958 / 62（新增 `memory-lane-cortex-arm` 以 `sqlite` 关键词进入 DEFERRALS 并写明理由）；两条 cortex 记录加入 check 链并逐字节重放；本轮付费合计 ¥0.0324，远低于 P0c 顶 ¥20 与总硬顶 ¥45。

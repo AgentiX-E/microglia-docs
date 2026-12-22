@@ -13957,3 +13957,19 @@ R374 完成 judge 两 lane（JudgeBench 17 对 / RM-Bench 54 格；官方 prompt
 | P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
 
 R376 完成 P0b：付费调度 harness 真实跑通两条记忆 lane（LongMemEval-S judge 5/6、LoCoMo F1 0.2696，空 pack 基线臂），发现并修复 thinking 吃满 token 的截断缺陷（200→1024→4096）；两记录逐字节重放进入 check 链；付费合计 ¥0.0835。下一步 P0c。
+
+
+## R377 — P0c 第一段完成（cortex 记忆臂 + 两条记忆 lane 配对读数）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0a 六 lane 离线 adapter | **完成（R373–R375）** | — | ¥0 |
+| P0b 付费 dispatch 接线（基线臂） | **完成（R376）** | — | 实付 ¥0.0835 |
+| P0c-1 cortex 记忆臂接入 + 两条记忆 lane 配对付费运行 | **完成（R377）** | — | 实付 ¥0.0324（上限每 run ¥3） |
+| P0c-2 历史裁剪臂与抽取粒度/覆盖门消融 | 下一步 | 1–2 天 | 顶 ¥6 |
+| P0c-3 judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane dispatch | 下一步 | 2–4 天 | 顶 ¥14 |
+| P0c-4 关闭 `poc-public-matrix` 6 条 gaps（写入 arm 行与 harness card） | 待做 | 1 天 | ¥0 |
+| P1 npm 0.3.0（issue #1 阻塞） | 阻塞 | — | ¥0 |
+| P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
+
+R377 完成 P0c 第一段：cortex 记忆臂（无模型抽取、BM25 检索、4000 字预算、pack 入记录可离线重放）真实接入 `memory-lanes.yml` 并在最新 cortex 代码上跑通两条记忆 lane；配对读数显示 LongMemEval judge 持平、确定性 −1、成本 +25%，LoCoMo F1 +0.0090、阈值正确持平、成本 +50%。累计付费 ¥0.1159（顶 ¥45）。下一步 P0c-2 历史裁剪臂与消融，随后 P0c-3/P0c-4 关闭 6 条 gaps。
