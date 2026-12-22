@@ -13944,3 +13944,16 @@ R374 完成 judge 两 lane（JudgeBench 17 对 / RM-Bench 54 格；官方 prompt
 | P0b 付费 dispatch（Org secrets + cortex link + call ceiling） | 下一步 | 1–2 天 | ≤¥3/lane |
 | P0c 六 lane 小样本测量关闭公开矩阵 gaps | 待做 | 2–3 天 | 顶 ¥20 |
 | P1 npm 0.3.0（issue #1） | 阻塞 | — | ¥0 |
+
+
+## R376 — P0b 完成
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0b 付费 dispatch 接线（Org secrets + 双上限 + 可重放记录 + 两条 lane 实跑） | **完成（R376）** | — | 实付 ¥0.0835（上限每 lane ¥3） |
+| P0c cortex 记忆臂接入与六 lane 测量关闭 6 条 gaps | 下一步 | 2–3 天 | 顶 ¥20 |
+| P0c 裁判/执行四 lane 付费测量 | 待做 | 含上 | 含上 |
+| P1 npm 0.3.0（issue #1 阻塞） | 阻塞 | — | ¥0 |
+| P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
+
+R376 完成 P0b：付费调度 harness 真实跑通两条记忆 lane（LongMemEval-S judge 5/6、LoCoMo F1 0.2696，空 pack 基线臂），发现并修复 thinking 吃满 token 的截断缺陷（200→1024→4096）；两记录逐字节重放进入 check 链；付费合计 ¥0.0835。下一步 P0c。

@@ -13869,3 +13869,13 @@ readme 口径基线与 R343/R342 一致：JudgeBench 厂报/论文数字与 RM-B
 | tau2 interactive | 环境奖励 pass^k（DB + NL 断言） | 多域任务 | 离线 adapter 完成（airline 4 任务夹具）；无模拟器/付费 dispatch、无榜位 |
 
 P0a 六条 lane adapter 全部完成；下一门槛 P0b 付费 dispatch。竞品数字均为参考值，未复核，不参与本地判定。
+
+
+## R376 — 记忆榜付费读数（harness 验证，非榜位）
+
+| 榜 | 官方口径 | microglia 本轮读数 | 说明 | 当前厂报/第三方参考（未复核） |
+|---|---|---|---|---|
+| LongMemEval-S | N=500，gpt-4o judge | 夹具 6 题、空 pack 基线臂：judge 5/6=83.33%；12 调用；¥0.0173 | 非全量样本，非官方 judge，非榜位 | Synap 95.6、Mem0 94.4、Mnemon 91.7、MemOS 89.20；cortex 自测 93.40（N=500，独立口径） |
+| LoCoMo | conv-26 等，官方 stem+F1 | 单样本 5 题：F1 均值 0.2696、阈值 0.5 正确 1/5；5 调用；¥0.0072（99.4% prefix cache） | 非全量样本，非榜位 | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
+
+两条 lane 现已打通真实付费链路（Org secrets、双上限、可重放记录）并验证官方评分端口（judge prompt / LoCoMo 官方 F1）。空 pack 基线臂仅验证 harness；cortex 记忆臂与全量测量为 P0c。microglia 仍未进入任何公开榜。

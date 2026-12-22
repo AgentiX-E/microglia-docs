@@ -16499,3 +16499,8 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 ## R375 — agent-lane-adapters 设计
 
 新增 `eval/agent-lane-adapters.ts`：`sweBenchProTasks` 校验实例三文件、`requireTestList` 兼容 JSON 字符串/Python 单引号清单/原生数组、`instanceRepo` 解析 `<org>/<repo>`；`tau2InteractiveTasks` 校验 `user_scenario.instructions` 与 `evaluation_criteria`，`reason_for_call` 可空；`renderSweBenchProPrompt` / `renderTau2InteractivePrompt` 把记忆包放在任务前，tau2 协议为逐行 `CALL <name>` 或 `COMMUNICATE <text>`；`sweBenchProStructuralCheck` 校验 unified diff 四要素，`tau2StructuralCheck` 校验动作有序子序列（无动作任务要求显式 COMMUNICATE）。夹具 SWE 88,446 B（`d93d7d5a…`）、tau2 7,840 B（`c988f12a…`）；bin `--record/--write/--check`；脚本 `eval:agent-lane-adapters` 接入 `check` 链末；`host-arms.yml` 追加读回校验块；耦合台账已重生成。
+
+
+## R376 — memory-lane-dispatch 设计
+
+新增 `eval/memory-lane-dispatch.ts`：`dispatchMemoryLane` 用 fixture loader 取任务、空 pack 渲染 prompt、经 `LlmClient` 作答，逐调用从 `client.usage` 的频段增量提取 usage 与 band（零用量时回落到注入时钟 `bandOf(now())`）。双上限：调用前检查 `stats.calls + 1 > ceiling.calls`，以及 `spentCny + worstCaseCallCny(promptChars, maxTokens, model) > ceiling.cny`；最坏界按峰值 miss 价计全部 prompt 字符、按峰值输出价计满 max_tokens、加 64 framing token 并向上取整到 6 位小数，换汇固定 7.2。`buildMemoryLaneDispatchRecord` 是全部派生字段（parsed、deterministic/judge 正确、metric、逐项与总计账单、四个 verdict）的唯一计算点；`replayMemoryLaneDispatch` 从存储的 reply/usage/band + fixture 字节重建，供 CI 无密钥校验。记录 schema `microglia.memory-lane-dispatch/1` 含 `generation{answerMaxTokens:4096, judgeMaxTokens:512}`、`ceiling`、`fixture`、`items`、`totals`、`verdicts{ceilingRespected, planComplete, judgeComplete, promptsHashed}`、`limitations`。bin `--record/--write/--check`；脚本 `eval:memory-lane-dispatch` 并接入 check 链两条 --check；工作流 `memory-lanes.yml` 通过 Org secret 运行并经 artifact 上传，上传前重放。夹具 README 记录 pilot 与两条最终记录。

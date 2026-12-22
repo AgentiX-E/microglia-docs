@@ -35807,3 +35807,16 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 ## R375 — P0a 6/6 完成：SWE-bench Pro V2 与 tau2 interactive（2026-12-22，¥0 新增）
 
 **结论。** P0a 六条 lane adapter 全部落地：新增 `agent-lane-adapters.ts`（SWE-bench Pro V2 + tau2 interactive），五方法契约、官方任务结构加载、prompt 端口、回复解析与结构性预检、13 verdict 读回。SWE 夹具 3 个实例（NodeBB/ansible/element-web，118 fail-to-pass、403 pass-to-pass），tau2 夹具 4 个 airline 任务（3 个含动作、8 条断言）。49 个 TDD 测试、模块四维 100/100/100/100；全量 `pnpm check` EXIT=0，**532 文件 / 10,947 项（10,944 passed、3 skipped）**，四维 **99.90 / 99.62 / 99.95 / 99.90**；耦合台账 411 模块 / 160,347 行 / coupledShare 0.2835，eval 271 / 120,834 / 61。P0a 完成，下一步 P0b 付费 dispatch（Org secrets + cortex 本地 link + 预注册 call ceiling，≤¥3/lane），再 P0c 六 lane 测量关闭 gaps（顶 ¥20）。本轮 ¥0。
+
+
+## R376 — P0b 付费 dispatch 接线完成（2026-12-22，实际付费合计约 ¥0.0835）
+
+**结论。** P0b 落地：新增 `memory-lane-dispatch.ts`（776 行、38 用例、单文件四维 100/100/100/100）、`bin/memory-lane-dispatch.ts`（137 行）与工作流 `.github/workflows/memory-lanes.yml`（`workflow_dispatch`，读取 Org secret `DEEPSEEK_API_KEY`，预注册双上限 `ceiling_calls`/`ceiling_cny` 在每次调用前检查，上传前离线重放记录）。两条记忆 lane 在 `deepseek-flash` 上完成真实付费调度并提交记录：
+
+| 记录 | 运行 | 读数 | 调用 | prompt（缓存） | completion | 花费 |
+|---|---|---|---|---|---|---|
+| `poc-memory-lane-dispatch-r376.json`（LongMemEval-S，judge=true） | 50977027368 | 6/6 作答；judge 5/6=83.33%；确定性预检 4/6 | 12 | 10,978（8,064） | 3,189 | $0.0024 ≈ ¥0.0173 |
+| `poc-memory-lane-dispatch-locomo-r376.json`（LoCoMo） | 50977032127 | 5/5 作答；官方 F1 均值 0.2696；阈值 0.5 正确 1/5 | 5 | 119,162（118,400） | 911 | $0.0010 ≈ ¥0.0072 |
+| `poc-memory-lane-dispatch-r376-pilot.json`（200 token 试运行） | 50976170688 | 2/6 空回答、4/6 触顶 | 6 | 9,295（0） | 922 | $0.0019 ≈ ¥0.0137 |
+
+**试运行暴露并修复的真实缺陷。** 首轮 200 token 上限下，默认 thinking 吃满预算：2 题空回答、4 题截断（含尾句被截断）；1024 token 后仍有 1 题（preference，q-75832dbd）空回答且 completionTokens=1024；4096 token 后 6/6 全部作答。`generation` 字段写入记录（answer 4096 / judge 512），试运行记录保留为证据。两条最终记录 `pnpm eval:memory-lane-dispatch -- --check` 逐字节重放通过，并已加入 `pnpm check` 链。全量 `pnpm check` EXIT=0：**533 文件 / 10,985 项（10,982 passed、3 skipped）**，四维 **99.90 / 99.62 / 99.95 / 99.90**；耦合台账 412 模块 / 161,124 行 / coupledShare 0.2821，eval 272 / 121,611 / 61。三次付费合计 ¥0.0835，远低于每 lane ¥3 上限。下一步 P0c：把 cortex 记忆臂接入同一 harness，跑六 lane 测量并关闭 public-matrix 6 条 gaps（整体顶 ¥20）。
