@@ -13921,3 +13921,15 @@ R372 新增单调检索悖论门（MRP，arXiv 2612.28115v1：候选局部支持
 | 总账 | 期望 ¥15–25 / 硬顶 ¥45（本轮 ¥0） | — | — | 不变 |
 
 R373 完成 P0a 的 2/6：`memory-lane-adapters.ts`（1,046 行）实现 LongMemEval-S 与 LoCoMo 的 loader / prompt / parse / score / strata、官方 LoCoMo F1（NLTK Porter 2,143 词 0 差异）与六类 LongMemEval judge prompt 逐字端口；真实夹具 44,980 B（6 题/30 消息/8 session）与 184,587 B（conv-26/19 session/419 轮/5 题）；读回 13 verdict 全 true、20 行输出、`--check` 逐字节复算一致；零调用 ¥0。下一步 P0b：把这两条 lane 接上 Org secrets 与 cortex 本地 link，先小样本预算 ≤¥3/lane 在 `sota.yml`/新工作流里跑通，再扩其余 4 条 adapter。
+
+
+## R374 — P0a 4/6
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0a JudgeBench + RM-Bench | **完成（R374）** | ¥0 | 53 测试四维 100 |
+| P0a SWE-bench Pro V2 + τ² interactive | 下一步 | 1–2 天 | ¥0 |
+| P0b 付费 dispatch | 待做 | 1–2 天 | ≤¥3/lane |
+| P0c 六 lane 测量 | 待做 | 2–3 天 | 顶 ¥20 |
+
+R374 完成 judge 两 lane（JudgeBench 17 对 / RM-Bench 54 格；官方 prompt 端口与 3x3 矩阵三角难度；哈希顺序抗位置偏置），P0a 完成 4/6，余 SWE-bench Pro V2 与 τ² interactive。

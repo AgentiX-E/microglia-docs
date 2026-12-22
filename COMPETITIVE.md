@@ -13849,3 +13849,13 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 **可借鉴与复刻（第 4 问）。** 官方 LoCoMo 评分逐行复刻（含 NLTK PorterStemmer 默认模式）；官方 LongMemEval 六条 judge prompt 逐字移植；夹具与数据形状取自官方发布（经公开镜像下载并记录 sha256 与来源）。尚未复刻全部领军竞品：6 条 lane 中仅 2 条 adapter 离线就绪，其余 4 条与所有付费在线读数仍待 P0b/P0c。
 
 **SOTA 与排名（第 5 问）。** 当前公开榜 SOTA（背景）：LongMemEval-S 厂报 Maximem Synap 95.6%（闭源云，可复核 Mnemon 91.7% 开源/可核）；LoCoMo 厂报 Zep 94.7%、第三方同 harness MemOS LoCoMo 88.83 / LongMemEval 89.20。microglia 无任何公开榜名次，本轮不宣称 SOTA；剩余步骤：P0a 余 4 条 adapter（2–3 天，¥0）→ P0b 两条记忆 lane 付费 dispatch（1–2 天，≤¥3/lane 小样本）→ P0c 六 lane 测量关闭 gaps（2–3 天，顶 ¥20）→ P1 npm 0.3.0（阻塞 npm token）→ P2 公开榜提交（1–2 周+，¥0 外部）→ P3 付费 provider 臂读数（1 天，计入 ¥20 顶）；总账期望 ¥15–25 / 硬顶 ¥45 不变。同图双维与多榜图暂无新增（本轮无新榜位/成本读数），仍可用既有图：https://github.com/AgentiX-E/microglia/blob/master/docs/benchmarks/accuracy-cost.svg 与 https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r355-anti-persistence-gate.png。
+
+
+## R374 — 裁判榜接入度
+
+| 榜 | 官方指标 | 规模 | microglia 现状 |
+|---|---|---|---|
+| JudgeBench | 判别 accuracy（`A>B`/`B>A` 标签） | 673 对 | 离线 adapter 完成（17 对夹具）；无付费 dispatch、无榜位 |
+| RM-Bench | 3x3 accuracy（Chat/Math/Code/Safety） | 1,200 prompt | 离线 adapter 完成（chat 6 行 54 格）；无付费 dispatch、无榜位 |
+
+readme 口径基线与 R343/R342 一致：JudgeBench 厂报/论文数字与 RM-Bench DPSK-R1 85.28 等均为参考值，未复核，不参与本地判定。P0a 4/6，余 SWE-bench Pro V2 与 τ² interactive。

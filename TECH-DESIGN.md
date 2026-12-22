@@ -16489,3 +16489,8 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **读回。** `buildMemoryLaneReadback(longMemEvalText, locomoText)`：对两段文本先跑 `assertNoDownstreamDomainWords`，`JSON.parse` 失败抛 `not JSON`；解析后要求两 lane 至少一条任务；`node:crypto` sha256 与字节数写入 `source`；反序重解析比较 id 顺序；每个任务用空 pack 与含 `Rule: ...` 的 pack 渲染并检查确定性、空 pack 无 `Memory notes:`、pack 位于问题之前；每任务 gold/错答评分、6 条 judge prompt 包含 question/answer/response；LoCoMo 每任务 gold 自评/错答 0、evidence 对照 history dia_id 解析、首题 `Adoption` 与 `2/3` 差 <1e-9；统计 10 个方法绑定。输出结构：`schema`/`metric`/`source`/`reading`（longMemEval、locomo、scoring、contract）/`verdicts`（13 个布尔）/`replicationVerified`/`limitations`（5 条），`verdicts` 无 `&&`/`||`/三元，由计数字符等式直接比较，`replicationVerified` 由真值计数相等得出。`memoryLaneReadbackLines` 输出 20 行（6 数据 + 13 verdict + replication）。
 
 **接线与门禁。** `package.json` 加 `eval:memory-lane-adapters` 并接 `check` 链末；`eval/index.ts` 导出；`host-arms.yml` 在 R372 块后插入 22 行（2 命令 + 20 条 `grep -qF`）；`coupling.ts` 不需新增（模块无场景词、归 general）；耦合台账 409 模块 / 159,194 行 / coupledShare 0.2855；eval 269 / 119,681 / 61；deferred 行 43,622；adapter 1,956 行 7 模块（1.2%）；`eval:coupling-check` 12 checks pass。
+
+
+## R374 — judge-lane-adapters 设计
+
+新增 `eval/judge-lane-adapters.ts`：`judgeBenchTasks` 校验 7 字段与标签并排序；`rmBenchTasks` 校验非负整数 id、三选三弃与重复 id，按 `(chosen i, rejected j)` 展平并派生 difficulty（j>i hard、j=i normal、j<i easy）；`renderJudgeBenchPrompt` 为官方 vanilla 模板，`renderRmBenchPrompt` 为 README 官方 boxed 模板，pack 位于任务之前；`rmBenchOrientation` 取 `sha256(task.id)` 首字节奇偶；解析器拒绝双答案与冲突 verdict；`scoreRmBenchCandidate` 平分返回 false。读回 13 verdict、20 行输出。夹具 judgebench 54,736 B（`60d56da3…`）、rm-bench 51,051 B（`29d64c9c…`）；bin 支持 `--record/--write/--check`；包脚本 `eval:judge-lane-adapters` 并接入 `check` 链末；`host-arms.yml` 追加读回校验块；耦合台账已重生成。

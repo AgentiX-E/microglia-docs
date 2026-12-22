@@ -21799,3 +21799,11 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **全量门禁**：`pnpm check` EXIT=0；**530 测试文件 / 10,845 项（10,842 passed、3 skipped）**；四维覆盖 **99.90 / 99.62 / 99.95 / 99.90**；新模块四维 **100 / 100 / 100 / 100**（无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`）。
 - **结构门禁**：新模块零场景词、routing general、无新增 deferral；台账 409 模块 / 159,194 行 / coupledShare 0.2855，deferred 行 43,622，adapter 1,956 行 / 1.2%；`check-coupling-ledger` 通过，`check-workflows.py` 14 files parse 通过；README 层表 eval 269 / 119,681 / 61；README 覆盖率行 10,845 tests。
 - **诚实边界**：夹具是真实公开样本的子集而非全量 split；未执行官方 LongMemEval judge、未做付费 dispatch、未使用任何 provider key、未关闭 public-matrix 6 条 gap、未提交任何公开榜、未产出 microglia 榜位；LoCoMo 布尔阈值 0.5 是本 adapter 声明；离线 LongMemEval 判分是严格包含预检；本轮成本 ¥0。
+
+
+## R374 — 审计
+
+- 新增模块单文件四维 100/100/100/100（53 用例，无 mock、无 `v8 ignore`、无跳过）。
+- 测试覆盖了守卫分支：JudgeBench 13 类、RM-Bench 11 类畸形输入，重复 id，双答案/冲突 verdict，平分非胜，两种 response 顺序，域词拒绝与坏 JSON。
+- 夹具为真实公开节选（JudgeBench 17 对、RM-Bench 6 行）并在 README 记录来源与 sha256；不宣称全量或榜位。
+- 全量门禁 EXIT=0；**531 文件 / 10,898 项（10,895 passed、3 skipped）**；四维 **99.90 / 99.62 / 99.95 / 99.90**。
