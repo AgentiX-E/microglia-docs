@@ -14008,3 +14008,21 @@ R378 完成 P0c-2：离线证据召回探针（0 成本）证明逐轮表面 BM2
 | P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
 
 R379 完成 P0c-2 续：离线探针证明邻居窗口以 3,887 平均 pack 字符取得 session+词干同等的 LoCoMo 证据覆盖（4/5 任务、4/6 证据），伪相关扩展被探针否决并删除；6 条付费运行（¥0.1022）显示 LoCoMo `window+concise` 达 F1 0.6381、正确 3/5、6,081 prompt token、¥0.0180（transcript 基线 0.2696），但 q1 在简洁风格下因未解析 “yesterday” 归零，LongMemEval judge 因简洁风格从 4/6 降到 3/6。累计付费 ¥0.5378（顶 ¥45）。下一步 R380 修复相对时间抽取与逐 lane 风格，再推进 P0c-3/P0c-4。
+
+
+## R380 — 抽取时相对时间归一 + 逐 lane 默认配置（auto）完成
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0a 六 lane 离线 adapter | **完成（R373–R375）** | — | ¥0 |
+| P0b 付费 dispatch 接线（基线臂） | **完成（R376）** | — | 实付 ¥0.0835 |
+| P0c-1 cortex 记忆臂 + 两条记忆 lane 配对 | **完成（R377）** | — | 实付 ¥0.0324 |
+| P0c-2 证据召回探针 + 词干/session/notes-only 消融 | **完成（R378）** | — | 实付 ¥0.3197 |
+| P0c-2 续 邻居窗口 + 简洁风格消融 | **完成（R379）** | — | 实付 ¥0.1022 |
+| R380 相对时间抽取归一 + 逐 lane 默认清单（auto） | **完成（R380）** | — | 实付 ¥0.0821 |
+| P0c-3 judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane dispatch | 下一步 | 2–4 天 | 顶 ¥14 |
+| P0c-4 关闭 `poc-public-matrix` 6 条 gaps + 分榜准确率×成本图 | 下一步 | 1 天 | ¥0 |
+| P1 npm 0.3.0（issue #1 阻塞） | 阻塞 | — | ¥0 |
+| P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
+
+R380 完成：`normalizeRelativeTime(text, at)` 在抽取时把 “yesterday” 归一为 “on 7 May 2023”；LoCoMo `window+concise+time` 达 F1 0.8381（4/5）、6,093 prompt token、¥0.0166，q1 从 0 升至 1.0000；LongMemEval `session-stem+time` judge 5/6、确定性 3/6、10,944 token、¥0.0317；`memory-lane-defaults.json` 升为 confirmed 且工作流 `memory_layer` 默认 `auto` 按 lane 解析。累计付费 ¥0.6199（顶 ¥45）。下一步 P0c-3/P0c-4。

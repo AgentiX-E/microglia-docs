@@ -21854,3 +21854,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 读数如实：LoCoMo `window+concise` 0.6381（3/5）标注为夹具 n=5 机制读数、非榜位；transcript 对照 `cortex-memory-concise` 0.6286 说明风格贡献大于记忆贡献；q1 简洁下答 “yesterday” 归零作为新缺陷记录；LongMemEval judge 4/6→3/6 作为风格与判官口径冲突记录；伪相关扩展被否决并删除；无 skip/continue-on-error/`|| true`。
 - CI 根因修复：`crossfit-arms-bin.test.ts` 同步 `execFileSync` 阻塞 worker 导致 `Timeout calling "onTaskUpdate"` 误退出 1（全用例已通过），改异步 `execFile`；此前 R379 首轮还为本文件两个多子进程用例补 120s 超时（与 `l4-pool-bin`/`gate-headroom-bin` 同先例），但根因由异步化消除。
 - 门禁：全量 `pnpm check` EXIT=0；536 文件 / 11,051 项（11,048 passed、3 skipped）；四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 415 / 162,227 / 0.2829；`check-workflows.py` 15 文件通过；bundle:size 通过；两仓 issues/PR 复查：microglia #1 open、PR 0，docs issues 0、PR 0；code-scanning 404、dependabot 403（既有观察项）。
+
+
+## R380 — 审计
+
+- 新增/更新用例：`protocol/time.test.ts` 14 例（形状/非法日历日/月/闰年/算术/格式化、yesterday/today/tomorrow/前后天、句首与介词、last night/tonight、last/next weekday 含同日取 7 天前、N days ago 数字与数词、week/month/year 三分支、歧义保持、幂等、LME 形状）；`memory-lane-cortex-arm.test.ts` +4（原生语句不改写/time 改写、LME 时间戳、窗口邻轮与 `cortexLanePack` time 透传、arm 端到端与坏时间戳差异）并更新预设清单与限制行断言；`memory-lane-recall.test.ts` +1（R380 记录 13 臂逐字节重放）与 time 字段仅新臂写出断言；`memory-lane-defaults.test.ts` 6（清单-常量一致、notes-only/唯一/可解析、provenance 对齐、auto/none/显式/未知）。全部无 mock，使用真实 `EmbeddedMemory`/`MemoryJournal`/`InMemoryCortexStorage` 与既有 loopback HTTP。
+- 覆盖率：`protocol-time.ts` 100/100/100/100；`memory-lane-cortex-arm.ts`、`memory-lane-defaults.ts`、`memory-lane-recall.ts` 均 100%；全库四维 99.90 / 99.63 / 99.95 / 99.90（538 文件 / 11,077 项：11,074 passed、3 skipped）。
+- 记录层：4 条新记录（1 条 13 臂召回探针 + 3 条付费 dispatch）在无密钥环境 `--check` 逐字节重放通过并入 `pnpm check`；R376–R379 共 19 条旧记录重放未变；R378 六臂与 R379 十臂探针记录仍按自身臂集逐字节重建。
+- 真实付费：3 条工作流运行（51023628461 / 51023637360 / 51023633989）均 success，克隆并构建最新 cortex，以 `cortex-notes-*` 预设写入 SQLite，单 run 顶 24 调用 / ¥3，上传前离线重放；实际花费 ¥0.0821，累计 ¥0.6199（顶 ¥45）。注意：三条 dispatch 并发时为同一秒创建，调度脚本按“首个新 run”匹配曾把三条日志都指向 51023637360，已按 run 列表（51023628461/51023633989/51023637360）与 artifact 文件名逐一核对记录归属，无记录错配。
+- 读数如实：LoCoMo 0.8381（4/5）标注为夹具 n=5 机制读数、非榜位；q2 0.3333 为证据未明说（gold “Psychology, counseling certification”），不是检索缺陷；LongMemEval judge 5/6 属夹具 n=6；window-time 的确定性 2/6 由 8077ef71 表述格式引起并已记录；session-stem-time 的 ¥0.0317 含 7,680 缓存 token，不能简单外推为无缓存成本；无 skip/continue-on-error/`|| true`。
+- 发布顺序与 CI：首个代码提交 `276b067f` 的 `build, test, audit, study` 因 `README.md` 层表 protocol 行仍写 7,904（删除 `time.ts` 死分支后实际 7,897）而失败——属于数字漂移而非功能缺陷；已重算 `eval:coupling` 并改 README 为 7,897（`readme-layers.test.ts` 通过），与记录/文档一并作为第二提交推送并待 CI 全绿。
+- 门禁：`pnpm test` EXIT=0；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；`check-workflows.py` 15 文件通过；bundle:size 通过（core 78,483/26,342 对 78,750/26,600）；`audit:vocabulary` 0；密钥扫描干净；两仓 issues/PR 复查：microglia #1 open、PR 0，docs issues 0、PR 0；code-scanning 404、dependabot 403（既有观察项）。

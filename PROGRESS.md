@@ -35921,3 +35921,34 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **门禁。** 全量 `pnpm check` EXIT=0：536 文件 / 11,051 项（11,048 passed、3 skipped），四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 415 模块 / 162,227 行 / coupledShare 0.2829（protocol 24 / 7,581 / 0，core 84 / 23,384 / 0，eval 274 / 122,399 / 62）；`check-workflows.py` 15 文件通过；bundle:size 通过；密钥扫描通过；本轮付费 ¥0.1022，累计 ¥0.5378，远低于总硬顶 ¥45。
 
 **下一步。** ① R380：抽取时解析相对时间（“yesterday” 以 session 时间戳归一为 7 May 2023）后再跑简洁风格，预期 LoCoMo q1 从 0 到 1.000 并验证纯记忆（无 transcript）首次全面超越 transcript 基线；同时为 LongMemEval 做逐 lane 风格策略（plain 或“简洁+可答性说明”）；② P0c-3：judge/agent 四 lane 付费 dispatch；③ P0c-4：关闭 6 条 gaps + 分榜准确率×成本图；④ P1 npm 0.3.0；⑤ P2 公开榜提交。
+
+
+## R380 — 抽取时相对时间归一、逐 lane 默认配置与“auto”绑定（本轮 3 run，¥0.0821，累计 ¥0.6199）
+
+**结论先行。** R379 把 LoCoMo 的剩余失分定位到记忆内容本身：notes-only window+concise 把事实答对、句式压短后，q1 仍照抄 “yesterday”，因为抽取时按 verbatim 存的 turn 带着会话自身的相对时间词，statement 前缀里的 session 时间戳（1:56 pm on 8 May, 2023）没有在答案里被使用。本轮在**抽取阶段**加入第三根可开关杠杆：`normalizeRelativeTime(text, at)` 以 turn 时间戳把无歧义的相对时间词改写为绝对日期（D1:3 “yesterday” → “on 7 May 2023”），并以三个新预设做消融。结果：**LoCoMo `cortex-notes-stem-window-concise-time` 达到 F1 0.8381、正确 4/5、6,093 prompt token（1,024 缓存）、¥0.0166**——q1 由 0 变为 “7 May 2023” 得 1.0000，正式超过 R379 transcript-concise 0.6286（prompt 仅为后者 1/20）与 R376 transcript 基线 0.2696（¥0.0072、prompt 121,647 量级）。LongMemEval-S 上时间归一不改变 judge：window-time 4/6（确定性 2/6），session-stem-time 5/6 且确定性由 2/6 升至 **3/6**（edced276 得 15 days 命中），10,944 prompt token、¥0.0317；逐题看 window-time 的 `8077ef71` 因正文写 “About 25 days had elapsed (26 calendar dates earlier…)” 未过严格包含预检（judge 仍 yes），属表述格式而非证据缺失。据此把**逐 lane 最优配置**写入 `eval/manifests/memory-lane-defaults.json` 并升为 `confirmed`：`longmemeval-s → cortex-notes-session-stem-time`、`locomo10 → cortex-notes-stem-window-concise-time`；`memory-lanes.yml` 的 `memory_layer` 默认值改为 `auto`，由 `memoryArmChoiceForLane` 按 lane 解析该清单——测评侧最优即产品侧默认，且显式臂名/`none` 仍可覆盖，可做消融。
+
+**离线证据召回探针（零成本）。** `eval/results/poc-memory-lane-recall-r380.json`（51,055 B，sha256 `2ecd02ca468a`，13 个预设）已生成并入 `pnpm check` 与 `host-arms.yml` 断言。时间臂与对照臂覆盖完全相同、只多 7 个字符的解析日期：
+
+| lane | 新臂（time=true） | 覆盖任务 | 覆盖证据 | 覆盖率 | 平均命中 | 平均 pack 字符 |
+|---|---|---|---|---|---|---|
+| LongMemEval-S | cortex-notes-stem-window-time | 5/6 | 7/8 | 0.8750 | 2.67 | 3,158 |
+| LongMemEval-S | cortex-notes-session-stem-time | 6/6 | 8/8 | 1.0000 | 1.33 | 6,565 |
+| LoCoMo | cortex-notes-stem-window-concise-time | 4/5 | 4/6 | 0.6667 | 19.00 | 3,895 |
+
+**实现。** ① `protocol/time.ts`（经 `@agentix-e/microglia/protocol` 导出，不进入 core bundle）：`parseLaneTimestamp` 解析 LME `YYYY/MM/DD (Ddd) HH:MM`、LoCoMo `h:mm am/pm on D Month, YYYY` 与裸 ISO/`D Month YYYY` 三种形状，校验真实日历日（含闰年）并拒绝未知形状；UTC 日历算术（`addDays`）与 `formatCalendarDate`（`7 May 2023`，与 LoCoMo gold 同格式）；`normalizeRelativeTime` 按顺序改写 the day before yesterday / the day after tomorrow、last night / tonight（“the night of <date>”）、last|next `<weekday>`（严格前后最近一天）、N days ago（数字或 one..twelve/a/an）、last|this|next week（周一至周日区间）、month（in <Month YYYY>）、year（in <YYYY>）与 yesterday/today/tomorrow；保留句首大写并尊重已有介词（since yesterday → since 7 May 2023）；对 “last weekend”“a few days ago”“recently” 及部分数字跨度（N weeks/years ago）**故意不改写**（不编造精度）；时间戳无法解析时抛 `RangeError` 而非猜测。幂等。② `memory-lane-cortex-arm.ts`：`CortexArmPreset.time?: boolean` 贯穿 `laneTurnStatements / laneChunks / laneChunkItems / laneTurnItems / ingestLaneTask / renderWindowedPack / CortexLanePackOptions`，窗口邻轮与入库语句同源、同时规范化；预设表 10 → 13（前 10 项不变，新增 `cortex-notes-stem-window-time`、`cortex-notes-stem-window-concise-time`、`cortex-notes-session-stem-time`）；`memoryArmLimitations` 追加 ` time=normalized` 配置项与专门限制行，旧臂限制列表逐字节不变。③ `memory-lane-recall.ts`：store 按 `(granularity, time)` 分组而非仅粒度；`RecallArmRecord` 新增可选 `time`（仅时间臂写出），R378/R379 记录仍逐字节重放。④ `memory-lane-defaults.ts` + `eval/manifests/memory-lane-defaults.json`：`MEMORY_LANE_DEFAULTS`、`memoryLaneDefaultOf`、`memoryArmChoiceForLane`；`memory-lane-defaults.test.ts` 读取清单并断言两者一致、每个默认臂存在且为 notes-only、逐 lane 不同、provenance.value 对齐；与 `memory/serving.ts` 的清单-常量双读机制同构。⑤ `eval/bin/memory-lane-dispatch.ts` 用 `memoryArmChoiceForLane(flag('--memory'), lane)`；工作流 `memory_layer` 默认 `auto` 并列出新臂。⑥ 顺带修正：`protocol/time.ts` 删去不可达的整型/年份分支与空串三元，使该模块行/分支/函数/语句全 100%。
+
+**3 条真实付费运行（`deepseek-flash`，4096/512 额度，单 run 顶 24 调用 / ¥3，全部克隆构建最新 cortex + SQLite 存储，上传前离线逐字节重放）。**
+
+| lane | 臂 | 运行 | 判官 / 官方指标 | 调用 | prompt（缓存） | completion | 花费 |
+|---|---|---|---|---|---|---|---|
+| LoCoMo | cortex-notes-stem-window-concise-time | 51023628461 | F1 0.8381；正确 4/5 | 5 | 6,093（1,024） | 611 | $0.0023 ≈ ¥0.0166 |
+| LongMemEval-S judge=true | cortex-notes-stem-window-time | 51023633989 | judge 4/6；确定性 2/6 | 12 | 6,178（2,816） | 3,033 | $0.0047 ≈ ¥0.0338 |
+| LongMemEval-S judge=true | cortex-notes-session-stem-time | 51023637360 | judge 5/6；确定性 3/6 | 12 | 10,944（7,680） | 2,803 | $0.0044 ≈ ¥0.0317 |
+
+三条合计 ¥0.0821；自 R373 累计 ¥0.6199（0.0835 + 0.0324 + 0.3197 + 0.1022 + 0.0821），远低于总硬顶 ¥45。三条均 `--check --record` 离线逐字节重放并入 `pnpm check`。
+
+**逐题与归因。** LoCoMo：q0 1.0000（Adoption agencies）、q1 **1.0000（7 May 2023）**、q2 0.3333（Counseling and mental health）、q3 0.8571（Make a family for kids who need one）、q4 1.0000（Not mentioned，官方 category-5 接受），均值 0.8381、正确 4/5；剩余 q2 的 gold 为 “Psychology, counseling certification”，对话仅说 “keen on counseling or working in mental health”，属证据未明说而非检索失败（召回探针显示 q2 证据 D1:9/D1:11 在 window 臂未入 pack，是下一轮可攻的召回缺口）。LongMemEval：window-time judge 4/6（6f9b354f、75832dbd、8077ef71、89527b6b 通过；a2f3aa27 仍为 1,250 vs 1,300；edced276 缺 Hawaii session），确定性 2/6 因 8077ef71 的 “About 25 days had elapsed (26 calendar dates earlier…)” 过不了严格包含；session-stem-time judge 5/6（仅 a2f3aa27 失分，回答同时列出 1,250 与 “close to 1,300”，判官要求 1300 明确），确定性 3/6（8077ef71、edced276、6f9b354f 命中）。成本：session-stem-time 10,944 prompt、¥0.0317，低于 R378 session-stem 的 ¥0.0439（本轮 7,680 缓存 token）与 transcript cortex-memory 的 20,121 / ¥0.0605。
+
+**门禁。** 全量 `pnpm test` EXIT=0：538 文件 / 11,077 项（11,074 passed、3 skipped），四维 99.90 / 99.63 / 99.95 / 99.90；`protocol/time.ts` 覆盖率 100/100/100/100；`memory-lane-cortex-arm.ts`、`memory-lane-defaults.ts`、`memory-lane-recall.ts` 均 100%。耦合台账 417 模块 / 162,642 行 / coupledShare 0.2828（protocol 25 / 7,897 / 0，core 84 / 23,384 / 0，eval 275 / 122,498 / 62）；`check-workflows.py` 15 文件通过；bundle:size 通过（core 78,483 / 26,342 对 78,750 / 26,600，本轮未触顶）；`audit:vocabulary` 0 命中；密钥扫描干净。本轮付费 ¥0.0821，累计 ¥0.6199。
+
+**下一步。** ① P0c-3：judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane 付费 dispatch（预计 2–4 天，顶 ¥14）；② P0c-4：关闭 `poc-public-matrix-r324.json` 6 条 gaps + 分榜准确率×成本图（1 天，¥0）；③ P1 npm 0.3.0（issue #1 阻塞）；④ P2 公开榜提交（1–2 周，外部）；⑤ 下一轮记忆杠杆候选：LoCoMo q2 的双证据召回缺口（D1:9/D1:11 未被 window 臂命中，可测 session/多查询融合或更宽 window）与 a2f3aa27 的 knowledge-update 读数冲突（1,250 vs “close to 1,300”）。

@@ -13909,3 +13909,13 @@ P0a 六条 lane adapter 全部完成；下一门槛 P0b 付费 dispatch。竞品
 | LoCoMo | R376 0.2696（1/5）、¥0.0072；R377 cortex 0.2786（1/5）、¥0.0108 | R379 window+concise 0.6381（3/5）、¥0.0180；window plain 0.2815（1/5）、¥0.0086；transcript+concise 对照 0.6286（3/5）、¥0.0151 | 对 R376 基线 +0.3685 F1、正确 +2/5；对 transcript+concise +0.0095 且 prompt 6,081 对 121,647 | 对 R376 基线 +150%，仍为 transcript+concise 的约 1/20 prompt | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
 
 归因：LoCoMo 的 F1 是相对短 gold 短语的 token-F1，完整句子即使事实正确也被解释性词句稀释——同一 transcript 下加一句简洁指示即从 0.2786 升至 0.6286；邻居窗口再把问句轮旁边的答句轮带入 pack（q3 0.343→0.857），并让对抗性 q4 弃答被判对。剩余 0 分在 q1：简洁模式下模型照抄 “yesterday”，说明记忆内容缺少相对时间归一（session 时间戳 8 May 2023 未解析为 7 May 2023）。LongMemEval 的 LLM 判官与 token-F1 口径相反，简洁 “Not mentioned” 反而失分——作答风格必须按 lane 指标分别设置，不能作为全局默认。microglia 仍无公开榜位；下一步 R380 做相对时间抽取归一与逐 lane 风格，再推进 P0c-3/P0c-4。
+
+
+## R380 — 抽取时日期归一后的纯记忆读数（夹具机制读数，非榜位）
+
+| 榜 | transcript 基线 | R380 notes-only 最优臂 | 差值 | 成本变化 | 当前厂报/第三方参考（未复核） |
+|---|---|---|---|---|---|
+| LongMemEval-S（judge=true） | R376 5/6、¥0.0173；R378 session transcript 5/6、¥0.0605 | `cortex-notes-session-stem-time` judge 5/6、确定性 3/6、¥0.0317、10,944 prompt token（7,680 缓存） | judge 持平 transcript，确定性 +0（对 R376 3/6 持平）、+1（对 R378 session-stem 2/6） | 较 transcript 省 46% prompt 与 48% 费用；window-time 4/6、¥0.0338 更省 token 但少 1 judge | Synap 95.6、Mem0 94.4、Mnemon 91.7、MemOS 89.20；cortex 自测 93.40（N=500） |
+| LoCoMo | R376 0.2696（1/5）、¥0.0072；R377 cortex 0.2786（1/5）、¥0.0108 | `cortex-notes-stem-window-concise-time` F1 **0.8381**（4/5）、¥0.0166、6,093 prompt token（1,024 缓存） | 对 R376 基线 +0.5685 F1、正确 +3/5；对 R379 transcript-concise 0.6286 +0.2095 且 prompt 仅约 1/20 | 对 R379 同臂 0.6381 +0.2000，费用 −8% | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
+
+归因：LoCoMo q1 的 0 分是“记忆内容”问题——抽取时未解析 “yesterday”，与检索和使用方式无关；`normalizeRelativeTime` 以 turn 时间戳归一为 “7 May 2023” 后 q1 直接 1.0000，剩下唯一失分 q2 是对话未明说 “Psychology/certification”（gold 超出原文）。LongMemEval 的 judge 口径不与简洁风格兼容，逐 lane 最优因此不同：token-F1 lane 用 concise+window+time，judge lane 用 plain+session-stem+time；两者都已作为 `memory-lane-defaults.json` 的 confirmed 默认，由工作流 `memory_layer: auto` 自动选用。microglia 仍无公开榜位；累计付费 ¥0.6199。下一步 P0c-3 四 lane 付费与 P0c-4 gaps/分榜成本图，继续推进公开榜提交。
