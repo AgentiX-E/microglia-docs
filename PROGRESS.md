@@ -35802,3 +35802,8 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 ## R374 — P0a 3-4/6：JudgeBench 与 RM-Bench 两条裁判 lane adapter（2026-12-22，¥0 新增）
 
 **结论。** 续 R373，P0a 离线 adapter 完成 **4/6**：新增 `judge-lane-adapters.ts`（JudgeBench + RM-Bench，五方法契约、官方 prompt 端口、严格选优评分与逐字节读回）。JudgeBench 逐字复刻 `vanilla_prompt.jinja2`，只接受 `A>B`/`B>A` 标签；RM-Bench 把每行三选三弃压成 3x3 九个任务，按官方矩阵三角分 hard/normal/easy，顺序由任务 id 哈希决定以避免位置偏置，平分不算选对。夹具 17 对（17 个来源各 1）与 6 行（54 格），53 个 TDD 测试、模块四维 100/100/100/100；全量 `pnpm check` EXIT=0，**531 文件 / 10,898 项（10,895 passed、3 skipped）**，四维 **99.90 / 99.62 / 99.95 / 99.90**；耦合台账 410 模块 / 159,824 行 / coupledShare 0.2844，eval 270 / 120,311 / 61。余 P0a 2 条（SWE-bench Pro V2、τ² interactive），再 P0b 付费 dispatch（≤¥3/lane）。本轮 ¥0。
+
+
+## R375 — P0a 6/6 完成：SWE-bench Pro V2 与 tau2 interactive（2026-12-22，¥0 新增）
+
+**结论。** P0a 六条 lane adapter 全部落地：新增 `agent-lane-adapters.ts`（SWE-bench Pro V2 + tau2 interactive），五方法契约、官方任务结构加载、prompt 端口、回复解析与结构性预检、13 verdict 读回。SWE 夹具 3 个实例（NodeBB/ansible/element-web，118 fail-to-pass、403 pass-to-pass），tau2 夹具 4 个 airline 任务（3 个含动作、8 条断言）。49 个 TDD 测试、模块四维 100/100/100/100；全量 `pnpm check` EXIT=0，**532 文件 / 10,947 项（10,944 passed、3 skipped）**，四维 **99.90 / 99.62 / 99.95 / 99.90**；耦合台账 411 模块 / 160,347 行 / coupledShare 0.2835，eval 271 / 120,834 / 61。P0a 完成，下一步 P0b 付费 dispatch（Org secrets + cortex 本地 link + 预注册 call ceiling，≤¥3/lane），再 P0c 六 lane 测量关闭 gaps（顶 ¥20）。本轮 ¥0。

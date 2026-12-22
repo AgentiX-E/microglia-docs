@@ -16494,3 +16494,8 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 ## R374 — judge-lane-adapters 设计
 
 新增 `eval/judge-lane-adapters.ts`：`judgeBenchTasks` 校验 7 字段与标签并排序；`rmBenchTasks` 校验非负整数 id、三选三弃与重复 id，按 `(chosen i, rejected j)` 展平并派生 difficulty（j>i hard、j=i normal、j<i easy）；`renderJudgeBenchPrompt` 为官方 vanilla 模板，`renderRmBenchPrompt` 为 README 官方 boxed 模板，pack 位于任务之前；`rmBenchOrientation` 取 `sha256(task.id)` 首字节奇偶；解析器拒绝双答案与冲突 verdict；`scoreRmBenchCandidate` 平分返回 false。读回 13 verdict、20 行输出。夹具 judgebench 54,736 B（`60d56da3…`）、rm-bench 51,051 B（`29d64c9c…`）；bin 支持 `--record/--write/--check`；包脚本 `eval:judge-lane-adapters` 并接入 `check` 链末；`host-arms.yml` 追加读回校验块；耦合台账已重生成。
+
+
+## R375 — agent-lane-adapters 设计
+
+新增 `eval/agent-lane-adapters.ts`：`sweBenchProTasks` 校验实例三文件、`requireTestList` 兼容 JSON 字符串/Python 单引号清单/原生数组、`instanceRepo` 解析 `<org>/<repo>`；`tau2InteractiveTasks` 校验 `user_scenario.instructions` 与 `evaluation_criteria`，`reason_for_call` 可空；`renderSweBenchProPrompt` / `renderTau2InteractivePrompt` 把记忆包放在任务前，tau2 协议为逐行 `CALL <name>` 或 `COMMUNICATE <text>`；`sweBenchProStructuralCheck` 校验 unified diff 四要素，`tau2StructuralCheck` 校验动作有序子序列（无动作任务要求显式 COMMUNICATE）。夹具 SWE 88,446 B（`d93d7d5a…`）、tau2 7,840 B（`c988f12a…`）；bin `--record/--write/--check`；脚本 `eval:agent-lane-adapters` 接入 `check` 链末；`host-arms.yml` 追加读回校验块；耦合台账已重生成。

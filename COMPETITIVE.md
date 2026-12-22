@@ -13859,3 +13859,13 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | RM-Bench | 3x3 accuracy（Chat/Math/Code/Safety） | 1,200 prompt | 离线 adapter 完成（chat 6 行 54 格）；无付费 dispatch、无榜位 |
 
 readme 口径基线与 R343/R342 一致：JudgeBench 厂报/论文数字与 RM-Bench DPSK-R1 85.28 等均为参考值，未复核，不参与本地判定。P0a 4/6，余 SWE-bench Pro V2 与 τ² interactive。
+
+
+## R375 — 执行/交互榜接入度
+
+| 榜 | 官方指标 | 规模 | microglia 现状 |
+|---|---|---|---|
+| SWE-bench Pro V2 | 容器测试通过率（fail-to-pass/pass-to-pass） | 642 实例 | 离线 adapter 完成（3 实例夹具）；无容器/付费 dispatch、无榜位 |
+| tau2 interactive | 环境奖励 pass^k（DB + NL 断言） | 多域任务 | 离线 adapter 完成（airline 4 任务夹具）；无模拟器/付费 dispatch、无榜位 |
+
+P0a 六条 lane adapter 全部完成；下一门槛 P0b 付费 dispatch。竞品数字均为参考值，未复核，不参与本地判定。

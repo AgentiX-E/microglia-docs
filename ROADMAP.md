@@ -13933,3 +13933,14 @@ R373 完成 P0a 的 2/6：`memory-lane-adapters.ts`（1,046 行）实现 LongMem
 | P0c 六 lane 测量 | 待做 | 2–3 天 | 顶 ¥20 |
 
 R374 完成 judge 两 lane（JudgeBench 17 对 / RM-Bench 54 格；官方 prompt 端口与 3x3 矩阵三角难度；哈希顺序抗位置偏置），P0a 完成 4/6，余 SWE-bench Pro V2 与 τ² interactive。
+
+
+## R375 — P0a 6/6 完成
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0a SWE-bench Pro V2 + tau2 interactive | **完成（R375）** | — | ¥0 |
+| P0a 六条 lane adapter 汇总 | **6/6 完成** | — | ¥0 |
+| P0b 付费 dispatch（Org secrets + cortex link + call ceiling） | 下一步 | 1–2 天 | ≤¥3/lane |
+| P0c 六 lane 小样本测量关闭公开矩阵 gaps | 待做 | 2–3 天 | 顶 ¥20 |
+| P1 npm 0.3.0（issue #1） | 阻塞 | — | ¥0 |
