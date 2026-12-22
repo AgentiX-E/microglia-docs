@@ -13904,3 +13904,20 @@ R371 新增长时记忆确定答案门（CertMem，arXiv 2612.24625v1：MEME 1,1
 | 总账 | 期望 ¥15–25 / 硬顶 ¥45 | — | — | 不变 |
 
 R372 新增单调检索悖论门（MRP，arXiv 2612.28115v1：候选局部支持单调而对话有效性非单调；6 基准特征矩阵 explicit carrier 0 yes/2 partial/4 absent、superseded 1/2/3、provenance 4/1/1；Protocol 1 500 对比 cosine 分数不变 1.4e-7、rank 45/500（−1:12,+1:33）、top-5 0/500、eligibility 100/500、neutral 0/100；BM25 0.41–2.23、drop 0.032/0.093、ε≤0.093；regex 1/5、20% threshold、recall 16–21、precision 1.0；随机臂 entity RIS 0.05 vs marker 0.70、d 0.63/1.63 vs 0.17、p 6.0e-4/5.0e-5、HR 30/30、HN 0/30、test 20/20、HC 19/30 58/90；校准 Δb ±0.005、Δh −1/−2/−2、inversion 52/42/52；main m=1/2/8 cosine 48/28/10、witness 54/44/24、topical 54/46/32、lexical 54/36/20、slot 48/30/18、Mem0 100/80/36；retrieval coverage@5 m8 48/74/76/66、Mem0 mention 100、unresolved 10/42/88；failure Mem0 100/0/0、80/14/6、36/46/18、m8 23=15+8、finality 15/23（7/8）、m2 7/7；干预 current-only 88%、bare +28pp p=1.2e-4、finality +6 p=0.55、stale-only 50/50；paired Mem0−two-channel 46→4 p=0.83、two-channel/cosine p≤0.012、witness m2 p=0.022、Mem0 m8 p=0.00098、witness Hit@1 +22/Hit@3 +30 p=6.1e-5、PersonaMem +14.39→+0.7 n=139、cosine m1 22/30；snapshot 400/400、marked 37→2/24/11、unmarked 13→8、stale 32、coverage 21/50；completeness pCal .16、obs 16/10/0 vs pred 16/2.6/4e-7、last 16/18/12、tail .057；escape 7 行 5 exit 4 measured；compaction 10 对话 3263–4336 轮保 400、0/10 摘要、8 未触及、2 无关；closed-family 100 [92.9,100] 零嵌入零 LLM 2 检查；64 Wilson 区间 max residual 0.04939；12-scenario 重放 closed 8/0/4、candidate 4/8/0、snapshot 2/10/0），零调用 ¥0；耦合台账 408 模块 / 158,147 行 / 0.2874；eval 268 / 118,634 / 61。下一轮仍优先 6 条 lane adapter 打开真实在线读数，之后处理 npm 0.3.0 与公开榜提交。
+
+
+## R373 之后剩余步骤（P0 状态更正）
+
+**更正。** R365–R372 的剩余步骤表把 P0（6 条 lane adapter）标为“进行中”但实际未开工；R373 起才真正开始，状态改为按子步骤计数：
+
+| 里程碑 | 内容 | 预计时间 | 预计成本 | 状态 |
+| --- | --- | --- | --- | --- |
+| P0a 离线 adapter | 五方法 `LaneAdapter`：LongMemEval-S、LoCoMo 已落地（R373，真实公开样本 + 官方评分端口，165 测试四维 100）；余 JudgeBench、RM-Bench、SWE-bench Pro V2、τ² interactive 4 条 | 余 4 条 2–3 天 | ¥0 | **2/6 完成** |
+| P0b 付费 dispatch 接线 | 两条记忆 lane 接 Org secrets（`DEEPSEEK_API_KEY`/`ZHIPU_API_KEY`）+ cortex 本地 link + 预注册 call ceiling，小样本 ≤¥3/lane 先行验证 harness | 1–2 天 | 计入 ¥20 硬顶 | 下一步 |
+| P0c 六 lane 测量与 gap 关闭 | 真实调用产出读数、提交/关闭 public-matrix 6 条 gaps、Harness Card 与 QCRI | 2–3 天 | 整体顶 ¥20 | 待 P0b |
+| P1 npm 发布 | `@agentix-e/microglia@0.3.0`（阻塞：microglia issue #1 npm token） | <1 天 | ¥0 | 阻塞 |
+| P2 公开榜提交 | LongMemEval-S / LoCoMo 等真实子榜口径（待外部评测环境） | 1–2 周+ | ¥0 / 外部 | 待外部 |
+| P3 付费 provider 臂在线读数 | 仅当注册 provider，按预算 | 1 天 | 计入 ¥20 硬顶 | 待 P0 |
+| 总账 | 期望 ¥15–25 / 硬顶 ¥45（本轮 ¥0） | — | — | 不变 |
+
+R373 完成 P0a 的 2/6：`memory-lane-adapters.ts`（1,046 行）实现 LongMemEval-S 与 LoCoMo 的 loader / prompt / parse / score / strata、官方 LoCoMo F1（NLTK Porter 2,143 词 0 差异）与六类 LongMemEval judge prompt 逐字端口；真实夹具 44,980 B（6 题/30 消息/8 session）与 184,587 B（conv-26/19 session/419 轮/5 题）；读回 13 verdict 全 true、20 行输出、`--check` 逐字节复算一致；零调用 ¥0。下一步 P0b：把这两条 lane 接上 Org secrets 与 cortex 本地 link，先小样本预算 ≤¥3/lane 在 `sota.yml`/新工作流里跑通，再扩其余 4 条 adapter。

@@ -21788,3 +21788,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 结构门禁：新模块代码零场景词，routing 为 general，无新增 deferral；台账 408 模块 / 158,147 行 / coupledShare 0.2874，deferred 行 43,622，adapter 1,956 行 / 1.2%（README 散文 1.2%）；`check-coupling-ledger` 通过，`check-workflows.py` 通过；README 层表 eval 268 / 118,634 / 61；README 覆盖率行 10,680 tests。
 - 数值重算：64 个 Wilson 95% 区间由整数 k/n 与 z=1.96 重算，最大存储取整残差 0.04939（阈值 0.06）；FC 型行和、预测 p^m、配对差与区间、快照分区（37+13=50，2+24+11=37，24+8=32）全部重算一致。
 - 诚实边界：论文为位置与测量论文（无竞争系统）；人工模板/合成链；单嵌入/单回答/单抽取模型；MRP-Soft 地板规模未知；未执行论文代码；论文未报告 token 成本，门不作 token/CNY 宣称；12-scenario 重放为确定性合成机制模拟器非论文基准/非 Mem0/非 LLM 运行；未投公开榜（该领域无公开榜）。
+
+
+## R373 审计
+
+- **P0 状态更正（问责）**：R365–R372 的剩余步骤表把 P0 标为“进行中”但实际零进度，属文档失实；R373 在 PROGRESS/ROADMAP 更正为 R373 起 P0a 2/6，并按 P0a/P0b/P0c 拆分跟踪。
+- **交付物 sha256 钉子**：`memory-lane-adapters.ts` 1,046 行 / 46,152 B / `531dd75a2f66040b0d5e91f25d139d176f93854d40dfb5bd4a2ee6892c609012`；CLI `29971f2a00d49022115a2610d625e8fd37c0f332e4d32edd0098e5622e01b7ae`；测试 634 行 / 165 用例 / `1edf07bcb0b4442da34d2bb72d2bf13a9f28d2e259a90b9b1cff0ee170747044`；LongMemEval 样本 44,980 B / `dd921a64aaf59e71c66ffdefe6e3dc7cba0c7005dd5957963249d6cf4a80556f`；LoCoMo 样本 184,587 B / `309dcd141547620436aee37e469e3f73784b89e8a91ce1556bcfb42f34f5bf03`；记录 3,140 B / `57bb8e7da690e92ca219dc39594e44fffda3ced49b08d7eb107f2fde93ae34d2`（13 verdict 全 true，20 行输出末行 `replication verified: true`，`--check` 输出 `byte-for-byte recompute: ok`）。
+- **官方算术核对**：LoCoMo Porter 与 NLTK 默认模式在夹具 2,143 个词上 0 差异；`Adoption` vs `Adoption agencies` F1 重算 0.6667；5 题 gold 自评 1、错答 0；cat3 分号截断、cat5 弃权词与逗号拆分多答案各有独立用例。LongMemEval 六类 judge prompt 与官方模板逐字一致（含 off-by-one、previous information、Rubric、unanswerable），离线 checkpoint 明确标注非官方 judge。
+- **解析与拒绝**：LongMemEval 22 类畸形输入（非数组/非对象/缺 id/重复 id/类型非法/答案类型或空/字段缺失/长度不齐/evidence 非数组或非字符串/消息非法）与 LoCoMo 25 类畸形输入（样本/对话/speaker/session 非数组/时间戳缺失/消息字段/caption 非字符串/qa/category 非数/非整数/越界/evidence/缺答案/adversarial 非字符串）逐项抛出；空数组、非 JSON、五域词（大小写归一）均拒绝。
+- **全量门禁**：`pnpm check` EXIT=0；**530 测试文件 / 10,845 项（10,842 passed、3 skipped）**；四维覆盖 **99.90 / 99.62 / 99.95 / 99.90**；新模块四维 **100 / 100 / 100 / 100**（无 `v8 ignore`、无 mock、无 `continue-on-error`/`|| true`）。
+- **结构门禁**：新模块零场景词、routing general、无新增 deferral；台账 409 模块 / 159,194 行 / coupledShare 0.2855，deferred 行 43,622，adapter 1,956 行 / 1.2%；`check-coupling-ledger` 通过，`check-workflows.py` 14 files parse 通过；README 层表 eval 269 / 119,681 / 61；README 覆盖率行 10,845 tests。
+- **诚实边界**：夹具是真实公开样本的子集而非全量 split；未执行官方 LongMemEval judge、未做付费 dispatch、未使用任何 provider key、未关闭 public-matrix 6 条 gap、未提交任何公开榜、未产出 microglia 榜位；LoCoMo 布尔阈值 0.5 是本 adapter 声明；离线 LongMemEval 判分是严格包含预检；本轮成本 ¥0。

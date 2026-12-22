@@ -13833,3 +13833,19 @@ R319 按预注册 `prereg/R319-bird-dev-bill.md` 派发 `sota` 工作流 run `49
 | microglia | 本仓产品（开源自托管） | TypeScript / Node.js；记忆层 AgentiX-E/cortex（本地 link，待发布） | 产品默认零调用；付费 lane 经 Org secrets | 无公开榜提交（待外部） | 同左 | 同左 | 门零调用 | 门 ¥0；不耦合下游领域 |
 
 **按 Acc 排名（m=1，降序）。** 1 Mem0 **100**；2 witness / two-channel topical / two-channel lexical **54**；5 cosine / slot overwrite **48**；闭族确定性 oracle **100**（条件演示，非开放语言系统）。m=2：1 Mem0 **80**；2 two-channel topical **46**；3 witness **44**；4 two-channel lexical **36**；5 slot overwrite **30**；6 cosine **28**；闭族 oracle **100**。m=8：1 Mem0 **36**；2 two-channel topical **32**；3 witness **24**；4 two-channel lexical **20**；5 slot overwrite **18**；6 cosine **10**；闭族 oracle **100**。**按 m=8 current@5：two-channel 76 > witness 74 > Mem0 66 > cosine 48。** **按 m=8 误答 superseded 比例（越低越好）：Mem0 46%（46% 错误率中 superseded 占比；neither 18%）。** **按 m=8 检索 Hit@1/Hit@3：witness 相对基线 +22pp/+30pp（p=6.1e-5），但端到端仍仅 24%。** 当前**论文内 SOTA 并非“单一赢家”**：Mem0 在 m=1/2 端到端最高（100/80%）但 m=8 降至 36% 且 46% 误答为被取代值；two-channel topical 在 m=8 零 LLM 方法中最高（32%）；闭族 oracle 100% 仅在其前提成立时可达。论文明确是位置与测量研究，无系统宣称 SOTA、无公开榜或提交入口，microglia 无榜位；本门为自有零调用仪器证据，不支撑竞争宣称。**关键洞察：检索相关性提升（witness Hit@1 +22pp、PersonaMem Hit@5 +14.39pp）不能转化为端到端（PersonaMem 仅 +0.7pp）；要让记忆真正服务任务成功率，必须把有效性/取代关系纳入检索前过滤与上下文构造，而非仅优化相似度分数。** 产品侧尚未把本门信号自动接入配置选择；下一门槛仍为 6 条 lane adapter（3–5 天，顶 ¥20）、npm 0.3.0（阻塞 npm token）、公开榜提交（待外部）；总账不变（期望 ¥15–25 / 硬顶 ¥45）。MRP 无公开准确率×成本图或外部榜图；本仓自有图仍见 https://github.com/AgentiX-E/microglia/blob/master/docs/benchmarks/accuracy-cost.svg 与 https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r355-anti-persistence-gate.png。
+
+
+## R373 竞品与榜位：两条记忆 lane 的 adapter 就绪度
+
+**领域与榜单位置（第 1–2 问）。** 领域定位不变：microglia 竞争“通过提取总结记忆和经验提高任务成功率”，评估口径是给 cortex 的净增益。本轮把两条记忆基准 lane（LongMemEval-S、LoCoMo）从“not-implemented”推进到**离线 adapter 就绪**（loader/prompt/parse/score 五方法、官方评分端口、真实公开样本夹具、13 verdict 逐字节复算）；尚未产生任何榜位。
+
+| 基准 | 官方指标 | 官方是否用 LLM | 技术栈/参考实现 | 当前公开 SOTA（背景，不同 harness，不可直接合并） | microglia 状态 |
+| --- | --- | --- | --- | --- | --- |
+| LongMemEval-S | judge 判定的准确率（六题型） | 是（gpt-4o judge） | Python 官方 evaluator；竞品多为 Python/TS SDK | 厂报 Maximem Synap 95.6%、Mem0 94.4%；可复核 Mnemon 91.7%（gpt-4.1-mini，<4k token/题）；第三方 OmniMemEval MemOS 89.20% | 离线 adapter 完成（6 题样本、6 条官方 judge prompt 逐字端口）；无榜位；未做付费 dispatch |
+| LoCoMo | 五类题平均 F1（cat1 多答案、cat2/3/4 分词 F1、cat5 弃权） | 否（F1 规则评分；部分榜单额外用 LLM 判） | Python 官方 evaluator（NLTK Porter）；Zep/Graphiti 用 Python+TS，Mem0 用 TS | 厂报 Zep 94.7%、Mem0 hosted 92.5%（约 7.0K token/query）、Agent Zero 93.60%；第三方 OmniMemEval MemOS 88.83% | 离线 adapter 完成（conv-26/19 session/419 轮/5 题、官方 F1 0.6667 校验、Porter 2,143 词 0 差异）；无榜位 |
+
+**成本（第 2、11 问）。** 本轮零模型/零嵌入/零网络，**¥0**；公开竞品 token 成本多数未公开：Mem0 LoCoMo hosted 约 7.0K token/query（公开口径），其余厂报数字未附可比 token 成本。下一轮 P0b 将用 Org secrets 承接 DeepSeek/Zhipu 调用，先以 ≤¥3/lane 的小样本验证 harness，再按预注册 call ceiling 扩量，全部计入 ¥20 硬顶。
+
+**可借鉴与复刻（第 4 问）。** 官方 LoCoMo 评分逐行复刻（含 NLTK PorterStemmer 默认模式）；官方 LongMemEval 六条 judge prompt 逐字移植；夹具与数据形状取自官方发布（经公开镜像下载并记录 sha256 与来源）。尚未复刻全部领军竞品：6 条 lane 中仅 2 条 adapter 离线就绪，其余 4 条与所有付费在线读数仍待 P0b/P0c。
+
+**SOTA 与排名（第 5 问）。** 当前公开榜 SOTA（背景）：LongMemEval-S 厂报 Maximem Synap 95.6%（闭源云，可复核 Mnemon 91.7% 开源/可核）；LoCoMo 厂报 Zep 94.7%、第三方同 harness MemOS LoCoMo 88.83 / LongMemEval 89.20。microglia 无任何公开榜名次，本轮不宣称 SOTA；剩余步骤：P0a 余 4 条 adapter（2–3 天，¥0）→ P0b 两条记忆 lane 付费 dispatch（1–2 天，≤¥3/lane 小样本）→ P0c 六 lane 测量关闭 gaps（2–3 天，顶 ¥20）→ P1 npm 0.3.0（阻塞 npm token）→ P2 公开榜提交（1–2 周+，¥0 外部）→ P3 付费 provider 臂读数（1 天，计入 ¥20 顶）；总账期望 ¥15–25 / 硬顶 ¥45 不变。同图双维与多榜图暂无新增（本轮无新榜位/成本读数），仍可用既有图：https://github.com/AgentiX-E/microglia/blob/master/docs/benchmarks/accuracy-cost.svg 与 https://github.com/AgentiX-E/microglia-docs/blob/main/figures/r355-anti-persistence-gate.png。
