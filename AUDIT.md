@@ -21844,3 +21844,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 读数如实：离线探针 2/5→4/5 的证据覆盖提升与付费臂的负效果同时记录；LoCoMo 全部 notes-only 臂 F1 低于 transcript 基线（0.1195–0.2370 对 0.2696）明确标注为负效果，LongMemEval notes-only session+stem 5/6 持平同时标注 token 减半与成本仍高于 R377 cortex 臂；明确 n=6/5 夹具、非官方判官、逐字转写非 LLM 摘要。
 - CI 根因修复（不跳过、不放宽预算）：① `gate-headroom-bin.test.ts` 的 29 次 tsx 子进程用例在 CI 20s 默认超时下偶发超时，补 `120_000 ms`（与 `l4-pool-bin.test.ts` 同先例，非放宽断言）；② `eval:scale` 不强制回收时把构建产生的死对象计入堆增量（CI 443.6 MB 对本地 141 MB），改为 `tsx --expose-gc` 并在测量保留堆前强制回收（保留堆 95.8 MB、p95 20.1 ms，256 MB/100 ms 预算未动）；③ 词干 postings 改惰性构建后默认表面路径内存与 R377 持平，`index-edges.test.ts` 新增 2 用例覆盖惰性构建、已构建后 add/remove、构建前 remove 三条路径。
 - 门禁：全量 `pnpm check` EXIT=0；536 文件 / 11,040 项（11,037 passed、3 skipped）；四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 415 / 162,057 / 0.2829；`check-workflows.py` 15 文件通过；bundle:size 通过（core 78,483/78,750 raw，26,342/26,600 gzip）；两仓 issues/PR 复查：microglia #1 open、PR 0，docs issues 0、PR 0；code-scanning 404、dependabot 403（既有观察项）。
+
+
+## R379 — 审计
+
+- 新增/更新用例：窗口渲染（跨 session 裁剪、重叠命中去重、预算截断、非法 window/maxChars、越界/非法 id、经真实 store 的答句轮召回、session 粒度忽略窗口、经 arm 预设的端到端 pack）；预设与限制（10 个臂名顺序、`window=N`/`style=concise` 限制行、`answerStyleOf` 含未知臂与基线臂默认 plain、`laneChunkId`）；适配器（`plain` 四组合不含简洁注记、`concise` 四组合以注记+`Answer:` 结尾）；dispatch（concise 臂哈希等于 `renderLocomoPrompt(..., 'concise')` 且不等于 plain、replay 逐字节）；召回（按记录臂集重建 R378 六臂、新臂 window/style 字段、`recordedRecallPresets` 两条错误路径、窗口臂覆盖 4/5 且 pack 少于 session 臂一半）。全部无 mock，真实 `EmbeddedMemory`/`MemoryJournal`/`InMemoryCortexStorage`/loopback HTTP。
+- 记录层：7 条新记录（1 条探针 + 6 条付费）在无密钥环境 `--check` 逐字节重放通过并入 `pnpm check`；R376/R377/R378 共 12 条旧记录重放结果逐字节不变。
+- 真实付费：6 条工作流运行均克隆并构建最新 cortex、以 SQLite 存储写入；单 run 上限 24 调用 / ¥3，全部 success，上传前离线重放；实际花费 ¥0.1022，累计 ¥0.5378（顶 ¥45）；记录与文档密钥扫描干净。
+- 读数如实：LoCoMo `window+concise` 0.6381（3/5）标注为夹具 n=5 机制读数、非榜位；transcript 对照 `cortex-memory-concise` 0.6286 说明风格贡献大于记忆贡献；q1 简洁下答 “yesterday” 归零作为新缺陷记录；LongMemEval judge 4/6→3/6 作为风格与判官口径冲突记录；伪相关扩展被否决并删除；无 skip/continue-on-error/`|| true`。
+- CI 根因修复：`crossfit-arms-bin.test.ts` 同步 `execFileSync` 阻塞 worker 导致 `Timeout calling "onTaskUpdate"` 误退出 1（全用例已通过），改异步 `execFile`；此前 R379 首轮还为本文件两个多子进程用例补 120s 超时（与 `l4-pool-bin`/`gate-headroom-bin` 同先例），但根因由异步化消除。
+- 门禁：全量 `pnpm check` EXIT=0；536 文件 / 11,051 项（11,048 passed、3 skipped）；四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 415 / 162,227 / 0.2829；`check-workflows.py` 15 文件通过；bundle:size 通过；两仓 issues/PR 复查：microglia #1 open、PR 0，docs issues 0、PR 0；code-scanning 404、dependabot 403（既有观察项）。

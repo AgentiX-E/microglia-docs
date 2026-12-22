@@ -35882,3 +35882,42 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **门禁。** 全量 `pnpm check` EXIT=0：536 文件 / 11,040 项（11,037 passed、3 skipped），四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 415 模块 / 162,057 行 / coupledShare 0.2829（protocol 24 / 7,581 / 0，core 84 / 23,384 / 0，eval 274 / 122,229 / 62）；`check-workflows.py` 15 文件通过；密钥扫描通过；本轮付费 ¥0.3197，远低于 P0c 顶 ¥20 与总硬顶 ¥45。
 
 **下一步。** ① P0c-3：judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane 真实付费 dispatch；② P0c-4：关闭 `poc-public-matrix-r324` 6 条 gaps 并补分榜准确率×成本图；③ LoCoMo 负效果修复：LLM 抽取式摘要臂（与逐字臂配对）、多跳/时间推理增强、adversarial 拒答、混合检索（词干 + embedding）与更宽召回；④ P1 npm 0.3.0 解 issue #1；⑤ P2 公开榜提交。
+
+
+## R379 — P0c-2 续：邻居窗口、简洁作答与“口径×指标”交互（本轮 6 run，¥0.1022，累计 ¥0.5378）
+
+**结论先行。** R378 把 LoCoMo 负效果定位在“逐轮逐字记忆 + 表面/词干 BM25”之后，本轮沿两条可开关的“记忆使用方式”杠杆做消融：① **邻居窗口**（`window: 1`，命中轮的同一 session 前后各一邻轮随 pack 渲染，解决“答句不复述问句用词”导致只召回问句轮）；② **简洁作答风格**（在 `Answer:` 之上加一句只取最短答案短语的指示，解决 LoCoMo 官方 token-F1 对完整句子的解释性惩罚）。结果：**LoCoMo 上 `cortex-notes-stem-window-concise` 达到 F1 0.6381、正确 3/5、6,081 prompt token、¥0.0180**，显著高于 R376 transcript 基线 0.2696（¥0.0072）与 R377 cortex 臂 0.2786（¥0.0108）；窗口单独（plain）0.2815 已略高于基线。同时发现**两件必须诚实记录的事**：q1 在简洁风格下答 “yesterday” 而非 7 May 2023（相对时间未在抽取时解析）；**LongMemEval-S judge 上简洁风格从 4/6 降到 3/6**（评委要文字答案，“Not mentioned” 失分）——作答风格是随指标而定的逐 lane 设置，不是全局默认。另有一个被否掉的杠杆：伪相关二次扩展（top-2 命中术语 RRF 融合）在离线探针上让 LongMemEval `a2f3aa27` 覆盖从 2/2 跌到 1/2、LoCoMo 仍 4/5，已删除并写入注释备查。
+
+**离线证据召回探针（零成本）。** `buildMemoryLaneRecallRecord(long, locomo, presets)` 增加预设子集参数，`recordedRecallPresets(stored)` 按记录自带的 arm 名重建，因此 R378 六臂记录仍逐字节重放；新记录 `eval/results/poc-memory-lane-recall-r379.json`（39,443 B，sha256 `9c49b281e602`，10 个预设）已入 `pnpm check` 与 `host-arms.yml` 断言（LME window 5/6 7/8 0.8750、LoCoMo window 4/5 4/6 0.6667）。
+
+| lane | 新臂（窗口/风格） | 覆盖任务 | 覆盖证据 | 覆盖率 | 平均命中 | 平均 pack 字符 |
+|---|---|---|---|---|---|---|
+| LongMemEval-S | cortex-notes-stem-window | 5/6 | 7/8 | 0.8750 | 2.67 | 3,151 |
+| LongMemEval-S | cortex-notes-stem-window-concise | 5/6 | 7/8 | 0.8750 | 2.67 | 3,151 |
+| LoCoMo | cortex-notes-stem-window | 4/5 | 4/6 | 0.6667 | 19.00 | 3,887 |
+| LoCoMo | cortex-notes-stem-window-concise | 4/5 | 4/6 | 0.6667 | 19.00 | 3,887 |
+
+窗口臂以 3,887 平均 pack 字符取得 R378 session-stem 臂（14,200 字符）同等的 LoCoMo 覆盖（4/5 任务、4/6 证据），即把 prompt 成本压到约 27%。被剔除的扩展臂：LongMemEval 从 5/6 任务、7/8 证据降到 4/6 任务、6/8 证据（`a2f3aa27` 2/2→1/2），LoCoMo 仍 4/5 任务、4/6 证据。
+
+**实现。** ① `memory-lane-cortex-arm.ts`：`CortexArmPreset` 增 `window?: number` 与 `style?: 'plain' | 'concise'`；预设表扩到 10 个（原 6 个不变，新增 `cortex-notes-stem-window`、`cortex-notes-stem-concise`、`cortex-notes-stem-window-concise`、`cortex-memory-concise`）。`laneChunkId(taskId, index)` 统一 chunk id 拼写。`renderWindowedPack(task, hits, window, maxChars)` 按命中轮 ±window 展开、跨 session 裁剪、去重、遇预算截断，返回的 ids 覆盖全部被渲染的 chunk（因此召回探针对窗口 pack 的覆盖判定与文本精确一致）。`cortexLanePack` 增 `granularity`/`window`：session 粒度 store 不展开邻居（无邻轮语义）。`answerStyleOf(arm)` 由 arm 名导出风格，与 `memoryArmLimitations` 同源；限制行仅在显式设置时追加 `window=N`、`style=concise`，旧记录逐字节不变。② `memory-lane-adapters.ts`：`AnswerStyle` 与 `CONCISE_ANSWER_NOTE`，两个 prompt 渲染函数增加第 4 个 `style` 参数；`plain` 与旧提示逐字符一致，`concise` 仅在问题与 `Answer:` 之间插入一行（两 lane × 两证据模式同一句）。③ `memory-lane-dispatch.ts`：prompt 哈希用 `answerStyleOf(spec.arm)` 计算，回放同源，无需新增记录字段。④ `memory-lane-recall.ts`：记录新增可选 `window`/`style` 字段（仅新臂写出）。⑤ `crossfit-arms-bin.test.ts`：二十余个 CLI 用例由 `execFileSync` 改异步 `execFile`——同步阻塞 worker 约 58 秒饿死 vitest 进度 RPC，曾让一个全部用例通过的运行以 `Timeout calling "onTaskUpdate"` 退出 1；这是根因修复而非放宽断言。
+
+**六个新预设。** `cortex-notes-stem-window`（turn/stem/8/4000/memory-only/window=1）、`cortex-notes-stem-concise`（turn/stem/8/4000/memory-only/concise）、`cortex-notes-stem-window-concise`（同上前者 + window=1）、`cortex-memory-concise`（turn/surface/8/4000/transcript/concise，风格对照）。原有 6 预设与 R377/R378 记录完全不变。
+
+**6 条真实付费运行（`deepseek-flash`，4096/512 额度，单 run 顶 24 调用 / ¥3）。**
+
+| lane | 臂 | 运行 | 判官 / 官方指标 | 调用 | prompt（缓存） | completion | 花费 |
+|---|---|---|---|---|---|---|---|
+| LoCoMo | cortex-notes-stem-window | 51013493065 | F1 0.2815；正确 1/5 | 5 | 5,946（4,992） | 711 | $0.0012 ≈ ¥0.0086 |
+| LoCoMo | cortex-notes-stem-concise | 51013494074 | F1 0.2800；正确 1/5 | 5 | 2,870（1,664） | 1,372 | $0.0020 ≈ ¥0.0144 |
+| LoCoMo | cortex-notes-stem-window-concise | 51013498578 | F1 0.6381；正确 3/5 | 5 | 6,081（0） | 577 | $0.0025 ≈ ¥0.0180 |
+| LoCoMo | cortex-memory-concise（transcript 对照） | 51013498709 | F1 0.6286；正确 3/5 | 5 | 121,647（120,704） | 873 | $0.0021 ≈ ¥0.0151 |
+| LongMemEval-S judge=true | cortex-notes-stem-window | 51013501968 | judge 4/6；确定性 3/6 | 12 | 6,008（3,584） | 2,392 | $0.0036 ≈ ¥0.0259 |
+| LongMemEval-S judge=true | cortex-notes-stem-window-concise | 51013499337 | judge 3/6；确定性 1/6 | 12 | 5,867（512） | 1,009 | $0.0028 ≈ ¥0.0202 |
+
+六条合计 ¥0.1022；自 R373 累计 ¥0.5378（0.0835 + 0.0324 + 0.3197 + 0.1022）。六条均以 `--check --record` 离线逐字节重放并加入 `pnpm check`。
+
+**逐题与归因。** LoCoMo：window/plain 0.2815（q0 0.667、q1 0.250、q2 0.148、q3 0.343、q4 0），窗口把 R378 notes-stem 未命中的 q3 从问句轮 D2:13 带到答句轮 D2:14（0.233→0.343），q2 也由 0 升到 0.148；concise 单独 0.2800（q0 1.000、q1 0 答 “yesterday”、q2 0.400 “Counseling and art”、q3 0 答 “Start this new chapter”、q4 0 答 “clock”）；window+concise 0.6381（q0 1.000、q1 0 “Yesterday”、q2 0.333、q3 0.857、q4 1.000 “Not mentioned”）——窗口补回 q3 的答句轮，简洁风格让对抗性 q4 明确弃答并被官方 category-5 判对，q1 仍因相对时间未解析而 0；transcript+concise 对照 0.6286（q0 1.000、q1 0、q2 0.286、q3 0.857、q4 1.000），证明风格本身把 transcript 臂从 R377 的 0.2786 抬到 0.6286，记忆窗口在相同风格下再加 +0.0095 且只需 6,081 token（对 121,647）。LongMemEval：window/plain judge 4/6（失 `a2f3aa27`、`edced276`）；window+concise judge 3/6（`75832dbd` 答 “Not mentioned” 被判 no），说明简洁风格对 token-F1 lane 有利、对 LLM 判官 lane 有代价。
+
+**门禁。** 全量 `pnpm check` EXIT=0：536 文件 / 11,051 项（11,048 passed、3 skipped），四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 415 模块 / 162,227 行 / coupledShare 0.2829（protocol 24 / 7,581 / 0，core 84 / 23,384 / 0，eval 274 / 122,399 / 62）；`check-workflows.py` 15 文件通过；bundle:size 通过；密钥扫描通过；本轮付费 ¥0.1022，累计 ¥0.5378，远低于总硬顶 ¥45。
+
+**下一步。** ① R380：抽取时解析相对时间（“yesterday” 以 session 时间戳归一为 7 May 2023）后再跑简洁风格，预期 LoCoMo q1 从 0 到 1.000 并验证纯记忆（无 transcript）首次全面超越 transcript 基线；同时为 LongMemEval 做逐 lane 风格策略（plain 或“简洁+可答性说明”）；② P0c-3：judge/agent 四 lane 付费 dispatch；③ P0c-4：关闭 6 条 gaps + 分榜准确率×成本图；④ P1 npm 0.3.0；⑤ P2 公开榜提交。

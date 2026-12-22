@@ -13899,3 +13899,13 @@ P0a 六条 lane adapter 全部完成；下一门槛 P0b 付费 dispatch。竞品
 | LoCoMo | R376 0.2696（1/5）、¥0.0072；R378 session transcript 0.2915（1/5）、¥0.0590 | session+stem notes-only 0.2310（1/5）、¥0.0324；最佳成本臂 notes-stem 0.2370（1/5）、¥0.0137 | F1 −0.0386（对 R376 基线）、−0.0605（对 session transcript）；正确数持平 1/5 | 对 R376 基线 +90.3%（session+stem） | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
 
 离线证据召回（无成本）把差距归因落到检索而非摘要：LongMemEval 证据覆盖 turn/surface 4/6 → turn/stem 5/6 → session 6/6；LoCoMo 2/5 → 3/5 → 4/5（session+stem）。剩余失败集中在 LoCoMo q2 多跳（D1:9/D1:11 均未召回）与 q4 adversarial 干扰（gold 为空、全臂被 “necklace” 诱答），属抽取内容与推理方式问题而非预算问题。microglia 仍无公开榜位；下一步 P0c-3 完成 judge/agent 四 lane 付费 dispatch、P0c-4 关闭 6 条 gaps，同时以 LLM 抽取式摘要臂、混合检索与 adversarial 拒答修复 LoCoMo 负效果后再考虑榜位主张。
+
+
+## R379 — 记忆使用方式消融（夹具机制读数，非榜位）
+
+| 榜 | transcript 基线 | 本轮 notes-only 最优臂 | 差值 | 成本变化 | 当前厂报/第三方参考（未复核） |
+|---|---|---|---|---|---|
+| LongMemEval-S（judge=true） | R376 5/6、¥0.0173；R378 session transcript 5/6、¥0.0605 | R379 window plain 4/6、¥0.0259；window+concise 3/6、¥0.0202（R378 session+stem notes 5/6、¥0.0439 仍为本线最高） | judge −1（对 transcript）；简洁风格再 −1 | prompt token 6,008 / 5,867，显著低于 transcript | Synap 95.6、Mem0 94.4、Mnemon 91.7、MemOS 89.20；cortex 自测 93.40（N=500） |
+| LoCoMo | R376 0.2696（1/5）、¥0.0072；R377 cortex 0.2786（1/5）、¥0.0108 | R379 window+concise 0.6381（3/5）、¥0.0180；window plain 0.2815（1/5）、¥0.0086；transcript+concise 对照 0.6286（3/5）、¥0.0151 | 对 R376 基线 +0.3685 F1、正确 +2/5；对 transcript+concise +0.0095 且 prompt 6,081 对 121,647 | 对 R376 基线 +150%，仍为 transcript+concise 的约 1/20 prompt | Zep 94.7、Mem0 hosted 92.5（~7.0K token/query）、Agent Zero 93.60、MemOS 88.83 |
+
+归因：LoCoMo 的 F1 是相对短 gold 短语的 token-F1，完整句子即使事实正确也被解释性词句稀释——同一 transcript 下加一句简洁指示即从 0.2786 升至 0.6286；邻居窗口再把问句轮旁边的答句轮带入 pack（q3 0.343→0.857），并让对抗性 q4 弃答被判对。剩余 0 分在 q1：简洁模式下模型照抄 “yesterday”，说明记忆内容缺少相对时间归一（session 时间戳 8 May 2023 未解析为 7 May 2023）。LongMemEval 的 LLM 判官与 token-F1 口径相反，简洁 “Not mentioned” 反而失分——作答风格必须按 lane 指标分别设置，不能作为全局默认。microglia 仍无公开榜位；下一步 R380 做相对时间抽取归一与逐 lane 风格，再推进 P0c-3/P0c-4。

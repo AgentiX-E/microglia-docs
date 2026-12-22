@@ -13990,3 +13990,21 @@ R377 完成 P0c 第一段：cortex 记忆臂（无模型抽取、BM25 检索、4
 | P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
 
 R378 完成 P0c-2：离线证据召回探针（0 成本）证明逐轮表面 BM25 对 LoCoMo 证据轮召回仅 2/5（排名 132/54/173），词干与 session 粒度把覆盖提升到 3/5 与 4/5；8 条付费运行显示 LongMemEval notes-only session+stem 在无 transcript 下 judge 5/6 持平且 prompt token 减半（10,783 对 20,121），但 LoCoMo 所有 notes-only 臂 F1（0.1195–0.2370）仍低于基线 0.2696——记忆负效果被量化并复现。累计付费 ¥0.4356（顶 ¥45）。下一步 P0c-3/P0c-4 关闭四 lane 与 6 条 gaps，同时修复 LoCoMo 负效果。
+
+
+## R379 — P0c-2 续完成（邻居窗口 + 简洁风格 + 负效果部分修复）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| P0a 六 lane 离线 adapter | **完成（R373–R375）** | — | ¥0 |
+| P0b 付费 dispatch 接线（基线臂） | **完成（R376）** | — | 实付 ¥0.0835 |
+| P0c-1 cortex 记忆臂 + 两条记忆 lane 配对 | **完成（R377）** | — | 实付 ¥0.0324 |
+| P0c-2 证据召回探针 + 词干/session/notes-only 消融 | **完成（R378）** | — | 实付 ¥0.3197 |
+| P0c-2 续 邻居窗口 + 简洁风格消融（6 run） | **完成（R379）** | — | 实付 ¥0.1022 |
+| R380 相对时间抽取归一 + 逐 lane 作答风格策略 | 下一步 | 1 天 | 顶 ¥3 |
+| P0c-3 judge（JudgeBench/RM-Bench）与 agent（SWE-bench Pro V2/τ² interactive）四 lane dispatch | 下一步 | 2–4 天 | 顶 ¥14 |
+| P0c-4 关闭 `poc-public-matrix` 6 条 gaps + 分榜准确率×成本图 | 下一步 | 1 天 | ¥0 |
+| P1 npm 0.3.0（issue #1 阻塞） | 阻塞 | — | ¥0 |
+| P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
+
+R379 完成 P0c-2 续：离线探针证明邻居窗口以 3,887 平均 pack 字符取得 session+词干同等的 LoCoMo 证据覆盖（4/5 任务、4/6 证据），伪相关扩展被探针否决并删除；6 条付费运行（¥0.1022）显示 LoCoMo `window+concise` 达 F1 0.6381、正确 3/5、6,081 prompt token、¥0.0180（transcript 基线 0.2696），但 q1 在简洁风格下因未解析 “yesterday” 归零，LongMemEval judge 因简洁风格从 4/6 降到 3/6。累计付费 ¥0.5378（顶 ¥45）。下一步 R380 修复相对时间抽取与逐 lane 风格，再推进 P0c-3/P0c-4。
