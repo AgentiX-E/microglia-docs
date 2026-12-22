@@ -35967,3 +35967,12 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **门禁。** 全量 `pnpm test` EXIT=0：**539 文件 / 11,096 项（11,093 passed、3 skipped）**，四维 **99.90 / 99.63 / 99.95 / 99.90**；`lane-dispatch.ts` 四维 100/100/100/100（`memory-lane-dispatch.ts` 仍 100）。耦合台账 **418 模块 / 163,231 行 / coupledShare 0.2818**（protocol 25 / 7,897 / 0，evaluator 6 / 2,557 / 0，core 84 / 23,384 / 0，sql 7 / 1,956 / 5，eval 276 / 123,087 / 62，browser 2 / 280 / 0，ui 4 / 989 / 0，node 14 / 3,081 / 4）；`scripts/check-workflows.py` **16 文件**通过；`audit:vocabulary` 0 命中；`bundle:size` 未触顶；密钥扫描干净；本轮付费 ¥0.3529，累计 ¥0.9728。注：`pnpm microglia eval --record poc-public-matrix-r381` 的投影仍为 R319 时代三条 lane（`[eval] … lanes=3 arms=3 contrasts=11 cards=6 qcri=20/20 cost=$9.8271 (CNY 70.7555) calls=81719`），与矩阵记录的 9 臂共存，属既定投影行为（`lane-eval.ts` 的 `REQUIRED_LANES` 未改），列为下一轮卫生项。
 
 **下一步。** ① P1 npm 0.3.0：issue #1 仍 open，阻塞于 npm token/外部；② P2 公开榜提交（1–2 周，¥0 外部）；③ 下一轮记忆杠杆候选：LoCoMo q2 的双证据召回缺口（D1:9/D1:11 未入 window pack）、LongMemEval `a2f3aa27` knowledge-update 读数冲突（1,250 vs “close to 1,300”）、SWE 的 4,096 额度/thinking 消耗与 diff 输出形式、tau2 多步动作序列输出约束、RM-Bench 的 math/code/safety 域夹具；④ 把 `microglia eval` 投影扩到 R381 的 9 臂（低成本卫生项）；⑤ P0c-3 的 SWE/tau2 若要成官方榜位口径，需容器/模拟器（外部依赖，另行评估成本）。
+
+
+## R382 — 智谱 Embedding 429：限流 + 指数退避 + Retry-After 实现（¥0）
+
+**结论先行。** 用户再次明确：智谱返回 429 是 API 限流（BigModel 1302 并发限流、1305 平台过载），不是余额不足（余额不足为 403；1113/1308-1321 才是充值/窗口/套餐停止码）。本轮把限流与退避从“仅分类”推进到真实请求层：新增共享 `transport/rate-limit.ts`（`RateLimiter` 并发+最小间隔、`retryAfterMs` 复用、`retryDelayMs` 指数退避+抖动、`isRetryableStatus`），重写 `packages/server/src/providers/zhipu.ts` 的嵌入适配器（每实例限流默认并发 2/间隔 100ms，最多 6 次尝试，429 遵守 Retry-After，1302/1305/5xx/网络故障退避重试，1113/1308-1321 立即停止），并升级 `eval/bin/lib.ts` 的 `embed()`（64 输入分批、进程级限流、经 `quotaReplyFrom`/`quotaRetryAdvice` 区分限流与 terminal、指数退避）；`embed-probe.ts` 复用同一实现。
+
+**Embedding-3 全量成本（Q2）：** 官方价 ¥0.5/M tokens（Batch ¥0.25/M）。LongMemEval-S 500 题 × ~115k tokens ≈ 57.5M → ¥28.75；LoCoMo 10 对话 × ~16,618 tokens + 1,986 查询 ≈ 0.2M → ¥0.10；合计 **≈¥28.86/轮**（Batch ¥14.43），叠加六 lane LLM 离峰 ~¥68.5 → **≈¥97.4**（Batch ≈¥82.9；峰值 LLM 翻倍 ≈¥165.9）。仅 LoCoMo 嵌入 ≈¥0.10。估算为官方价目表 × 已发表数据集规模，本轮 ¥0 调用。
+
+**验证。** 新增 `rate-limit.test.ts` 13 例、扩展 `providers.test.ts` 至 22 例，两模块四维 **100/100/100/100**；`pnpm typecheck`、`pnpm typecheck:tests`、`pnpm audit:vocabulary`、`python3 scripts/check-workflows.py` 通过；耦合台账 419 模块（core 85/23,516、eval 276/123,077、node 14/3,185），README 层表同步。下一步：恢复付费 embedding 探针前先用本限流器小批验证，再按预算审批开启密集检索对照。

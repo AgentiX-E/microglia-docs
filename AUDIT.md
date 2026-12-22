@@ -21877,3 +21877,12 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - 图：`docs/benchmarks/lane-frontier.svg`（205,428 B）由 `scripts/lane-frontier.py` 确定性生成；经 Chromium headless 截图核对版式（编号点与清单盒无重叠、对数刻度显式、脚注不遮挡、标题与轴标签正常）；cairosvg 渲染的“字距丢失”为 cairosvg 自身问题，非 SVG 缺陷；店报/第三方数字仅为参考并标注未复核。
 - 发布顺序与 CI：首个代码提交 `81e39ca972b3bf5ed7b120dba26f7869d93e77db`（“R381: add judge/agent lane paid dispatch under ceiling with replay”）已推送远端 master；第二提交包含四记录、R381 矩阵、图、README/文档/测试夹具说明；`check-workflows.py` 16 文件通过；`pnpm typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；`pnpm test` EXIT=0；`pnpm eval:public-matrix -- --check --record poc-public-matrix-r381` 自洽；两仓 issues/PR 复查：microglia #1 open、PR 0，docs issues 0、PR 0；code-scanning 404、dependabot 403（既有观察项）。
 - 门禁：`pnpm test` EXIT=0（539 文件 / 11,096 项，99.90 / 99.63 / 99.95 / 99.90）；耦合台账 418 / 163,231 / 0.2818（eval 276 / 123,087 / 62）；bundle:size 通过；`audit:vocabulary` 0；密钥扫描干净；本轮付费 ¥0.3529，累计 ¥0.9728。
+
+
+## R382 — 审计：智谱 429 限流/退避实现
+
+**本轮变更。** 新增 `packages/microglia/src/transport/rate-limit.ts`（`RateLimiter`/`retryAfterMs`/`retryDelayMs`/`isRetryableStatus`），修改 `packages/server/src/providers/zhipu.ts`、`packages/microglia/src/eval/model-client.ts`（复用并再导出 `retryAfterMs`）、`packages/microglia/src/eval/bin/lib.ts`、`embed-probe.ts`；同步 README 层表与耦合台账（419 模块，core 85/23,516，eval 276/123,077，node 14/3,185）。
+
+**验证。** 新增 `packages/microglia/src/transport/__tests__/rate-limit.test.ts`（13 用例：限流参数拒绝、并发/FIFO、异常释放、间隔排程、默认计时器、Retry-After、抖动退避、可重试状态），扩展 `packages/server/src/providers/__tests__/providers.test.ts`（22 用例：1302/1305 退避、Retry-After、terminal 1113/named type 立即停、尝试耗尽、无 code 429 重试、网络故障重试与耗尽、403 空 body、配置校验、默认计时器）。两模块四维覆盖率 100/100/100/100；相关测试 107 通过；`pnpm typecheck`、`pnpm typecheck:tests`、`pnpm audit:vocabulary`、`python3 scripts/check-workflows.py`、README 层表测试通过。
+
+**诚实边界。** 本轮无真实 Zhipu 付费调用；429 是限流而非余额不足的判断依据 BigModel 官方错误码（1302/1305 为限流，403 为余额，1113/1308-1321 为余额/窗口/套餐停止）。Embedding-3 全量成本 ¥28.86（Batch ¥14.43）为官方单价 × 公布数据集规模估算，不是账单；密集检索默认未启用，实际 token 计数可能因分词器略有偏差。

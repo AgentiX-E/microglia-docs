@@ -16571,3 +16571,14 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **分榜图。** `scripts/lane-frontier.py`（matplotlib Agg，无时间戳/无网络，输出 `docs/benchmarks/lane-frontier.svg`，205,428 B）：2 行 × 2 列；左列为 `LME_MEASURED`（5 点）与 `LOCOMO_MEASURED`（6 点），x = 记录 `promptTokens / 题数`（对数轴，显式刻度 + `ScalarFormatter`/`NullFormatter`），y = 指标 %（LME judge 准确率、LoCoMo 官方 F1），点用 OUR 色 `#a8452e` 星标 + 编号，右侧写编号清单盒（`center right`，`va=center`，换行 `\n`），右下角注 `fixture excerpt n=…; mechanism reading, not a leaderboard cell`；右列为 `LME_PUBLISHED`/`LOCOMO_PUBLISHED` 横条，颜色 `OPEN #2f6f8f`（开源自托管）、`CLOUD #7a4c9e`（闭源云）、`OURS #a8452e`（cortex 自测），附公开 token 成本文字或 `tokens not disclosed`，脚注 `vendor or third-party reported; not re-run here`；图例三色。
 
 **测试与门禁。** `lane-dispatch.test.ts` 16 例；`public-matrix-bin.test.ts` +3 例（async `execFile` + `runAsync`，`maxBuffer` 16MB、timeout 120s，避免 vitest worker 同步阻塞）；全量 `pnpm test` EXIT=0：539 文件 / 11,096 项（11,093 passed、3 skipped），四维 99.90 / 99.63 / 99.95 / 99.90；耦合台账 418 / 163,231 / 0.2818；protocol 25 / 7,897 / 0，core 84 / 23,384 / 0，eval 276 / 123,087 / 62；bundle 未变。
+
+
+## R382 — 智谱嵌入限流与退避重试设计
+
+**问题。** 旧 `zhipuEmbeddings` 对任何非 2xx 立即抛错；旧 eval `embed()` 仅 3 次固定短退避且无共享限流，`embed-probe.ts` 另有一份线性重试。429 被误读为余额问题的时代已由 R245 分类器修正，但请求层仍缺客户端侧并发/节奏控制与 1302/1305 的指数退避。
+
+**共享原语（`packages/microglia/src/transport/rate-limit.ts`）：** `RateLimiter({maxConcurrent,minIntervalMs,now,sleep})` 用 FIFO 信号量限制并发，`acquire()` 同步预留 `nextStart` 起点后等待间隔，`schedule()` 始终释放槽位；`retryAfterMs(header)` 解析秒值并封顶 60s（`model-client.ts` 改为导入再导出，保持 eval 导出不变）；`retryDelayMs(attempt,{baseMs,maxMs,random})` 以 50%-100% 分数抖动做指数退避；`isRetryableStatus` 覆盖 408/409/425/429/5xx。全部纯函数注入时钟/sleep/随机数。
+
+**Provider（`packages/server/src/providers/zhipu.ts`）：** 每实例一个 `RateLimiter`（默认并发 2、间隔 100ms），`maxAttempts` 默认 6，`baseDelayMs` 1000、`maxDelayMs` 30000。成功解析沿用向量数校验；非 2xx 读取 body，429 先经 `terminal429` 识别 1113/1308-1321/API_KEY_QUOTA_EXHAUSTED/USAGE_LIMIT_EXCEEDED/INSUFFICIENT_BALANCE 后立即抛 `MG_E_PROVIDER_MISSING`（details 带 code/status/attempts/body）；其余可重试状态按 `Retry-After` 或指数退避等待；网络异常在尝试上限内同样退避重试。
+
+**Eval 嵌入（`eval/bin/lib.ts`）：** 模块级共享 `RateLimiter`（`ZHIPU_MAX_CONCURRENCY` 默认 2、`ZHIPU_MIN_INTERVAL_MS` 默认 200），`embed()` 空输入直接返回，按 64 条分批；`embedBatch` 读取文本 body 后交 `quotaReplyFrom`/`quotaRetryAdvice` 判定，terminal 立即抛、限流/服务端故障按 Retry-After 或指数退避重试至 6 次；成功按 index 排序并校验数量。`embed-probe.ts` 复用 `lib.embed()`，删除重复实现。

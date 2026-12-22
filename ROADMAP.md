@@ -14046,3 +14046,10 @@ R380 完成：`normalizeRelativeTime(text, at)` 在抽取时把 “yesterday” 
 | 记忆杠杆：LoCoMo q2 多证据召回 / LME a2f3aa27 / SWE 额度与 diff / tau2 多步动作 / RM-Bench 余域 | 候选 | 1–3 天 | 顶 ¥5 |
 
 R381 完成：四 lane 付费 dispatch 落地并跑 4 次真实工作流（JudgeBench 0.9412、RM-Bench 0.7593、SWE-bench Pro V2 0、tau2 interactive 0，合计 ¥0.3529，累计 ¥0.9728）；`poc-public-matrix-r381.json` 关闭 6 条 gaps（9 arms / 11 contrasts / 20 rows / QCRI 20/20 / 63 dimensions / gaps=0，$9.8271 / 81,719 calls）；新增逐榜准确率×成本图 `docs/benchmarks/lane-frontier.svg`。剩余 P1 npm（阻塞）、P2 公开榜（1–2 周）与上述记忆杠杆。
+
+
+## R382 — 智谱 429 限流/退避实现完成
+
+**完成。** `transport/rate-limit.ts` 共享限流原语 + `zhipuEmbeddings` 限流/退避/Retry-After/terminal 429 停止 + eval `embed()` 分批与指数退避 + `embed-probe.ts` 复用；README 耦合台账同步；测试四维 100/100/100/100。
+
+**剩余步骤。** ① 在付费预算审批后用本限流器重跑小样本 embedding 探针（记录真实 429 重试次数与等待）；② 若启用密集检索，按 Q2 估算 LME ~¥28.75 + LoCoMo ~¥0.10（Batch 半价）申请提高 ceiling；③ 维持现行词法默认与 cortex 本地 fallback，不让 429 阻塞 benchmark 调度。总账不变（¥0 新增）。
