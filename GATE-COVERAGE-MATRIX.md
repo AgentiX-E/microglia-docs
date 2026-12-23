@@ -1345,3 +1345,18 @@ held writes, memory restores, guard asserts one digest.
 | check 链 | package.json check / ci.yml | eval:memory-pack-fit-gate -- --check --record poc-memory-pack-fit-r387 | wired | verified |
 | coupling ledger | eval:coupling-check | 425 模块 / 166,439 行 / eval 282 / 125,899 | core coupled=0 | verified |
 | README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 282 / 125,899 | matches | verified |
+
+## R388 — 证据覆盖门（memory-evidence-coverage-gate）与 first-fit 配对验证
+
+| 门禁 | 机制 | 判据 | 结果 | 状态 |
+|---|---|---|---|---|
+| 纯函数单测 | vitest memory-evidence-coverage-gate.test.ts | 15 例，四维覆盖 | 100/100/100/100 | verified |
+| 可证伪 verdicts | build + row 扰动 | 18 项 verdict 均可被夹具翻转，联动 replicationVerified | 18/18 falsifiable | verified |
+| 真实数据来源 | fixture sha256 × 2 | R384 全量记录 + 官方全量夹具映射 session/turn 证据单元，臂匹配校验 | 2,486 rows reconciled | verified |
+| 派生可复现 | `--derive` | 真实夹具重建逐行相等并回写 sha256 | rows equal true | verified |
+| CLI 逐字节复算 | `--check` | 从夹具字节重建并全等 | byte-for-byte recompute: ok | verified |
+| workflow grep | host-arms.yml | metric + 2 lane 行 + replicationVerified（5 行） | 5 行 grep | verified |
+| check 链 | package.json check / ci.yml | eval:memory-evidence-coverage-gate -- --check --record poc-memory-evidence-coverage-r388 | wired | verified |
+| 配对付费验证 | memory-lanes run 51294136439 + pair test | 45/45 完成、ceiling 4 项 true、配对读数与成本绑定两记录 | 4 tests pass | verified |
+| coupling ledger | eval:coupling-check | 426 模块 / 167,131 行 / eval 283 / 126,591 | core coupled=0 | verified |
+| README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 283 / 126,591 | matches | verified |

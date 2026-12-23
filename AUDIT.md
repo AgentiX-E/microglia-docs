@@ -21944,3 +21944,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **门禁。** 全量 `pnpm test` EXIT=0：**548 文件 / 11,226 项（11,223 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；新模块 100/100/100/100；`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 12 checks、`node scripts/check-docs.mjs` 11 files pass；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过。`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；`scripts/check-workflows.py` 16 文件通过；`scripts/check-docs.mjs` 11 文件通过。
 
 **诚实边界。** ① 门跑词法臂、每题独立 store，R384 是 shared-store hybrid 排序，排名可能不同；② gold-in-pack 是词法 oracle（下限），非准确率；③ 新规则增加了模型看到的记忆行，可能有益也可能引入干扰，准确率效应须付费配对测量；④ 9 题四命中全超预算仍为空包；⑤ 本轮不含 npm 发布、官方协议全量复现与任何模型/嵌入调用。
+
+## R388 — 审计：证据覆盖门、first-fit 配对验证与成本事故
+
+**变更核验。** ① 新增 `eval/memory-evidence-coverage-gate.ts` + CLI、夹具（2,486 行，886 KB）与记录（18 verdict 全 true，`--check` 逐字节复算 ok）；`host-arms.yml` 5 条 grep、`ci.yml` 镜像、`pnpm check` 挂载、`eval/index.ts` 导出。② 新增 `eval/results/poc-memory-lane-firstfit-r388.json`（45 题，621 KB）与 `memory-lane-firstfit-pair.test.ts`（4 项）绑定配对读数。③ 耦合台账 426 模块 / 167,131 行 / eval 283 / 126,591 / core coupled=0；README 层表同步。④ 新门 15 测试、模块四维 100/100/100/100；18 项 verdict 均可翻转。
+
+**核验读数。** LME：complete 112 / partial 201 / none 187，acc 0.9643 / 0.2438 / 0.0695，headroom 62.43pp，retrieved 138 = 71+64+3，short-gold 0.3023 vs long 0.8316，multi-session complete 1/133，knowledge-update complete 0/78。LoCoMo：complete 1,054 / partial 196 / none 290，acc 0.7353 / 0.3673 / 0.1448，headroom 15.8pp，retrieved complete 488（0.9037）vs incomplete 48（0.5417），multi-hop complete share 0.2199。配对验证：旧 14/45 → 新 15/45，空包 12 → 1，prompt 改变 11 条（各 +1 行），changed 1/11 → 2/11，unchanged 13/34；gain 1（`06db6396`）、loss 0；exact McNemar p=1.0。
+
+**发现的缺陷与处理。** ① 首派（run 51292946341）`ceiling_cny=0.5` 小于单题最坏预留（答案 ~0.069 + 判官预留 0.147 ≈ ¥0.216），并发 8 一波需 ≥¥1.73，只派 2 题即 `stop=cost-ceiling`，实付 ¥0.0043 LLM + ¥0.5251 嵌入未入记录；改 `concurrency=1`、`ceiling_cny=0.45`（单题最坏 0.216，累计 spent≤0.234 可覆盖 45 题）与 `embedding_ceiling_cny=4.1` 后 45/45 成功。该次失败说明派发前必须按“最坏预留 × 并发 + 判官 65,536 字符边界”核算 ceiling；已记录并保留失败账单披露。② 峰值波段（09:16 UTC）派发使 LLM 费用约 3× 离峰（¥0.2131 vs 同 45 题离峰 ¥0.0744）；后续付费派发优先 04:00 UTC 窗口。③ 新门初版 `available` 字段写入测试但行 schema 无该字段导致一次测试失败，已删去误加断言；模块覆盖保持 100/100/100/100。④ `shareOf` 的 0 分母分支不可达，已移除并由 lane 非空前置保证。
+
+**门禁。** 全量 `pnpm test`（含新门与配对测试）EXIT=0：**550 文件 / 11,245 项（11,242 passed、3 skipped）**，四维见下节最终读数；新门 100/100/100/100；`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 12 checks、`node scripts/check-docs.mjs` 11 files pass；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过。
+
+**诚实边界。** ① 证据覆盖以基准标注为准，问题可能用标注子集即可答，partial 是可用证据下界；② `retrieved` 仍是词法 oracle，短数值会高估，已用 short-gold 对比量化；③ 单元离线重建不重放准入过滤；④ 配对 n=45、+1 题改变、p=1.0，不能当作显著准确率提升，且旧答案来自另一天/波段；⑤ 本轮首派失败花费 ¥0.5294 不计入成功记录口径；⑥ 不含 npm 发布与官方协议全量复现。

@@ -13986,3 +13986,11 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 **R387 的机制发现及其负效果含义。** 本仓 session 粒度记忆臂在 R384 有 144/500 题 pack 为空（0.288），根因是渲染规则遇超长 top-1 命中即停：模型被明确告知“没有记忆”，但 store 中有 4 条命中。修复（头部跳过）零调用测得空包 136→9、gold-in-pack 138→156（+3.60pp）、无一行丢失、无超预算。这一条与用户关心的“记忆的东西和使用记忆的方式导致负面效果”直接对应：负面效果不只来自“给了错的记忆”，也来自“把已写入的记忆渲染成没有”。竞品公开材料（Mem0/Zep/MemOS 等）只发布最终准确率或检索 token，未披露空包率与渲染规则；本仓把“空包率/包内 gold/预算合规”列为可复核门禁（memory-pack-fit-gate），便于后续对照。
 
 **学习与复刻缺口。** 机制层（write/trust/gain/price/assembly/replay/scope/routing/premise-chain/version）与 Mem0 事实基线已覆盖；未覆盖仍是闭源内部与官方协议全量提交（永久排除）。下一个可验证的准确率问题：first-fit 新增的记忆行是否被模型用对，需要配对付费小样本（顶 ¥5）。
+
+## R388 — 证据覆盖与 first-fit 配对：竞品位置与负效果机制（含付费配对）
+
+**领域与榜单不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”。LongMemEval 榜首（厂商/论文口径）Synap 95.6%（@7.4K）、Mem0 94.4%（@6.8K）；LoCoMo 厂商口径 Mem0 92.5%、Synap 93.2%、Hindsight 89.61%、MemOS 88.83%，独立重评 GoodMem 57.6%、Letta 52.2%、Mem0 50.0%、LangMem 45.7%、Zep 37.0%；ALFWorld AutoManual 97.9%、microglia 96.27%（$0.82/1k episodes）；τ²-bench 为官方 pass^k 榜（本仓仅 harness 读数）。本仓 R384 全量 harness 读数 LME 0.3400 / LoCoMo 0.4773，未提交官方榜，排名不变。
+
+**R388 新增对照维度（竞品未披露）。** ① 证据覆盖拆分：把错答按“包内是否含全部标注证据单元”分成 complete/partial/none。LME 0.9643 / 0.2438 / 0.0695，LoCoMo 0.7353 / 0.3673 / 0.1448；LME multi-session complete 仅 1/133、knowledge-update 0/78。主流竞品（Mem0/Zep/MemOS 等）公布最终准确率与每 query token，不公布证据覆盖率、包利用率与空包率，因此该表不推测竞品数字，只指出其“高准确率”必然要求写入粒度能在一包里放多段证据（或更细记忆单元），这正是本仓当前 16k session 单元的缺口。② 渲染空包与 first-fit：付费配对 45 题显示空包 12→1、正确 14→15（+1/45，p=1.0，方向性），单位成本 LLM ¥0.2131（峰值波段）+ 嵌入 ¥2.9315；竞品未披露同类渲染规则消融。③ 短数值 gold 使词法 oracle 高估 retrieved（LME 0.3023 vs 0.8316；LoCoMo 0.6667 vs 0.8748），提醒把“证据召回率”与“字符串命中”分开报告——本仓 R386/R388 两门已分开，竞品与第三方复评（如 Mem0 92.5 vs 50.0 的口径差）同样受该效应影响。
+
+**学习与复刻缺口。** 机制层已覆盖 write/trust/gain/price/assembly/replay/scope/routing/premise-chain/version 与 Mem0 事实基线；仍缺闭源内部实现与官方协议全量提交（永久排除）。下一步最高杠杆是“多证据可装入一包”的写入单元/预算设计（离线覆盖探针先行，¥0；付费配对顶 ¥5），而非继续调使用端提示。
