@@ -13967,3 +13967,14 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 **对第 8 条“记忆的东西与使用方式”的结论。** 在现有 hybrid+Embedding-3 pack 下，**检索仍为主瓶颈**：约 86–89% 的错答在证据进入 pack 之前已经失败；使用端完美化最多再拿 9.2pp / 4.5pp。LME multi-session 是唯一负 lift 层（有证据反而不如无证据），与“情境不匹配的逐字回放”文献方向一致，但本轮只能证明关联，不是因果。下一步优先级因此从“只做使用端 gate”改为**先提高证据入 pack 率（retrieval availability）**，再对 knowledge-update / multi-session / adversarial 做使用端锁定。
 
 **文献机制回放（companion gate）。** R385 gate 内置 12 episode 的领域中立策略重放：noMemory 2/12、verbatimReplay 6/12、lastWriteWins 8/12、conflictKeyReversal 10/12、contextRefusal 10/12、reconstruct 12/12。这是机制演示，不是 TEPA (2608.07429) / MemHarness (2607.28272) 的复现；论文数字只在 reference，不参与 verdict。竞品与榜单表不变：LME 公开榜头部 Synap/Mem0/cortex/Mnemon/MemOS，LoCoMo 头部 Zep/Agent Zero/Mem0/MemOS；microglia 继续不声明官方名次，目标仍是通用经验记忆放大器。
+
+## R386 — 检索缺口拆解与竞品位置（零调用）
+
+**领域与榜单不变。** microglia 竞争的领域仍是“通过提取总结记忆和经验提高任务成功率”。权威测评集与当前榜首：LongMemEval 厂商/论文口径 Synap 95.6%（@7.4K）、Mem0 94.4%（@6.8K）；LoCoMo 厂商口径 Mem0 92.5%、Synap 93.2%、Hindsight 89.61%、MemOS 88.83%，独立重评 GoodMem 57.6%、Letta 52.2%、Mem0 50.0%、LangMem 45.7%、Zep 37.0%；ALFWorld AutoManual 97.9%、microglia 96.27%（129/134，$0.82/1k episodes）；τ²-bench 官方 pass^k 榜（本仓仅 harness 读数）。本仓 R384 全量 harness 读数为 LME judge 0.3400 / LoCoMo 准确率 0.4773，未提交官方榜，不改变排名。
+
+**R386 新增的对照维度。** 主流竞品与既有对照表只发布“最终准确率”或“检索 token/query”，没有把错误拆成“写入单元含答案但未被召回”与“任何写入单元都没有答案原文”两段。R386 检索缺口门在两条全量记忆 lane 上给出：LME stored 259 / retrieved 138（121 missed，检索 headroom 24.2pp，use headroom 9.2pp，空包 0.288）；LoCoMo stored 662 / retrieved 536（126 missed，检索 headroom 8.18pp，use headroom 4.48pp，74.35% 错答从未写入原文）。这说明：
+- 对竞品的 LME/LoCoMo 高准确率，写入粒度与召回覆盖率是关键差异；本仓当前瓶颈约一半在召回、一半在写入端缺原文（LME 错答 50% 未写入原文，LoCoMo 74.35%）。
+- Mem0/Zep 的 vendor 分数与独立重评分数差异（Mem0 92.5 vs 50.0）提醒：榜单分数强依赖 harness 与检索文本口径；本仓仍坚持 harness 读数与官方协议分列，不混用。
+- 竞品未披露“存储/召回拆分”，因此本表不推测其对应数字；只引用公开可核查读数。
+
+**学习与复刻缺口。** 机制层已覆盖 write/trust/gain/price/assembly/replay/scope/routing/premise-chain/version 门与 Mem0 事实基线；仍缺官方协议全量提交（本轮排除）与闭源内部实现。下一杠杆是 LME 排序/空包与 LoCoMo 写入端合成，均先离线（¥0）再决定付费小样本（顶 ¥5）。

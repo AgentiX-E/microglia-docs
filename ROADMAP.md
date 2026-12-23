@@ -14110,3 +14110,20 @@ R384 完成：六 lane 全量官方拆分首次同一轮付费跑通（LME 0.340
 | LongMemEval-S 干净 ceiling 记录 | 可选 | ~60 分钟 | 约 ¥33.5，需批准 |
 
 R385 完成：`reasonCodes` 关闭 host reason reach gap；`microglia eval --record poc-public-matrix-r381` 投影 9 lanes / 9 arms / 11 contrasts / 12 cards / 20 QCRI；R385 门量化出“检索仍为主瓶颈（86.1% / 89.4% 错答 gold 不在 pack）”，给出两条可并行杠杆与预算（各顶 ¥5）。本轮零付费，累计仍 ¥107.03。
+
+## R386 — 检索缺口零调用门 + 全量测量绑定
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 全量六 lane 付费复现（R384） | **完成（R384）** | — | 实付 ¥105.7775，累计 ¥107.03 |
+| 检索缺口门（stored / retrieved / available × correct） | **完成（R386）** | — | ¥0 |
+| 全量测量绑定（manifest `fullSplit` + 记录断言） | **完成（R386）** | — | ¥0 |
+| 检索杠杆：LME knowledge-update / single-user / multi-session 离线重排与阈值探针 | **下一步** | 1–2 天 | 离线 ¥0，付费验证顶 ¥5 |
+| 写入/合成杠杆：LoCoMo multi-hop / open-domain、LME temporal 抽取探针 | **下一步** | 1–3 天 | 离线 ¥0，付费验证顶 ¥5 |
+| 使用杠杆：LME multi-session retrieved accuracy 0.1212 反转定位 | **下一步** | 1–2 天 | 离线 ¥0，付费验证顶 ¥5 |
+| embedding 成本：离线 fallback / 截断 / 预过滤 | 候选 | 1 天 | ¥0 |
+| P1 npm 0.3.0（已排除本轮） | 阻塞 | — | ¥0 |
+| P2 公开榜提交（依赖官方协议全量复现，已排除本轮） | 待做 | 1–2 周 | 约 ¥550，需批准 |
+| LongMemEval-S 干净 ceiling 记录 | 可选 | ~60 分钟 | 约 ¥33.5，需批准 |
+
+R386 完成：检索缺口门把 R385 的“检索瓶颈”拆开——LME 259 stored 仅 138 retrieved（121 missed，headroom 24.2pp vs use 9.2pp，144 空包），LoCoMo 662 stored / 536 retrieved（126 missed，headroom 8.18pp vs use 4.48pp，74.35% 错答从未写入原文）；manifest 与 R384 全量记录完成测试绑定。本轮零付费，累计仍 ¥107.03。

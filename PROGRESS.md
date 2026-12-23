@@ -36049,3 +36049,19 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **成本。** 本轮 ¥0 新增，无模型/嵌入/网络调用；累计成功记录口径 ¥107.03（R373 前 ¥1.2516 + R384 六条全量 ¥105.7775）。两个失败/取消 run 的账单仍未入记录。
 
 **剩余步骤（不包含本轮已排除的 npm 发布与官方协议全量复现）。** ① 记忆检索杠杆：针对可用性瓶颈（LME 0.276 / LoCoMo 0.348）设计离线探针与最多 ¥5 的小样本付费验证（先 retrieval 再 use）；② 使用端：针对 multi-session use inversion 与 adversarial 0.1323 设计 refusal/conflict-key 门；③ P2 公开榜提交（需官方协议复现，未启动）；④ 可选 LME 干净 ceiling 重跑（约 ¥33.5，需批准）。详见 ROADMAP R385。
+
+## R386 — 检索缺口零调用门与全量测量绑定（本轮实付 ¥0，累计 ¥107.03）
+
+**请求边界。** 用户要求除 npm 发布和官方协议全量复现外，全面并行推进剩余可并行项。本轮零付费调用，完成两条线程与文档同步：① 检索杠杆离线探针：新增检索缺口门，把“写入了但未召回”和“任何写入单元都没有原文”分开；② 全量测量一致性：修正 `memory-lane-defaults.json` 中“全量 dispatch 尚未购买”的过期表述，新增 `fullSplit` 块并由测试绑定到 R384 记录。
+
+**1. 检索缺口门（`eval/memory-retrieval-gap-gate.ts` + CLI + 夹具 + 记录）。** 新模块按 R384 臂的真实参数（LME session / 4 units / 16,000 chars；LoCoMo turn / 8 units / 4,000 chars）用 `laneChunks` 重建写入单元，拒绝臂不匹配的记录；每行记录 `stored/retrieved/available/correct/goldChunks/packUnits/packChars/maxChars`；`stored` 与 `available` 共用 R385 的归一化词法 oracle，`retrieved` 检查 gold 所在 chunk id 是否在 `pack.ids` 中。夹具 `eval/fixtures/memory-retrieval-gap-gate.json`（710 KB，2,486 行）由 `--derive` 从官方全量夹具与 R384 记录重建；记录 `eval/results/poc-memory-retrieval-gap-r386.json`（16 KB）支持 `--check` 逐字节复算。21 项 verdict 可由行扰动翻转，17 项测试，模块四维 **100/100/100/100**。
+
+**读数。** LongMemEval-S：n=500，stored=259（0.518），retrieved=138（0.276），available=138（0.276），correct=170（0.34），missedStored=121，retrievalHeadroom=24.2pp，useHeadroom=9.2pp，saturated=0.102，emptyPack=0.288，notStoredShareOfWrong=0.5；分层 knowledge-update stored 0.7692 / retrieved 0.2692（60 个写入仅 21 个召回，错答中 70.4% 为 stored-but-missed），multi-session stored 0.5263 / retrieved 0.2481，retrieved accuracy 0.1212 低于 notStored accuracy 0.2063，single-session-user stored 0.8143 / retrieved 0.5286，temporal stored 0.3083。LoCoMo answerable：n=1,540，stored=662（0.4299），retrieved=536（0.3481），available=536（0.3481），correct=889（0.5773），missedStored=126，retrievalHeadroom=8.18pp，useHeadroom=4.48pp，saturated=0.5097，notStoredShareOfWrong=0.7435；multi-hop stored 0.2482 / retrieved 0.1028，open-domain 0.1458 / 0.0833，single-hop 0.5636 / 0.4958。retrieved accuracy 对 missed-stored：LME 0.6667 vs 0.0165，LoCoMo 0.8713 vs 0.2222；两 lane 均满足 `available === retrieved`（138 / 536）。**结论：LME 的主要可动杠杆是检索排序（knowledge-update、single-session-user、multi-session 召回），LoCoMo 与 LME temporal 的主因是写入端缺少可检索原文（需要跨轮合成/抽取），multi-session 另有使用端反转。**
+
+**2. 全量测量绑定（`eval/manifests/memory-lane-defaults.json`）。** 原 `notYet` 两行仍写“until the full-split dispatch is bought”，与 R384 已购买全量矛盾；已改为披露 R384 的 hybrid 臂全量读数（LME 0.3400 judge / 0.2840 det，LLM ¥0.8014 + 嵌入 ¥32.6643；LoCoMo 0.4773 / F1 0.4517，LLM ¥3.7015 + 嵌入 ¥0.2052），并说明默认仍为词法臂的原因（全量只跑了 hybrid 臂，无配对词法对比；R383 小夹具无增益）。新增 `fullSplit` 块（每 lane：measuredIn R384、measuredArm、n、accuracy、embeddingCny、promoted=false、reason），`memory-lane-defaults.test.ts` 读取两条 R384 记录断言四字段逐一相等并断言 `measuredArm !== defaults[lane]`，防止清单与记录漂移。测试 7 项通过。
+
+**3. 门禁与推送。** 全量 `pnpm test` EXIT=0：**547 文件 / 11,212 项（11,209 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；`pnpm audit:repo` ok；`pnpm audit:vocabulary` 0 命中；`scripts/check-workflows.py` 16 文件通过；`scripts/check-coupling-ledger.mjs` 通过（424 模块、165,946 生产行、eval 281 / 125,406、core coupled=0）；README 层表更新为 protocol 25 / 7,922、eval 281 / 125,406；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；`node scripts/check-docs.mjs` → docs gates: 11 files, all checks passed。
+
+**成本。** 本轮 ¥0 新增（无模型/嵌入/网络调用）；累计成功记录口径 **¥107.03**（R373 前 ¥1.2516 + R384 ¥105.7775）。R384 嵌入费用占累计 30.7%，其中 LME 嵌入占其单轮成本 97.6%，为后续降本目标。
+
+**剩余步骤（不含本轮已排除的 npm 发布与官方协议全量复现）。** ① 检索杠杆：针对 LME knowledge-update / single-session-user / multi-session 的排序与空包（0.288）做离线重排/阈值探针，再决定付费小样本（顶 ¥5）；② 写入/合成杠杆：LoCoMo multi-hop / open-domain 与 LME temporal 的写入端抽取方案（离线探针 ¥0，付费顶 ¥5）；③ 使用杠杆：LME multi-session retrieved accuracy 0.1212 的反转定位（继续以记录分层与重放定量，付费验证顶 ¥5）；④ embedding 成本：离线 fallback / 截断 / 预过滤探针（¥0）；⑤ 可选 LME 干净 ceiling 重跑（约 ¥33.5 / 60 分钟，需批准）。详见 ROADMAP R386。

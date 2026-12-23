@@ -21918,3 +21918,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **门禁。** 全量 `pnpm test` EXIT=0：**546 文件 / 11,194 项（11,191 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；`pnpm audit:repo` ok；`pnpm audit:vocabulary` 0 命中；`scripts/check-workflows.py` 16 文件通过；`scripts/check-coupling-ledger.mjs` 通过（423 模块、165,332 生产行、eval 280 / 124,792）；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；新模块 18 项测试四维 100/100/100/100；`node scripts/check-docs.mjs` → docs gates: 11 files, all checks passed
 
 **诚实边界。** ① 可用性是词法 oracle（gold 字符串包含）不是人工标注：改写/同义会低估，短数值会高估；报告的是下界。② `acc|available − acc|absent` 是关联不是因果，模型可能凭先验答对。③ 12-episode replay 是领域中立机制演示，不是 TEPA/MemHarness 复现；论文数字仅 reference。④ 本轮未运行任何付费 lane，无新成本；累计 ¥107.03 仅含成功记录 meter 读数，两个失败/取消 run 不计入。⑤ issue #1 的 npm 发布与官方协议全量复现按用户指令排除，issue 保持 open。
+
+## R386 — 审计：检索缺口门、全量测量绑定与零成本边界
+
+**变更核验。** ① `eval/memory-retrieval-gap-gate.ts`（含 CLI）新增，记录/夹具由 `--derive` 从 `/tmp/full-fixtures` 的两份官方全量夹具与 R384 记录重建；`--check` 输出 `byte-for-byte recompute: ok`；两 lane `available === retrieved`（138/536），`stored` 与 `available` 共用 R385 oracle。② `memory-lane-defaults.json` 修正过期 `notYet` 文案并新增 `fullSplit`，测试读两条 R384 记录断言 arm、n、accuracy、embeddingCny 相等且 `promoted=false`。③ README 层表 eval 281 / 125,406，耦合台账 424 模块 / 165,946 行 / core coupled=0。④ 新门 17 项测试、模块四维 100/100/100/100；21 项 verdict 均可翻转。
+
+**核验读数。** LME：stored 259、retrieved 138、available 138、correct 170、missedStored 121、retrievalHeadroom 24.2pp、useHeadroom 9.2pp、saturated 0.102、emptyPack 0.288；knowledge-update 60/21（stored/retrieved），multi-session retrieved accuracy 0.1212 < notStored 0.2063。LoCoMo：stored 662、retrieved 536、available 536、correct 889、missedStored 126、retrievalHeadroom 8.18pp、useHeadroom 4.48pp、saturated 0.5097、notStoredShareOfWrong 0.7435；multi-hop 0.2482/0.1028、open-domain 0.1458/0.0833。所有数字由门重算，不手改。
+
+**发现的实现/文档缺陷。** ① 清单 `notYet` 两行在全量派发已购买后仍写“未购买”，属跨仓一致性文档漂移；已修正并由 `fullSplit` 记录绑定测试防再发。② 初版 verdict 将“预算未饱和/多 session 未低于一半”写成期望为真的断言，导致 `replicationVerified=false`；已全部改为可翻转的已确认断言，原负结果改为分层数字与解读。③ 初版 `roundRatio` 的 0 分母分支在门内不可达；已删除并由调用方前置判空保证 null cell。④ 初版 `lmeStratumOf`/`locomoStratumOf` 的未知类型分支因适配器已校验而不可达；已删除。
+
+**门禁。** 全量 `pnpm test` EXIT=0：**547 文件 / 11,212 项（11,209 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；新模块 100/100/100/100；`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 12 checks、`node scripts/check-docs.mjs` 11 files pass；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过。
+
+**诚实边界。** ① 门是零调用后验分析，不是新付费实验；② `stored` 只重建写入单元，不重放准入/水位过滤，因此是写入上限而非精确 store；③ 词法 oracle 会低估同义改写并高估巧合短数字；④ `retrieved` 以 gold 单元 id 为准，包内通过邻接单元出现答案时可能计为未检索；⑤ LME 记录仍为修复前 `ceilingRespected=false`；⑥ 本轮不含 npm 发布、官方协议全量复现与任何模型/嵌入调用。

@@ -1315,3 +1315,18 @@ held writes, memory restores, guard asserts one digest.
 | coupling ledger | eval:coupling-check | 423 模块 / 165,332 生产行 / eval 280 / 124,792 | core coupled=0 | verified |
 | README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 280 / 124,792 | matches | verified |
 | check 链 | package.json check | eval:memory-availability-gate -- --check --record poc-memory-availability-r385 | wired | verified |
+
+## R386 — 检索缺口门（memory-retrieval-gap-gate）
+
+| 门禁 | 机制 | 判据 | 结果 | 状态 |
+|---|---|---|---|---|
+| 纯函数单测 | vitest memory-retrieval-gap-gate.test.ts | 17 例，四维覆盖 | 100/100/100/100 | verified |
+| 可证伪 verdicts | build + row 扰动 | 21 项 verdict 均可被夹具翻转，联动 replicationVerified | 21/21 falsifiable | verified |
+| 真实数据来源 | fixture sha256 × 2 | R384 全量记录 + 官方全量夹具重建写入单元，臂匹配校验 | 2,486 rows reconciled | verified |
+| 派生可复现 | `--derive` | 真实夹具重建逐行相等并回写 sha256 | rows equal true | verified |
+| CLI 逐字节复算 | `--check` | 从夹具字节重建并全等 | byte-for-byte recompute: ok | verified |
+| workflow grep | host-arms.yml | metric + 2 lane 行 + replicationVerified | 4 行 grep | verified |
+| check 链 | package.json check / ci.yml | eval:memory-retrieval-gap-gate -- --check --record poc-memory-retrieval-gap-r386 | wired | verified |
+| 全量测量绑定 | memory-lane-defaults.test.ts | manifest fullSplit 对 R384 记录 arm/n/accuracy/embeddingCny | 4 字段一致，promoted=false | verified |
+| coupling ledger | eval:coupling-check | 424 模块 / 165,946 行 / eval 281 / 125,406 | core coupled=0 | verified |
+| README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 281 / 125,406 | matches | verified |
