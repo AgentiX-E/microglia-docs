@@ -16771,3 +16771,10 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 ## R396 — 预过滤投影门（`memory-prefilter-projection-gate.ts`）
 
 输入从 6 个已提交记录离线聚合：LME 投影（paidTotal、paidTier 覆盖、deltaAccuracy、mcnemarP、cheaperEmbedding tokens/CNY、coverageLossPp）与 LoCoMo 投影（fullPoolTotal、semanticGapPp、各 K 的 coverage/charShare/projectedEmbeddingCny/totalCny/savingShare）。核心公式：`projectedTokens = round(denseEmbeddingTokens × charShare)`、`cheaperTotal = paidLlm + projectedEmbeddingCny`、`saving = paidTotal − cheaperTotal`、`savingShare = saving / paidTotal`；LoCoMo 最大值取 K=4。固定参数 `embeddingRateCnyPerMillionTokens = 0.5`、`maxSavingShare = 0.05`。verdicts：`paidTierGainSignificant`、`cheaperTierSavesCost`、`cheaperTierLosesCoverage`、`cheaperTierWorthPaying`、`semanticArmTrailsDefault`、`maxSavingBelowOneCny`、`maxSavingShareBelowThreshold`、`paidPrefilterJustified`、`rateMatchesBilling`、`replicationVerified`。测试 13 项四维 100%。
+
+
+## R397 — 极性放置消融（`polarityAppendPack` + placement gate）
+
+- `polarity-read.ts`：`polarityTailFrame(polarity)` 返回把 “Notes below” 改为 “Notes above” 的同义 frame；`polarityAppendPack(rendered, question)` 复用 `parsePolarityPackLines` 守卫（无时间戳或无共享内容词行 → 原样），否则 `rendered + "\n" + tailFrame`，不改 notes 顺序。
+- `memory-lane-cortex-arm.ts`：`polarityRead?: 'head' | 'tail'`；tail 预设；`memoryArmLimitations` tail 限制行与 `read=polarity-tail`；`cortexLanePack` 按 `'tail'` 选 append。
+- `memory-polarity-placement-gate.ts`：输入 config（lane/stratum/baselineArm/headArm/tailArm）、三臂 `PlacementArmBilling`（含 `coldAdjustedCny`）、500 行 `{id, baselineCorrect, headCorrect, tailCorrect, stratum}`、`cache` 溯源；输出三臂 summary、三组 `PlacementPairing`（exact McNemar）、KU 分层、`cost`（cold gap 与 cached share）和 12 verdicts；bin `--derive` 读 R391/R395/R397 记录 + R393 分层夹具 + R390 记录，按 rate card `(miss - hit) × cachedTokens` 以记录 FX 折算 `coldAdjustedCny`。

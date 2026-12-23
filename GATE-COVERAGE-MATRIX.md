@@ -1488,3 +1488,19 @@ held writes, memory restores, guard asserts one digest.
 | 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
 | 夹具/记录 | `memory-prefilter-projection-gate.json` / `…r396.json` | 离线派生、`--check` 逐字节 | ok | verified |
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-prefilter-projection-gate -- --check --record poc-memory-prefilter-projection-r396` | wired | verified |
+
+
+## R397 — 极性放置消融门与 tail 臂
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| tail frame 策略 | `memory/polarity-read.ts` | `polarityTailFrame`（Notes above）/`polarityAppendPack`（同为日期+内容词守卫、notes 不动） | 26 tests pass | verified |
+| 产品臂预设 | `memory-lane-cortex-arm.ts` | `polarityRead: 'head' \| 'tail'`、tail 预设、限制行与 `read=polarity-tail` 配置串 | 51 tests pass | verified |
+| 全量 tail 记录 | `poc-memory-lane-full-lme-window-polarity-tail-r397.json` | 500 题、394/500=0.7880、999 calls、¥1.1318、cached 1,616,633 | `--check --fixture full` ok | verified |
+| 三臂 placement 门 | `memory-polarity-placement-gate.ts` | 三臂汇总、三组配对、KU 分层、冷算成本、缓存溯源、12 verdicts | 10 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-polarity-placement-gate.json` / `…r397.json` | 500 行、冷算 2.7946 / 2.8730 / 2.8428、sharedPrompts 84 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-polarity-placement-gate-record.test.ts` | 逐字节复算 + 三臂读数 + tail 记录绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-polarity-placement-gate -- --check --record poc-memory-polarity-placement-gate-r397` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 436 模块 / 172,199 行 / eval 292 / 131,455 / core 86 / 23,855 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 292 / 131,455、core 86 / 23,855 | matches | verified |

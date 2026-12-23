@@ -36274,7 +36274,7 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 
 ## R395 — 读侧时态极性臂（`polarity-read.ts`）+ 零调用读门 + 全量 LME 配对（默认臂晋升）
 
-**结论先行。** R393 证明了时态 twin 在无时态框架的读侧会反转；R395 把该机制做成产品侧读策略并完成全量付费配对：新预设 `cortex-notes-window-stem-time-polarity` 在 LongMemEval-S 全量 500 题上答 **401/500 = 0.8020**，对默认 window 的 R391（386/500 = 0.7720）**+3.00pp、gains 21 / losses 6、exact McNemar p = 0.0059**；78 题 knowledge-update 分层 **0.9359 对 0.8590（+7.69pp，p = 0.0703）**。LLM ¥2.8649 对 ¥2.4588（+¥0.4061，无嵌入）；多花的钱不是 prompt 变长（+0.94%），而是头部 frame 行触发自动 prompt 前缀缓存失效（cached tokens 317,309 → 7,673）。配对显著 → `longmemeval-s` 默认臂晋升为极性读侧臂。
+**结论先行。** R393 证明了时态 twin 在无时态框架的读侧会反转；R395 把该机制做成产品侧读策略并完成全量付费配对：新预设 `cortex-notes-window-stem-time-polarity` 在 LongMemEval-S 全量 500 题上答 **401/500 = 0.8020**，对默认 window 的 R391（386/500 = 0.7720）**+3.00pp、gains 21 / losses 6、exact McNemar p = 0.0059**；78 题 knowledge-update 分层 **0.9359 对 0.8590（+7.69pp，p = 0.0703）**。LLM ¥2.8649 对 ¥2.4588（账面 +¥0.4061，无嵌入）。复核发现该差额是缓存结转而非臂成本：R391 前 100 题中有 84 题与 R390 100 题 window-unit 下发的 prompt 逐字节相同，其 317,309 缓存 token 中 302,461 落在前 100 题；按 miss 价冷算基线 ¥2.7946、极性臂 ¥2.8730（+2.8%，prompt +0.94%、completion +7.51%）。配对显著 → `longmemeval-s` 默认臂晋升为极性读侧臂。
 
 ### 1. 产品实现
 
@@ -36293,7 +36293,7 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 
 - 付费 run **51386947231**（head `516b545c…`，arm `cortex-notes-window-stem-time-polarity`、deepseek-flash、judge=true、fixture sha `fbad039f…`、ceiling 1,500 calls / ¥8）：500 题、answered 498、parseFailures 2、correct 401、deterministic 296、calls 998、prompt 1,873,240 / cached 7,673、completion 196,749、**¥2.8649**、无嵌入；记录 `eval/results/poc-memory-lane-full-lme-window-polarity-r395.json`（8,234,328 B，sha `69daddfe…`），本地 `--check --fixture full` 逐字节 replay ok。
 - 配对门 `memory-polarity-arm-gate`（`microglia.memory-polarity-arm-gate/1`，metric `memory-polarity-arm@paired-accuracy-stratum/1`）：夹具 500 行、64,617 B sha `9e06951b…`；记录 4,064 B sha `65a42004…`；`--check` 逐字节重算 ok。
-- 读告：基线 386/500 = 0.7720（¥2.4588、cached 317,309）对处理 401/500 = 0.8020（¥2.8649、cached 7,673）；配对 380 both / 6 baselineOnly / 21 treatmentOnly / 93 bothWrong，**+3.00pp、p=0.0059**；knowledge-update 层 n=78：67/78 = 0.8590 对 73/78 = 0.9359（66 both / 1 baselineOnly / 7 treatmentOnly / 4 bothWrong，+7.69pp，p=0.0703）；额外成本 ¥0.4061（每任务 ¥0.0008，prompt 增长 0.94%、completion 增长 7.51%）；verdicts 除 `stratumDeltaSignificant=false`（n=78 单层欠功效，如实报告）外全 true。
+- 读告：基线 386/500 = 0.7720（¥2.4588、cached 317,309）对处理 401/500 = 0.8020（¥2.8649、cached 7,673）；配对 380 both / 6 baselineOnly / 21 treatmentOnly / 93 bothWrong，**+3.00pp、p=0.0059**；knowledge-update 层 n=78：67/78 = 0.8590 对 73/78 = 0.9359（66 both / 1 baselineOnly / 7 treatmentOnly / 4 bothWrong，+7.69pp，p=0.0703）；账面差额 ¥0.4061 已确认为 R390 预热缓存造成的结转（冷算 ¥2.7946 对 ¥2.8730，+¥0.0784 / +2.8%，prompt +0.94%、completion +7.51%，详见 R397 placement gate）；verdicts 除 `stratumDeltaSignificant=false`（n=78 单层欠功效，如实报告）外全 true。
 
 ### 4. 默认臂晋升与门禁
 
@@ -36308,3 +36308,28 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - LME K=16 投影：paidTotal ¥5.5809 → cheaperEmbedding ¥1.5366（3,073,069 tokens）→ cheaperTotal ¥4.0091；saving ¥1.5718 / 28.16%、coverageLoss 4.11pp、deltaAccuracy +2.00pp；verdicts：`paidTierGainSignificant=false`（p=0.1214）、`cheaperTierSavesCost=true`、`cheaperTierLosesCoverage=true`、`cheaperTierWorthPaying=false`。
 - LoCoMo 投影：fullPoolTotal ¥3.9067、semanticGap 4.99pp（R392 lexical 0.5272 vs R384 hybrid 0.4773）；K=4/8/16/32 projectedEmbedding ¥0.0107/0.0213/0.0421/0.0831、total ¥3.7122/3.7228/3.7436/3.7846、savingShare 4.98%/4.71%/4.17%/3.13%；verdicts：`semanticArmTrailsDefault=true`、`maxSavingBelowOneCny=true`、`maxSavingShareBelowThreshold=true`、`paidPrefilterJustified=false`、`rateMatchesBilling=true`。
 - 结论：两条 lane 都不存在值得购买的付费预过滤档位；产品保持词法默认臂，语义臂仅作已测可选配置。
+
+
+## R397 — 极性 frame 放置消融（frame-only tail 臂）+ 缓存结转复核
+
+**结论先行。** R395 的 +3.00pp 同时改了“frame 行”和“notes 排序”两件事。R397 新增 tail 臂 `cortex-notes-window-stem-time-polarity-tail`（notes 保持检索序、frame 追加在末尾，`polarityAppendPack`），全量 500 题付费 run **51458159914**（head `dd06d27a…`）答 **394/500 = 0.7880**：对 R391 默认（386/500 = 0.7720）**+1.60pp**（19 gained / 11 lost，exact McNemar p=0.2005），即 frame 单独贡献；对 R395 head 臂（401/500 = 0.8020）落后 1.40pp（p=0.1892），差值即排序贡献；知识更新层 78 题 tail 72/78 = 0.9231 对 0.8590（+6.41pp），head 仍最优 0.9359。同时复核并更正 R395 成本结论：账面 ¥0.4061 差额是 R391 复用了 R390 100 题 window-unit prompt 的预热缓存结转（84/100 相同 prompt、302,461/317,309 cached tokens 在前 100 题），不是 head frame 破坏缓存；按 miss 价冷算为 ¥2.7946 / ¥2.8730 / ¥2.8428（基线 / head / tail）。默认臂保持 head（0.8020）。
+
+### 1. 产品实现
+
+- `polarity-read.ts` 新增 `polarityTailFrame`（“Notes above” 版 frame）与 `polarityAppendPack`（与 `polarityReadPack` 同一守卫：有带日期且共享内容词的行才追加 frame；notes 一字不动）；`memory/index.ts` 导出。
+- `memory-lane-cortex-arm.ts`：`polarityRead?: 'head' | 'tail'`（R395 预设改 `'head'`），新预设 `cortex-notes-window-stem-time-polarity-tail`，限制行说明 tail 语义，配置串尾 ` read=polarity-tail`；`cortexLanePack` 按值分派；`memory-lanes.yml` 预设说明同步。
+- 测试：`polarity-read.test.ts` 26 项（新增 tail frame / append 5 项）；`memory-lane-cortex-arm.test.ts` 51 项（新预设、限制行、tail 臂）；`memory-lane-recall.test.ts` 预设计数 + 列表同步。
+
+### 2. 全量 tail 记录与三臂 placement 门
+
+- 全量记录 `eval/results/poc-memory-lane-full-lme-window-polarity-tail-r397.json`（8,232,318 B，sha `44a945ca…`）：500 题、answered 499、parseFailures 1、correct 394、deterministic 296、calls 999、prompt 1,872,443 / cached 1,616,633（86.34%）、completion 189,918、¥1.1318；`--check --fixture full` 逐字节 replay ok；500/500 题含 `Time frame:` 与 `Notes above`。
+- 新门 `memory-polarity-placement-gate`（`microglia.memory-polarity-placement-gate/1`，metric `memory-polarity-placement@frame-order-ablation/1`）：三臂 billing（含按 miss 价重算的 `coldAdjustedCny`）+ 500 行四布尔配对 + 三组 exact McNemar（headVsBaseline / tailVsBaseline / tailVsHead）+ KU 分层 + 缓存溯源 + 12 verdicts；夹具 `eval/fixtures/memory-polarity-placement-gate.json`（77,503 B，sha `91f8ce78…`）、记录 `eval/results/poc-memory-polarity-placement-gate-r397.json`（8,177 B，sha `59091c3d…`）；`--check` 逐字节 ok。
+
+### 3. 读数与 verdict
+
+- 三臂：baseline 386/500 = 0.7720（¥2.4588，cached 317,309，cold ¥2.7946）；tail 394/500 = 0.7880（¥1.1318，cached 1,616,633，cold ¥2.8428）；head 401/500 = 0.8020（¥2.8649，cached 7,673，cold ¥2.8730）。
+- 配对：tailVsBaseline 375 both / 11 baselineOnly / 19 tailOnly / 95 bothWrong、+1.60pp、p=0.2005；tailVsHead 387 / 14 / 7 / 92、−1.40pp、p=0.1892；headVsBaseline 380 / 6 / 21 / 93、+3.00pp、p=0.0059。
+- KU 层 n=78：tail 65 both / 2 基线独对 / 7 tail 独对 / 4 双错、0.9231 对 0.8590（+6.41pp，p=0.1797）；head 0.9359（+7.69pp，p=0.0703）。
+- 成本：head cold gap +¥0.0784（+2.81%）、tail +¥0.0482（+1.72%）；cached 占比 baseline 17.10% / head 0.41% / tail 86.34%；缓存溯源 prior=R390 `poc-memory-lane-window-unit-r390.json`、priorTasks 100、sharedPrompts 84、sharedCachedTokens 276,093。
+- verdicts：headAccuracyAboveBaseline / headDeltaSignificant / tailAccuracyAboveBaseline / frameContributes / orderContributes / tailRecoversHalfHeadGain / baselineCacheWarmedByPrior / coldGapBelowFivePercent / noEmbeddingBilled / rowsAligned / replicationVerified 全 true，`tailDeltaSignificant=false`（frame-only 在 n=500 未单独显著）。
+- 测试：`memory-polarity-placement-gate.test.ts` 10 项（模块四维 100/100/100/100）；`memory-polarity-placement-gate-record.test.ts` 3 项；门接入 `eval/index.ts`、`package.json`（`eval:memory-polarity-placement-gate` 与 `check` 链）、`ci.yml`、`host-arms.yml`；耦合台账 **436 模块 / 172,199 行 / eval 292 / 131,455 / core 86 / 23,855 / deferred 66 / coupledShare 0.2684**，README 层表同步。
