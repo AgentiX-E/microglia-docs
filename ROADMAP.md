@@ -14211,3 +14211,18 @@ R390 完成：100 题配对 37→79（+42pp，43 gain / 1 loss，exact McNemar p
 | npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
 
 R391 完成：LoCoMo 前 100 题配对 turn 49 → window 58（+9pp，exact McNemar p=0.0225，F1 0.4727 → 0.5650），两臂实付 ¥0.7495、无嵌入；LongMemEval-S 全量 500 题默认 window 臂 judge 0.7720 / det 0.5880（对照 R384 hybrid session 0.3400 / 0.2840、嵌入 ¥32.66），实付 ¥2.4588、无嵌入；新增 complete-evidence 校准门（16 verdict + replication，10 测试 100/100/100/100），量化 complete 仍错的地理分布（LoCoMo 26.47% complete 答错、占全部错答 42.86%；open-domain complete 仅 0.3571）。LoCoMo 默认臂晋升为 window concise，LME fullSplit 绑定 R391。本轮实付 ¥3.2083，累计 ¥114.15。下一步最省钱的补齐是 LoCoMo 全量 window 默认臂记录（约 ¥4–6 LLM、无嵌入），以及跨会话抽样配对修复单对话边界。
+
+## R392 — 跨会话抽样配对 + lexical 预过滤门 + 全量 LoCoMo window 记录（本轮实付 ¥10.7589）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| LoCoMo 全量 1,986 题 window 默认臂记录（run 51341728177） | **完成（R392）** | — | 实付 ¥9.8863 |
+| 跨会话 LoCoMo 抽样配对（conv-26 之外 9 会话，offset=199/stride=18，turn vs window，run 51340604107 / 51340610577） | **完成（R392）** | — | 实付 ¥0.8726 |
+| embedding lexical 预过滤召回离线量化（memory-lexical-prefilter-gate，K=4/8/16/32） | **完成（R392）** | — | ¥0 |
+| offset/stride 派发选择机制与 workflow inputs | **完成（R392）** | — | ¥0 |
+| 全量 LME hybrid window 同题配对（嵌入 + LLM） | **下一步** | 1–2 天 | 约 ¥1–33（顶 ¥33） |
+| 记忆负效果：冲突键反转 / 证伪 replay gate | **下一步** | 1 天 | ¥0 |
+| 预过滤后的语义臂召回-成本联合静默门 | 候选 | 1 天 | ¥0 |
+| npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
+
+R392 完成：跨 9 会话 100 题配对 turn 57 → window 61（+4pp，gain 10/loss 6，exact McNemar p=0.4545，不显著），两臂实付 ¥0.8726、无嵌入；lexical 预过滤零调用门量化 K=4 时 LME 覆盖 0.7648 / LoCoMo 0.7020 而候选字符仅 1.0–5.2%，为 embedding 降本给出上界；全量 LoCoMo 默认 window 臂 0.5272、F1 0.4971、¥9.8863、无嵌入，`fullSplit['locomo10']` 绑定 R392（promoted=true）。本轮实付 ¥10.7589，累计 ¥124.9089。下一步最省的是记忆负效果零调用门与 LME hybrid 同题配对（顶 ¥33）。

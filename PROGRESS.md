@@ -36157,3 +36157,52 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **诚实边界。** ① LoCoMo 配对取全量 split 前 100 题，全部属于对话 `conv-26`（单对话），非跨会话样本、非全量 split 单元；② LME 全量与 R384 hybrid session 不是同轮配对，差异含写入单元/检索（lexical vs hybrid）与 R387 头部修复两代；③ LoCoMo 全量尚无 window 词法臂记录；④ 无官方榜提交；⑤ 本轮成本 **¥3.2083**（LoCoMo 两臂 ¥0.7495 + LME ¥2.4588；失败 run 花费 ¥0），累计成功记录口径 **¥114.15**（¥110.94 + ¥3.2083）。
 
 **门禁结果（R391）。** 全量 `pnpm test` EXIT=0：**554 文件 / 11,288 项（11,285 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；新校准门 10 项（模块四维 100/100/100/100）与 R391 记录绑定 8 项、默认臂 7 项通过；`typecheck` 三链、`audit:repo`、`audit:vocabulary`（16 文件 0 命中）、`check-workflows.py`（16 文件）、`check-coupling-ledger.mjs`（12 checks，428 模块 / 168,411 行 / eval 285 / 127,871 / core coupled=0）、`check-docs.mjs`（11 文件）通过。
+
+## R392 — 跨会话 LoCoMo 配对（+4pp，p=0.4545）+ lexical 预过滤零调用门 + 全量 LoCoMo window 记录（本轮实付 ¥10.7589）
+
+**请求边界。** 用户批准继续（永久排除 npm 发布与官方协议全量复现）。本轮并行三项：跨会话抽样配对补 R391 单对话边界、embedding lexical 预过滤离线量化（¥0 降本杠杆）、全量 LoCoMo 1,986 题默认臂记录补 full split。
+
+**1. 跨会话选择机制与配对实验。** `memory-lane-dispatch.ts` 增加 `offset`/`stride` 选择（`checkedOffset`/`checkedStride`/`plannedCount`；记录仅非默认写字段、回读追加 `selection offset=… stride=…`；replay 与 CLI `--offset`/`--stride`、`memory-lanes.yml` inputs 接通），`memory-lane-dispatch.test.ts` 扩至 67 项。两笔付费派发（lane=locomo10、deepseek-flash、judge=false、limit=100、offset=199、stride=18、fixture=full、concurrency=4、ceiling 260 calls / ¥1.5、embedding_ceiling_cny=0）覆盖 conv-26 之外 9 个会话（conv-30 6、conv-41 11、conv-42 14、conv-43 14、conv-44 9、conv-47 10、conv-48 14、conv-49 10、conv-50 12 题）：
+
+| 跨会话配对读数（LoCoMo 9 会话 100 题） | turn 默认臂 `cortex-notes-stem-window-concise-time`（run 51340604107） | window 默认臂 `cortex-notes-window-stem-concise-time`（run 51340610577） |
+| --- | ---: | ---: |
+| 正确（token F1 ≥ 0.5） | 57 (0.57) | 61 (0.61) |
+| F1 均值 | 0.532 | 0.560 |
+| parsed / parseFailures | 99 / 1 | 100 / 0 |
+| mean pack ids / chars | 19.35 / 3,682 | 10.68 / 15,185 |
+| 空包 | 0 | 0 |
+| LLM calls | 100 | 100 |
+| prompt tokens（cached） | 118,778 (20,480) | 458,032 (9,088) |
+| completion tokens | 33,923 | 31,112 |
+| LLM 账单（CNY） | 0.2534 | 0.6192 |
+
+- 配对：**+4pp**（gain 10 / loss 6，both correct 51、both wrong 33；exact McNemar p=0.4545 不显著）；loss 6 题 `conv-41:q75`、`conv-41:q165`、`conv-44:q46`、`conv-44:q136`、`conv-48:q166`、`conv-50:q37`；分会话 winner：window 优 conv-30/43/47/49，turn 优 conv-41/44/50，conv-42/48 平。两臂合计实付 **¥0.8726**、无嵌入。
+- 记录与绑定：`eval/results/poc-memory-lane-locomo-crossconv-turn-r392.json`、`…window-r392.json`；`memory-lane-r392-crossconv.test.ts` 3 项绑定结构/selection/前 100 id 与 R384 对齐/57→61 与 gain10/loss6 与 p/F1/花费/无嵌入。
+- 解读：R391 单对话 conv-26 的 +9pp 不外推；跨 9 会话抽样方向一致（+4pp）但不显著，window 单元优势在跨会话样本仍为正、幅度受会话构成影响。
+
+**2. embedding lexical 预过滤零调用门（`memory-lexical-prefilter-gate`）。** 模块+CLI（`--derive`/`--write`/`--check`）+13 测试+夹具 `eval/fixtures/memory-lexical-prefilter-gate.json`（2,007,365 B / sha `ef4ee81b…`）+记录 `eval/results/poc-memory-lexical-prefilter-r392.json`（5,438 B / sha `2d71ede1…`）；schema `microglia.memory-lexical-prefilter-gate/1`、metric `memory-lexical-prefilter@shortlist-recall/1`；配置 window/1600/stemming/time/ks=[4,8,16,32]。在 cortex `EmbeddedMemory` 上按 window 单元摄入每任务后，以题目原文做真实词法搜索（`memory.search(..., limit=k, stemming: true)`），统计标注 gold 证据 ref 落在 top-K chunk 集合中的覆盖率与候选字符占比（零模型/嵌入/网络调用）：
+
+| lane | K | 证据召回 coverage | complete | meanHits / meanCandidateChars | charShare（占全池） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| longmemeval-s | 4 | 0.7648 | 350 (0.7000) | 4.0000 / 5,253 | 0.0103 |
+| longmemeval-s | 8 | 0.8639 | 408 (0.8160) | 7.9920 / 11,600 | 0.0226 |
+| longmemeval-s | 16 | 0.9241 | 443 (0.8860) | 15.9300 / 24,522 | 0.0479 |
+| longmemeval-s | 32 | 0.9652 | 472 (0.9440) | 31.6100 / 49,629 | 0.0969 |
+| locomo10 | 4 | 0.7020 | 1515 (0.7644) | 4.0000 / 5,721 | 0.0520 |
+| locomo10 | 8 | 0.7829 | 1636 (0.8254) | 8.0000 / 11,391 | 0.1036 |
+| locomo10 | 16 | 0.8504 | 1733 (0.8744) | 15.9919 / 22,592 | 0.2054 |
+| locomo10 | 32 | 0.9115 | 1813 (0.9147) | 31.9198 / 44,529 | 0.4049 |
+
+- 来源：longmemeval-s n=500（applicable 500、refs 948、meanChunks 383.662、meanChunkChars 512,124、fullCoverage 1）；locomo10 n=1,986（applicable 1,982、refs 2,815、meanChunks 85.6047、meanChunkChars 109,967、fullCoverage 0.9968）（9 行 25 个 ref 未被任何 window 覆盖）。
+- Verdicts：`coverageNonDecreasing`、`completeNonDecreasing`、`charShareNonDecreasing`、`hitsBounded`、`charsBounded`、`fullPoolCoverageAboveNinetyNine`、`replicationVerified` 全 true。
+- 解读：K=4 保留 70–76% 证据召回与 76–70% complete，候选字符仅为全池 1.0–5.2%；这是“只嵌入与查询有词法交集的 top-K 候选”降本路径的零调用上界，直指 R384/R388 嵌入账单（¥32.66 / ¥2.93）的大头。诚实边界：纯词法检索（不含语义 embedder 自身的召回差异）、“命中”定义为注释 gold ref 在 top-K chunk 内。
+
+**3. 全量 LoCoMo 1,986 题 window 默认臂记录。** 首次派发 run `51339791712`（concurrency 8）在 Dispatch 步骤运行约 3.5 分钟后以 `[memory-lane-dispatch] terminated` 失败、无记录/无产物（累计花费不可知）；改为 concurrency=4、deadline_min=280 重派 run `51341728177`（ceiling 2,300 calls / ¥25、embedding_ceiling_cny=0、fixture=full sha `aae63643…`）成功：**1,047/1,986（0.5272）**、F1 均值 0.4971、1,979 parsed / 7 parseFailures、1,987 calls、prompt 9,098,840（cached 2,196,201）、completion 551,796、**¥9.8863**、无嵌入；pack 均值 10.72 ids / 15,213 chars、空包 0。记录 `eval/results/poc-memory-lane-full-locomo-window-r392.json`；`eval/manifests/memory-lane-defaults.json` 与 `MEMORY_LANE_DEFAULTS` 的 `fullSplit['locomo10']` 更新为 R392（measuredArm=`cortex-notes-window-stem-concise-time`、n=1986、accuracy=0.5272、embeddingCny=0、promoted=true），`memory-lane-defaults.test.ts` 同步绑定（LoCoMo fullSplit 由 R384 hybrid 改为 R392 默认臂，promoted 由 false 变 true）；新增 `memory-lane-r392-full-locomo.test.ts`（4 项）绑定记录结构/对齐 R384 题序/准确率与 F1/花费/包组成。对照 R384 全量 hybrid 记录（0.4773 / F1 0.4517、LLM ¥3.7015 + 嵌入 ¥0.2052）为不同臂、不同轮非配对参照。
+
+**工程与门禁。** `eval/index.ts` 导出新模块；`package.json` 增加 `eval:memory-lexical-prefilter-gate` 并接入 `pnpm check`；`ci.yml` 镜像 `--check`；`host-arms.yml` 新增 `--check`、`--record` 输出 `lexical-prefilter.txt` 与 3 条 grep（该门度量行、两 lane 的 k=16 行、`fullPoolCoverageAboveNinetyNine=true replicationVerified=true`）；耦合台账重生成；`scripts/lane-frontier.py` 纳入 R390/R391/R392 实测点并重绘 `docs/benchmarks/lane-frontier.svg`（203,414 B）；README 层表同步。
+
+**成本。** 本轮新增实付 **¥10.7589** = 跨会话两臂 ¥0.8726 + 全量 LoCoMo ¥9.8863；失败 run `51339791712` 花费未知（未产生记录）。累计成功记录口径 **¥124.9089**（¥114.15 + ¥10.7589）。
+
+**下一步（不含永久排除项）。** ① LME 全量 hybrid window 同题配对（嵌入+LLM，约 ¥1–33，顶 ¥33）；② 记忆负效果候选门（冲突键反转 / 证伪 replay，¥0）；③ 预过滤后的语义臂召回-成本联合离线门（¥0），再决定是否付费验证。
+
+**门禁结果（R392）。** 全量 `pnpm test` EXIT=0：**557 文件 / 11,312 项（11,309 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；预过滤门 13 项（模块四维 100/100/100/100）、跨会话记录 3 项、全量 LoCoMo 记录 4 项、默认臂 7 项、派发 67 项通过；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 16 文件 0 命中、`scripts/check-workflows.py` 16 文件、`eval:coupling-check` 12 checks（429 模块 / 168,990 行 / eval 286 / 128,450 / core coupled=0）、`node scripts/check-docs.mjs` 11 文件、预过滤门与全量记录 `--check` 均逐字节复算 ok。

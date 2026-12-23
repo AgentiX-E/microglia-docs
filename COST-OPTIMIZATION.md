@@ -211,3 +211,9 @@ R341 延伸：真实对抗子榜回放把 R340 可运行因果门回放到已付
 **本轮实付。** ① LoCoMo 配对两臂（limit=100、concurrency=4、ceiling_cny=1.5 各）：turn ¥0.1987（100 calls、prompt 118,941/25,088 cached、completion 22,363）；window ¥0.5508（100 calls、445,445/20,096/21,036）；② LME 全量 500 题 window 默认臂（judge on、concurrency=8、ceiling_cny=5）：¥2.4588（999 calls、prompt 1,855,850/317,309 cached、completion 183,003）；③ 失败 run 51325624809 在夹具准备 504 失败：¥0。合计新增 **¥3.2083**；累计成功记录口径 **¥114.15**。嵌入调用 **0**。
 
 **成本结构。** ① LoCoMo window prompt 是 turn 的 3.74×（445,445 vs 118,941）源于 16,000 vs 4,000 字符预算（meanChars 15,216 vs 3,818）；单题仍 ¥0.0055。② LME 全量 window 的 LLM 账单是 R384 hybrid session 的 3.07×（¥2.4588 vs ¥0.8014），但省掉 ¥32.6643 嵌入（R384 的 141×），总账单下降 93%。③ 词法 window 的隐藏成本是写入单元数（LME ~192k window 单元）：一旦加语义嵌入，嵌入成本将按单元数放大；这是仍先保持 lexical 的原因，embedding lexical 预过滤（只嵌入与查询有词法交集的单元）仍是下一步需离线量化的降本项。④ 单 lane 工作流只准备本 lane 全量夹具，消除无用的 LME 244 MB 下载与 504 暴露面。
+
+## R392 更新 — 跨会话配对 ¥0.8726 + 预过滤门 ¥0 + 全量 LoCoMo ¥9.8863
+
+**本轮实付。** ① 跨会话两臂（limit=100、concurrency=4、ceiling_cny=1.5 各）：turn ¥0.2534（100 calls、prompt 118,778/20,480 cached、completion 33,923）与 window ¥0.6192（100 calls、458,032/9,088、31,112），合计 ¥0.8726；② 全量 LoCoMo 1,986 题默认 window 臂：¥9.8863（1,987 calls、prompt 9,098,840/2,196,201 cached、completion 551,796）；③ 失败 run `51339791712` 花费未知（无记录）；④ lexical 预过滤门零调用 ¥0。新增 **¥10.7589**，累计成功记录口径 **¥124.9089**。
+
+**成本结构。** ① 跨会话 window 臂 prompt（458,032）为 turn（118,778）的 3.86×，单题 LLM ¥0.0062；② 全量 LoCoMo 1,986 题仅 ¥9.8863（单题 ¥0.00498），无嵌入；③ 预过滤门的成本含义：K=4 时 LME 仅需候选 5,253 字符/题（占全池 1.03%）、LoCoMo 5,721（5.20%），若未来对语义 window 臂只嵌入 top-K 候选，可将 R384 LoCoMo 嵌入 ¥0.2052 与 LME ¥32.6643 按同比例压缩；④ 仍需在真实 embedder 下验证“预过滤召回 → 最终准确率”的损失。

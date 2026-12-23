@@ -16701,3 +16701,22 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **默认臂与清单。** `MEMORY_LANE_DEFAULTS.locomo10 = 'cortex-notes-window-stem-concise-time'`；manifest `defaults/provenance` 更新（measuredIn R391）；`fullSplit['longmemeval-s']` → R391（measuredArm `cortex-notes-window-stem-time`、n 500、accuracy 0.772、embeddingCny 0、promoted true）；`fullSplit['locomo10']` 保持 R384 hybrid、promoted false；`notYet` 两行同步；`memory-lane-defaults.test.ts` 更新 fullSplit 绑定与 auto 断言。
 
 **工作流。** `memory-lanes.yml` 的 “Prepare the full lane fixtures” 改为 `--lanes "${{ github.event.inputs.lane }}"`，单 lane 运行只准备本 lane 全量夹具。
+
+## R392 — offset/stride 选择、lexical 预过滤门与全量 LoCoMo 绑定
+
+**派发选择（`memory-lane-dispatch.ts`）。** `DispatchSpec`/`MemoryLaneDispatchRecord`/`MemoryLaneDispatchOptions` 增 `offset?`、`stride?`；`checkedOffset(taskCount, offset)` 要求 0 ≤ offset < taskCount、`checkedStride(stride)` 要求 ≥1、`plannedCount(taskCount, limit, offset=0, stride=1)` 返回 `offset + i*stride`（i<limit 且 <taskCount）的选中数；`buildMemoryLaneDispatchRecord`/`dispatchMemoryLane` 以 `tasks[offset + i*stride]` 取任务，记录仅在非默认时写 `offset`/`stride`，回放重建并校验 item 顺序，`memoryLaneDispatchLines` 追加 `[memory-lane-dispatch] selection offset=… stride=…`；CLI `--offset`/`--stride` 与 `memory-lanes.yml` inputs（默认 0/1）接通。测试扩至 67 项（含 `limit=2 offset=1`、`stride=2`、`offset=1 stride=2 limit=1` 的记录/回放/拒绝/loopback 派发）。
+
+**lexical 预过滤门（`memory-lexical-prefilter-gate.ts`）。** 零模型/嵌入/网络调用：对每任务以 `laneChunks`/`ingestLaneTask` 在 `EmbeddedMemory` 上摄入 window 单元，再以 `memory.search({task, text: question, namespace, limit: k, stemming: true})` 取 top-K chunk，判注释 gold 证据 ref（LME `answer_session_ids` / LoCoMo `dia_ids`）是否在 top-K chunk 内，汇总 coverage/complete/meanHits/meanCandidateChars/charShare（另含 fullCoverage 与 fullPoolCoverageAboveNinetyNine 阈值 verdict）。导出 `derivePrefilterRow`、`derivePrefilterRows`、`prefilterChunkIndexOf`、`prefilterRefsInChunks`、`validatePrefilterInput`、`buildMemoryLexicalPrefilterGate`、`checkMemoryLexicalPrefilterGate`、`memoryLexicalPrefilterLines`、`prefilterSourceOf`；CLI `--derive`/`--write`/`--check`；夹具 `eval/fixtures/memory-lexical-prefilter-gate.json` + 记录 `eval/results/poc-memory-lexical-prefilter-r392.json`，接入 `eval/index.ts`、`package.json` check、`ci.yml` 与 `host-arms.yml`（3 条 grep）。
+
+**读数与绑定。** | longmemeval-s | 4 | 0.7648 | 350 (0.7000) | 4.0000 / 5,253 | 0.0103 |
+| longmemeval-s | 8 | 0.8639 | 408 (0.8160) | 7.9920 / 11,600 | 0.0226 |
+| longmemeval-s | 16 | 0.9241 | 443 (0.8860) | 15.9300 / 24,522 | 0.0479 |
+| longmemeval-s | 32 | 0.9652 | 472 (0.9440) | 31.6100 / 49,629 | 0.0969 |
+| locomo10 | 4 | 0.7020 | 1515 (0.7644) | 4.0000 / 5,721 | 0.0520 |
+| locomo10 | 8 | 0.7829 | 1636 (0.8254) | 8.0000 / 11,391 | 0.1036 |
+| locomo10 | 16 | 0.8504 | 1733 (0.8744) | 15.9919 / 22,592 | 0.2054 |
+| locomo10 | 32 | 0.9115 | 1813 (0.9147) | 31.9198 / 44,529 | 0.4049 |
+
+七项 verdict 全 true；13 项测试逐字节复算夹具与记录并逐字段翻转拒绝；模块四维 100/100/100/100。`memory-lane-r392-crossconv.test.ts` 3 项绑定跨会话两记录（offset=199/stride=18、前 100 id 对齐 R384、57→61、gain10/loss6、p=0.4545、F1、花费、无嵌入）。
+
+**默认与全量绑定。** `eval/manifests/memory-lane-defaults.json` 与 `MEMORY_LANE_DEFAULTS` 的 `fullSplit['locomo10']` 由 R384 hybrid 改为 R392：`measuredArm='cortex-notes-window-stem-concise-time'`、n=1986、accuracy=0.5272、embeddingCny=0、promoted=true；`notYet['locomo10-split']` 更新为“R392 已有默认臂全量记录，仍缺同轮 hybrid 配对”；`memory-lane-defaults.test.ts` 的 fullSplit 规格改为 R392 文件/promoted=true。

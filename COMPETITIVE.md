@@ -14014,3 +14014,11 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 **R391 本仓读数（harness，非官方提交）。** ① LongMemEval-S 全量 500 题、默认词法 window 臂：judge **0.7720**、deterministic **0.5880**、LLM ¥2.4588、嵌入 ¥0；上一条全量记录是 R384 hybrid session 0.3400（+43.2pp，但非同轮配对且差一代 R387 头部修复）。② LoCoMo 前 100 题（单对话 conv-26）配对：turn 0.49/F1 0.4727 → window 0.58/F1 0.5650（+9pp，p=0.0225，¥0.7495 无嵌入）。
 
 **与竞品的对照与差距。** 本仓全量 LME 0.7720 仍是 harness 自评（judge 为 dispatch 模型按移植 prompt 打标），低于 Synap/Mem0 的厂商口径 0.95+ 区间约 18pp；LoCoMo 的 100 题单对话配对不是官方榜口径（R384 全量 hybrid 0.4773 / F1 0.4517），距独立重评的 Mem0 50.0% 同区间，距厂商口径 92%+ 差距大。已学习/复刻的竞品共性设计：细粒度写入（Mem0 事实条目、Zep/Graphiti episode+实体、MemOS MemCube）、session 内上下文保留（window 粒度）、相对时间归一（time 化）、concise 答案风格（LoCoMo F1 导向）——R391 把其中“window 写入单元”在 LoCoMo 上完成配对验证并设为默认。仍未覆盖：闭源内部实现、官方协议全量提交（永久排除）、全量 LoCoMo window 记录、跨会话 LoCoMo 样本、语义 window 臂成本优化。
+
+## R392 — 跨会话 window 配对与 lexical 预过滤门：竞品位置
+
+**领域与榜单口径不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”。LongMemEval 厂商口径榜首 Synap 95.6%、Mem0 94.4%；LoCoMo 厂商口径 Mem0 92.5%、Synap 93.2%、Hindsight 89.61%、MemOS 88.83%；独立重评 GoodMem 57.6%、Letta 52.2%、Mem0 50.0%、LangMem 45.7%、Zep 37.0%。本仓 R392 读数是 harness 子集/全量自评，不是官方榜位。
+
+**R392 本仓读数。** ① LoCoMo 跨 9 会话 100 题配对：turn 57/100（F1 0.532）→ window 61/100（F1 0.56），+4pp，gain 10/loss 6，exact McNemar p=0.4545（不显著），两臂 ¥0.8726、无嵌入；② 全量 LoCoMo 1,986 题默认 window concise 臂：0.5272、F1 0.4971、¥9.8863、无嵌入（R384 全量 hybrid 0.4773 / F1 0.4517，¥3.7015 + 嵌入 ¥0.2052，非同轮配对）；③ lexical 预过滤零调用门：K=4 时证据召回 LME 0.7648 / LoCoMo 0.7020，候选字符仅占全池 1.03% / 5.20%，K=16 时召回 0.9241 / 0.8504、候选 4.79% / 20.54%。
+
+**与竞品对照与差距。** window 单元（1,600 字符）跨会话仍为正增益，与 Mem0 事实条目、Zep/Graphiti episode+实体、MemOS MemCube 的细粒度记忆设计同向，但幅度在跨会话混合样本上从单对话 +9pp 缩到 +4pp（不显著），说明“写入粒度”收益依赖会话结构与证据分布；本仓全量 LoCoMo 0.4517–0.4971（F1）仍在独立重评区间（Mem0 50.0%）附近，距厂商口径 89–93% 差约 40pp 以上。**首次以零调用门量化了“语义检索降本”路径**：Lexical top-K 预过滤只需候选池的 1–5% 字符即可保留 70–76% 证据召回，这是本仓相对竞品报告（多只报总账单或未披露嵌入分词/检索范围）的工程增量，可把 R384/R388 的嵌入成本（¥32.66 / ¥2.93）压一个数量级。仍未覆盖：闭源内部实现、官方协议全量提交（永久排除）、预过滤后的准确率损失实测、全量 LME hybrid window 同题配对。

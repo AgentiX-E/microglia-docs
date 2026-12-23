@@ -21988,3 +21988,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 首次 LoCoMo window 派发 run 51325624809 因 HuggingFace 504 在准备双 lane 全量夹具时失败（无 API 调用、无花费）；已改 workflow 仅准备所需 lane 并重派（51327734118 success），失败 run 保留记录。② LoCoMo 配对样本为全量 split 前 100 题，全部在 `conv-26` 单对话内——不能外推跨会话；需跨会话抽样或全量补验。③ R391 LME 全量 window（lexical）与 R384 全量 hybrid session 非同轮同臂配对，差异包含检索方式（lexical vs hybrid）与 R387 first-fit 头部修复两代，43.2pp 差值只作对照不作因果配对。④ 校准门基于 R388 已提交行重切，非新付费观测；coverage 是“注释 gold 单元 id 是否在 pack”，非“哪段文本可答”。⑤ 无官方榜提交；本轮实付 **¥3.2083**（0.7495 + 2.4588），累计成功记录口径 **¥114.15**。
 
 **门禁结果（R391）。** 全量 `pnpm test` EXIT=0：554 文件 / 11,288 项（11,285 passed、3 skipped），四维 99.9 / 99.62 / 99.95 / 99.9；校准门 10 项、记录绑定 8 项、默认臂 7 项通过；typecheck 三链、audit:repo、audit:vocabulary 0 命中、check-workflows 16 文件、check-docs 11 文件、耦合台账 428/168,411/eval 285/127,871 均通过。
+
+## R392 — 审计：跨会话配对、lexical 预过滤门与全量 LoCoMo 记录
+
+**变更核验。** ① `memory-lane-dispatch.ts` 增 offset/stride 选择与记录/回放/CLI/workflow inputs，测试 67 项；② 新增 `memory-lexical-prefilter-gate.ts`+CLI+13 测试+夹具+记录，接入 index/check/ci.yml/host-arms.yml（3 条 grep）；③ 跨会话两记录 + `memory-lane-r392-crossconv.test.ts`（3 项）；④ 全量 LoCoMo 记录 `eval/results/poc-memory-lane-full-locomo-window-r392.json`、新增 `memory-lane-r392-full-locomo.test.ts`（4 项）与 `memory-lane-defaults.json`/测试 fullSplit 更新（R384 → R392、promoted=true）；⑤ `scripts/lane-frontier.py` 与 `docs/benchmarks/lane-frontier.svg` 重绘；⑥ 外部三文档与内部七文档同步；耦合台账与 README 层表同步。
+
+**读数核验。** 跨会话：turn 57/100（F1 0.532、¥0.2534、1 parse failure）对 window 61/100（F1 0.56、¥0.6192），gain 10/loss 6，exact McNemar p=0.4545；预过滤门：LME/LoCoMo 四档 K 的 coverage/complete/charShare 单调、hits/chars 有界、fullPoolCoverageAboveNinetyNine 与 replicationVerified 全 true；全量 LoCoMo：1,047/1,986（0.5272）、F1 0.4971、7 parseFailures、1,987 calls、¥9.8863、无嵌入、空包 0。
+
+**缺陷与边界。** ① 首次全量派发 run `51339791712`（concurrency 8）在 Dispatch 约 3.5 分钟后 `[memory-lane-dispatch] terminated`，无记录/无产物、花费未知；日志未给出更具体原因（非 ceiling 停），已降并发 4 + deadline_min 280 重派成功。② 跨会话抽样为 offset=199、stride=18 的 100 题（9 会话），非全量 1,986 题、非 ToT 全分解；+4pp 不显著（p=0.4545），只能说明方向为正。③ 预过滤门为纯词法 top-K 召回上界，不含语义 embedder 召回落差，`charShare` 是候选渲染字符/全池字符之比而非真实嵌入 token 成本（后者还取决于文本去重与批处理）。④ 全量 LoCoMo 记录仅覆盖默认 lexical window concise 臂，与 R384 hybrid 非同轮配对。⑤ 无官方榜提交；本轮实付 **¥10.7589**（0.8726 + 9.8863），累计成功记录口径 **¥124.9089**。
+
+**门禁结果（R392）。** 全量 `pnpm test` EXIT=0：557 文件 / 11,312 项（11,309 passed、3 skipped），四维 99.9 / 99.62 / 99.95 / 99.9；预过滤门 13 项、跨会话 3 项、全量 LoCoMo 记录 4 项、默认臂 7 项通过；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows` 16 文件、`eval:coupling-check` 12 checks、`check-docs` 11 文件、两门 `--check` 逐字节复算 ok。

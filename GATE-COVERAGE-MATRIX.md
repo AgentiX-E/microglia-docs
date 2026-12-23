@@ -1405,3 +1405,20 @@ held writes, memory restores, guard asserts one digest.
 | 工作流夹具范围 | check-workflows.py | 全量夹具准备按输入 lane 限定 | parse ok | verified |
 | coupling ledger | eval:coupling-check | 428 模块 / 168,411 行 / eval 285 / 127,871 | core coupled=0 | verified |
 | README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 285 / 127,871 | matches | verified |
+
+## R392 — offset/stride 选择、lexical 预过滤门与全量 LoCoMo 绑定
+
+| 门禁 | 机制 | 判据 | 结果 | 状态 |
+|---|---|---|---|---|
+| 派发选择测试 | vitest memory-lane-dispatch.test.ts | 67 例：offset/stride 记录、回放、拒绝、loopback 派发 | pass | verified |
+| 预过滤门单测 | vitest memory-lexical-prefilter-gate.test.ts | 13 例：样本派生、夹具/记录逐字节重算（meanChunks 383.662/85.6047、fullCoverage 1/0.9968、四档 K 序列、7 verdict）、畸形输入与篡改拒绝 | 100/100/100/100 | verified |
+| 预过滤门数据来源 | fixture sha256 `ef4ee81b…` | 2,007,365 B 夹具（双 lane window 池与 top-K 结果） | rows equal | verified |
+| CLI 逐字节复算 | `--check` | 从夹具重建并与记录全等 | byte-for-byte recompute: ok | verified |
+| workflow grep | host-arms.yml | metric + LME k=16 行 + LoCoMo k=16 行 + fullPoolCoverageAboveNinetyNine=true replicationVerified=true | 3 行 grep | verified |
+| check 链 | package.json check / ci.yml | eval:memory-lexical-prefilter-gate -- --check --record poc-memory-lexical-prefilter-r392 | wired | verified |
+| 跨会话记录测试 | memory-lane-r392-crossconv.test.ts | 3 例：结构/selection/前 100 id 对齐 R384、57→61 与 gain10/loss6 与 mcnemar 0.4545、F1/花费/token/无嵌入 | 3 tests pass | verified |
+| 全量测量绑定 | memory-lane-defaults.test.ts | fullSplit['locomo10'] → R392 记录（measuredArm 默认、promoted=true） | matches | verified |
+| 全量 LoCoMo 记录测试 | memory-lane-r392-full-locomo.test.ts | 4 例：结构/1986 题序对齐 R384/7 parse failures、0.5272 vs 0.4773、花费与无嵌入、包组成与 ≤16k | 4 tests pass | verified |
+| 全量 LoCoMo 记录 | `--check` 由 record 重放 | 1,986 题、0.5272 / F1 0.4971、¥9.8863、无嵌入 | replay ok | verified |
+| coupling ledger | eval:coupling-check | 429 模块 / 168,990 行 / eval 286 / 128,450 / core coupled=0 | 12 checks pass | verified |
+| README layer table | readme-layers.test.ts | eval 286 / 128,450 | matches | verified |
