@@ -36206,3 +36206,30 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **下一步（不含永久排除项）。** ① LME 全量 hybrid window 同题配对（嵌入+LLM，约 ¥1–33，顶 ¥33）；② 记忆负效果候选门（冲突键反转 / 证伪 replay，¥0）；③ 预过滤后的语义臂召回-成本联合离线门（¥0），再决定是否付费验证。
 
 **门禁结果（R392）。** 全量 `pnpm test` EXIT=0：**557 文件 / 11,312 项（11,309 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；预过滤门 13 项（模块四维 100/100/100/100）、跨会话记录 3 项、全量 LoCoMo 记录 4 项、默认臂 7 项、派发 67 项通过；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 16 文件 0 命中、`scripts/check-workflows.py` 16 文件、`eval:coupling-check` 12 checks（429 模块 / 168,990 行 / eval 286 / 128,450 / core coupled=0）、`node scripts/check-docs.mjs` 11 文件、预过滤门与全量记录 `--check` 均逐字节复算 ok。
+
+
+## R393 — 时态极性/冲突键反转零调用门（knowledge-update 两极读出与 twin 重放，本轮实付 ¥0）
+
+**结论。** R385 报出 LongMemEval-S knowledge-update 上 hybrid 0.3077 对 window 0.8590，但那 78 题混着两种问法：问“现在”和问“过去”（initially / previous / before / used to / when I just started / earlier / originally）。任何“取最新值”的写/读策略（last-write-wins、write-time overwrite、conflict-key reversal）对新值题正确、对旧值题必错；只放最旧值的 verbatim replay 则相反。本轮新增零调用门 `memory-time-polarity-gate`，在已付全量记录 R391（window 臂）与 R384（hybrid 臂）+ 官方 LongMemEval-S 夹具上离线量化：
+
+| 读数 | window（R391） | hybrid（R384） |
+| --- | ---: | ---: |
+| knowledge-update n=78 正确率 | 67/78（0.8590） | 24/78（0.3077） |
+| past 极（13 题） | 10/13（0.7692） | 1/13（0.0769） |
+| current 极（65 题） | 57/65（0.8769） | 23/65（0.3538） |
+| 归一化 gold 入包（词法下界） | 62（0.7949） | 24（0.3077） |
+| twin 观测 / 正确 / 反转 | 4 / 2 / 1（`07741c45`） | 4 / 1 / 1（`07741c44`） |
+| 反转且 gold 在包 | 0 | 0 |
+
+- **twin 对子发现**（frame-stripped token Jaccard ≥ 0.8、排除 `_abs` 弃权变体、两极不同且 gold 归一化后不同）：2 对。① 5K 个人最好成绩：past `e66b632c`“27 minutes and 45 seconds” ↔ current `6a1eabeb`“25 minutes and 50 seconds (or 25:50)”（相似度 0.8333）；② 旧运动鞋位置：past `07741c44`“under my bed” ↔ current `07741c45`“in a shoe rack in my closet”（相似度 1.0）。
+- **反转（负效果实测）**：8 个 twin 观测（2 对 × 2 极 × 2 臂）中 2 个错答复现了对极 gold：window `07741c45`（current 问句答 “under your bed” = past gold）、hybrid `07741c44`（past 问句答 “in a shoe rack in your closet” = current gold）；两例 `goldInPack` 均为 false —— 即 pack 里只有对极证据、缺当前极 gold，属 **retrieval-bound 时态极性失配**，不是答案端不服从证据。
+- **策略重放**（2 对 × 2 极 = 4 个查询，真实 gold 值）：`polarityAware` 4/4、`conflictKeyReversal` 2/4（仅 current 对）、`verbatimReplay` 2/4（仅 past 对）、`noMemory` 0/4；nonGoldAnswers：`conflictKeyReversal` 2、`verbatimReplay` 2。
+- **Verdicts**（7 项全 true）：`polarityAwareMatchesOracle`、`conflictKeyReversalLosesPastPole`、`verbatimReplayLosesCurrentPole`、`noMemoryFails`、`windowKnowledgeUpdateAboveHybrid`、`reversalObserved`、`reversalsRetrievalBound`、`replicationVerified`。机制重放是演示，不是 TEPA/MemHarness/CoMMA 的复现；论文数字不参与 verdict。
+
+**文件与工程。** 新模块 `packages/microglia/src/eval/memory-time-polarity-gate.ts`（schema `microglia.memory-time-polarity-gate/1`、metric `memory-time-polarity@knowledge-update/1`）+ CLI `bin/memory-time-polarity-gate.ts`（`--derive` / `--write` / `--check`）+ 19 项测试（模块四维 100/100/100/100）+ 夹具 `eval/fixtures/memory-time-polarity-gate.json`（24,167 B，sha `1d20c117…`）+ 记录 `eval/results/poc-memory-time-polarity-gate-r393.json`（4,493 B，sha `ff9e64bd…`）。`eval/index.ts` 导出；`package.json` 增 `eval:memory-time-polarity-gate` 并接入 `pnpm check`；`ci.yml` 镜像 `--check`；`host-arms.yml` 同步 `--check`；耦合台账重生成（**430 模块 / 169,604 行 / eval 287 / 129,064 / core 85 / coupled=0 / deferred 66**），README 层表同步为 eval 287 / 129,064。
+
+**成本。** 零模型、零嵌入、零网络调用；本轮新增实付 **¥0**，累计成功记录口径 **¥124.9089**（失败 run `51339791712` 花费未知）。
+
+**下一步（不含永久排除项）。** ① 全量 LME hybrid window 同题配对（嵌入 + LLM，约 ¥1–33，受 Zhipu 配额/离线 fallback 约束）；② 预过滤后的语义臂召回-成本联合离线门（¥0，把 R392 的 charShare 与 R384 嵌入账单合成每候选题成本）；③ 把“写侧保留 validity 区间 + 读侧按问句极性选择”纳入默认方案前的配对消融。
+
+**门禁结果（R393）。** 全量 `pnpm test` EXIT=0：**558 文件 / 11,331 项（11,328 passed、3 skipped）**，四维 **99.9 / 99.63 / 99.95 / 99.9**；时态极性门 19 项（模块四维 100/100/100/100）；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 16 文件 0 命中、`scripts/check-workflows.py` 16 文件、`eval:coupling-check` 12 checks（430 模块 / 169,604 行 / eval 287 / 129,064 / core coupled=0）、`node scripts/check-docs.mjs` 11 文件、时态极性门 `--check` 逐字节复算 ok。

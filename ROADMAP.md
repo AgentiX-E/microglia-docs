@@ -14226,3 +14226,15 @@ R391 完成：LoCoMo 前 100 题配对 turn 49 → window 58（+9pp，exact McNe
 | npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
 
 R392 完成：跨 9 会话 100 题配对 turn 57 → window 61（+4pp，gain 10/loss 6，exact McNemar p=0.4545，不显著），两臂实付 ¥0.8726、无嵌入；lexical 预过滤零调用门量化 K=4 时 LME 覆盖 0.7648 / LoCoMo 0.7020 而候选字符仅 1.0–5.2%，为 embedding 降本给出上界；全量 LoCoMo 默认 window 臂 0.5272、F1 0.4971、¥9.8863、无嵌入，`fullSplit['locomo10']` 绑定 R392（promoted=true）。本轮实付 ¥10.7589，累计 ¥124.9089。下一步最省的是记忆负效果零调用门与 LME hybrid 同题配对（顶 ¥33）。
+
+
+## R393 — 时态极性/冲突键反转零调用门（本轮实付 ¥0）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 记忆负效果：冲突键反转 / 证伪 replay gate（memory-time-polarity-gate，LongMemEval-S knowledge-update 两极 + twin 重放） | **完成（R393）** | — | ¥0 |
+| 全量 LME hybrid window 同题配对（嵌入 + LLM） | **下一步** | 1–2 天 | 约 ¥1–33（顶 ¥33） |
+| 预过滤后的语义臂召回-成本联合静默门 | **下一步** | 1 天 | ¥0 |
+| npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
+
+R393 完成：零调用 `memory-time-polarity-gate` 拆开 knowledge-update 的两极：window 67/78（0.8590，past 10/13、current 57/65）对 hybrid 24/78（0.3077，past 1/13、current 23/65）；发现 2 对时态 twin（5K 成绩、旧鞋位置），8 个双极观测里 2 个反转且均 retrieval-bound（gold 不在包、只召回对极值）；重放中 `conflictKeyReversal` 与 `verbatimReplay` 各丢一半极性（2/4），`polarityAware` 4/4。本轮实付 ¥0，累计 ¥124.9089。剩余最优路径：先做零调用的预过滤语义臂成本联合门与读侧极性解析的消融设计，再在配额恢复后付一次全量 LME hybrid 配对（顶 ¥33）。

@@ -21998,3 +21998,16 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 首次全量派发 run `51339791712`（concurrency 8）在 Dispatch 约 3.5 分钟后 `[memory-lane-dispatch] terminated`，无记录/无产物、花费未知；日志未给出更具体原因（非 ceiling 停），已降并发 4 + deadline_min 280 重派成功。② 跨会话抽样为 offset=199、stride=18 的 100 题（9 会话），非全量 1,986 题、非 ToT 全分解；+4pp 不显著（p=0.4545），只能说明方向为正。③ 预过滤门为纯词法 top-K 召回上界，不含语义 embedder 召回落差，`charShare` 是候选渲染字符/全池字符之比而非真实嵌入 token 成本（后者还取决于文本去重与批处理）。④ 全量 LoCoMo 记录仅覆盖默认 lexical window concise 臂，与 R384 hybrid 非同轮配对。⑤ 无官方榜提交；本轮实付 **¥10.7589**（0.8726 + 9.8863），累计成功记录口径 **¥124.9089**。
 
 **门禁结果（R392）。** 全量 `pnpm test` EXIT=0：557 文件 / 11,312 项（11,309 passed、3 skipped），四维 99.9 / 99.62 / 99.95 / 99.9；预过滤门 13 项、跨会话 3 项、全量 LoCoMo 记录 4 项、默认臂 7 项通过；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows` 16 文件、`eval:coupling-check` 12 checks、`check-docs` 11 文件、两门 `--check` 逐字节复算 ok。
+
+
+## R393 — 审计：时态极性/冲突键反转零调用门
+
+**变更核验。** ① 新增 `memory-time-polarity-gate.ts`（模块）+ `bin/memory-time-polarity-gate.ts`（`--derive/--write/--check`）+ `eval/__tests__/memory-time-polarity-gate.test.ts`（19 项）；② 夹具 `eval/fixtures/memory-time-polarity-gate.json`（24,167 B，sha `1d20c117…`）与记录 `eval/results/poc-memory-time-polarity-gate-r393.json`（4,493 B，sha `ff9e64bd…`）；③ 接入 `eval/index.ts` 导出、`package.json`（`eval:memory-time-polarity-gate` + `check` 链）、`ci.yml`、`host-arms.yml`、耦合台账重生成、README eval 层表（287 / 129,064）；④ 两仓七 + 三文档 R393 章节。
+
+**读数核验。** window：78 题 67 对（0.8590）、past 10/13（0.7692）、current 57/65（0.8769）、goldInPack 62（0.7949）；hybrid：24/78（0.3077）、past 1/13（0.0769）、current 23/65（0.3538）、goldInPack 24（0.3077）；twin 2 对、双极观测 8、反转 2（window `07741c45`、hybrid `07741c44`），反转且 gold 在包 0；重放 `polarityAware` 4/4、`conflictKeyReversal` 2/4、`verbatimReplay` 2/4、`noMemory` 0/4；7 verdict + replicationVerified 全 true；`--check` 逐字节复算 ok。
+
+**缺陷与边界。** ① twin 仅 2 对（4 题）来自 fixture 词法相似度阈值，样本小，仅作机制演示与已付记录的放大镜；② gold-in-pack 是词法 oracle，长句/改写会低估（如 `6a1eabeb` gold “25 minutes and 50 seconds (or 25:50)” 未字面入包但答对）；③ 两臂记录来自不同轮次（R391/R384）与不同 embedder 配置，不是同题配对消融；④ 重放策略是抽象键值写入序列，不含真实 cortex 写路径与检索排序，接入默认前需配对消融；⑤ 无新增付费调用与榜位主张。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥124.9089**。
+
+**门禁结果（R393）。** 全量 `pnpm test` EXIT=0：558 文件 / 11,331 项（11,328 passed、3 skipped），四维 99.9 / 99.63 / 99.95 / 99.9；时态极性门 19 项（模块 100/100/100/100）；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows` 16 文件、`eval:coupling-check` 12 checks、`check-docs` 11 文件、门 `--check` 逐字节复算 ok。

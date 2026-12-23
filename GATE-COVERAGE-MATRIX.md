@@ -1422,3 +1422,19 @@ held writes, memory restores, guard asserts one digest.
 | 全量 LoCoMo 记录 | `--check` 由 record 重放 | 1,986 题、0.5272 / F1 0.4971、¥9.8863、无嵌入 | replay ok | verified |
 | coupling ledger | eval:coupling-check | 429 模块 / 168,990 行 / eval 286 / 128,450 / core coupled=0 | 12 checks pass | verified |
 | README layer table | readme-layers.test.ts | eval 286 / 128,450 | matches | verified |
+
+
+## R393 — memory-time-polarity-gate（时态极性与冲突键反转零调用门）
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 新模块 | `packages/microglia/src/eval/memory-time-polarity-gate.ts` | schema/metric、`classifyPolarity`、`findTwinPairs`、`normalizeValue/valueMatches`、`deriveTimePolarityRows`、`policyAnswer`/`replayTimePolarity`、校验、build/check/lines | 19 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 夹具 | `eval/fixtures/memory-time-polarity-gate.json` | 78 rows、2 twins、sources 含 R391/R384 记录与 LME 夹具 sha | 24,167 B / sha `1d20c117…` | verified |
+| 记录 | `eval/results/poc-memory-time-polarity-gate-r393.json` | 逐字节重算（window 67/78、hybrid 24/78、reversed 2、replay 4/2/2/0） | `--check` ok | verified |
+| malformed 拒绝 | 测试表 | 顶层/sources/rows/twins 每个字段逐项拒绝 | 全部 throw | verified |
+| verdict 翻转 | 测试 | equal-gold twin + 反向臂准确率使 6 项 verdict 翻转、`replicationVerified=false` | matches | verified |
+| check 链 | `package.json` check / `ci.yml` | `eval:memory-time-polarity-gate -- --check --record poc-memory-time-polarity-gate-r393` | wired | verified |
+| workflow | `host-arms.yml` | 同 check 行 | wired | verified |
+| coupling ledger | `eval:coupling-check` | 430 模块 / 169,604 行 / eval 287 / 129,064 / core coupled=0 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 287 / 129,064 | matches | verified |

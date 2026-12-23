@@ -14022,3 +14022,22 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 **R392 本仓读数。** ① LoCoMo 跨 9 会话 100 题配对：turn 57/100（F1 0.532）→ window 61/100（F1 0.56），+4pp，gain 10/loss 6，exact McNemar p=0.4545（不显著），两臂 ¥0.8726、无嵌入；② 全量 LoCoMo 1,986 题默认 window concise 臂：0.5272、F1 0.4971、¥9.8863、无嵌入（R384 全量 hybrid 0.4773 / F1 0.4517，¥3.7015 + 嵌入 ¥0.2052，非同轮配对）；③ lexical 预过滤零调用门：K=4 时证据召回 LME 0.7648 / LoCoMo 0.7020，候选字符仅占全池 1.03% / 5.20%，K=16 时召回 0.9241 / 0.8504、候选 4.79% / 20.54%。
 
 **与竞品对照与差距。** window 单元（1,600 字符）跨会话仍为正增益，与 Mem0 事实条目、Zep/Graphiti episode+实体、MemOS MemCube 的细粒度记忆设计同向，但幅度在跨会话混合样本上从单对话 +9pp 缩到 +4pp（不显著），说明“写入粒度”收益依赖会话结构与证据分布；本仓全量 LoCoMo 0.4517–0.4971（F1）仍在独立重评区间（Mem0 50.0%）附近，距厂商口径 89–93% 差约 40pp 以上。**首次以零调用门量化了“语义检索降本”路径**：Lexical top-K 预过滤只需候选池的 1–5% 字符即可保留 70–76% 证据召回，这是本仓相对竞品报告（多只报总账单或未披露嵌入分词/检索范围）的工程增量，可把 R384/R388 的嵌入成本（¥32.66 / ¥2.93）压一个数量级。仍未覆盖：闭源内部实现、官方协议全量提交（永久排除）、预过滤后的准确率损失实测、全量 LME hybrid window 同题配对。
+
+
+## R393 — 时态极性/冲突键反转门：竞品与文献位置（零调用）
+
+**领域与榜单口径不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”；LongMemEval 厂商口径头部 EchoMem 95.8%（Gemini 3.1 Pro）、Supermemory 95.0%、Mastra 94.9%、Mem0 94.4%（GPT 类模型）、Zep 71.2%，HydraDB 自报 90.79（KU 97.43 / TR 90.97）；同 harness 独立复现 Mem0 仅 73.8%、causal-memory 76.4%。LoCoMo 厂商口径 Mem0 93.2% / Synap 93.2% / Hindsight 89.61% / MemOS 88.83%，独立重评 GoodMem 57.6% / Letta 52.2% / Mem0 50.0%。本仓 R393 是 LongMemEval-S 500 题子集的读出与机制重放，不是官方榜位。
+
+**新增文献与竞品机制对照。** 本轮围绕“知识更新中的两极与冲突读时控制”检索并对照：
+
+| 来源 | 机制 | 量化读数（论文/厂商报告） | 与本仓关系 |
+| --- | --- | --- | --- |
+| CoMMA（AACL 2026 Long, 2026.aacl-long.88） | 读时冲突感知控制：把“证据不足”与“证据不一致”分开；抽取 claim 成簇、检测修订/时效冲突、按查句选修订/历史/出处/澄清 | LongMemEval 冲突诊断 50 例：write-time overwrite EM 31.3 / F1 51.3 / action acc 78.0 / over-abstain 16.0；CoMMA 27.1 / 57.2 / 92.0 / 4.0；recency-only 6.3 / 17.7 / 34.0 / 62.0；timestamp-aware RAG 20.8 / 45.4 / 82.0 / 14.0 | 直接验证本仓发现：write-time overwrite 对 past 极与 over-abstain 有结构性损害；`polarityAware` 属读时冲突控制家族 |
+| Continuum（Zenodo 10.5281/zenodo.21691914） | 双时态长期库：valid-time + transaction-time，软废弃、不删除，保留 as-of 查询 | 脚本化知识更新/时点：Continuum 100%、append-only 38%、单轴 20%/75%；真实 Mem0 SDK 最新值 72%、时点查询 27%、双时态总 30%；LongMemEval-S ~74% | 与本仓“保留历史 + 读时选极”同向；说明只删旧值的 SDK 在时点题崩 |
+| MemStrata（arXiv:2606.26511） | 确定性 (subject, relation, object) 取代/失效账本，双时态 | 余弦相似度区分陈旧 vs 重复的 AUROC 0.59（最大精度 0.67，接近随机）；无标记不变量去污下 stale/current 文本尽量一致 | 证明相似度本身不能判定新旧，需要显式时间/极性校验；支撑本仓用问句极性而非相似度 |
+| Mem0 2026 ADD-only 算法（Mem0 blog / research） | 单趟仅 ADD 抽取，不删史；每条带 `created_at`，由下游按时间排序取新值 | LoCoMo 91.6（+20.2）、LongMemEval 93.4（+25.6；temporal +29.6、multi-hop +23.1） | append-only + 读时时间感知；本仓 window 臂亦保留历史，但需要在 prompt 或策略上按问句极性选值 |
+| Zep / Graphiti（arXiv:2501.13956） | 双时态知识图谱边：valid_at/invalid_at、created_at/expired_at，冲突边失效不删除 | LongMemEval-S 71.2%（第三方汇总）；擅长历史时点查询 | 写侧 validity 区间范式；本仓读侧重放与之一致但未接入默认写路径 |
+| TEPA（arXiv:2608.07429） | 可撤销证据记忆（显式 validity 状态） | 完全反转：append-only/LWW 0.210 vs 无记忆 0.309 vs TEPA 0.950 | 本仓 R384 已对照；R393 从“读侧选极”角度补齐同一现象 |
+| TRACE（arXiv:2609.33517） | 回到工作区时的时态准入（显式/隐式失效、义务覆盖） | STALE Type II 比最强基线 +22.3/+18.5/+27.5pp（Qwen/Gemini/DeepSeek）；ManBench-Return 92.6–98.3% 有效信息可用率 | 说明 validity 准入需要考虑当前状态；本仓仅聚焦知识更新两极 |
+
+**本仓读数与竞品位置。** R393 零调用门读 LongMemEval-S 500 题中的 knowledge-update 78 题：window 67/78（0.8590；past 10/13、current 57/65）、hybrid 24/78（0.3077；past 1/13、current 23/65），gold-in-pack 62 vs 24。发现 2 对时态 twin（5K PB、旧鞋位置），8 个双极观测中 2 个反转且均 retrieval-bound（gold 不在包、只召回对极值），重放 `polarityAware` 4/4、`conflictKeyReversal` 2/4、`verbatimReplay` 2/4、`noMemory` 0/4。相对 CoMMA/write-time overwrite 的 16.0% over-abstention 与 Continuum 的时点 27%，本仓当前约 0.86 的 KU 总分已高于 Zep 的 71.2% 总体但低于 EchoMem/Mem0 94+ 厂商口径（且 harness 不同、judge=false 不可直接横比）。**未覆盖/诚实边界**：twin 仅 2 对、词法 oracle 会低估长句 gold、两记录不同轮次非配对消融、未接入默认写路径的 validity 区间、无官方提交；闭源实现不可复现，官方协议全量复现永久排除。

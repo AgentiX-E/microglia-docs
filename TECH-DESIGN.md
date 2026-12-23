@@ -16720,3 +16720,21 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 七项 verdict 全 true；13 项测试逐字节复算夹具与记录并逐字段翻转拒绝；模块四维 100/100/100/100。`memory-lane-r392-crossconv.test.ts` 3 项绑定跨会话两记录（offset=199/stride=18、前 100 id 对齐 R384、57→61、gain10/loss6、p=0.4545、F1、花费、无嵌入）。
 
 **默认与全量绑定。** `eval/manifests/memory-lane-defaults.json` 与 `MEMORY_LANE_DEFAULTS` 的 `fullSplit['locomo10']` 由 R384 hybrid 改为 R392：`measuredArm='cortex-notes-window-stem-concise-time'`、n=1986、accuracy=0.5272、embeddingCny=0、promoted=true；`notYet['locomo10-split']` 更新为“R392 已有默认臂全量记录，仍缺同轮 hybrid 配对”；`memory-lane-defaults.test.ts` 的 fullSplit 规格改为 R392 文件/promoted=true。
+
+
+## R393 — memory-time-polarity-gate：时态极性与冲突键反转 replay
+
+**问题。** LongMemEval-S knowledge-update 同时包含“现在是什么”和“过去是什么”两类问句；只取最新值的读/写策略（last-write-wins、write-time overwrite、conflict-key reversal）会把 past 极问题答成 current 值。R385 把 78 题合在一起只给出总体 0.3077 vs 0.8590，没有区分两极。
+
+**输入与派生。** `--derive` 读 `POC_TP_LME_FIXTURE`（官方 LongMemEval-S 全量）、`POC_TP_WINDOW_RECORD`（R391 全量 window 记录）、`POC_TP_HYBRID_RECORD`（R384 全量 hybrid 记录）：
+- `knowledgeUpdateSeeds(fixture)`：取 `question_type === 'knowledge-update'` 的 78 题（gold 允许 string 或有限 number，统一转字符串）。
+- `classifyPolarity(question)`：past 标记正则 `initial(ly)? | previous(ly)? | before | used to | when i (just )?started | earlier | originally`，其余归 current。
+- `findTwinPairs(seeds, 0.8)`：去掉时间框词后的 token Jaccard ≥ 0.8、排除 `_abs` 变体、两极不同且归一化 gold 不同 → 2 对（`e66b632c`/`6a1eabeb` 0.8333；`07741c44`/`07741c45` 1.0）。
+- `normalizeValue`：小写、非字母数字转空格、剔除冠词/人称代词（a/an/the/my/your/our/his/her/their/its/you/i/me/we）；`valueMatches` 做整词包含匹配（同 R385 的词法 oracle 下界）。
+- `deriveTimePolarityRows`：每题生成 window/hybrid 两格 `{correct, goldInPack, reversed}`；`reversed` 仅 twin 行为布尔（错答且复现对极 gold），非 twin 行为 `null`；`recordItems` 解析 `items[].correct/pack.rendered/answer`（`answer.reply` 或字符串）。
+
+**重放。** `policyAnswer(writes, polarity, policy)`：`noMemory→null`；`verbatimReplay→writes[0]`；`conflictKeyReversal→writes[last]`；`polarityAware→past?writes[0]:writes[last]`。`replayTimePolarity` 在 2 对 twin × 2 极 = 4 个查询（真实 past/current gold）上计 success 与 nonGoldAnswers。
+
+**校验与记录。** `validateTimePolarityInput` 校验 schema/metric/source sha/config（`stratum='knowledge-update'`、`twinSimilarity∈(0,1]`）/sources（两臂各一、arm 枚举、64 位 sha）/rows（id 唯一、polarity 枚举、cell 布尔与 reversed 可空）/twins（id 存在、极性配对、不复用、twin 行必须有 reversed 且非 twin 行不得有）/reference/notes。`buildMemoryTimePolarityGate` 产出 `readings`（每臂 n/correct/accuracy/goldInPack/past/current/twins）、`replay`、7 项 verdicts 与 `replicationVerified`，`checkMemoryTimePolarityGate` 逐字节重算比对，`memoryTimePolarityLines` 输出 5 行读数。文件：夹具 24,167 B（sha `1d20c117…`）、记录 4,493 B（sha `ff9e64bd…`）；测试 `memory-time-polarity-gate.test.ts` 19 项，覆盖夹具/记录重算、全部 malformed 字段拒绝、verdict 翻转与行格式化；模块四维 100/100/100/100。
+
+**限制。** 重放是机制演示不是论文复现；gold-in-pack 是词法下界；twin 数由夹具阈值派生（当前 2 对，n 很小）；两记录来自不同臂/轮次，是机制对照而非配对消融；读取只覆盖 knowledge-update 层。
