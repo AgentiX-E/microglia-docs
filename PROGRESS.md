@@ -36333,3 +36333,45 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - 成本：head cold gap +¥0.0784（+2.81%）、tail +¥0.0482（+1.72%）；cached 占比 baseline 17.10% / head 0.41% / tail 86.34%；缓存溯源 prior=R390 `poc-memory-lane-window-unit-r390.json`、priorTasks 100、sharedPrompts 84、sharedCachedTokens 276,093。
 - verdicts：headAccuracyAboveBaseline / headDeltaSignificant / tailAccuracyAboveBaseline / frameContributes / orderContributes / tailRecoversHalfHeadGain / baselineCacheWarmedByPrior / coldGapBelowFivePercent / noEmbeddingBilled / rowsAligned / replicationVerified 全 true，`tailDeltaSignificant=false`（frame-only 在 n=500 未单独显著）。
 - 测试：`memory-polarity-placement-gate.test.ts` 10 项（模块四维 100/100/100/100）；`memory-polarity-placement-gate-record.test.ts` 3 项；门接入 `eval/index.ts`、`package.json`（`eval:memory-polarity-placement-gate` 与 `check` 链）、`ci.yml`、`host-arms.yml`；耦合台账 **436 模块 / 172,199 行 / eval 292 / 131,455 / core 86 / 23,855 / deferred 66 / coupledShare 0.2684**，README 层表同步。
+
+
+## R398 — LoCoMo 读侧极性零调用门：LongMemEval 的读策略不能迁移（本轮实付 ¥0）
+
+**结论先行。** R395 的读侧极性策略在 LongMemEval-S 上取得 +3.00pp（p=0.0059），R397 把 +3.00pp 拆成 frame +1.60pp 与 ordering +1.40pp。本轮在第二 lane（LoCoMo 全量 1,542 道可答题、R392 默认 window 臂记录 `cortex-notes-window-stem-concise-time`）上零调用重放同一策略：head 策略（`polarityReadPack`，frame 加按极性排序的至多 3 条置顶）把 gold top-1 从 491 打到 103（保留率 21.0%），top-3 从 610 降到 257，MRR 从 0.3615 降到 0.1732，52 行改善、520 行恶化；tail 策略（`polarityAppendPack`，只追加 frame、顺序不动）的 top-1/top-3/MRR 与基线逐项相同（491 / 610 / 0.3615）。10 项 verdict 全 true，结论是 **LoCoMo 不采用极性读侧臂、不做付费配对**（省 ¥0.6–1）。
+
+**原因与机制。** LoCoMo 的 window concise 渲染每一行都以 `[D#:# @ ...]` 日期开头，且几乎每行都同时出现两位说话人（Caroline / Melanie）；`contentWords` 交叠因此被说话人名满足。LoCoMo 问句按同一 past 标记表只有 1.36%（21/1,542）落在 past 极。重排因此把大量最晚日期行顶到最前，压掉词法检索本来已经排在第一的 gold 行。LME 的读侧增益不是可跨 lane 迁移的普适常数。
+
+### 1. 零调用门 `memory-locomo-polarity-gate`
+
+- 新模块 `packages/microglia/src/eval/memory-locomo-polarity-gate.ts`（schema `microglia.memory-locomo-polarity-gate/1`，metric `memory-locomo-polarity@read-policy/1`）+ CLI `bin/memory-locomo-polarity-gate.ts`（`--derive` / `--write` / `--check`）。
+- 夹具 `eval/fixtures/memory-locomo-polarity-gate.json`（244,703 B，sha `711ac2791001ae7e7d34ec5a71d368961460df75e29d5e7985478a0533a0fe3a`，1,542 行，`lineStats.lines=16527`、`lineStats.datedLines=16527`），由 `--derive` 读取官方 `locomo-full.json`（sha `aae63643df2ff7cdba0c020e06dcc2a0ff40b8d88246c8e738608433127c5cf7`）与 R392 全量记录（sha `33e1c7bcbac2681b86997095bd15040b8b6aa7b2bbf98eab45c5e7d160f1f9dd`）派生；记录 `eval/results/poc-memory-locomo-polarity-gate-r398.json`（sha `1d488acc55758bbb1aab2775a95c79205925193b063f94360f7af9b81ab8ce69`）；`--check` 逐字节复算 ok。
+- 行字段：`{id, category 1..5, polarity, correct, rankBefore, rankAfterHead, rankAfterTail, framedHead, framedTail}`；读数为基线/head/tail 三组 `{top1, top3, mrr, improved, worsened}` 加按类别 5 行 `{n, goldInPack, top1Before, top1Head, top1Tail, improvedHead, worsenedHead}`。
+- 10 项 verdict：`datedParsingComplete`、`bothPoliciesFrameEveryRow`、`headPolicyLowersTop1`、`headPolicyLowersMrr`、`headPolicyWorsensMoreThanItImproves`、`headRetentionBelowNinetyPercent`（103/491=0.2098 < 0.9）、`tailPolicyPreservesRank`、`tailPolicyAddsNoTop1`、`pastQuestionsRare`（0.0136 < 0.05）、`replicationVerified` — 全 true。
+
+### 2. 读数（n=1,542 可答题）
+
+| 读数 | 基线 | head（`polarityReadPack`） | tail（`polarityAppendPack`） |
+| --- | ---: | ---: | ---: |
+| top-1 | 491 | **103**（保留 21.0%） | 491 |
+| top-3 | 610 | 257 | 610 |
+| MRR | 0.3615 | 0.1732 | 0.3615 |
+| improved / worsened | 0 / 0 | 52 / 520 | 0 / 0 |
+
+- 分类别 top-1（基线 → head；tail 与基线相同）：multi-hop cat1 14→8（improved 15 / worsened 26）、temporal cat2 86→22（10 / 94）、open-domain cat3 3→3（2 / 1）、single-hop cat4 388→70（25 / 398）、cat5 0→0（0 / 1，仅 2 道有 gold 的题）。
+- 覆盖：1,542/1,542 行都被两个策略注入 frame；16,527 行全部带日期；gold-in-pack 683 行。
+
+### 3. 竞品机制对比（读侧冲突/时态策略）
+
+- **CoMMA（Wang, Du, Zhang, Song；AACL-IJCNLP 2026，pp.1925–1944）** 是 read-time 冲突控制器：从检索记忆抽 provenance-aware claims、聚成 conflict cluster、推断 question intent，再在 direct / qualified / clarification / abstain 中选动作；它不改写存储，把“证据不足”和“证据冲突”分开。本仓 R395/R397 的极性 frame 与 CoMMA 的 question intent 一致；本门给出的边界是：**问句本身若不携带极（LoCoMo 只有 1.36% past）且每行天然带日期，冲突控制没有可依赖的极信号，强行按极重排是负效果**。CoMMA 的 abstention / clarification 动作对于本仓的 adversarial 拒答（LoCoMo cat5 446 题）是下一个可借鉴的读侧分支。
+- **EverOS（EverMind；arXiv 2601.02163）**：MemCell（Episode + Atomic Facts + 带 [tstart, tend] 有效期标注的 Foresight + Metadata）→ 在线聚类为 MemScene → 重建式回忆；“必要且充分”的检索加上充分性校验与查询改写。其可取之处是**有效期区间**：比“frame 提醒偏好较晚值”更硬，本仓下一步可把 validity 区间作为 LoCoMo/LME 时态问题的写侧字段。
+- **T-MEM（Guo, Tao, He, Wang, Ma；arXiv 2610.12874）**：时间证据森林，先用种子检索定位密集时间片段，再在片段内搜原始消息找回被全局相似度排序漏掉的证据，然后用 UPDATE / EXPAND 关系重建事件演进并压缩低信息段。这正对应本门指出的 LoCoMo 瓶颈：multi-hop cat1 有 132/282 题 evidence 只部分覆盖（all 121 正确率 0.5207、partial 132 正确率 0.4015），需要的是**证据补全/时间局部扩展**而不是重排。
+- **Memstate（闭源云服务 + MCP，厂商自报）**：版本化 keypath 事实（每次更新落新版本、冲突自动解析、可回滚），只是厂商口径（fact recall 92.2%、conflict detection 95.0%），与 CoMMA/EverOS 的公开论文不可直接横比，本仓不采信其数值。
+
+### 4. 工程接线、门禁与成本
+
+- 测试：模块 `memory-locomo-polarity-gate.test.ts` 7 项（四维 **100/100/100/100**）；记录绑定 `memory-locomo-polarity-gate-record.test.ts` 3 项（逐字节复算 + 哈希 + 读数 + R392 记录绑定）。
+- 接入：`eval/index.ts` 导出新模块；`package.json` 增 `eval:memory-locomo-polarity-gate` 并接 `check` 链（`memory-polarity-placement-gate` 之后）；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-polarity-gate-r398`。
+- 耦合台账重生成：**437 模块 / 172,686 行 / eval 293 / 131,942 / core 86 / 23,855 / deferred 66 / coupledShare 0.2677**；README 层表 eval 293 / 131,942 同步（`readme-layers.test.ts` 7 pass）。
+- `pnpm typecheck`、`pnpm typecheck:tests`、耦合台账 12 checks 全过；`--check` 逐字节复算 ok。本轮零模型、零嵌入、零网络调用，实付 **¥0**，累计成功记录口径 **¥134.4865**。
+
+**下一步（不含永久排除项）。** ① LoCoMo 多跳/多证据主导的读侧杠杆：cat1 132/282 题证据仅 partial（all 0.5207 vs partial 0.4015），按 T-MEM 思路做零调用的时间局部/实体桥接证据补全门，再决定付费配对（顶 ¥5）；② LoCoMo adversarial 拒答读侧分支（cat5 446 题、记录正确率 0.1323；CoMMA 的 abstain/clarify 动作）；③ LME knowledge-update/LoCoMo 时态问题的写侧 validity 区间（EverOS Foresight 思路）；④ 可选：LME hybrid window 全量配对（约 ¥1–33，需批准）。

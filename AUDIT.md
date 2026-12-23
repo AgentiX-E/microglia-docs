@@ -22047,3 +22047,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 投影是“字符占比 × 全池/已测账单”的一阶模型，非付费再测；② LME K=16 的覆盖损失取自 R392/R394 已测短名单统计而非重跑；③ LoCoMo 预过滤从未付费测过，其节省上界受文本缓存（¥0.2052）限制；④ 结论是“不买”而非“语义无用”；⑤ 无新依赖、无 core 变更。
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥133.3547**。
+
+
+## R398 — 审计：LoCoMo 读侧极性零调用门
+
+**变更核验。** 新增 `memory-locomo-polarity-gate.ts`、`bin/memory-locomo-polarity-gate.ts`、10 项测试（模块四维 100/100/100/100）、夹具 `eval/fixtures/memory-locomo-polarity-gate.json`（244,703 B，sha `711ac279…`）、记录 `eval/results/poc-memory-locomo-polarity-gate-r398.json`（sha `1d488acc…`）；接入 `eval/index.ts`、`package.json` `eval:memory-locomo-polarity-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 437 模块 / 172,686 行 / eval 293 / 131,942，README 层表同步。
+
+**读数核验。** 1,542 行（R392 默认 window 臂，1,986 − 444 无 gold）；基线 top1 491 / top3 610 / MRR 0.3615；head 策略 top1 103 / top3 257 / MRR 0.1732，improved 52 / worsened 520；tail 策略 top1 491 / top3 610 / MRR 0.3615；pastShare 0.0136；16,527 行全部带日期、1,542 行全部被注入 frame。10 项 verdict 全 true。分类别 top1：cat1 14→8、cat2 86→22、cat3 3→3、cat4 388→70、cat5 0→0。
+
+**缺陷与边界。** ① 读数是 gold 名次而非答案准确率，付费配对未做（结论是从零调用门直接拒绝）；② gold 行用 `valueMatches` 匹配，日期类短 gold 可能匹配多行；③ 444 道无 gold 的 adversarial 行不在本门内；④ LoCoMo 的 window concise 渲染使每行含两位说话人，本门如实报告而不是对交叠词加过滤；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.4865**。

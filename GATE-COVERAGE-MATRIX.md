@@ -1504,3 +1504,16 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-polarity-placement-gate -- --check --record poc-memory-polarity-placement-gate-r397` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 436 模块 / 172,199 行 / eval 292 / 131,455 / core 86 / 23,855 | 12 checks pass | verified |
 | README layer table | `readme-layers.test.ts` | eval 292 / 131,455、core 86 / 23,855 | matches | verified |
+
+
+## R398 — LoCoMo 读侧极性零调用门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| LoCoMo 极性门模块 | `memory-locomo-polarity-gate.ts` | 1,542 行、head/tail 两策略读数、5 类别、10 verdicts | 7 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-locomo-polarity-gate.json` / `poc-memory-locomo-polarity-gate-r398.json` | 1,542 行、lines=16,527、head top1 491→103、tail top1 491 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-polarity-gate-record.test.ts` | 逐字节复算 + 哈希 + R392 记录绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-polarity-gate -- --check --record poc-memory-locomo-polarity-gate-r398` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 437 模块 / 172,686 行 / eval 293 / 131,942 / core 86 / 23,855 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 293 / 131,942、core 86 / 23,855 | matches | verified |

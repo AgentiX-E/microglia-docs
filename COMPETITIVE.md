@@ -14079,3 +14079,18 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 ## R396 — 预过滤投影：明确不买
 
 投影门显示 LME K=16 省 28.16% 但代价 4.11pp 覆盖且 +2pp 不显著、LoCoMo 最大省 4.98% 低于阈值，`paidPrefilterJustified=false`；与竞品“语义记忆必须全量嵌入”的结构性成本优势相比，本仓已证明继续压缩预过滤嵌入的边际收益 <¥0.2，后续成本优化重心从嵌入转向读侧缓存与 LLM 调用结构。
+
+
+## R398 — 读侧冲突/时态策略的竞品机制对比
+
+**领域不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”。R398 的零调用门说明 LME 的读侧极性策略在 LoCoMo 上会破坏词法排序（top-1 491→103），因此下一条读侧杠杆应转向多跳证据补全与拒答。
+
+| 系统（类型） | 技术栈/LLM | 读侧/时态机制 | 对本仓的可借鉴点与边界 |
+| --- | --- | --- | --- |
+| CoMMA（研究，AACL-IJCNLP 2026） | 学术原型；LLM | read-time 冲突控制器：provenance-aware claims → conflict cluster → question intent → direct/qualified/clarify/abstain | 与 R395/R397 极性 frame 的“问句意图决定读法”一致；当问句不携带极（LoCoMo past 1.36%）或每行自带日期时，重排无依据；abstain/clarify 对 LoCoMo cat5（446 题、0.1323）是下一分支 |
+| EverOS（开源 Python，云/自托管） | LLM + 混合检索 | MemCell（Episode/Atomic Facts/Foresight 有效期区间 [tstart,tend]/Metadata）→ MemScene 聚类 → 必要且充分的重建式回忆 + 充分性校验/查询改写；厂商 LoCoMo 93.05%/LME 83.00% | 有效期区间比自然语言 frame 更硬，可作为时态问题的写侧字段；厂商口径不可与本仓同 harness 读数直接比较 |
+| T-MEM（研究，arXiv 2610.12874） | 学术原型；LLM | 时间证据森林：种子检索 → 时间局部片段内找证据 → UPDATE/EXPAND 关系 → 线性化 | 对应 LoCoMo cat1 132/282 partial 的缺口：需要证据补全而不是重排；可做零调用门先量收益上界 |
+| Memstate（闭源云服务 + MCP） | 专用抽取模型 | 版本化 keypath 事实，冲突自动解析，可回滚；厂商自报 fact recall 92.2% / conflict 95.0% | 只作产品形态参照（版本化事实），数值为厂商自报，不入对比结论 |
+| **本仓 microglia R395/R397/R398（开源，TS）** | DeepSeek-flash（judge）+ 纯词法，无嵌入 | LME 读侧极性：frame +1.60pp、ordering +1.40pp（合计 +3.00pp, p=0.0059）；LoCoMo 零调用门拒绝同策略（top1 491→103）；tail frame-only 保持顺序但不增 top1 | 同 harness 可复算、每步消融；尚未做 validity 区间、多跳补全、拒答 |
+
+**位置判断。** ① 读侧策略不是普适常数，lane 形态（行内日期、说话人、极占比）决定成败——这是对“竞品通用 read-time 控制器”宣称的直接反证；② 下一步优先级由本轮读数重排：LoCoMo 多跳证据补全（cat1 partial 132/282，all 0.5207 vs partial 0.4015）与对抗拒答（cat5 446 题 0.1323）> 继续重排；③ 厂商闭源实现不可复现，官方协议全量复现永久排除。
