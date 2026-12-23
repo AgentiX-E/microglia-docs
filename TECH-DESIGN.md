@@ -16755,3 +16755,19 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 - 物理边界：投影把 window 池的字符占比套在 session 粒度的 dense 账单上（同一批 transcript 文本、不同切块标签），实测 0.9820 说明一阶模型可用；两基线与处理均为 judge=true 的同一官方 split，dense 是不同粒度/轮次的参照；+2pp 不显著因此不提升默认臂。
 
 **文件。** 模块 `memory-prefilter-arm-gate.ts`、CLI `bin/memory-prefilter-arm-gate.ts`（`--derive/--write/--check`）、夹具 131,269 B / sha `d6b14a4f…`、记录 4,985 B / sha `78201e8a…`；`eval/index.ts` 导出；`package.json` 增 `eval:memory-prefilter-arm-gate` 并接入 `check`；`ci.yml` / `host-arms.yml` 加 `--check`；测试新增 8 + 3 项，`memory-lane-cortex-arm.test.ts` 扩到 47 项，`memory-lane-recall.test.ts` 语义预设数 4→5。
+
+
+## R395 — 读侧时态极性（`memory/polarity-read.ts` + 两个门）
+
+**产品策略。** 纯函数模块，无 IO：`questionPolarity(question)` 用 `QUESTION_PAST_MARKERS`（initial/initially/previous/previously/before/used to/when I (just) started/earlier/originally）判定 past/current；`contentWords(text)` 小写后按非字母数字切词，去停用词与 ≤1 字符词；`lineTimestamp(line)` 用两条正则解析 LME（`- [YYYY/MM/DD (Day) HH:MM …]`）与 LoCoMo（`- [D1:3 @ 1:56 pm on 8 May, 2023]`，捕获组 5=月名、6=年）为毫秒时间戳；`parsePolarityPackLines(rendered, question)` 逐行产出 `{text, timestamp, sharedWords}`。
+`polarityReadPack(rendered, question)`：无时间戳或无共享内容词 → 原样返回；否则取 `POLARITY_HEAD_LINES=3` 条带日期且 `sharedWords>0` 的行，current 时间降序 / past 升序置顶，其余行顺序不变，首行插入 `Time frame: … prefer the later/earlier one.`（past 写 earlier，current 写 later）。
+
+**产品接线。** `CortexArmPreset.polarityRead?: boolean`；预设 `cortex-notes-window-stem-time-polarity`（window、stemmed、limit 16、maxChars 16000、memory-only、time、polarityRead:true，无嵌入）；`CortexLanePackOptions.polarityRead`；`cortexLanePack` 在末尾仅当 `options.polarityRead === true` 时对 `pack.rendered` 调 `polarityReadPack`；`openCortexLaneArm` 传入该选项；`memoryArmLimitations` 追加读侧限制行与配置串尾 ` read=polarity`（回放可复算）。
+
+**读门 `memory-polarity-read-gate.ts`。** 输入 78 条 knowledge-update 行（id、rendered、gold、correct 等，由 R391 记录与 R393 约定派生）；`goldRank` 用 `valueMatches` 找首个含 gold 的行；输出 rows/lines/dated/injected/goldInPack、rank top1/top3/MRR（改前改后）、past/current 分层、improved/worsened 与 8 项 verdicts（frame 极性匹配、内容行多重集守恒、gold 可用性守恒、头部聚合提升、MRR 提升、replication 结构检查）。该门以批量数组比较替代循环累加标志，消除不可达分支后达四维 100%。
+
+**配对门 `memory-polarity-arm-gate.ts`。** 输入：config（lane、baselineArm、treatmentArm、stratum）、两臂 billing（记录路径/sha/arm/calls/prompt/completion/LLM CNY/embedding tokens/calls/CNY）、500 行 `{id, baselineCorrect, treatmentCorrect, stratum}`。计算两臂汇总（correct/accuracy/calls/tokens/llmCny/embedCny/totalCny/cnyPerTask）、配对四格、exact McNemar（McNemar 双侧二进制求和）、stratum 同法、成本摘要（extraCny、extraPerTask、promptGrowthShare、completionGrowthShare、cachedTokens 差）；verdicts：treatmentAccuracyAboveBaseline、pairedDeltaSignificant、stratumAccuracyAboveBaseline、stratumDeltaSignificant、strataConsistent、noEmbeddingBilled、promptOverheadBelowFivePercent、rowsAligned、spendConsistent、replicationVerified。CLI `--derive` 读 R391/R395 记录与 R393 夹具，`--record … --write` 与 `--check` 逐字节。
+
+## R396 — 预过滤投影门（`memory-prefilter-projection-gate.ts`）
+
+输入从 6 个已提交记录离线聚合：LME 投影（paidTotal、paidTier 覆盖、deltaAccuracy、mcnemarP、cheaperEmbedding tokens/CNY、coverageLossPp）与 LoCoMo 投影（fullPoolTotal、semanticGapPp、各 K 的 coverage/charShare/projectedEmbeddingCny/totalCny/savingShare）。核心公式：`projectedTokens = round(denseEmbeddingTokens × charShare)`、`cheaperTotal = paidLlm + projectedEmbeddingCny`、`saving = paidTotal − cheaperTotal`、`savingShare = saving / paidTotal`；LoCoMo 最大值取 K=4。固定参数 `embeddingRateCnyPerMillionTokens = 0.5`、`maxSavingShare = 0.05`。verdicts：`paidTierGainSignificant`、`cheaperTierSavesCost`、`cheaperTierLosesCoverage`、`cheaperTierWorthPaying`、`semanticArmTrailsDefault`、`maxSavingBelowOneCny`、`maxSavingShareBelowThreshold`、`paidPrefilterJustified`、`rateMatchesBilling`、`replicationVerified`。测试 13 项四维 100%。

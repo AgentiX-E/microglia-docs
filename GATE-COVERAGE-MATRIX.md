@@ -1458,3 +1458,33 @@ held writes, memory restores, guard asserts one digest.
 | workflow | `host-arms.yml` | 同 check 行 | wired | verified |
 | coupling ledger | `eval:coupling-check` | 431 模块 / 170,188 行 / eval 288 / 129,648 / core coupled=0 | 12 checks pass | verified |
 | README layer table | `readme-layers.test.ts` | eval 288 / 129,648、adapter 1.1% | matches | verified |
+
+
+## R395 — 读侧时态极性臂、读门与配对门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 读侧极性策略 | `memory/polarity-read.ts` | `questionPolarity`/`contentWords`/`lineTimestamp`（LME+LoCoMo）/`polarityReadPack`（≤3 行、past/current 排序、frame 插入、原样返回） | 21 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 产品臂预设 | `memory-lane-cortex-arm.ts` | `polarityRead` 预设/限制行/配置串 `read=polarity`/仅真时套用 | 50 tests pass | verified |
+| 零调用读门 | `memory-polarity-read-gate.ts` | schema/metric、78 行/816 行、top1/top3/MRR、past/current 分层、8 verdicts | 14 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 读门夹具/记录 | `memory-polarity-read-gate.json` / `…r395.json` | 78 行；`--check` 逐字节 | 1,164,662 B / 17,492 B | verified |
+| 全量 LME 记录 | `poc-memory-lane-full-lme-window-polarity-r395.json` | 500 题、401/500=0.8020、998 calls、¥2.8649、无嵌入 | `--check --fixture full` ok | verified |
+| 配对门 | `memory-polarity-arm-gate.ts` | 500 行配对、McNemar、KU 分层、成本、10 verdicts | 12 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 配对门夹具/记录 | `memory-polarity-arm-gate.json` / `…r395.json` | 500 行、+3.00pp p=0.0059、KU +7.69pp p=0.0703 | `--check` ok | verified |
+| 默认臂晋升 | `memory-lane-defaults.json` / 常量 / 测试 | longmemeval-s → polarity 臂、provenance/fullSplit R395 | 7 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-polarity-arm-gate -- --check --record poc-memory-polarity-arm-gate-r395` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 435 模块 / 171,590 行 / eval 291 / 130,879 / core 86 / 23,822 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 291 / 130,879 | matches | verified |
+
+
+## R396 — 预过滤投影门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 投影门模块 | `memory-prefilter-projection-gate.ts` | LME K=16 档位投影、LoCoMo K=4/8/16/32 投影、verdicts、校验 | 13 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 夹具/记录 | `memory-prefilter-projection-gate.json` / `…r396.json` | 离线派生、`--check` 逐字节 | ok | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-prefilter-projection-gate -- --check --record poc-memory-prefilter-projection-r396` | wired | verified |

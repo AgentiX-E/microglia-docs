@@ -22024,3 +22024,26 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **成本。** 本轮实付 **¥5.5809**（LLM ¥2.4725 + embedding ¥3.1084；受 `ceiling_cny=8`、`embedding_ceiling_cny=14`、`ceiling_calls=1300` 约束且全部实际低于上限）；累计成功记录口径 **¥130.4898**（R392 累计 ¥124.9089 + 本轮 ¥5.5809）。
 
 **门禁结果（R394）。** 全量 `pnpm test` EXIT=0：560 文件 / 11,344 项（11,341 passed、3 skipped），四维 99.9 / 99.63 / 99.95 / 99.9；预过滤臂门 8 项（模块 100/100/100/100）+ 记录绑定 3 项、cortex 臂 47 项；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows` 16 文件、`eval:coupling-check` 12 checks、`check-docs` 11 文件、两个 `--check` 逐字节复算 ok。
+
+
+## R395 — 审计：读侧时态极性臂、读门、全量配对门与默认臂晋升
+
+**变更核验。** ① `memory/polarity-read.ts`（新建，导出 `questionPolarity`/`contentWords`/`lineTimestamp`/`parsePolarityPackLines`/`polarityReadPack`/`POLARITY_HEAD_LINES`）与 `memory/index.ts` 导出；② `memory-lane-cortex-arm.ts` 增 `CortexArmPreset.polarityRead`、新预设 `cortex-notes-window-stem-time-polarity`、`CortexLanePackOptions.polarityRead`、`cortexLanePack` 读侧改写、`memoryArmLimitations` 限制行与 `read=polarity` 配置串；③ 新门 `memory-polarity-read-gate.ts` + `bin/` + 14 项测试 + 夹具 1,164,662 B（sha `a79897ff…`）+ 记录 17,492 B（sha `27802a2e…`）；④ 新门 `memory-polarity-arm-gate.ts` + `bin/` + 12 项单元 + 3 项记录绑定测试 + 夹具 64,617 B（sha `9e06951b…`）+ 记录 4,064 B（sha `65a42004…`）；⑤ 全量记录 `eval/results/poc-memory-lane-full-lme-window-polarity-r395.json`（8,234,328 B，sha `69daddfe…`）；⑥ `eval/manifests/memory-lane-defaults.json` + `memory-lane-defaults.ts` + 测试：longmemeval-s 晋升为极性臂（provenance/fullSplit R395）；⑦ `eval/index.ts` 导出、`package.json` `eval:memory-polarity-arm-gate` 与 `check` 链、`ci.yml`/`host-arms.yml` 两条 `--check`、`memory-lanes.yml` 预设说明；⑧ README 层表 + 耦合台账（435 模块 / 171,590 行 / eval 291 / 130,879 / core 86 / 23,822 / deferred 66 / coupledShare 0.2692）；⑨ 两仓文档 R395（PROGRESS/ROADMAP/TECH-DESIGN/GATE-COVERAGE-MATRIX/COST-OPTIMIZATION/COMPETITIVE/AUDIT + microglia `ARCHITECTURE`/`GLOSSARY`/`BENCHMARKS`）；⑩ `scripts/lane-frontier.py` 增 R395 点重绘 `docs/benchmarks/lane-frontier.svg`（214,592 B），复制 `figures/r395-lane-frontier.svg`。
+
+**读数核验。** 读门：78 行 / 816 行全带日期 / 78 帧注入 / 62 gold 在包；top1 26→36、top3 50→54、MRR 0.4934→0.5852；improved 26 / worsened 13；past n=13 gold 7 top1 3→5 top3 7→6 MRR 0.3462→0.4423；current n=65 gold 55 top1 23→31 top3 43→48 MRR 0.5229→0.6138；8 verdicts 全 true。全量记录：500 题、answered 498、parseFailures 2、correct 401 (0.8020)、deterministic 296 (0.5920)、calls 998、prompt 1,873,240、cached 7,673、completion 196,749、¥2.8649、ceiling 1,500 calls / ¥8、fixture sha `fbad039f…`、verdicts 全 true；本地 `--check --fixture full` 与 `--spec` 重放逐字节 ok。配对门：380/6/21/93，+3.00pp、p=0.0059；KU n=78：66/1/7/4、0.9359 对 0.8590、+7.69pp、p=0.0703；成本 extra ¥0.4061（prompt +0.94%、completion +7.51%）；verdicts 除 `stratumDeltaSignificant=false` 外全 true。缓存机制：cached 317,309（17.10%）→7,673（0.41%），差额来自头部 frame 行改变前缀。
+
+**缺陷与边界。** ① 读侧仅改渲染：取至多 3 条带日期且共享内容词的行 + 一行 frame；不改写、不增删行、不改检索，故增益全部来自 rank 与极性提示；② judge 准确率主导（deterministic +0.4pp），KU 单层 n=78 欠功效（p=0.0703）如实报告；③ 额外成本是缓存效应而非 prompt 变长，缓存友好放置尚未验证；④ rendered 最大 16,179 字符（frame 行在 16,000 预算之后加入），仍在记录限制行中说明；⑤ 不引入新依赖、无 core 变更、coupled 不变（62 eval + 4 node）。
+
+**成本。** 本轮实付 **¥2.8649**（LME 全量 500 题 + 极性臂；受 ceiling 1,500 calls / ¥8 约束）；累计成功记录口径 **¥133.3547**（¥130.4898 + ¥2.8649）；R396 零调用 ¥0。
+
+**门禁结果（R395/R396）。** 全量 `pnpm test` EXIT=0：**565 文件 / 11,410 项（11,407 passed、3 skipped）**，四维 **99.9 / 99.63 / 99.96 / 99.9**；`typecheck`、`typecheck:tests`、`audit:repo` ok、`audit:vocabulary` 16 文件 0 命中、`check-workflows` 16 文件、`eval:coupling-check` 12 checks（435 模块 / 171,590 行 / eval 291 / 130,879 / core 86 / 23,822 / core coupled=0）、`check-docs` 11 文件、`memory-polarity-read-gate --check`、`memory-prefilter-projection-gate --check`、`memory-polarity-arm-gate --check`、`memory-lane-dispatch --check --fixture full` 全部逐字节复算 ok。
+
+## R396 — 审计：预过滤投影门
+
+**变更核验。** 新增 `memory-prefilter-projection-gate.ts`、`bin/memory-prefilter-projection-gate.ts`、13 项测试（四维 100/100/100/100）、夹具 `eval/fixtures/memory-prefilter-projection-gate.json`（3,564 B，sha `18cd3e27…`）、记录 `eval/results/poc-memory-prefilter-projection-r396.json`（4,953 B，sha `40c2eb41…`）；接入 `eval/index.ts`、`package.json` `eval:memory-prefilter-projection-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`。
+
+**读数核验。** LME K=16：paidTotal ¥5.5809、cheaperEmbedding ¥1.5366（3,073,069 tokens）、cheaperTotal ¥4.0091、saving ¥1.5718（28.16%）、coverageLoss 4.11pp、deltaAccuracy +2.00pp；`paidTierGainSignificant=false`、`cheaperTierSavesCost=true`、`cheaperTierLosesCoverage=true`、`cheaperTierWorthPaying=false`。LoCoMo：fullPoolTotal ¥3.9067、semanticGap 4.99pp；K=4/8/16/32 projectedEmbedding ¥0.0107/0.0213/0.0421/0.0831、total ¥3.7122/3.7228/3.7436/3.7846、savingShare 4.98%/4.71%/4.17%/3.13%；`semanticArmTrailsDefault=true`、`maxSavingBelowOneCny=true`、`maxSavingShareBelowThreshold=true`、`paidPrefilterJustified=false`、`rateMatchesBilling=true`、`replicationVerified=true`。
+
+**缺陷与边界。** ① 投影是“字符占比 × 全池/已测账单”的一阶模型，非付费再测；② LME K=16 的覆盖损失取自 R392/R394 已测短名单统计而非重跑；③ LoCoMo 预过滤从未付费测过，其节省上界受文本缓存（¥0.2052）限制；④ 结论是“不买”而非“语义无用”；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥133.3547**。

@@ -36270,3 +36270,41 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - 测试：`memory-prefilter-arm-gate.test.ts` 8 项（模块四维 100/100/100/100）+ `memory-prefilter-arm-gate-record.test.ts` 3 项（夹具/记录逐字节 + 数值绑定 + 治疗记录绑定）；cortex 臂测试 47 项（新增预过滤两条 + 预设/限制行更新）；recall 测试语义预设计数 4→5。耦合台账 **431 模块 / 170,188 行 / eval 288 / 129,648 / core coupled=0 / deferred 66**，README 层表同步（eval 288 / 129,648，adapter 占比 1.2%→1.1%）。
 
 **门禁结果（R394）。** 全量 `pnpm test` EXIT=0：**560 文件 / 11,344 项（11,341 passed、3 skipped）**，四维 **99.9 / 99.63 / 99.95 / 99.9**；预过滤臂门 8 项 + 记录绑定 3 项（模块四维 100/100/100/100）、cortex 臂 47 项、默认臂 7 项、recall 10 项通过；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 16 文件 0 命中、`scripts/check-workflows.py` 16 文件、`eval:coupling-check` 12 checks（431 模块 / 170,188 行 / eval 288 / 129,648 / core coupled=0）、`node scripts/check-docs.mjs` 11 文件、`memory-prefilter-arm-gate --check` 与 `memory-lane-dispatch --check` 全量记录逐字节复算 ok。
+
+
+## R395 — 读侧时态极性臂（`polarity-read.ts`）+ 零调用读门 + 全量 LME 配对（默认臂晋升）
+
+**结论先行。** R393 证明了时态 twin 在无时态框架的读侧会反转；R395 把该机制做成产品侧读策略并完成全量付费配对：新预设 `cortex-notes-window-stem-time-polarity` 在 LongMemEval-S 全量 500 题上答 **401/500 = 0.8020**，对默认 window 的 R391（386/500 = 0.7720）**+3.00pp、gains 21 / losses 6、exact McNemar p = 0.0059**；78 题 knowledge-update 分层 **0.9359 对 0.8590（+7.69pp，p = 0.0703）**。LLM ¥2.8649 对 ¥2.4588（+¥0.4061，无嵌入）；多花的钱不是 prompt 变长（+0.94%），而是头部 frame 行触发自动 prompt 前缀缓存失效（cached tokens 317,309 → 7,673）。配对显著 → `longmemeval-s` 默认臂晋升为极性读侧臂。
+
+### 1. 产品实现
+
+- 新模块 `packages/microglia/src/memory/polarity-read.ts`：`questionPolarity`（past 标记 `initial/initially/previous/previously/before/used to/when I (just) started/earlier/originally`，其余 current）、`contentWords`（去停用词与 ≤1 字符）、`lineTimestamp`（LME `- [YYYY/MM/DD (Day) HH:MM …]` 与 LoCoMo `- [D1:3 @ 1:56 pm on 8 May, 2023]` 两格式）、`parsePolarityPackLines`、`polarityReadPack`。
+- `polarityReadPack`：仅当存在“带日期且与问题共享内容词”的行时生效；取至多 `POLARITY_HEAD_LINES = 3` 条置顶（current 时间降序、past 升序，其余行保持原序），首行插入 `Time frame: … prefer the later/earlier one.`；无匹配则原样返回。
+- `memory-lane-cortex-arm.ts`：`CortexArmPreset.polarityRead?: boolean`、新预设 `cortex-notes-window-stem-time-polarity`（window、stemming、limit 16、maxChars 16000、memory-only、time、polarityRead）、`CortexLanePackOptions.polarityRead`，`cortexLanePack` 仅在 `polarityRead === true` 时套用；`memoryArmLimitations` 增读侧限制行与配置串尾 ` read=polarity`。
+- 测试：`polarity-read.test.ts` 21 项（模块四维 100/100/100/100）；`memory-lane-cortex-arm.test.ts` 50 项（新增预设、限制行、极性臂 3 项）；`memory-lane-recall.test.ts` 预设清单同步。
+
+### 2. 零调用读门 `memory-polarity-read-gate`（`microglia.memory-polarity-read-gate/1`）
+
+- 夹具由 R391 全量 window 记录的包渲染 + R393 的 78 个 knowledge-update 任务派生：78 行、816 行全带日期、78 行注入 frame、62 题 gold 在包内。
+- 读数：gold rank top-1 **26 → 36**、top-3 **50 → 54**、MRR **0.4934 → 0.5852**；improved 26 / worsened 13；past（n=13，gold 7）top-1 3 → 5、top-3 7 → 6、MRR 0.3462 → 0.4423；current（n=65，gold 55）top-1 23 → 31、top-3 43 → 48、MRR 0.5229 → 0.6138。
+- 8 项 verdict 全 true（`framePolarityMatched`、`contentPreserved`、`goldAvailabilityPreserved`、`aggregateHeadImproved`、`mrrImproved`、`replicationVerified` 等）；夹具 1,164,662 B sha `a79897ff…`、记录 17,492 B sha `27802a2e…`；模块 14 项测试四维 100/100/100/100。
+
+### 3. 全量 LME 付费记录与配对门 `memory-polarity-arm-gate`
+
+- 付费 run **51386947231**（head `516b545c…`，arm `cortex-notes-window-stem-time-polarity`、deepseek-flash、judge=true、fixture sha `fbad039f…`、ceiling 1,500 calls / ¥8）：500 题、answered 498、parseFailures 2、correct 401、deterministic 296、calls 998、prompt 1,873,240 / cached 7,673、completion 196,749、**¥2.8649**、无嵌入；记录 `eval/results/poc-memory-lane-full-lme-window-polarity-r395.json`（8,234,328 B，sha `69daddfe…`），本地 `--check --fixture full` 逐字节 replay ok。
+- 配对门 `memory-polarity-arm-gate`（`microglia.memory-polarity-arm-gate/1`，metric `memory-polarity-arm@paired-accuracy-stratum/1`）：夹具 500 行、64,617 B sha `9e06951b…`；记录 4,064 B sha `65a42004…`；`--check` 逐字节重算 ok。
+- 读告：基线 386/500 = 0.7720（¥2.4588、cached 317,309）对处理 401/500 = 0.8020（¥2.8649、cached 7,673）；配对 380 both / 6 baselineOnly / 21 treatmentOnly / 93 bothWrong，**+3.00pp、p=0.0059**；knowledge-update 层 n=78：67/78 = 0.8590 对 73/78 = 0.9359（66 both / 1 baselineOnly / 7 treatmentOnly / 4 bothWrong，+7.69pp，p=0.0703）；额外成本 ¥0.4061（每任务 ¥0.0008，prompt 增长 0.94%、completion 增长 7.51%）；verdicts 除 `stratumDeltaSignificant=false`（n=78 单层欠功效，如实报告）外全 true。
+
+### 4. 默认臂晋升与门禁
+
+- `eval/manifests/memory-lane-defaults.json`：`defaults['longmemeval-s'] = cortex-notes-window-stem-time-polarity`、`provenance['longmemeval-s']` R395、`fullSplit['longmemeval-s']` 指向 R395（n=500、0.802、embeddingCny 0、promoted=true）、`notYet['longmemeval-s-split']` 改写；`memory-lane-defaults.ts` 常量与 `memory-lane-defaults.test.ts` 同步（7 tests pass）。
+- 新门接入 `eval/index.ts`、`package.json`（`eval:memory-polarity-arm-gate` 与 `check` 链）、`ci.yml`、`host-arms.yml`；耦合台账 **435 模块 / 171,590 行 / eval 291 / 130,879 / core 86 / 23,822 / deferred 66 / coupledShare 0.2692**，README 层表同步（adapter 1,956 / 7，占比 1.1%）。
+- 测试：`memory-polarity-arm-gate.test.ts` 12 项（四维 100/100/100/100）。
+
+
+## R396 — 预过滤投影门：实测“不买预过滤”
+
+- 新门 `memory-prefilter-projection-gate`（`microglia.memory-prefilter-projection-gate/1`，metric `memory-prefilter-projection@cost-saving/1`），从 R392 lexical 门、R394 记录/门、R391 window 记录、R384/R392 LoCoMo 记录离线派生；夹具 3,564 B（sha `18cd3e27…`）、记录 `eval/results/poc-memory-prefilter-projection-r396.json`（4,953 B，sha `40c2eb41…`）；13 项测试四维 100/100/100/100。
+- LME K=16 投影：paidTotal ¥5.5809 → cheaperEmbedding ¥1.5366（3,073,069 tokens）→ cheaperTotal ¥4.0091；saving ¥1.5718 / 28.16%、coverageLoss 4.11pp、deltaAccuracy +2.00pp；verdicts：`paidTierGainSignificant=false`（p=0.1214）、`cheaperTierSavesCost=true`、`cheaperTierLosesCoverage=true`、`cheaperTierWorthPaying=false`。
+- LoCoMo 投影：fullPoolTotal ¥3.9067、semanticGap 4.99pp（R392 lexical 0.5272 vs R384 hybrid 0.4773）；K=4/8/16/32 projectedEmbedding ¥0.0107/0.0213/0.0421/0.0831、total ¥3.7122/3.7228/3.7436/3.7846、savingShare 4.98%/4.71%/4.17%/3.13%；verdicts：`semanticArmTrailsDefault=true`、`maxSavingBelowOneCny=true`、`maxSavingShareBelowThreshold=true`、`paidPrefilterJustified=false`、`rateMatchesBilling=true`。
+- 结论：两条 lane 都不存在值得购买的付费预过滤档位；产品保持词法默认臂，语义臂仅作已测可选配置。
