@@ -14041,3 +14041,21 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 | TRACE（arXiv:2609.33517） | 回到工作区时的时态准入（显式/隐式失效、义务覆盖） | STALE Type II 比最强基线 +22.3/+18.5/+27.5pp（Qwen/Gemini/DeepSeek）；ManBench-Return 92.6–98.3% 有效信息可用率 | 说明 validity 准入需要考虑当前状态；本仓仅聚焦知识更新两极 |
 
 **本仓读数与竞品位置。** R393 零调用门读 LongMemEval-S 500 题中的 knowledge-update 78 题：window 67/78（0.8590；past 10/13、current 57/65）、hybrid 24/78（0.3077；past 1/13、current 23/65），gold-in-pack 62 vs 24。发现 2 对时态 twin（5K PB、旧鞋位置），8 个双极观测中 2 个反转且均 retrieval-bound（gold 不在包、只召回对极值），重放 `polarityAware` 4/4、`conflictKeyReversal` 2/4、`verbatimReplay` 2/4、`noMemory` 0/4。相对 CoMMA/write-time overwrite 的 16.0% over-abstention 与 Continuum 的时点 27%，本仓当前约 0.86 的 KU 总分已高于 Zep 的 71.2% 总体但低于 EchoMem/Mem0 94+ 厂商口径（且 harness 不同、judge=false 不可直接横比）。**未覆盖/诚实边界**：twin 仅 2 对、词法 oracle 会低估长句 gold、两记录不同轮次非配对消融、未接入默认写路径的 validity 区间、无官方提交；闭源实现不可复现，官方协议全量复现永久排除。
+
+
+## R394 — 预过滤语义臂全量配对：成本/准确率双维位置更新
+
+**领域与榜单口径不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”。LongMemEval 厂商口径：EchoMem 95.8%（Gemini 3.1 Pro）、Supermemory 95.0%、Mastra 94.9%、Mem0 94.4%、Zep 71.2%（第三方汇总），HydraDB 自报 90.79（KU 97.43 / TR 90.97）；同 harness 独立复现 Mem0 73.8%、causal-memory 76.4%。LoCoMo 厂商：Mem0 93.2% / Synap 93.2% / Hindsight 89.61% / MemOS 88.83%；独立重评 GoodMem 57.6% / Letta 52.2% / Mem0 50.0% / LangMem 45.7% / Zep 37.0%。本仓为自建 harness 的机制读数，不是官方榜位。
+
+| 系统（类型） | 技术栈/LLM | 测评口径 | 准确率读数 | Token / 成本读数（本仓口径对照） |
+| --- | --- | --- | --- | --- |
+| EchoMem（闭源/厂商报告） | LLM 驱动（Gemini 3.1 Pro） | LongMemEval 厂商口径 | 95.8% | 未完整披露；不能与本仓同题横比 |
+| Supermemory（闭源/厂商报告） | 云服务、LLM | LongMemEval 厂商口径 | 95.0% | 未完整披露 |
+| Mastra（开源框架/厂商报告） | TypeScript、LLM | LongMemEval 厂商口径 | 94.9% | 未完整披露 |
+| Mem0（开源自托管 + 闭源云；Python/TS） | LLM 抽取 + 向量存储 | LongMemEval 厂商口径 / LoCoMo 厂商口径 | 94.4% / 93.2% | 约 6.8K tok/query（厂商口径）；本仓 R394 总 ¥0.01116/题（约 3,728 prompt tok/题 + 12,433 embed tok/题） |
+| Zep / Graphiti（开源核心 + 云，Python） | LLM + 双时态知识图谱 | LongMemEval 厂商口径 | 71.2%（第三方汇总）；独立复现 LoCoMo 37.0% | 双时态边写入；本仓 R394 不建图、只做检索短名单 |
+| 本仓 microglia R394 预过滤 hybrid（开源自托管，TypeScript） | DeepSeek-flash LLM（judge）+ Zhipu embedding-3（只嵌入 top-32 短名单） | LongMemEval-S 500 题，judge=true，配对 500 | **396/500 = 0.7920**（+2pp vs 默认 0.7720，p=0.1214 不显著） | LLM ¥2.4725 + embed ¥3.1084 = **¥5.5809 / 500 题**；10.5× 低于 R384 全池 hybrid 嵌入 |
+| 本仓 microglia 默认 window（R391） | 纯词法（无 LLM 提取、无嵌入） | 同上 | 386/500 = 0.7720 | LLM ¥2.4588 / 500 题，无嵌入 |
+| 本仓 microglia 全池 dense hybrid 参照（R384） | LLM + 全池 embedding-3 | 同上（session 粒度，不同轮次） | 170/500 = 0.3400 | LLM ¥0.8014 + embed ¥32.6643 = ¥33.4657 |
+
+**本轮位置判断。** ① 同 harness 下预过滤臂 0.7920 高于默认词法 0.7720，但配对 p=0.1214 未达显著，因此不改变“当前最优默认 = 默认词法 window”的产品配置；② 成本维度上，预过滤把“语义增强”的边际成本从总 ¥33.47 降到 ¥5.58（其中嵌入 ¥3.11 占 55.7%），并让 R392 离线投影（字符占比 × 全池账单）以 −1.80% 的误差被实测校准——这是本仓相对竞品“语义记忆必须全量嵌入”的结构性成本优势；③ 与厂商口径（94–96%）的差距仍是 harness/口径 + 检索质量 + 写侧抽取三件事，不是继续堆嵌入能补的：本轮 6.2M 嵌入 tokens 只换来 +2pp 且不显著。**未穷尽/诚实边界**：未做 K=16/8 的低成本档位付费消融、未做 LoCoMo 预过滤臂（缓存使其收益 ≤¥0.2052）、未做读侧 validity/极性在全量上的配对、闭源实现不可复现、官方协议全量复现永久排除。

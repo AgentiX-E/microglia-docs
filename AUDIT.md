@@ -22011,3 +22011,16 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥124.9089**。
 
 **门禁结果（R393）。** 全量 `pnpm test` EXIT=0：558 文件 / 11,331 项（11,328 passed、3 skipped），四维 99.9 / 99.63 / 99.95 / 99.9；时态极性门 19 项（模块 100/100/100/100）；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows` 16 文件、`eval:coupling-check` 12 checks、`check-docs` 11 文件、门 `--check` 逐字节复算 ok。
+
+
+## R394 — 审计：预过滤语义臂与全量配对门
+
+**变更核验。** ① `memory-lane-cortex-arm.ts` 增 `CortexArmPrefilter`、新预设、限制行/配置串、`openCortexLaneArm` 预过滤 ingest 路径；② 新 `memory-prefilter-arm-gate.ts` + `bin/` + 测试（8 项单元 + 3 项记录绑定）；③ 夹具 `eval/fixtures/memory-prefilter-arm-gate.json`（131,269 B，sha `d6b14a4f…`）、记录 `eval/results/poc-memory-prefilter-arm-gate-r394.json`（4,985 B，sha `78201e8a…`）、治疗记录 `eval/results/poc-memory-lane-full-lme-window-hybrid-pre32-r394.json`（8,174,926 B，sha `08e34ea6…`）；④ 接入导出/脚本/check 链/CI/host-arms/耦合台账（431 模块 / 170,188 行 / eval 288 / 129,648）与 README（adapter 1.2%→1.1%）；⑤ 两仓文档 R394。
+
+**读数核验。** 治疗：396/500=0.7920（calls 999、prompt 1,864,190、completion 189,506、LLM ¥2.4725、embed 6,216,709 tokens / ¥3.1084、总 ¥5.5809、parseFailures 1、stop completed）；基线 R391：386/500=0.7720、LLM ¥2.4588；配对 both 374 / baselineOnly 12 / treatmentOnly 22 / bothWrong 92，Δ +2.00pp、McNemar p=0.1214；dense 参照 R384：170/500=0.3400、embed 65,328,683 / ¥32.6643、总 ¥33.4657；投影 6,330,349 tokens、实测/投影 0.9820、省 ¥29.5559、10.5084×、总省 83.32%；10 项 verdict 中 9 项 true（`pairedDeltaSignificant=false` 诚实），`replicationVerified=true`；本地与 CI 记录逐字节复算 ok。
+
+**缺陷与边界。** ① +2pp 统计不显著（p=0.1214），默认臂保持 lexical window，不把不显著增益推给产品侧；② dense 参照是 session 粒度且不同轮次，只用于成本/准确率校准非配对检验；③ 投影把 window 字符占比套到 session dense tokens 上，虽误差 −1.80% 但仍是近似而非恒等；④ `judge=true` 下 1 个 parse failure 计错；⑤ 预过滤短名单不可被 cosine 找回（召回上界 0.9652），且 K=32 的短名单在 LME 平均每任务 49,629 字符 vs 全池 512,124；⑥ 未测 LoCoMo 上预过滤臂（文本缓存已把全池嵌入压到 ¥0.2052，收益边界不同）；⑦ 未引入新依赖、core coupled=0、无 core 变更。
+
+**成本。** 本轮实付 **¥5.5809**（LLM ¥2.4725 + embedding ¥3.1084；受 `ceiling_cny=8`、`embedding_ceiling_cny=14`、`ceiling_calls=1300` 约束且全部实际低于上限）；累计成功记录口径 **¥130.4898**（R392 累计 ¥124.9089 + 本轮 ¥5.5809）。
+
+**门禁结果（R394）。** 全量 `pnpm test` EXIT=0：560 文件 / 11,344 项（11,341 passed、3 skipped），四维 99.9 / 99.63 / 99.95 / 99.9；预过滤臂门 8 项（模块 100/100/100/100）+ 记录绑定 3 项、cortex 臂 47 项；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows` 16 文件、`eval:coupling-check` 12 checks、`check-docs` 11 文件、两个 `--check` 逐字节复算 ok。

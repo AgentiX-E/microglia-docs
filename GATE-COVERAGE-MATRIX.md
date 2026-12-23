@@ -1438,3 +1438,23 @@ held writes, memory restores, guard asserts one digest.
 | workflow | `host-arms.yml` | 同 check 行 | wired | verified |
 | coupling ledger | `eval:coupling-check` | 430 模块 / 169,604 行 / eval 287 / 129,064 / core coupled=0 | 12 checks pass | verified |
 | README layer table | `readme-layers.test.ts` | eval 287 / 129,064 | matches | verified |
+
+
+## R394 — 预过滤语义臂与 `memory-prefilter-arm-gate`
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 产品臂预过滤路径 | `memory-lane-cortex-arm.ts` | `CortexArmPrefilter`、`openCortexLaneArm` 先 lexical 摄入+top-k 短名单，再仅写命中 chunk 到向量存储 | 47 tests pass | verified |
+| 预过滤臂嵌入缩减 | `memory-lane-cortex-arm.test.ts` | 40 会话任务只嵌入 ≤32 个短名单 chunk（≤33 含 query），存储行数 1..32 | 47 tests pass | verified |
+| 新门模块 | `memory-prefilter-arm-gate.ts` | 校验、配对、成本投影、9 verdicts、lines | 8 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 夹具 | `eval/fixtures/memory-prefilter-arm-gate.json` | 500 行、三臂 billing、R392 投影 | 131,269 B / sha `d6b14a4f…` | verified |
+| 记录 | `eval/results/poc-memory-prefilter-arm-gate-r394.json` | 逐字节重算（+2pp p=0.1214；投影 0.982；10.5×） | `--check` ok | verified |
+| 治疗记录 | `eval/results/poc-memory-lane-full-lme-window-hybrid-pre32-r394.json` | 500 题、judge true、396 正确、embed 6,216,709 / ¥3.1084 | `--check` replay ok | verified |
+| 记录绑定测试 | `memory-prefilter-arm-gate-record.test.ts` | 夹具/记录 sha、数值、治疗记录字段 | 3 tests pass | verified |
+| malformed 拒绝 | 测试表 | 26 项顶层/arms/prefilter/rows 字段逐项拒绝 | 全部 throw | verified |
+| verdict 翻转 | 测试 | 无增益臂/高成本/低覆盖使 outcome verdicts 翻转、`replicationVerified` 保持 | matches | verified |
+| check 链 | `package.json` / `ci.yml` | `eval:memory-prefilter-arm-gate -- --check --record poc-memory-prefilter-arm-gate-r394` | wired | verified |
+| workflow | `host-arms.yml` | 同 check 行 | wired | verified |
+| coupling ledger | `eval:coupling-check` | 431 模块 / 170,188 行 / eval 288 / 129,648 / core coupled=0 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 288 / 129,648、adapter 1.1% | matches | verified |

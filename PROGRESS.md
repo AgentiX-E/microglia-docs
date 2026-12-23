@@ -36233,3 +36233,40 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **下一步（不含永久排除项）。** ① 全量 LME hybrid window 同题配对（嵌入 + LLM，约 ¥1–33，受 Zhipu 配额/离线 fallback 约束）；② 预过滤后的语义臂召回-成本联合离线门（¥0，把 R392 的 charShare 与 R384 嵌入账单合成每候选题成本）；③ 把“写侧保留 validity 区间 + 读侧按问句极性选择”纳入默认方案前的配对消融。
 
 **门禁结果（R393）。** 全量 `pnpm test` EXIT=0：**558 文件 / 11,331 项（11,328 passed、3 skipped）**，四维 **99.9 / 99.63 / 99.95 / 99.9**；时态极性门 19 项（模块四维 100/100/100/100）；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 16 文件 0 命中、`scripts/check-workflows.py` 16 文件、`eval:coupling-check` 12 checks（430 模块 / 169,604 行 / eval 287 / 129,064 / core coupled=0）、`node scripts/check-docs.mjs` 11 文件、时态极性门 `--check` 逐字节复算 ok。
+
+
+## R394 — 预过滤语义臂全量配对：+2pp、嵌入成本 10.5 倍下降（本轮实付 ¥5.5809）
+
+**结论。** R392 的离线预过滤门（K=32：证据召回 0.9652、字符占比 9.69%）在本轮变成可运行的产品臂 `cortex-notes-window-stem-time-hybrid-pre32`（window 默认 + cosine 0.5 + 只嵌入词法 top-32 短名单），并在官方 LongMemEval-S 全量 500 题上完成与默认 window 臂（R391）的同题配对：**396/500 = 0.7920 对 386/500 = 0.7720（+2pp，gains 22 / losses 12，exact McNemar p=0.1214 不显著）**；嵌入只花 **6,216,709 tokens / ¥3.1084**（LLM ¥2.4725，合计 **¥5.5809**），对照 R384 全池 hybrid 的 **65,328,683 tokens / ¥32.6643**（合计 ¥33.4657）嵌入省 **¥29.5559（10.5084×）**、总成本省 **83.32%**；R392 投影 6,330,349 tokens，实测/投影 **0.9820（误差 −1.80%）**。本轮新增实付 **¥5.5809**，累计成功记录口径 **¥130.4898**。
+
+### 1. 新增产品臂：词法预过滤语义检索
+
+- `CortexArmPreset.prefilter?: { k }`；新预设 `cortex-notes-window-stem-time-hybrid-pre32`（granularity=window、stemming=true、limit=16、maxChars=16000、evidence=memory-only、time=true、semantic={weight 0.5, embedding-3}、prefilter={k:32}）。
+- `openCortexLaneArm`：预过滤臂先开一个词法 `EmbeddedMemory(MemoryJournal)`，把任务的 window 单元摄入其中，用与默认臂相同的 stemmed BM25 检索 top-32，**只把短名单命中的 chunk 写进带向量的 cortex journal 存储**，再走同一个 hybrid search + window 渲染；`close()` 同时关闭两个存储。非预过滤臂路径完全不变。
+- 记录限制行与配置串自动携带 `prefilter=lexical-top32`（`memoryArmLimitations` 纯函数，replay 可复算）；`memory-lanes.yml` 的 `memory_layer` 说明同步。
+
+### 2. 全量 LME-S 500 题同题配对读数
+
+| 指标 | 默认 window（R391：`cortex-notes-window-stem-time`） | 预过滤 hybrid（R394：`…-hybrid-pre32`） | 全池 dense 参照（R384：session hybrid） |
+| --- | ---: | ---: | ---: |
+| 正确 / 准确率 | 386/500 = 0.7720 | **396/500 = 0.7920** | 170/500 = 0.3400 |
+| deterministicCorrect | 294/500 = 0.5880 | 297/500 = 0.5940 | 142/500 = 0.2840 |
+| parseFailures | 1 | 1 | 0 |
+| calls / prompt / completion tokens | 999 / 1,855,850 / 183,003 | 999 / 1,864,190 / 189,506 | 1000 / 1,172,126 / 134,702 |
+| LLM CNY | 2.4588 | 2.4725 | 0.8014 |
+| embedding tokens / CNY | 0 / 0 | **6,216,709 / 3.1084** | 65,328,683 / 32.6643 |
+| 合计 CNY | 2.4588 | **5.5809** | 33.4657 |
+| 均值 pack ids / 字符（JS length） | 10.46 / 14,814.28 | 10.158 / 14,870.00 | —（session 臂未记） |
+
+- 配对表（同 500 题）：bothCorrect **374**、baselineOnly **12**、treatmentOnly **22**、bothWrong **92**；gains 22、losses 12、Δ **+2.00pp**、exact McNemar **p=0.1214**（不显著）。
+- 不显著 → **默认臂不变**（仍 `cortex-notes-window-stem-time`），`memory-lane-defaults.json` 的 `notYet['longmemeval-s-split']` 改为记录这次配对与“不显著故不提升”；预过滤臂定位为“需要语义重排时的实测低成本选项”。
+- 记录 `eval/results/poc-memory-lane-full-lme-window-hybrid-pre32-r394.json`（8,174,926 B，sha `08e34ea6…`）；本地 `--check` 逐字节 replay ok（fixture sha `fbad039f…`、500 题、judge true）。
+
+### 3. 新零调用门 `memory-prefilter-arm-gate`（投影校准 + 配对+成本）
+
+- 夹具 `eval/fixtures/memory-prefilter-arm-gate.json`（131,269 B，sha `d6b14a4f…`，500 行，由 R391/R394/R384 记录 + R392 预过滤记录派生）；记录 `eval/results/poc-memory-prefilter-arm-gate-r394.json`（4,985 B，sha `78201e8a…`）；`--check` 逐字节重算 ok。
+- 读数：`projectedTokens = 65,328,683 × 0.0969 = 6,330,349`，`measuredTokens = 6,216,709`，`measuredOverProjected = 0.9820`；`embeddingSavingCny = 29.5559`、`savingMultiple = 10.5084`；`denseTotalCny = 33.4657`、`treatmentTotalCny = 5.5809`、`baselineTotalCny = 2.4588`。
+- Verdicts：`treatmentAccuracyAboveBaseline=true`、`pairedDeltaSignificant=false`（诚实）、`embeddingBelowDenseReference=true`、`totalBelowDenseTotal=true`、`projectionWithinTwentyFivePercent=true`、`coverageAboveNinety=true`、`rowsAligned=true`、`countsConsistent=true`、`spendConsistent=true`、`replicationVerified=true`。
+- 测试：`memory-prefilter-arm-gate.test.ts` 8 项（模块四维 100/100/100/100）+ `memory-prefilter-arm-gate-record.test.ts` 3 项（夹具/记录逐字节 + 数值绑定 + 治疗记录绑定）；cortex 臂测试 47 项（新增预过滤两条 + 预设/限制行更新）；recall 测试语义预设计数 4→5。耦合台账 **431 模块 / 170,188 行 / eval 288 / 129,648 / core coupled=0 / deferred 66**，README 层表同步（eval 288 / 129,648，adapter 占比 1.2%→1.1%）。
+
+**门禁结果（R394）。** 全量 `pnpm test` EXIT=0：**560 文件 / 11,344 项（11,341 passed、3 skipped）**，四维 **99.9 / 99.63 / 99.95 / 99.9**；预过滤臂门 8 项 + 记录绑定 3 项（模块四维 100/100/100/100）、cortex 臂 47 项、默认臂 7 项、recall 10 项通过；`typecheck` 三链、`audit:repo` ok、`audit:vocabulary` 16 文件 0 命中、`scripts/check-workflows.py` 16 文件、`eval:coupling-check` 12 checks（431 模块 / 170,188 行 / eval 288 / 129,648 / core coupled=0）、`node scripts/check-docs.mjs` 11 文件、`memory-prefilter-arm-gate --check` 与 `memory-lane-dispatch --check` 全量记录逐字节复算 ok。

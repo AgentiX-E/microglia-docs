@@ -16738,3 +16738,20 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **校验与记录。** `validateTimePolarityInput` 校验 schema/metric/source sha/config（`stratum='knowledge-update'`、`twinSimilarity∈(0,1]`）/sources（两臂各一、arm 枚举、64 位 sha）/rows（id 唯一、polarity 枚举、cell 布尔与 reversed 可空）/twins（id 存在、极性配对、不复用、twin 行必须有 reversed 且非 twin 行不得有）/reference/notes。`buildMemoryTimePolarityGate` 产出 `readings`（每臂 n/correct/accuracy/goldInPack/past/current/twins）、`replay`、7 项 verdicts 与 `replicationVerified`，`checkMemoryTimePolarityGate` 逐字节重算比对，`memoryTimePolarityLines` 输出 5 行读数。文件：夹具 24,167 B（sha `1d20c117…`）、记录 4,493 B（sha `ff9e64bd…`）；测试 `memory-time-polarity-gate.test.ts` 19 项，覆盖夹具/记录重算、全部 malformed 字段拒绝、verdict 翻转与行格式化；模块四维 100/100/100/100。
 
 **限制。** 重放是机制演示不是论文复现；gold-in-pack 是词法下界；twin 数由夹具阈值派生（当前 2 对，n 很小）；两记录来自不同臂/轮次，是机制对照而非配对消融；读取只覆盖 knowledge-update 层。
+
+
+## R394 — 预过滤语义臂（R394）与 `memory-prefilter-arm-gate`
+
+**产品臂（`memory-lane-cortex-arm.ts`）。**
+- 新类型 `CortexArmPrefilter = { k: number }`；`CortexArmPreset.prefilter?: CortexArmPrefilter`，要求同预设带 `semantic` 且 `k` 为正整数（`openCortexLaneArm` 校验并抛 `carries a prefilter without semantic retrieval` / `prefilter k must be a positive integer`）。
+- 新预设 `cortex-notes-window-stem-time-hybrid-pre32`：`granularity=window, stemming=true, limit=16, maxChars=16000, evidence=memory-only, time=true, semantic={weight:0.5, embeddingModel:'embedding-3'}, prefilter={k:32}`。
+- `openCortexLaneArm`：预过滤时另开 `lexical = EmbeddedMemory.open(new MemoryJournal())`。`packFor(task)` 先 `ingestLaneTask(lexical, task, granularity, time)`（与 R392 门相同的 window 单元），用 `lexical.search({task: CORTEX_LANE_TASK, text: question, namespace: task.id, limit: k, stemming: true})` 取短名单，再用 `chunkIndexOf(task.id, hit.item.id)` 映射回 `laneChunkItems` 的索引，只把命中条目 `memory.putKnowledge` 进带向量的 `CortexJournal` 存储；随后 `cortexLanePack` 完全按预设参数（limit/maxChars/stemming/granularity/window/time）渲染。`close()` 关闭 lexical 与 memory。
+- 限制行新增：`only the stemmed lexical top-32 window shortlist of the task's own cortex store is ingested into the embedding store, so the embedding bill follows the shortlist width; a chunk ranked below the shortlist cannot be recovered by cosine`；配置串尾加 ` prefilter=lexical-top32`（`memoryArmLimitations` 纯函数，便于回放）。
+
+**新门（`memory-prefilter-arm-gate.ts`）。**
+- 输入（`--derive` 读 `POC_PA_BASELINE/TREATMENT/DENSE/PREFILTER`）：每臂 billing（record、sha256、arm、calls、promptTokens、completionTokens、llmCny、embeddingTokens、embeddingCalls、embeddingCny）+ 每臂 500 行 `{id, correct(baseline/treatment/dense), packChars, packIds}` + R392 prefilter `{k:32, coverage:0.9652, completeShare:0.944, charShare:0.0969}`。
+- `buildMemoryPrefilterArmGate`：`armSummary` 从行重算 correct/accuracy/meanPackChars/meanPackIds，从 billing 算 totalCny 与 cnyPerTask；`pairedSummary` 重算 2×2 配对与 `mcnemarExact(gains, losses)`、deltaPp；`costSummary` 用 `projectedTokens = round(denseEmbeddingTokens × charShare)`、`measuredOverProjected = measured/projected`、`savingMultiple = denseEmbeddingCny/treatmentEmbeddingCny`；结构性检查 `rowsAligned`（臂名/pretfilter k/lane 与 config 一致、配对四格合计=n）、`countsConsistent`（各臂 correct/accuracy 与配对表一致）、`spendConsistent`（total=llm+embedding 且 tokens×0.5/M 不超过 billed embeddingCny+1）。
+- Verdicts：`treatmentAccuracyAboveBaseline`、`pairedDeltaSignificant`（p<0.05）、`embeddingBelowDenseReference`、`totalBelowDenseTotal`、`projectionWithinTwentyFivePercent`、`coverageAboveNinety`、3 项结构检查 + `replicationVerified = 结构检查全 true`。
+- 物理边界：投影把 window 池的字符占比套在 session 粒度的 dense 账单上（同一批 transcript 文本、不同切块标签），实测 0.9820 说明一阶模型可用；两基线与处理均为 judge=true 的同一官方 split，dense 是不同粒度/轮次的参照；+2pp 不显著因此不提升默认臂。
+
+**文件。** 模块 `memory-prefilter-arm-gate.ts`、CLI `bin/memory-prefilter-arm-gate.ts`（`--derive/--write/--check`）、夹具 131,269 B / sha `d6b14a4f…`、记录 4,985 B / sha `78201e8a…`；`eval/index.ts` 导出；`package.json` 增 `eval:memory-prefilter-arm-gate` 并接入 `check`；`ci.yml` / `host-arms.yml` 加 `--check`；测试新增 8 + 3 项，`memory-lane-cortex-arm.test.ts` 扩到 47 项，`memory-lane-recall.test.ts` 语义预设数 4→5。
