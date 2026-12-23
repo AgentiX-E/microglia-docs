@@ -14092,3 +14092,21 @@ R383 完成：store 语义融合、4 个 semantic preset、字符上界嵌入预
 | LongMemEval-S 干净 ceiling 记录（`ceilingRespected=true`） | 可选 | ~60 分钟 | 约 ¥33.5，需批准 |
 
 R384 完成：六 lane 全量官方拆分首次同一轮付费跑通（LME 0.3400 judge / 0.2840 det、LoCoMo F1 0.4517 / 准确率 0.4773、JudgeBench 0.8839、RM-Bench 0.8737、SWE 0.0031、tau2 0.0252；合计 ¥105.78，累计 ¥107.03）；暴露并修复单进程 heap 与 ceiling 记账两处缺陷；LME 全量记录保留修复前 `ceilingRespected=false` 并披露。下一步优先用 LME/LoCoMo 分层缺口做零调用 gate 与冲突键实验，再回到 P1/P2。
+
+## R385 — 非付费剩余项并行推进（reasonCodes、九臂 eval、可用性/使用门）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 全量六 lane 付费复现（R384） | **完成（R384）** | — | 实付 ¥105.7775，累计 ¥107.03 |
+| 卫生项：`microglia eval` 投影扩到 9 臂 | **完成（R385）** | — | ¥0 |
+| issue #1 请求 2/3/5/6（通用集成章节、corroboration 算术、scope 不对称、Node 矩阵、稳定接口） | **已完成（既有文档）** | — | ¥0 |
+| issue #1 请求 4（host reason reach gap 的 supported path：`reasonCodes`） | **完成（R385）** | — | ¥0 |
+| docs issue #1（TECH-DESIGN 5.1 旧包名、导出数 13→14、trust 表与 `rules.ts` 对齐） | **完成（R385 复核修正导出数 14）** | — | ¥0 |
+| 记忆负效果：R385 零调用可用性/使用回读 + TEPA/MemHarness 机制重放 gate | **完成（R385）** | — | ¥0 |
+| 记忆检索杠杆：提高 evidence-in-pack（LME 0.276 / LoCoMo 0.348） | **下一步** | 1–3 天 | 离线探针 ¥0，付费验证顶 ¥5 |
+| 记忆使用杠杆：multi-session use inversion / adversarial refusal | **下一步** | 1–3 天 | 离线探针 ¥0，付费验证顶 ¥5 |
+| P1 npm 0.3.0（issue #1 阻塞，已排除本轮） | 阻塞 | — | ¥0 |
+| P2 公开榜提交（依赖官方协议全量复现，已排除本轮） | 待做 | 1–2 周 | 约 ¥550，需批准 |
+| LongMemEval-S 干净 ceiling 记录 | 可选 | ~60 分钟 | 约 ¥33.5，需批准 |
+
+R385 完成：`reasonCodes` 关闭 host reason reach gap；`microglia eval --record poc-public-matrix-r381` 投影 9 lanes / 9 arms / 11 contrasts / 12 cards / 20 QCRI；R385 门量化出“检索仍为主瓶颈（86.1% / 89.4% 错答 gold 不在 pack）”，给出两条可并行杠杆与预算（各顶 ¥5）。本轮零付费，累计仍 ¥107.03。

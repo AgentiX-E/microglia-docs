@@ -36033,3 +36033,19 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **诚实边界。** ① 六条全量记录是 harness 打分，不是官方榜提交；② LME `ceilingRespected=false` 的真实原因与影响已在记录、BENCHMARKS 与 AUDIT 披露，未修改记录；③ 两个失败/取消 run 的计费未入账；④ 记录体积 25.1 MB 直接入 git；⑤ 本轮未重跑 LME 以获取 `ceilingRespected=true` 记录（约 ¥33.5 / 60 分钟，需批准）。
 
 **下一步。** ① 记忆负效果实验：TEPA 式冲突键反转（LME knowledge-update/multi-session）与 MemHarness 式零调用回放 gate（先用全量记录离线回放，再决定是否付费探针）；② LoCoMo adversarial/multi-hop 与 LME temporal-reasoning 的召回/抽取消融；③ P1 npm 0.3.0（issue #1 阻塞）；④ P2 公开榜提交（1–2 周，¥0）；⑤ 可选：重跑 LME 获取 `ceilingRespected=true` 干净记录（¥33.5，约 60 分钟）。
+
+## R385 — reasonCodes 回退 + 九臂 eval 投影 + 记忆可用性/使用零调用门（本轮实付 ¥0，累计 ¥107.03）
+
+**请求边界。** 用户要求除 npm 发布与官方协议全量复现外，全面并行推进剩余可并行项。本轮零付费调用，完成三条线程：① issue #1 产品侧 `reasonCodes` fallback；② 卫生项 `microglia eval` 投影扩到 9 臂；③ 记忆负效果量化 gate（R385 可用性/使用回读 + TEPA/MemHarness 机制重放）。
+
+**1. `reasonCodes`（产品 API）。** `packages/microglia/src/protocol/types.ts` 的 `RecallQuery` 新增可选 `reasonCodes?: readonly string[]`；`protocol/knowledge.ts` 的 `scopeMatches` 以 `{scope.reasonCode} ∪ reasonCodes` 为允许集合匹配 stored `reasonCode`，stored 缺失保持通配，缺省时行为逐字节不变。新增测试：`edge-cases.test.ts` 3 个 it、`host-integration.test.ts` 1 个 it（直接到达、未列出拒绝、stored 缺失、空列表）；`USER-GUIDE §3.1/§4.4` 与 `TECH-DESIGN §5.9` 更新说明。issue #1 请求 4 的 supported path 落地；npm 发布仍阻塞，issue 保持 open。
+
+**2. 九臂 eval 投影（卫生项）。** `eval/lane-eval.ts` 在三必需 lane 之后按首次出现顺序投影所有额外 lane（允许 0 对比区间，必需 lane 仍 fail-closed）；`LaneEvalLane.lane` 改为 string。`poc-public-matrix-r381` 输出 `lanes=9 arms=9 contrasts=11 cards=12 qcri=20/20 cost=$9.8271 (CNY 70.7555) calls=81719`（R319 `lanes=3 arms=3 contrasts=10 cards=5`、R324 逐字节不变）；`lane-eval.test.ts` 增 1 it；`host-arms.yml` grep 更新并新增两行 extra-lane grep；`pnpm check` 与 `ci.yml` 镜像新增 `microglia eval --record poc-public-matrix-r381`。
+
+**3. 记忆可用性/使用门（R385，零调用）。** 新模块 `eval/memory-availability-gate.ts`（约 897 行）+ CLI（`--write/--check/--derive`）+ 夹具 `eval/fixtures/memory-availability-gate.json`（374 KB，2,486 行 + 12 episode，含两对 sha256）+ 记录 `eval/results/poc-memory-availability-r385.json`（12 KB）。读数：LME 500 n、available 138（0.276）、acc 0.340、acc|avail 0.6667、acc|absent 0.2155、lift +45.12pp、retrieval-bound 0.8606、oracle 0.432、use headroom 9.20pp；LoCoMo 1,540 answerable、available 536（0.3481）、acc 0.5773、0.8713 / 0.4203、+45.10pp、0.8940、0.6221、4.48pp；multi-session use inversion 0.1212 < 0.1400；LME knowledge-update 0.2692 / temporal 0.1203；LoCoMo multi-hop 0.1028 / open-domain 0.0833；adversarial 0.1323。replay（12 episode，机制演示非论文复现）：noMemory 2、verbatim 6、LWW 8、conflictKeyReversal 10、contextRefusal 10、reconstruct 12。18 项测试，模块四维 100/100/100/100；verdict 逐项可翻转；`--derive` 真实夹具逐行复现。COMPETITIVE.md 增 R385 节。
+
+**4. 门禁与推送。** 全量 `pnpm test` EXIT=0：**546 文件 / 11,194 项（11,191 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；`pnpm audit:repo` ok；`pnpm audit:vocabulary` 0 命中；`scripts/check-workflows.py` 16 文件通过；`scripts/check-coupling-ledger.mjs` 通过（423 模块、165,332 生产行、eval 280 / 124,792）；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；新模块 18 项测试四维 100/100/100/100；`node scripts/check-docs.mjs` → docs gates: 11 files, all checks passed
+
+**成本。** 本轮 ¥0 新增，无模型/嵌入/网络调用；累计成功记录口径 ¥107.03（R373 前 ¥1.2516 + R384 六条全量 ¥105.7775）。两个失败/取消 run 的账单仍未入记录。
+
+**剩余步骤（不包含本轮已排除的 npm 发布与官方协议全量复现）。** ① 记忆检索杠杆：针对可用性瓶颈（LME 0.276 / LoCoMo 0.348）设计离线探针与最多 ¥5 的小样本付费验证（先 retrieval 再 use）；② 使用端：针对 multi-session use inversion 与 adversarial 0.1323 设计 refusal/conflict-key 门；③ P2 公开榜提交（需官方协议复现，未启动）；④ 可选 LME 干净 ceiling 重跑（约 ¥33.5，需批准）。详见 ROADMAP R385。

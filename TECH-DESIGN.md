@@ -374,8 +374,8 @@ two sources of truth that can disagree.
 
 ### 5.1 Quick start
 
-One package, `@agentix-e/microglia`, publishes thirteen entries: the root plus twelve subpaths —
-`protocol`, `capture`, `apply`, `distill`, `memory`, `memory/node`, `transport`, `browser`, `eval`,
+One package, `@agentix-e/microglia`, publishes fourteen entries: the root plus thirteen subpaths —
+`protocol`, `evaluator`, `capture`, `apply`, `distill`, `memory`, `memory/node`, `transport`, `browser`, `eval`,
 `sql`, `store`, `control-plane`. No `@agentix-e/microglia-capture`/`-memory`/`-distill` package exists;
 those names are stale. The core quick start is domain-neutral and imports no domain pack:
 
@@ -641,7 +641,7 @@ and an untested item's empirical term 0.5):
 `reasonCode` therefore also contributes an outcome-code rule under that code. Acceptance is positive
 evidence; `abandoned` and `escalated` are not.)
 
-**Scope matching is asymmetric** (`protocol/knowledge.ts`, `scopeMatches`, lines 62–89). `task` must
+**Scope matching is asymmetric** (`protocol/knowledge.ts`, `scopeMatches`, line 71). `task` must
 be equal. For every other dimension (`domain`, `intent`, `field`, `schemaDigest`, `reasonCode`), the
 check only rejects when **both** the stored scope and the query filter carry the field and they
 differ. An absent field on the stored scope matches any filter value; a recall query that omits a
@@ -653,8 +653,10 @@ dimension matches rules carrying it. Two rules follow for a host:
    bucket) creates a rule whose `reasonCode` is that reason. A later failure hook querying
    `{reasonCode: failureClass}` carries a *present, different* value and cannot recall the rule.
    Close the reach gap at record time by mapping host reasons to the closed failure-class vocabulary
-   passed to `outcome`, or pre-recall with `reasonCode` omitted. Host vocabulary never enters the
-   library.
+   passed to `outcome`, by pre-recalling with `reasonCode` omitted, or by passing the acceptable
+   stored reasons in `recall({ ..., reasonCodes })` (R385: the exact `scope.reasonCode` joins that
+   set, a stored scope without a code still matches as a wildcard, and no host vocabulary enters
+   the library).
 
 **Timing.** Recall after a non-terminal failure, before the repair turn: packing before the first
 answer cost −3.7pp in the live lanes, packing after a failed answer gained 0.0pp. An empty
@@ -16610,3 +16612,14 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **记录限制行与全量口径（`memory-lane-dispatch.ts`、`lane-dispatch.ts`、`memory-lane-cortex-arm.ts`）。** `dispatchLimitations(arm, fullSplit)`、`laneDispatchLimitations(lane, fullSplit)` 与 `memoryArmLimitations(arm, fullSplit)` 在任务数等于 `FULL_FIXTURE_TASKS[lane]` 时替换 sample 文案（全量官方 split + harness 评分非官方提交；JudgeBench 620-pair、RM-Bench 1,327 行→11,943 格；记忆臂全量 treatment 文案），旧 sample 记录因 fullSplit=false 逐字节重放不变。`eval/results` 新增六条全量记录（`poc-memory-lane-full-lme-r384`、`poc-memory-lane-full-locomo-r384`、`poc-lane-full-judgebench-r384`、`poc-lane-full-rm-bench-r384`、`poc-lane-full-swe-bench-pro-v2-r384`、`poc-lane-full-tau2-interactive-r384`），各自工作流内 replay 步骤与本地 `--check --fixture full`（配合生成夹具目录）均逐字节通过。全量夹具不提交 git，由 `pnpm eval:lane-full-fixtures` 生成到作业临时目录。
 
 **依赖与门禁。** `hono` 由 4.13.18 升到 ^4.13.28（修复 GHSA-fchq-xxfc-3c5m：AWS Lambda adapter Host header path confusion，low），`pnpm audit:repo` 通过。全量 `pnpm check` EXIT=0：545 文件 / 11,171 项（11,168 passed、3 skipped），四维 99.89 / 99.62 / 99.95 / 99.89；耦合台账 422 模块 / 164,559 行 / coupledShare 0.2799（eval 279 / 124,044，deferred 43,401）。`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；`audit:vocabulary` 0 命中；README 层表测试通过；sample 旧记录 replay 通过。
+
+
+## R385 — reasonCodes 回退、九臂 eval 投影与记忆可用性/使用回读
+
+**API 变更（domain-neutral）。** `RecallQuery` 新增可选 `reasonCodes?: readonly string[]`；`scopeMatches` 将允许的 stored `reasonCode` 集合定义为精确 `scope.reasonCode`（若有）与 `reasonCodes` 的并集，stored 缺失仍按通配匹配，两个字段都缺省时保持 R384 行为。该字段关闭 issue #1 的 host reason reach gap：失败 hook 可以携带封闭 failure class 并列出录制时的 host reason，无需提前无 reasonCode 的 pre-recall，也无需把 host 词汇带入库内。测试：`protocol/__tests__/edge-cases.test.ts`（新增 3 个 it）与 `capture/__tests__/host-integration.test.ts`（新增 1 个 it）覆盖直接到达、未列出 code 拒绝、stored 缺失通配与空列表。
+
+**`microglia eval` 投影全部 lane。** `eval/lane-eval.ts` 对必需三 lane 继续 fail-closed（缺失或无配对区间抛错），其后按首次出现顺序投影 arms/contrasts 中所有额外 lane（允许 0 个对比区间），`LaneEvalLane.lane` 放开为 string。`poc-public-matrix-r381` 现在打印 `lanes=9 arms=9 contrasts=11 cards=12 qcri=20/20 cost=$9.8271 (CNY 70.7555) calls=81719`，R319/R324 逐字节不变；`host-arms.yml` grep 更新，`pnpm check` 增加 R381 eval。
+
+**记忆可用性/使用门（R385）。** 新模块 `packages/microglia/src/eval/memory-availability-gate.ts` + CLI `eval/bin/memory-availability-gate.ts`（`--write/--check/--derive`）+ 夹具 `eval/fixtures/memory-availability-gate.json`（374 KB，2,486 行 compact rows + 12 episode replay，含两对 record/fixture sha256）+ 记录 `eval/results/poc-memory-availability-r385.json`（12 KB）。零调用：把 R384 全量记录与官方全量夹具按 id 连接，`available` 定义为归一化 gold answer 字符串出现在 rendered pack 中（≤2 字符按 token 边界）。输出每 lane/stratum 的 n、available、accuracy、acc|available、acc|absent、liftPp、retrievalBoundShare、oracleCeiling、useHeadroomPp 与 12 episode 的 6 策略重放（conflict-key reversal 与 context refusal/reconstruct）；所有 verdict 可由行/集扰动翻转，`--derive` 在真实全量夹具上逐行复现。结果：LME 0.276 available / acc|available 0.6667 / acc|absent 0.2155 / retrieval-bound 0.8606；LoCoMo answerable 0.3481 / 0.8713 / 0.4203 / 0.894；LME multi-session 出现 use inversion（0.1212 vs 0.1400）。新增 18 项测试，模块四维 100/100/100/100。
+
+**门禁。** `node scripts/check-docs.mjs` → docs gates: 11 files, all checks passed

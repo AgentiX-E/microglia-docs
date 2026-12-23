@@ -1300,3 +1300,18 @@ held writes, memory restores, guard asserts one digest.
 | coupling ledger | eval:coupling-check | 369 模块，新模块 general，core coupled=0 | verified |
 | README layer table | readme-layers.test.ts | eval 239 模块 / 73,313 行 | verified |
 | 四维覆盖 | vitest v8 | 100/100/100/100（52 例，无 mock） | verified |
+
+
+## R385 — 记忆可用性/使用门（memory-availability-gate）
+
+| 门禁 | 机制 | 判据 | 结果 | 状态 |
+|---|---|---|---|---|
+| 纯函数单测 | vitest memory-availability-gate.test.ts | 18 例，四维覆盖 | 100/100/100/100 | verified |
+| 可证伪 verdicts | build + row/episode 扰动 | 17 项 verdict 均可被夹具翻转，联动 replicationVerified | 17/17 falsifiable | verified |
+| 真实数据来源 | fixture sha256 × 2 | R384 LME/LoCoMo 全量记录 + 官方全量夹具逐项连接 | 2,486 rows reconciled | verified |
+| 派生可复现 | `--derive` | 真实夹具重算 2,486 行逐行相等，sha256 写回 sources | rows equal true | verified |
+| CLI 逐字节复算 | `--check` | 从夹具字节重建并全等 | byte-for-byte recompute: ok | verified |
+| workflow grep | host-arms.yml | metric + 2 lane 行 + replay 行 + replicationVerified | 5 行 grep | verified |
+| coupling ledger | eval:coupling-check | 423 模块 / 165,332 生产行 / eval 280 / 124,792 | core coupled=0 | verified |
+| README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 280 / 124,792 | matches | verified |
+| check 链 | package.json check | eval:memory-availability-gate -- --check --record poc-memory-availability-r385 | wired | verified |

@@ -13959,3 +13959,11 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 | GhostWriter / Memory Poisoning (arXiv:2607.06595, 2607.05432, 2605.29960) | 外部输入经正常记忆写入后跨会话驻留并改变工具行为；五种记忆架构普遍缺少写入准入 | 写入成功率平均 98%，平均激活率约 60%；MemGPT 向量记忆中毒 7 天存活 >90%，相关任务错误率 8%→47% | 对应写入准入/信任层级（`tier`、`write-admission`）、`poison-utility-gate`（R350）、`speculation-contamination-gate`（R363）与 `robust-memory-gate`（R359）；不可信输入默认不得直接升为长期高信任记忆 |
 
 **综合判断。** 文献一致指向三类根因：① **写入端无质量/信任约束**（错误传播、投毒、低质经验固化）；② **保留与更新策略奖励过时信息**（持续重写漂移、append-only 污染、知识更新冲突）；③ **使用端把语义相关误当情境有效**（逐字回放、前摄干扰、经验腐坏）。microglia 已有一批覆盖这三层的 gate（准入/信任/写入证伪/撤销/环境漂移/使用时校准/污染审计），但现有付费 lane 主要衡量“召回-回答”成功率，对**多轮动作闭环中的负效果**只有离线/回放 gate 证据。下一轮量化路线：先在 LongMemEval-S 全量 `knowledge-update` 与 `temporal-reasoning` 子集上按记忆使用方式分层统计；再把 TEPA 式“冲突键反转”与 MemHarness 式“原情境匹配后拒用”做成零调用离线回放 gate，任何门控须在既有付费记录上做配对消融后才允许接入默认。
+
+## R385 — 记忆可用性/使用回读（零调用）
+
+**本轮新增量化（R384 全量记录 × 官方全量夹具，零模型/零嵌入/零网络）。** 口径：`available` = 归一化 gold answer 字符串出现在 rendered pack 中（≤2 字符按 token 边界），是可用性的词法下界，不是标注器。读数：LongMemEval-S 500 题 available 138（0.276），acc|available 0.6667 vs acc|absent 0.2155（lift +45.12pp），错答中 gold 缺失占 0.8606，oracle ceiling 0.432、use headroom 9.20pp；LoCoMo 1,540 answerable available 536（0.3481），0.8713 vs 0.4203（+45.10pp），retrieval-bound 0.8940，oracle ceiling 0.6221、use headroom 4.48pp。分层：LME knowledge-update 0.2692、temporal-reasoning 0.1203、multi-session 0.2481（且 use inversion：acc|available 0.1212 < acc|absent 0.1400）、single-session-user 0.5286（+67.00pp）、single-session-assistant 0.5536（+4.00pp）；LoCoMo multi-hop 0.1028、open-domain 0.0833、single-hop 0.4958、temporal 0.2555；adversarial 无 gold，answer rate 0.1323。
+
+**对第 8 条“记忆的东西与使用方式”的结论。** 在现有 hybrid+Embedding-3 pack 下，**检索仍为主瓶颈**：约 86–89% 的错答在证据进入 pack 之前已经失败；使用端完美化最多再拿 9.2pp / 4.5pp。LME multi-session 是唯一负 lift 层（有证据反而不如无证据），与“情境不匹配的逐字回放”文献方向一致，但本轮只能证明关联，不是因果。下一步优先级因此从“只做使用端 gate”改为**先提高证据入 pack 率（retrieval availability）**，再对 knowledge-update / multi-session / adversarial 做使用端锁定。
+
+**文献机制回放（companion gate）。** R385 gate 内置 12 episode 的领域中立策略重放：noMemory 2/12、verbatimReplay 6/12、lastWriteWins 8/12、conflictKeyReversal 10/12、contextRefusal 10/12、reconstruct 12/12。这是机制演示，不是 TEPA (2608.07429) / MemHarness (2607.28272) 的复现；论文数字只在 reference，不参与 verdict。竞品与榜单表不变：LME 公开榜头部 Synap/Mem0/cortex/Mnemon/MemOS，LoCoMo 头部 Zep/Agent Zero/Mem0/MemOS；microglia 继续不声明官方名次，目标仍是通用经验记忆放大器。
