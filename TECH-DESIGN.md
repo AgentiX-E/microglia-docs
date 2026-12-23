@@ -16636,4 +16636,6 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 
 **测试。** `memory-retrieval-gap-gate.test.ts` 17 例：记录逐字节复算、读数、行扰动翻转（stored/available、missed、headroom、synthesis share、饱和、分层、identity、分桶 accuracy、multi-session 反转）、缺失分层、null cell、小夹具派生（LME/LoCoMo 写入单元、non-gold 单元、臂不匹配/缺 items/畸形/不存在）、validate 全部拒绝分支、缺 lane/无可答行/漂移。模块覆盖 100/100/100/100。
 
+**测试并发修复。** `vitest.config.ts` 的 `maxWorkers` 由 2 改为 1：R386 在四核 CI 上出现 547 文件全过但 `Timeout calling "onTaskUpdate"` 的 unhandled error（R280 之后第二次复现），单 worker 本地全量 7m26s 通过。
+
 **门禁结果。** 全量 `pnpm test` EXIT=0：**547 文件 / 11,212 项（11,209 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；耦合台账 424 模块 / 165,946 行 / eval 281 / 125,406 / core coupled=0；README 层表 eval 281 / 125,406；`scripts/check-docs.mjs` 11 files all passed。

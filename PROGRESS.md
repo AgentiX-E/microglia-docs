@@ -36062,6 +36062,8 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 
 **3. 门禁与推送。** 全量 `pnpm test` EXIT=0：**547 文件 / 11,212 项（11,209 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；`pnpm audit:repo` ok；`pnpm audit:vocabulary` 0 命中；`scripts/check-workflows.py` 16 文件通过；`scripts/check-coupling-ledger.mjs` 通过（424 模块、165,946 生产行、eval 281 / 125,406、core coupled=0）；README 层表更新为 protocol 25 / 7,922、eval 281 / 125,406；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；`node scripts/check-docs.mjs` → docs gates: 11 files, all checks passed。
 
+**CI 事故与修复。** 首轮 CI（run 51274262692）547 文件、11,209 测试全过，但 vitest worker 心跳 `Timeout calling "onTaskUpdate"` 触发 unhandled error 导致 exit 1（无测试失败、覆盖率不变）。`vitest.config.ts` 的 `maxWorkers` 由 2 降至 1 并记录为 R386 第三次复现；本地单 worker 全量 7m26s EXIT=0（547 文件 / 11,212 项 / 11,209 passed / 3 skipped，四维 99.89/99.62/99.95/99.89）。
+
 **成本。** 本轮 ¥0 新增（无模型/嵌入/网络调用）；累计成功记录口径 **¥107.03**（R373 前 ¥1.2516 + R384 ¥105.7775）。R384 嵌入费用占累计 30.7%，其中 LME 嵌入占其单轮成本 97.6%，为后续降本目标。
 
 **剩余步骤（不含本轮已排除的 npm 发布与官方协议全量复现）。** ① 检索杠杆：针对 LME knowledge-update / single-session-user / multi-session 的排序与空包（0.288）做离线重排/阈值探针，再决定付费小样本（顶 ¥5）；② 写入/合成杠杆：LoCoMo multi-hop / open-domain 与 LME temporal 的写入端抽取方案（离线探针 ¥0，付费顶 ¥5）；③ 使用杠杆：LME multi-session retrieved accuracy 0.1212 的反转定位（继续以记录分层与重放定量，付费验证顶 ¥5）；④ embedding 成本：离线 fallback / 截断 / 预过滤探针（¥0）；⑤ 可选 LME 干净 ceiling 重跑（约 ¥33.5 / 60 分钟，需批准）。详见 ROADMAP R386。

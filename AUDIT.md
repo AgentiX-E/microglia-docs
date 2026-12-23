@@ -21929,4 +21929,6 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **门禁。** 全量 `pnpm test` EXIT=0：**547 文件 / 11,212 项（11,209 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；新模块 100/100/100/100；`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 12 checks、`node scripts/check-docs.mjs` 11 files pass；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过。
 
+**CI 事故与修复。** 首轮 CI（run 51274262692）547 文件 / 11,209 测试全部通过、覆盖率未降，但 vitest worker 心跳 `Timeout calling "onTaskUpdate"` 作为 unhandled error 使 job exit 1；本地 2 worker 未复现，属并发 RPC 争用。将 `vitest.config.ts` 的 `maxWorkers` 由 2 改为 1（注释记录 R386 为第三次触发），本地单 worker 全量 7m26s、EXIT=0（547 文件 / 11,212 项 / 11,209 passed / 3 skipped，四维 99.89/99.62/99.95/99.89）。
+
 **诚实边界。** ① 门是零调用后验分析，不是新付费实验；② `stored` 只重建写入单元，不重放准入/水位过滤，因此是写入上限而非精确 store；③ 词法 oracle 会低估同义改写并高估巧合短数字；④ `retrieved` 以 gold 单元 id 为准，包内通过邻接单元出现答案时可能计为未检索；⑤ LME 记录仍为修复前 `ceilingRespected=false`；⑥ 本轮不含 npm 发布、官方协议全量复现与任何模型/嵌入调用。
