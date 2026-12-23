@@ -16689,3 +16689,15 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **默认臂。** `MEMORY_LANE_DEFAULTS['longmemeval-s'] = 'cortex-notes-window-stem-time'`；manifest `defaults`/`provenance` 更新（measuredIn R390，value 对齐），`notYet['longmemeval-s-split']` 说明 full split 只有 hybrid session 记录、默认已是 lexical window 臂、仍缺同 split 窗口-vs-hybrid 对比；`fullSplit` 条目保持 R384 且 promoted=false。`memory-lane-defaults.test.ts` 断言 auto 解析到 window 臂。
 
 **绑定测试。** `memory-lane-window-pair.test.ts` 4 项：两记录结构/边界/前 100 题 id 对齐 R384、配对 37→79 与 gain/loss、花费与 token、包组成。
+
+## R391 — complete 校准门、LoCoMo window 臂与全量 window 记录
+
+**校准门（`memory-complete-calibration-gate.ts`）。** `schema: microglia.memory-complete-calibration-gate/1`、`metric: memory-calibration@complete-accuracy-by-stratum/1`。输入是投影自 R388 夹具的 2,486 行 `{lane, stratum, answerable, coverage, correct}`（`--derive` 从 `eval/fixtures/memory-evidence-coverage-gate.json` 生成并写回 `eval/fixtures/memory-complete-calibration-gate.json`）。`laneReading` 按可答行统计 coverage 三带（n/correct/accuracy/share）、stratum 分层（complete 数、complete 正确/错误、completeShare、accuracyComplete/Partial/None、`calibrationGapPp = (accuracyComplete − accuracy)×100`）、`singleSessionComplete`、`highest/lowestCompleteStratum`；不可答行计入 LoCoMo 的 446 行但不进合计。`validateCompleteCalibrationInput` 校验 schema/source/sources（两 lane 必备）/rows（lane/stratum/布尔/coverage）/reference/notes。`build` 产出 16 项 verdict + `replicationVerified`；`check` 逐字段重算比对；`lines` 输出 metric、两 lane 行、coverage/stratum 行、highest/lowest 行与 verdict 行。CLI `bin/memory-complete-calibration-gate.ts` 支持 `--derive/--write/--check --record`，`host-arms.yml` grep metric 与两 lane 行与 replication，`ci.yml`/`pnpm check` 镜像 `--check`。
+
+**新预设（`cortex-notes-window-stem-concise-time`）。** `granularity: 'window', stemming: true, limit: 16, maxChars: 16000, evidence: 'memory-only', style: 'concise', time: true`（windowChars 默认 `CORTEX_WINDOW_CHARS=1600`）；`memoryArmLimitations` 自动产出 window 说明、notes-only、time 说明与配置行；`CORTEX_ARM_PRESETS` 现 19 项（lexical 15 + semantic 4），`memory-lane-cortex-arm.test.ts` 列表与断言、`memory-lane-recall.test.ts` 列表已更新。
+
+**记录与绑定。** R391 四份记录（见 PROGRESS）由 `memory-lane-r391-records.test.ts` 8 项绑定：LoCoMo 两记录完整/边界/fixture sha/前 100 id、49→58 与 gain11/loss2 与 `mcnemarExact(11,2)=0.0225`、F1 均值与 gain23/loss6、calls/token/CNY、包均值与 ≤4,000/≤16,000；LME 全量记录结构/500 题 id 与 R384 对齐/1 parse failure/0.772/0.588 与 216 题差/999 calls 与 CNY 2.4588/包均值与 ≤16,000。
+
+**默认臂与清单。** `MEMORY_LANE_DEFAULTS.locomo10 = 'cortex-notes-window-stem-concise-time'`；manifest `defaults/provenance` 更新（measuredIn R391）；`fullSplit['longmemeval-s']` → R391（measuredArm `cortex-notes-window-stem-time`、n 500、accuracy 0.772、embeddingCny 0、promoted true）；`fullSplit['locomo10']` 保持 R384 hybrid、promoted false；`notYet` 两行同步；`memory-lane-defaults.test.ts` 更新 fullSplit 绑定与 auto 断言。
+
+**工作流。** `memory-lanes.yml` 的 “Prepare the full lane fixtures” 改为 `--lanes "${{ github.event.inputs.lane }}"`，单 lane 运行只准备本 lane 全量夹具。

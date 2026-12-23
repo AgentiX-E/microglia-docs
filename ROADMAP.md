@@ -14190,3 +14190,24 @@ R389 完成：固定预算下只变写入单元，LME 仅 122/500 题能用最�
 | npm 0.3.0 / 官方协议全量复现 | 永久排除（用户指令） | — | — |
 
 R390 完成：100 题配对 37→79（+42pp，43 gain / 1 loss，exact McNemar p=5.1e-12），两臂 LLM 合计 ¥0.7646、无嵌入；LongMemEval-S 默认臂已切换到 window 臂。下一步最省的验证是 LoCoMo 配对（需先加 window+concise 预设）。
+
+## R391 — LoCoMo 配对 + LME 全量 window 记录 + complete 校准门（本轮实付 ¥3.2083）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| window 写入单元零调用门 + window 候选臂（R389） | **完成（R389）** | — | ¥0 |
+| LME 前 100 题 window vs session 配对 + 默认臂晋升（R390） | **完成（R390）** | — | 实付 ¥0.7646 |
+| LoCoMo window concise 候选臂 `cortex-notes-window-stem-concise-time` | **完成（R391）** | — | ¥0 |
+| LoCoMo 配对验证（前 100 题，turn vs window concise，run 51325594577 / 51327734118） | **完成（R391）** | — | 实付 ¥0.7495 |
+| LongMemEval-S 全量 500 题 window 默认臂记录（run 51325654981） | **完成（R391）** | — | 实付 ¥2.4588 |
+| complete 但答错校准分层零调用门（memory-complete-calibration-gate） | **完成（R391）** | — | ¥0 |
+| LoCoMo 默认臂晋升 + LME fullSplit 记录绑定 | **完成（R391）** | — | ¥0 |
+| workflow 全量夹具准备按 lane 限定（504 失败修复） | **完成（R391）** | — | ¥0 |
+| LoCoMo 全量 1,986 题 window 默认臂记录（补齐全量 split） | **下一步** | 1 天 | 顶 ¥8 |
+| 跨会话 LoCoMo 抽样配对（conv-26 之外 9 个会话，补单对话边界） | **下一步** | 0.5 天 | 顶 ¥2 |
+| 全量 LME hybrid window 同题配对（嵌入 + LLM） | 候选 | 1–2 天 | 约 ¥1–33 |
+| embedding lexical 预过滤召回离线量化 | 候选 | 1 天 | ¥0 |
+| 记忆负效果：冲突键反转 / 证伪 replay gate（ROADMAP 候选） | 候选 | 1 天 | ¥0 |
+| npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
+
+R391 完成：LoCoMo 前 100 题配对 turn 49 → window 58（+9pp，exact McNemar p=0.0225，F1 0.4727 → 0.5650），两臂实付 ¥0.7495、无嵌入；LongMemEval-S 全量 500 题默认 window 臂 judge 0.7720 / det 0.5880（对照 R384 hybrid session 0.3400 / 0.2840、嵌入 ¥32.66），实付 ¥2.4588、无嵌入；新增 complete-evidence 校准门（16 verdict + replication，10 测试 100/100/100/100），量化 complete 仍错的地理分布（LoCoMo 26.47% complete 答错、占全部错答 42.86%；open-domain complete 仅 0.3571）。LoCoMo 默认臂晋升为 window concise，LME fullSplit 绑定 R391。本轮实付 ¥3.2083，累计 ¥114.15。下一步最省钱的补齐是 LoCoMo 全量 window 默认臂记录（约 ¥4–6 LLM、无嵌入），以及跨会话抽样配对修复单对话边界。

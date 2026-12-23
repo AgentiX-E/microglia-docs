@@ -1387,3 +1387,21 @@ held writes, memory restores, guard asserts one digest.
 | 默认臂一致性 | manifest ↔ MEMORY_LANE_DEFAULTS ↔ test | auto 解析到 `cortex-notes-window-stem-time`；provenance value 对齐 | matches | verified |
 | 产品/测评不割裂 | memory_layer=auto | 默认 dispatch 自动执行实测最优词法臂；fullSplit 不误晋升 | wired | verified |
 | 成本边界 | 双 ceiling | 两臂各 ceiling_cny=1.5、calls=260；实付 ¥0.7646、无嵌入 | under ceiling | verified |
+
+## R391 — complete 校准门、LoCoMo window 配对与全量 window 记录
+
+| 门禁 | 机制 | 判据 | 结果 | 状态 |
+|---|---|---|---|---|
+| 校准门单测 | vitest memory-complete-calibration-gate.test.ts | 10 例：字节复算、总数/分层/带、16 verdict 逐项翻转、null 单元、metric 覆盖/缺省、全拒绝分支、check 拒绝 | 100/100/100/100 | verified |
+| 校准门数据来源 | fixture sha256 + R388 投影 | 2,486 行（LME 500 + LoCoMo 1,540 可答 + 446 不可答）由 R388 夹具投影 | rows equal | verified |
+| CLI 逐字节复算 | `--check` | 从夹具字节重建并全等 | byte-for-byte recompute: ok | verified |
+| workflow grep | host-arms.yml | metric + 2 lane 行 + replicationVerified | 4 行 grep | verified |
+| check 链 | package.json check / ci.yml | eval:memory-complete-calibration-gate -- --check --record poc-memory-complete-calibration-r391 | wired | verified |
+| 新预设注册 | preset + limitations + 列表测试 | cortex-notes-window-stem-concise-time (window/16/16k/concise/time) | registered | verified |
+| LoCoMo 配对记录测试 | memory-lane-r391-records.test.ts | 4 例：结构/id、49→58 与 gain11/loss2、F1/花费/token、包组成 | 4 tests pass | verified |
+| LME 全量记录测试 | memory-lane-r391-records.test.ts | 4 例：500 题完整、0.772/0.588 vs 0.34、花费/token、包组成 | 4 tests pass | verified |
+| 默认臂一致性 | manifest ↔ MEMORY_LANE_DEFAULTS ↔ test | LoCoMo auto → window concise；provenance value 对齐 | matches | verified |
+| 全量测量绑定 | memory-lane-defaults.test.ts | LME fullSplit → R391 记录（promoted=true）；LoCoMo → R384 hybrid（false） | matches | verified |
+| 工作流夹具范围 | check-workflows.py | 全量夹具准备按输入 lane 限定 | parse ok | verified |
+| coupling ledger | eval:coupling-check | 428 模块 / 168,411 行 / eval 285 / 127,871 | core coupled=0 | verified |
+| README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 285 / 127,871 | matches | verified |
