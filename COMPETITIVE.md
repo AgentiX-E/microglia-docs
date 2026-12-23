@@ -14002,3 +14002,7 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 **R389 新增对照维度：写入单元是主流记忆系统共性的关键杠杆。** ① Mem0 的事实/实体记忆（每事实短条目 + 更新/删除）、Zep/Graphiti 的 episode+实体边、MemOS 的 MemCube（明文/激活/参数记忆分块）本质上都是**细粒度写入**，因此一包（4–8k token）可放多段证据；本仓 R389 量化了整段 session 写入的代价：LME 最便宜 gold session 选择仅 122/500 题装得下 16k 预算，window（1600 字符）500/500，实测 evidence recall 0.3618→0.8892、complete 0.226→0.844。② LoCoMo 精确 turn 标注上 window 0.7885 > session 0.6989 > turn 0.5697，说明“保留上下文的子 session 窗口”优于纯 turn 与整 session；主流竞品未披露该粒度对照，本仓以零调用门给出可复现数字。③ 文献对照：LongMemEval（Wu et al. 2024）强调 session/时间检索与多 session 推理；LoCoMo（Maharana et al. 2024）标注证据 turn；Mem0（2025）报告的事实抽取+整合；R389 的容量天花板与 evidence recall 维度对应这些评测要求“多证据进入同一上下文”。④ 仍缺：闭源内部实现与官方协议全量提交（永久排除）。
 
 **下一步。** 用词法 window 候选臂与 session 默认臂同子集付费配对（仅 LLM 成本、无嵌入费用，顶 ¥5）验证准确率；若成立，再评估 window 的语义/混合臂与默认臂切换。
+
+## R390 — window 写入单元的付费配对结果与竞品位置
+
+**领域与榜单不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”。LongMemEval 榜首（厂商/论文口径）Synap 95.6%（@7.4K）、Mem0 94.4%（@6.8K）；LoCoMo 厂商口径 Mem0 92.5%、Synap 93.2%、Hindsight 89.61%、MemOS 88.83%，独立重评 GoodMem 57.6%、Letta 52.2%、Mem0 50.0%、LangMem 45.7%、Zep 37.0%；ALFWorld AutoManual 97.9% vs microglia 96.27%。本仓 R390 在 LongMemEval-S 前 100 题上词法两臂配对：session 0.37 → window 0.79（+42pp，p=5.1e-12，仅 LLM ¥0.7646、无嵌入）。这是 harness 子集读数，未提交官方榜，排名不变；但它把“细粒度写入”从竞品共性的定性观察变成了本仓可复现的因果读数，并给出与主流竞品同方向的设计（Mem0 事实条目、Zep/Graphiti episode+实体、MemOS MemCube 分块），同时量化了 window 折中（保留 session 上下文，LoCoMo 精确 turn recall 0.7885 > session 0.6989 > turn 0.5697）。仍缺：全量 split 与 hybrid 同题对比、闭源内部实现、官方协议全量提交（永久排除）。

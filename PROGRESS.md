@@ -36123,3 +36123,17 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **下一步。** ① 付费配对验证 window 候选臂（词法 arm，仅 LLM 成本，无嵌入费用）：同一官方子集上 session vs window 两臂配对，顶 ¥5；② 若成立，再把 window 纳入 hybrid 语义臂评估并更新默认臂清单；③ embedding 降本与 LoCoMo/LME “complete 但答错” 校准仍为 ¥0 候选。
 
 **门禁结果。** 全量 `pnpm test` EXIT=0：**551 文件 / 11,266 项（11,263 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；新门 17 项测试、模块四维 100/100/100/100；arm 45 项测试；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；`audit:repo` ok、`audit:vocabulary` 0 命中、`scripts/check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 12 checks、`node scripts/check-docs.mjs` 11 files pass。
+
+## R390 — window 写入单元配对付费验证（+42pp，p=5.1e-12，实付 ¥0.7646）+ 默认臂晋升
+
+**实验。** R389 零调用门预测 window（1600 字符）单元优于 session（16k）单元。R390 用 GitHub `memory-lanes` 工作流对同一批 LongMemEval-S 前 100 题做两臂词法配对（无嵌入）：run `51309378941` 跑 `cortex-notes-session-stem-time`，run `51309390466` 跑 `cortex-notes-window-stem-time`；参数 `lane=longmemeval-s`、`model=deepseek-flash`、`judge=true`、`limit=100`、`fixture=full`、`concurrency=4`、`ceiling_calls=260`、`ceiling_cny=1.5`、`embedding_ceiling_cny=0`。两臂均 `stop=completed`、100/100、0 skipped、4 项 ceiling verdict 全 true、0 parse failures，`embedding` 字段不存在（未调用嵌入）。
+
+**读数。** session：judge 37/100（0.37）、deterministic 27、calls 200、prompt 316,412（cached 219,511）、completion 24,810、**¥0.2167**；window：judge 79/100（0.79）、deterministic 59、calls 200、prompt 368,388（cached 1,152）、completion 35,048、**¥0.5479**。配对：gain 43、loss 1（`07741c45`）、both correct 36、both wrong 20；**+42/100（+42pp），exact McNemar p=5.1e-12**。分层：knowledge-update 8→19/22、multi-session 2→15/26、single-session-user 11→17/17、temporal 2→9/10、preference 2→7/13、assistant 12→12/12。包组成：session meanUnits 1.06 / meanChars 12,306.83 / 空包 2；window 10.37 / 14,809.87 / 空包 0；window 全部 ≤16,000 字符。本轮两臂合计实付 **¥0.7646**；累计成功记录口径 **¥110.94**（¥110.17 + ¥0.7646）。
+
+**默认臂晋升（产品/测评一致）。** `eval/manifests/memory-lane-defaults.json` 与 `MEMORY_LANE_DEFAULTS` 将 `longmemeval-s` 默认臂从 `cortex-notes-session-stem-time` 换为 `cortex-notes-window-stem-time`，provenance 记录 `measuredIn: R390` 与上述配对读数；`memory-lane-defaults.test.ts` 更新 auto 解析断言；`fullSplit` 仍绑定 R384 hybrid session（promoted=false，`measuredArm` 与默认臂不同）。LoCoMo 默认臂保持不变（仍为 turn concise 4k；其 window 配对验证列为下一步）。
+
+**记录与绑定。** `eval/results/poc-memory-lane-window-session-r390.json`（1.35 MB）与 `eval/results/poc-memory-lane-window-unit-r390.json`（1.63 MB）入库；新增 `memory-lane-window-pair.test.ts`（4 项）绑定两记录：完整/有界、配对准确率 37→79、gain 43 / loss `07741c45`、deterministic 27→59、花费与 token、包组成 1.06→10.37 units / 12,307→14,810 chars / 空包 2→0 / ≤16k。
+
+**诚实边界。** ① 100/500 题（canonical 前 100），非全量 split；② 两臂均为词法、无嵌入，未与 R384 hybrid session 全量（0.3400）做同题配对；③ 全量 window 或 hybrid 对比是下一付费步骤；④ 不构成官方榜提交。
+
+**门禁结果（R390）。** 全量 `pnpm test` EXIT=0：**552 文件 / 11,270 项（11,267 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；配对绑定 4 项、默认臂 7 项测试通过；`typecheck`/`typecheck:tests`/`typecheck:lanes`、`audit:repo`、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-docs.mjs` 11 文件通过。R389 CI run `51309306130` success；两笔付费运行 `51309378941`/`51309390466` success。

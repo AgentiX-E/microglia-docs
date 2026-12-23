@@ -1376,3 +1376,14 @@ held writes, memory restores, guard asserts one digest.
 | 候选臂注册 | preset + limitations | cortex-notes-window-stem-time (limit16/16k/1600/time) | registered | verified |
 | coupling ledger | eval:coupling-check | 427 模块 / 167,941 行 / eval 284 / 127,401 | core coupled=0 | verified |
 | README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 284 / 127,401 | matches | verified |
+
+## R390 — window 单元配对付费验证与默认臂晋升
+
+| 门禁 | 机制 | 判据 | 结果 | 状态 |
+|---|---|---|---|---|
+| 配对绑定测试 | vitest memory-lane-window-pair.test.ts | 4 例：结构/边界/id、37→79 与 gain43/loss1、花费 token、包组成 | 4 tests pass | verified |
+| 付费记录完整性 | 两记录 verdicts | ceilingRespected/planComplete/judgeComplete/promptsHashed 全 true；100/100、0 skipped | 2/2 complete | verified |
+| 机制—结果一致 | R389 容量上限 → R390 配对 | R389 预测 window complete 0.844 vs session 0.226；R390 实测 +42pp p=5.1e-12 | agrees | verified |
+| 默认臂一致性 | manifest ↔ MEMORY_LANE_DEFAULTS ↔ test | auto 解析到 `cortex-notes-window-stem-time`；provenance value 对齐 | matches | verified |
+| 产品/测评不割裂 | memory_layer=auto | 默认 dispatch 自动执行实测最优词法臂；fullSplit 不误晋升 | wired | verified |
+| 成本边界 | 双 ceiling | 两臂各 ceiling_cny=1.5、calls=260；实付 ¥0.7646、无嵌入 | under ceiling | verified |

@@ -199,3 +199,9 @@ R341 延伸：真实对抗子榜回放把 R340 可运行因果门回放到已付
 ## R389 更新 — 零付费门禁与 window 候选臂的成本结构
 
 **本轮实付 ¥0**（累计成功记录口径仍 **¥110.17**）。新增零调用门 `memory-unit-budget-gate`（2,486 题全量离线重放，约 12 分钟本地 CPU；CI 只跑 `--check` 逐字节复算）。新增词法候选臂 `cortex-notes-window-stem-time`：无 embedder、无需 Zhipu 调用，单次派发只花 LLM 答案与判官 token；同样 16,000 字符预算下 meanChars 14,843（LME）/ 15,212（LoCoMo），与 session 臂（12,307 / 13,694）同量级，因此配对验证预计每 100 题两臂合计 **< ¥1（离峰）**，远低于 R388 混合臂 45 题的嵌入 ¥2.93。注意：window 粒度会把总写入单元数提升约 8×（LME 500 题 23,854 session 单元 → 192,256 window 单元），若未来使用语义嵌入，嵌入调用将显著增加——这是先以纯词法臂验证、再决定是否加语义的根本原因；同时 lexical 预过滤（只嵌入与查询有词法交集的单元）可作为下一降本候选。
+
+## R390 更新 — 配对验证实付 ¥0.7646，无嵌入调用
+
+**本轮实付。** 两笔 `memory-lanes` 派发（limit=100，deepseek-flash，judge=true，concurrency=4，ceiling_cny=1.5 各）：session 臂 LLM ¥0.2167（200 calls、prompt 316,412 / cached 219,511 / completion 24,810）；window 臂 LLM ¥0.5479（200 calls、prompt 368,388 / cached 1,152 / completion 35,048）；嵌入 **¥0**（两臂均为词法 arm，记录无 embedding 字段）。合计 **¥0.7646**；累计成功记录口径 **¥110.94**。
+
+**成本结构说明。** window 臂账单约为 session 2.5×，主要来自缓存不对称（session 命中 219,511 cached tokens，window 仅 1,152）与略长的 pack（meanChars 12,307→14,810）及 completion（24,810→35,048）。若未来给 window 粒度加语义嵌入，单元数从 ~24k（LME session）增至 ~192k（window），嵌入调用会显著上升（R384 LME 嵌入 ¥32.66 的 ~8× 量级），因此先以纯词法窗口臂验证并切换默认，语义 window 必须先做 lexical 预过滤离线量化或按需嵌入。本次实验在离峰/峰值混合时段仍仅 ¥0.76，验证了“小样本配对 + 词法臂”的成本可控性。

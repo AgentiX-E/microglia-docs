@@ -14176,3 +14176,17 @@ R388 完成：证据覆盖门证明“检索到却答错”的主因是 pack 证
 | npm 0.3.0 / 官方协议全量复现 | 永久排除（用户指令） | — | — |
 
 R389 完成：固定预算下只变写入单元，LME 仅 122/500 题能用最便宜 session 选择装全 gold session，window 500/500；实测 LME evidence recall 0.3618→0.8892、complete 0.226→0.844、gold 0.316→0.452；LoCoMo（精确 turn 标注）window 0.7885 > session 0.6989 > turn 0.5697。候选词法臂已入注册表，等待付费配对验证（预计 LLM 成本 <¥1，无嵌入费用）。
+
+## R390 — window 单元配对验证成功 + 默认臂晋升（本轮实付 ¥0.7646）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 写入单元预算零调用门 + window 候选臂（R389） | **完成** | — | ¥0 |
+| window vs session 词法配对验证（100 题，两臂，无嵌入） | **完成（R390）** | — | 实付 ¥0.7646 |
+| 默认臂晋升：LongMemEval-S → `cortex-notes-window-stem-time` | **完成（R390）** | — | ¥0 |
+| LoCoMo 配对验证：window concise 臂 vs 默认 turn concise 臂 | **下一步** | 1 天 | 顶 ¥2–3 |
+| 全量 LongMemEval-S window 臂 / hybrid 对比 | 候选 | 1–2 天 | 约 ¥1–33（hybrid 嵌入另计） |
+| 其余零付费候选（embedding 预过滤、complete 但答错校准） | 候选 | 1 天 | ¥0 |
+| npm 0.3.0 / 官方协议全量复现 | 永久排除（用户指令） | — | — |
+
+R390 完成：100 题配对 37→79（+42pp，43 gain / 1 loss，exact McNemar p=5.1e-12），两臂 LLM 合计 ¥0.7646、无嵌入；LongMemEval-S 默认臂已切换到 window 臂。下一步最省的验证是 LoCoMo 配对（需先加 window+concise 预设）。

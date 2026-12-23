@@ -16679,3 +16679,13 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **读数。** 见 PROGRESS R389；关键：LME 容量 fit session 122(0.244) vs window 500；window 实测 recall 0.3618→0.8892、complete 0.226→0.844、gold 0.316→0.452；LoCoMo window 0.7885 vs session 0.6989 vs turn 0.5697（complete 0.8143/0.7487/0.6084）；所有 window 包非空且 ≤16,000。
 
 **测试。** `memory-unit-budget-gate.test.ts` 17 项：字节复算、配置常量、读数与 verdict、6 组行扰动翻转、null recall、最小行对、小夹具双 lane 派生、零证据派生、非列表/漂移拒绝、全部 validation 拒绝分支；模块四维 100/100/100/100。`memory-lane-cortex-arm.test.ts` 增 4 项 window 粒度测试（连续 turn 打包、超长 turn 不切、不跨 session、非法宽度拒绝、默认宽度）与候选臂断言（45 项）；`memory-lane-recall.test.ts` 更新 13 存档臂 + window 候选臂断言。
+
+## R390 — window 单元配对付费验证与默认臂晋升
+
+**两次派发。** `memory-lanes` runs `51309378941`（session 臂）与 `51309390466`（window 臂），参数：lane=longmemeval-s、model=deepseek-flash、judge=true、limit=100、fixture=full、concurrency=4、ceiling_calls=260、ceiling_cny=1.5、embedding_ceiling_cny=0。记录：`eval/results/poc-memory-lane-window-session-r390.json`、`eval/results/poc-memory-lane-window-unit-r390.json`。两臂 `stop=completed`、100/100、0 skipped、4 verdict true；记录无 `embedding` 字段（无嵌入调用）。
+
+**读数。** session 37/100（det 27），calls 200，prompt 316,412（cached 219,511），completion 24,810，¥0.2167；window 79/100（det 59），calls 200，prompt 368,388（cached 1,152），completion 35,048，¥0.5479。配对 gain 43、loss 1（`07741c45`）、both 36 / both wrong 20；+42pp，exact McNemar p=5.1e-12。分层见 PROGRESS。包：session meanUnits 1.06 / meanChars 12,306.83（JS 字符串长度）/ 空包 2；window 10.37 / 14,810.19 / 空包 0，全部 ≤16,000。
+
+**默认臂。** `MEMORY_LANE_DEFAULTS['longmemeval-s'] = 'cortex-notes-window-stem-time'`；manifest `defaults`/`provenance` 更新（measuredIn R390，value 对齐），`notYet['longmemeval-s-split']` 说明 full split 只有 hybrid session 记录、默认已是 lexical window 臂、仍缺同 split 窗口-vs-hybrid 对比；`fullSplit` 条目保持 R384 且 promoted=false。`memory-lane-defaults.test.ts` 断言 auto 解析到 window 臂。
+
+**绑定测试。** `memory-lane-window-pair.test.ts` 4 项：两记录结构/边界/前 100 题 id 对齐 R384、配对 37→79 与 gain/loss、花费与 token、包组成。

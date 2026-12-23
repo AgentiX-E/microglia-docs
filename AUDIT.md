@@ -21966,3 +21966,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与修正。** ① 首版 verdict `windowMatchesOrBeatsTurnOnLongMemEval` 要求 window recall ≥ turn（实测 0.8892 vs 0.8945，差 -0.53pp）导致 `replicationVerified=false`；按真实读数改为 `windowRecallNearTurnOnLongMemEval`（≥ turn−2pp）与 `windowGoldBeatsTurnOnLongMemEval`（0.452 vs 0.444），并删除未用 `atLeast`。② 模块清理不可达分支（pack id 解析、unit/capacity 不变量抛错、空 rows 分支），保证 100% 分支覆盖。③ 测试证据 id 误用 `D9:9`（样本某对话真实存在）导致 refs 非 0，改为 `ZZZ:999`。④ 补 `validateUnitBudgetInput(null)` 覆盖 input 非对象分支。
 
 **诚实边界。** ① 纯词法重放（无 embedder），非 R384 hybrid 语义臂；② LME 仅 session 级标注，“任一 unit 属于 gold session 即代表”对 turn/window 偏宽，故 LME 上 turn/window 打平、window 的胜出以 LoCoMo 精确 turn 标注更硬；③ 容量列为预算天花板（最便宜选择），非排序结果；④ window 候选臂尚无付费准确率记录，默认臂未改；⑤ 本轮 ¥0，不含 npm 发布与官方协议全量复现。
+
+## R390 — 审计：window 配对验证、默认臂晋升与诚实边界
+
+**实验核验。** 两次 `memory-lanes` 派发（51309378941 session / 51309390466 window），同为 LongMemEval-S 前 100 题（canonical id 与 R384 前 100 一致）、deepseek-flash、judge=true、limit=100、fixture=full、concurrency=4、ceiling_calls=260、ceiling_cny=1.5、embedding_ceiling_cny=0。两记录均 `stop=completed`、100/100、0 skipped、4 verdict true；无 `embedding` 键（0 嵌入调用）。session 37/100（det 27、¥0.2167、200 calls、prompt 316,412/cached 219,511、completion 24,810）；window 79/100（det 59、¥0.5479、200 calls、prompt 368,388/cached 1,152、completion 35,048）。配对 gain 43、loss 1（07741c45）、both correct 36、both wrong 20，+42pp，exact McNemar p=5.1e-12；合计实付 ¥0.7646，累计 ¥110.94。
+
+**变更核验。** ① 两个记录入库并新增 `memory-lane-window-pair.test.ts`（4 项）绑定全部读数；② `eval/manifests/memory-lane-defaults.json` 与 `memory-lane-defaults.ts` 将 LongMemEval-S 默认切到 window 臂，provenance measuredIn=R390，`memory-lane-defaults.test.ts` 更新；fullSplit 仍 R384 hybrid session / promoted=false；③ 文档与 issue 同步。
+
+**缺陷/风险检查。** ① 文档初稿称 window 账单约为 session 2.5× 是“cache-cold”：实际是 session 命中 219,511 cached tokens 而 window 只有 1,152，已在 BENCHMARKS 修正为缓存不对称说明；② 配对测试初稿臆造了两个 id 的 stratum 映射，已删除该测试（分层数字由全量夹具复核后写入文档）；③ 包均值受 JS UTF-16 与 Python 码点差异影响（window 14,810.19 vs Python len 14,809.87），测试用 JS 值 14,810.19。
+
+**诚实边界。** 100/500 题子集；仅词法两臂、无嵌入；未与 R384 hybrid 全量做同题配对；window 臂的嵌入成本（若未来加语义）会因单元数 ×8 显著增加，需先做 lexical 预过滤量化；不构成官方榜提交。本轮新增实付 ¥0.7646。
+
+**门禁结果（R390）。** 全量 `pnpm test` EXIT=0：552 文件 / 11,270 项（11,267 passed、3 skipped），四维 99.9 / 99.62 / 99.95 / 99.9；配对绑定 4 项与默认臂 7 项通过；typecheck 三链、audit:repo、audit:vocabulary 0 命中、check-workflows 16 文件、check-docs 11 文件通过；R389 CI run 51309306130 success。
