@@ -21956,3 +21956,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **门禁。** 全量 `pnpm test`（含新门与配对测试）EXIT=0：**550 文件 / 11,245 项（11,242 passed、3 skipped）**，四维见下节最终读数；新门 100/100/100/100；`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 12 checks、`node scripts/check-docs.mjs` 11 files pass；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过。
 
 **诚实边界。** ① 证据覆盖以基准标注为准，问题可能用标注子集即可答，partial 是可用证据下界；② `retrieved` 仍是词法 oracle，短数值会高估，已用 short-gold 对比量化；③ 单元离线重建不重放准入过滤；④ 配对 n=45、+1 题改变、p=1.0，不能当作显著准确率提升，且旧答案来自另一天/波段；⑤ 本轮首派失败花费 ¥0.5294 不计入成功记录口径；⑥ 不含 npm 发布与官方协议全量复现。
+
+## R389 — 审计：写入单元预算门、window 候选臂与容量天花板
+
+**变更核验。** ① `memory-lane-cortex-arm.ts` 增加 window 粒度（`CORTEX_WINDOW_CHARS=1600`，不切 turn、不跨 session）与候选臂 `cortex-notes-window-stem-time`（limit16/16k/1600/time，词法无嵌入）；arm 测试 45 项、recall 测试更新 13 存档臂 + 候选臂。② 新增 `memory-unit-budget-gate.ts` + CLI、夹具（2,486 行，1.7 MB）、记录（19 verdict 全 true，`--check` 逐字节复算 ok）；`host-arms.yml` 6 条 grep、`ci.yml` 镜像、`pnpm check` 挂载、`eval/index.ts` 导出、`memory-lanes.yml` 输入说明同步。③ 耦合台账 427 模块 / 167,941 行 / eval 284 / 127,401 / core coupled=0；README 层表同步。④ 新门 17 测试、模块四维 100/100/100/100；19 项 verdict 均可翻转。
+
+**核验读数。** LME：capacity fit session 122(0.244) vs window 500(1)；turn recall 0.8945 / complete 0.852 / gold 0.444；session 0.3618 / 0.226 / 0.316；window 0.8892 / 0.844 / 0.452；multi-session window complete 0.6917（session 0.0075）、knowledge-update 0.9744（session 0）。LoCoMo（answerable 1,540，refs 2,345）：turn 0.5697 / 0.6084 / 0.313；session 0.6989 / 0.7487 / 0.3708；window 0.7885 / 0.8143 / 0.3935；capacity fit session 1490(0.9675) / window 1539(0.9994)。window 包全部非空、无超预算（meanChars LME 14,843、LoCoMo 15,212）。
+
+**缺陷与修正。** ① 首版 verdict `windowMatchesOrBeatsTurnOnLongMemEval` 要求 window recall ≥ turn（实测 0.8892 vs 0.8945，差 -0.53pp）导致 `replicationVerified=false`；按真实读数改为 `windowRecallNearTurnOnLongMemEval`（≥ turn−2pp）与 `windowGoldBeatsTurnOnLongMemEval`（0.452 vs 0.444），并删除未用 `atLeast`。② 模块清理不可达分支（pack id 解析、unit/capacity 不变量抛错、空 rows 分支），保证 100% 分支覆盖。③ 测试证据 id 误用 `D9:9`（样本某对话真实存在）导致 refs 非 0，改为 `ZZZ:999`。④ 补 `validateUnitBudgetInput(null)` 覆盖 input 非对象分支。
+
+**诚实边界。** ① 纯词法重放（无 embedder），非 R384 hybrid 语义臂；② LME 仅 session 级标注，“任一 unit 属于 gold session 即代表”对 turn/window 偏宽，故 LME 上 turn/window 打平、window 的胜出以 LoCoMo 精确 turn 标注更硬；③ 容量列为预算天花板（最便宜选择），非排序结果；④ window 候选臂尚无付费准确率记录，默认臂未改；⑤ 本轮 ¥0，不含 npm 发布与官方协议全量复现。

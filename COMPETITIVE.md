@@ -13994,3 +13994,11 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 **R388 新增对照维度（竞品未披露）。** ① 证据覆盖拆分：把错答按“包内是否含全部标注证据单元”分成 complete/partial/none。LME 0.9643 / 0.2438 / 0.0695，LoCoMo 0.7353 / 0.3673 / 0.1448；LME multi-session complete 仅 1/133、knowledge-update 0/78。主流竞品（Mem0/Zep/MemOS 等）公布最终准确率与每 query token，不公布证据覆盖率、包利用率与空包率，因此该表不推测竞品数字，只指出其“高准确率”必然要求写入粒度能在一包里放多段证据（或更细记忆单元），这正是本仓当前 16k session 单元的缺口。② 渲染空包与 first-fit：付费配对 45 题显示空包 12→1、正确 14→15（+1/45，p=1.0，方向性），单位成本 LLM ¥0.2131（峰值波段）+ 嵌入 ¥2.9315；竞品未披露同类渲染规则消融。③ 短数值 gold 使词法 oracle 高估 retrieved（LME 0.3023 vs 0.8316；LoCoMo 0.6667 vs 0.8748），提醒把“证据召回率”与“字符串命中”分开报告——本仓 R386/R388 两门已分开，竞品与第三方复评（如 Mem0 92.5 vs 50.0 的口径差）同样受该效应影响。
 
 **学习与复刻缺口。** 机制层已覆盖 write/trust/gain/price/assembly/replay/scope/routing/premise-chain/version 与 Mem0 事实基线；仍缺闭源内部实现与官方协议全量提交（永久排除）。下一步最高杠杆是“多证据可装入一包”的写入单元/预算设计（离线覆盖探针先行，¥0；付费配对顶 ¥5），而非继续调使用端提示。
+
+## R389 — 写入单元粒度：竞品与文献对照
+
+**领域与榜单不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”。LongMemEval 榜首（厂商/论文口径）Synap 95.6%（@7.4K）、Mem0 94.4%（@6.8K）；LoCoMo 厂商口径 Mem0 92.5%、Synap 93.2%、Hindsight 89.61%、MemOS 88.83%，独立重评 GoodMem 57.6%、Letta 52.2%、Mem0 50.0%、LangMem 45.7%、Zep 37.0%；ALFWorld AutoManual 97.9% vs microglia 96.27%（$0.82/1k episodes）。本仓 R384 harness 读数 LME 0.3400 / LoCoMo 0.4773，未提交官方榜，排名不变。
+
+**R389 新增对照维度：写入单元是主流记忆系统共性的关键杠杆。** ① Mem0 的事实/实体记忆（每事实短条目 + 更新/删除）、Zep/Graphiti 的 episode+实体边、MemOS 的 MemCube（明文/激活/参数记忆分块）本质上都是**细粒度写入**，因此一包（4–8k token）可放多段证据；本仓 R389 量化了整段 session 写入的代价：LME 最便宜 gold session 选择仅 122/500 题装得下 16k 预算，window（1600 字符）500/500，实测 evidence recall 0.3618→0.8892、complete 0.226→0.844。② LoCoMo 精确 turn 标注上 window 0.7885 > session 0.6989 > turn 0.5697，说明“保留上下文的子 session 窗口”优于纯 turn 与整 session；主流竞品未披露该粒度对照，本仓以零调用门给出可复现数字。③ 文献对照：LongMemEval（Wu et al. 2024）强调 session/时间检索与多 session 推理；LoCoMo（Maharana et al. 2024）标注证据 turn；Mem0（2025）报告的事实抽取+整合；R389 的容量天花板与 evidence recall 维度对应这些评测要求“多证据进入同一上下文”。④ 仍缺：闭源内部实现与官方协议全量提交（永久排除）。
+
+**下一步。** 用词法 window 候选臂与 session 默认臂同子集付费配对（仅 LLM 成本、无嵌入费用，顶 ¥5）验证准确率；若成立，再评估 window 的语义/混合臂与默认臂切换。
