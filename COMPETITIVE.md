@@ -13942,3 +13942,20 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 | LoCoMo | F1 0.8381（4/5），¥0.0166 | F1 0.8381（4/5），¥0.0181 | F1 0.4286（2/5），¥0.0224 | hybrid 持平但总成本略高；dense 负效果 |
 
 **归因与边界。** 夹具 pack 预算仅 6k–16k 字符、与题无关的对话轮次也进入同一 namespace，纯余弦（dense）在小样本上把无关会话排到金标证据前，说明 embedding 检索的收益依赖分段/候选集/重排与 pack 预算，不是“换 embedding 即涨分”。hybrid 保留 BM25 归一化项后不劣于词法，但仍不足以超越 R380 调优过的词法臂；厂报的高分来自全量数据与完整检索栈，不能与本仓夹具机制读数直接比较。结论：默认清单继续锁定词法最优臂；语义 4 臂作为消融/后续更大 pack 或重排实验的入口，与 `cortex` 记忆层目标（正确时机使用最合适记忆）一致但尚未证明增量。
+
+## R384 — 记忆负效果的文献与竞品机制对照（外部检索，零成本）
+
+本轮围绕“为什么记忆会拖累任务”做了一次外部文献与竞品实现扫描，议题不是“记不记得住”，而是**记忆被写入、被保留、被检索、被使用时如何产生负迁移**。与 microglia “抽取经验记忆并在最正确时机注入最合适记忆”的目标直接相关的证据：
+
+| 工作 | 机制/发现（原文口径） | 量化读数 | 对 microglia 的映射 |
+|---|---|---|---|
+| How Memory Management Impacts LLM Agents (arXiv:2505.16067) | 经验跟随、错误传播、经验回放失配；添加/删除策略对比 | AgentDriver 严格选择性添加 51.00% vs 添加每次执行 32.32% vs 固定记忆 40.11% | 写入准入/信任分级（admission gate、`putKnowledge` 策略、删除/遗忘）对应选择性添加与删除；`memory lifecycle`/`anti-persistence` 门即防止低质记忆反复回流 |
+| Unable to Forget: Proactive Interference (arXiv:2506.08184) | LLM 面对语义相似的更新键值流无法压制旧值，准确率对数下降；提示词与 CoT 无法修复 | 干扰增多时所有模型几乎必然跌到 0%，主因是取回旧值 | 时间归一（R380）、知识更新与 stale retrieval 门（R361）、use-time hallucination 门（R364）减少“旧值和新值同场竞争” |
+| Useful Memories Become Faulty When Continuously Updated by LLMs (arXiv:2605.12978) | 持续 consolidation 是有损重写；utility 先升后降并跌破 no-memory | 19 道 GPT-5.4 无记忆 100% 做对的 ARC-AGI 题，喂 ground-truth 做 consolidation 后 46% 失败 | 反对“每轮强制摘要/重写”：microglia 保留原始证据与可回滚生命周期，`derived-memory-maintenance`（R368）与 `rollback-repair`（R348）把合并/派生限定为可审计动作；后续可加 consolidation 频率消融 |
+| Experience Rot (arXiv:2611.20922) | 工具接口静默变更后，过期经验比无经验更差 | 过期经验成功率 0.23、新手 0.63；带版本标签记忆文件 0.77、加当前文档核对 0.89 | 对应 `environment-drift-repair`（R370）与版本化证据；读取时重验前提应作为可选门控（按风险/年龄触发） |
+| DejaVuBench (arXiv:2612.10884) | 超长任务流中跨任务/跨尝试记忆的可靠性审计；有记忆但通过率方差极大 | 有记忆配置跨种子通过率标准差最高 41 点；control 最多 5 点；SWE-Marathon 有帮助读取 >80% 是恢复进度而非失败诊断 | 评估必须报告方差与失败轨迹；microglia 的 gate/消融协议与 `memory-use-calibration`（R362）对齐；全量 harness 的逐题记录保留可做失败归因 |
+| TEPA (arXiv:2608.07429) | 记忆污染：环境反转时 append-only / last-write-wins 低于无记忆；显式 validity 状态与撤销 | 反转阶段 append-only/LWW 0.210 vs no-memory 0.309；TEPA 0.950（p<0.001） | 对应 `revocable-evidence`（R349）、`falsification-write-gate`（R342）、`stale-retrieval`（R361）；“撤销但保留审计归档”与 microglia 的 forget/journal 一致 |
+| MemHarness (arXiv:2607.28272) | 逐字回放造成负迁移；使用前对记忆原始情境与当前情境比较、重构或丢弃 | ALFWorld：逐字回放 70.1 vs 无记忆 76.4，重构 85.2；移除原始情境后 85.2 降至 80.0 | 对应“最正确时机用最合适记忆”：`memory-use-calibration`（R362）与 `sequential-stopping`（R334）、`decision-critical-memory-gate`（R345）；下一轮可把“情境匹配后拒用/重构”做成显式 gate 消融 |
+| GhostWriter / Memory Poisoning (arXiv:2607.06595, 2607.05432, 2605.29960) | 外部输入经正常记忆写入后跨会话驻留并改变工具行为；五种记忆架构普遍缺少写入准入 | 写入成功率平均 98%，平均激活率约 60%；MemGPT 向量记忆中毒 7 天存活 >90%，相关任务错误率 8%→47% | 对应写入准入/信任层级（`tier`、`write-admission`）、`poison-utility-gate`（R350）、`speculation-contamination-gate`（R363）与 `robust-memory-gate`（R359）；不可信输入默认不得直接升为长期高信任记忆 |
+
+**综合判断。** 文献一致指向三类根因：① **写入端无质量/信任约束**（错误传播、投毒、低质经验固化）；② **保留与更新策略奖励过时信息**（持续重写漂移、append-only 污染、知识更新冲突）；③ **使用端把语义相关误当情境有效**（逐字回放、前摄干扰、经验腐坏）。microglia 已有一批覆盖这三层的 gate（准入/信任/写入证伪/撤销/环境漂移/使用时校准/污染审计），但现有付费 lane 主要衡量“召回-回答”成功率，对**多轮动作闭环中的负效果**只有离线/回放 gate 证据。下一轮量化路线：先在 LongMemEval-S 全量 `knowledge-update` 与 `temporal-reasoning` 子集上按记忆使用方式分层统计；再把 TEPA 式“冲突键反转”与 MemHarness 式“原情境匹配后拒用”做成零调用离线回放 gate，任何门控须在既有付费记录上做配对消融后才允许接入默认。

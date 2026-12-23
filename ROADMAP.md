@@ -14074,3 +14074,21 @@ R381 完成：四 lane 付费 dispatch 落地并跑 4 次真实工作流（Judge
 | 语义检索：默认保持词法；dense 需更大 pack 或重排先离线探针 | 结论冻结 | — | ¥0 |
 
 R383 完成：store 语义融合、4 个 semantic preset、字符上界嵌入预算、文本级向量缓存、CLI/工作流 Zhipu 门控与记录重放；四臂无超基线（LME hybrid/dense 0.8333、LoCoMo hybrid 0.8381、dense 0.4286），默认清单不变；两批付费 ¥0.2788，累计 ¥1.2516。
+
+## R384 — 全量六 lane 付费复现（harness + Embedding-3）与 ceiling 记账修复
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 全量 LongMemEval-S（judge + hybrid 嵌入） | **完成（R384）** | — | 实付 ¥33.4657 |
+| 全量 LoCoMo（hybrid 嵌入） | **完成（R384）** | — | 实付 ¥3.9067 |
+| 全量 JudgeBench / RM-Bench / SWE-bench Pro V2 / tau2 interactive | **完成（R384）** | — | 实付 ¥2.9902 / ¥56.2277 / ¥6.7054 / ¥2.4818 |
+| 全量 heap 修复（`NODE_OPTIONS=--max-old-space-size=10240`）与 CI 超时修复 | **完成（R384）** | — | ¥0 |
+| ceiling 记账修复（`ceiling.embeddingCny` + 双上限判定 + 测试） | **完成（R384）** | — | ¥0 |
+| P1 npm 0.3.0（issue #1 阻塞） | 阻塞 | — | ¥0 |
+| P2 公开榜提交 | 待做 | 1–2 周 | ¥0 / 外部 |
+| 卫生项：`microglia eval` 投影扩到 9 臂 | 待做 | 0.5 天 | ¥0 |
+| 记忆负效果：TEPA 式冲突键反转 + MemHarness 式零调用回放 gate（在 LME 分层上验证） | 下一步 | 1–3 天 | 离线探针 ¥0，验证顶 ¥5 |
+| 记忆杠杆：LME multi-session/temporal/knowledge-update；LoCoMo adversarial/multi-hop；SWE 输出协议；tau2 多步动作 | 候选 | 1–3 天 | 顶 ¥5 |
+| LongMemEval-S 干净 ceiling 记录（`ceilingRespected=true`） | 可选 | ~60 分钟 | 约 ¥33.5，需批准 |
+
+R384 完成：六 lane 全量官方拆分首次同一轮付费跑通（LME 0.3400 judge / 0.2840 det、LoCoMo F1 0.4517 / 准确率 0.4773、JudgeBench 0.8839、RM-Bench 0.8737、SWE 0.0031、tau2 0.0252；合计 ¥105.78，累计 ¥107.03）；暴露并修复单进程 heap 与 ceiling 记账两处缺陷；LME 全量记录保留修复前 `ceilingRespected=false` 并披露。下一步优先用 LME/LoCoMo 分层缺口做零调用 gate 与冲突键实验，再回到 P1/P2。

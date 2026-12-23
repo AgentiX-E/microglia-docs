@@ -36001,3 +36001,35 @@ count exchange 是净额比较的正确口径：BIRD 的 0.789 < 1.0 回本线 <
 **方向与 judge 讨论同步。** harness 相对官方协议逐 lane：JudgeBench、LongMemEval-S、LoCoMo 高估（单序单判/自评 judge+n=6/5 题单对话与 F1 调优），SWE-bench Pro V2、tau2 interactive 低估（单轮无仓库/无模拟器、4,096 thinking 耗尽空回复与首步动作），RM-Bench 方向不定（6 chat 行 n=6 vs 官方 1,327×4 域 RM）；两口径不可互换，也不互为严格上下界。judge 换 `deepseek-v4-pro` 或 judge 开推理只让 LME 判分更严（5/6 可能降 4/6），不消除小样本/自评/notes-only 高估；LoCoMo 为确定性 token-F1 不受 judge 影响；judge lane 的 judge 本身是被测对象；推理答案变长降低 F1、加速 4,096 额度耗尽加重 SWE/tau2 低估。全量复现成本：harness 六 lane ~¥68.5 离峰（峰值 ~¥137–140），加 Embedding-3 LME 57.51M tokens ¥28.76 + LoCoMo ¥0.10 ≈ **¥97.4**（Batch ≈¥82.9）；官方协议中心 ~¥550 离峰（区间 ¥300–850，峰值 ¥900–1,600）。
 
 **下一步。** ① P1 npm 0.3.0（issue #1 阻塞）；② P2 公开榜提交（1–2 周，¥0）；③ 记忆杠杆候选：LoCoMo q2 多证据召回缺口、LME `a2f3aa27` knowledge-update 冲突、SWE 输出协议/额度、tau2 多步动作、RM-Bench 余域；④ 语义检索结论：默认保持词法；如继续 dense 路线需更大 pack 预算或跨轮重排，先离线探针估算再付费；⑤ 全量复现需预算审批（harness+Embedding-3 ~¥97.4 离峰）。
+
+## R384 — 全量六 lane 付费复现（harness + 智谱 Embedding-3）与 ceiling 记账修复（本轮实付 ¥105.7775，累计 ¥107.03）
+
+**执行。** 00:13 UTC 首次派发四条全量：LongMemEval-S（judge、hybrid）与 LoCoMo（hybrid）在 memory-lanes，RM-Bench 与其余三 lane 在 lane-dispatch。LongMemEval-S 在 62 分钟后因 V8 堆 OOM（exit 134）未写记录；RM-Bench 在 16 并发下 36 分钟仍未离开 RM 阶段且 01:00 UTC 进入峰值窗口，主动 cancel。随后修复工作流 heap 并写入 04:00 UTC 离峰重跑调度：LongMemEval-S（run 51242785079，ceiling_calls 1100、ceiling_cny 6、embedding_ceiling_cny 38、concurrency 8、deadline 150）、LoCoMo（run 51242831453，ceiling_cny 6、concurrency 12）、RM-Bench（run 51242836429，ceiling_cny 140、ceiling_calls 12500、concurrency 64、deadline 300）。三条均在 04:00 UTC 起跑并于 04:55 / 05:03 / 05:08 UTC 成功完成；四 lane 中 JudgeBench、SWE-bench Pro V2、tau2 interactive 此前已跑通并入库。
+
+**读数表（六条全量记录，均已复制到 `eval/results/` 并经本地 `--check --fixture full` 回放）。**
+
+| lane | 臂 | n | answered | 指标 | calls | prompt（缓存） | completion | CNY | 记录大小 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| JudgeBench | baseline | 620 | 602 | 0.8839（548） | 620 | 813,922（32,000） | 496,502 | 2.9902 | 293,593 B |
+| RM-Bench | baseline | 11,943 | 11,214 | 0.8737（10,435） | 11,943 | 11,954,850（2,433,189） | 10,623,160 | 56.2277 | 10,318,946 B |
+| SWE-bench Pro V2 | baseline | 642 | 308 | 0.0031（2） | 642 | 605,721（1,915） | 1,401,208 | 6.7054 | 428,856 B |
+| tau2 interactive | baseline | 278 | 232 | 0.0252（7） | 278 | 68,849（13,056） | 560,478 | 2.4818 | 172,576 B |
+| LongMemEval-S | `cortex-notes-session-stem-time-hybrid` | 500 | 500 | 0.3400 judge（170）/ 0.2840 det（142） | 1,000 | 1,172,126（988,385） | 134,702 | 33.4657（LLM 0.8014 + 嵌入 32.6643） | 4,943,303 B |
+| LoCoMo | `cortex-notes-stem-window-concise-time-hybrid` | 1,986 | 1,980 | 准确率 0.4773（948）/ F1 0.4517 | 1,988 | 2,349,990（1,394,252） | 610,995 | 3.9067（LLM 3.7015 + 嵌入 0.2052） | 9,799,330 B |
+
+parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCoMo 6。嵌入：LME 2,183 calls / 95,958 inputs / 65,328,683 tokens；LoCoMo 2,069 calls / 7,856 inputs / 410,340 tokens。六条合计 **¥105.7775**（LLM ¥72.9080 + 嵌入 ¥32.8695）。
+
+**分层读数（离线 `/tmp/strata.py`，零调用）。**
+- LongMemEval-S 按题型：knowledge-update n=78 0.3077（det 19）；multi-session n=133 0.1353（17）；single-session-assistant n=56 0.9821（40）；single-session-preference n=30 0.1000（0）；single-session-user n=70 0.6571（34）；temporal-reasoning n=133 0.1805（32）。
+- LoCoMo 按类别：multi-hop n=282 0.3440 / F1 0.3217；temporal n=321 0.5421 / 0.5352；open-domain n=96 0.2396 / 0.2510；single-hop n=841 0.7075 / 0.6558；adversarial n=446 0.1323 / 0.1323。
+- RM-Bench 按子集：chat 1,161 0.7847；code 2,052 0.7690；math 4,761 0.8801；safety-refuse 2,556 0.9577；safety-response 1,413 0.9257。
+
+**事故与修复。** ① LME 首次全量 OOM：单 `EmbeddedMemory` 常驻 500 题历史（244 MB 文本、24k session chunks），surface+stem 词法数组与向量缓存峰值近 4.2 GB；本地 `/tmp/measure-store.mts` 实测 24k items surface heap 2.82 GB、首次 stem 搜索后 3.62 GB / rss 4.0 GB。修复：memory-lanes 的 dispatch 与 replay 步骤加 `NODE_OPTIONS=--max-old-space-size=10240`（runner 16 GB），04:00 重跑完成。② RM 首次全量太慢且将进峰值：cancel 后 64 并发、140 CNY、300 分钟重跑完成。③ CI run 51218354000 `content-audit-bin.test.ts` 27-spawn 用例 20 s 超时（本地 12.9 s），加 `}, 120_000)` 后 CI run 51219965249 全绿。④ **ceiling 记账缺陷**：记录只保存 LLM 上限（¥6），verdict 把嵌入支出（¥32.6643）加到 LLM 上限上比较，导致 LME 记录 `ceilingRespected=false`，而实际两道上限（LLM ≤¥6、嵌入 ≤¥38）均未超。修复：`DispatchCeiling`/记录增加可选 `embeddingCny`（仅在登记时写入），verdict 在该字段存在时分别检查两个上限（`llm <= cny` 且 `embedding <= embeddingCny`），缺省保持旧规则 `llm + embedding <= cny`；CLI 语义臂写入 `embeddingCeilingCny`；replay 回填；新增测试覆盖字段记录、双上限判定、重放与非法值拒绝。旧记录全部逐字节回放通过（R383 四条、R376–R380 六条复验）。LME 全量记录为修复前产物，保留原样并披露。
+
+**门禁。** 全量 `pnpm test` EXIT=0：**545 文件 / 11,172 项（11,169 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；`pnpm audit:repo` ok；`pnpm audit:vocabulary` 0 命中；`scripts/check-workflows.py` 16 文件通过；`scripts/check-coupling-ledger.mjs` 12 checks（422 模块、164,594 生产行、eval 279/124,079）；`scripts/check-docs.mjs` 11 文件通过；typecheck/typecheck:tests 通过
+
+**成本与对比。** 实测相对 R382 外推：LLM ¥72.91 vs ¥68.5（+6.4%），嵌入 ¥32.87 vs ¥28.86（+13.9%），合计 ¥105.78 vs ¥97.4（+8.6%）。失败/取消两 run 无记录，未计入累计，平台账单为准。harness 相对官方协议的方向对照不变：JudgeBench、LongMemEval-S、LoCoMo 偏高，SWE-bench Pro V2、tau2 interactive 偏低，RM-Bench 方向不定；全量拆分改变样本量而非协议，不构成官方排名。
+
+**诚实边界。** ① 六条全量记录是 harness 打分，不是官方榜提交；② LME `ceilingRespected=false` 的真实原因与影响已在记录、BENCHMARKS 与 AUDIT 披露，未修改记录；③ 两个失败/取消 run 的计费未入账；④ 记录体积 25.1 MB 直接入 git；⑤ 本轮未重跑 LME 以获取 `ceilingRespected=true` 记录（约 ¥33.5 / 60 分钟，需批准）。
+
+**下一步。** ① 记忆负效果实验：TEPA 式冲突键反转（LME knowledge-update/multi-session）与 MemHarness 式零调用回放 gate（先用全量记录离线回放，再决定是否付费探针）；② LoCoMo adversarial/multi-hop 与 LME temporal-reasoning 的召回/抽取消融；③ P1 npm 0.3.0（issue #1 阻塞）；④ P2 公开榜提交（1–2 周，¥0）；⑤ 可选：重跑 LME 获取 `ceilingRespected=true` 干净记录（¥33.5，约 60 分钟）。
