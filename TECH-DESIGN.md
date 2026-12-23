@@ -16639,3 +16639,19 @@ significant 分支不要求区间；below-bar 分支两个条件都是必要条�
 **测试并发修复。** `vitest.config.ts` 的 `maxWorkers` 由 2 改为 1：R386 在四核 CI 上出现 547 文件全过但 `Timeout calling "onTaskUpdate"` 的 unhandled error（R280 之后第二次复现），单 worker 本地全量 7m26s 通过。
 
 **门禁结果。** 全量 `pnpm test` EXIT=0：**547 文件 / 11,212 项（11,209 passed、3 skipped）**，四维 **99.89 / 99.62 / 99.95 / 99.89**；耦合台账 424 模块 / 165,946 行 / eval 281 / 125,406 / core coupled=0；README 层表 eval 281 / 125,406；`scripts/check-docs.mjs` 11 files all passed。
+
+## R387 — 空包根因修复与 pack-fit 门
+
+**根因。** `renderPackHits`（`eval/memory-lane-cortex-arm.ts`）原规则为按命中顺序逐行拼接，遇超预算行即 `break`。R384 LME 臂为 session 粒度（16,000 字符预算），官方夹具复算显示 500 题中 499 题存在超过 16,000 字符的 session chunk；当 top-1 命中超预算时循环首轮退出、`ids=[]`、`rendered=''`，形成 144/500（0.288）空包（store 有 4 条命中）。`renderWindowedPack` 同步改为头部规则。
+
+**修复（头部跳过、头部之后保持停规则）。** pack 为空（`ids.length === 0`）时遇到放不下的行 `continue`；一旦有行入列，遇到放不下的行 `break`。保持“入列后不为更弱记忆跳过溢出”的语义，同时消除“top-1 超长导致零记忆”。注释与 `memory-lane-cortex-arm.test.ts` 同步（新增/改写 3 处断言，41 项通过）。
+
+**pack-fit 门（`eval/memory-pack-fit-gate.ts`，CLI `bin/memory-pack-fit-gate.ts`）。** 常量 `PACK_FIT_GATE_SCHEMA='microglia.memory-pack-fit-gate/1'`、`PACK_FIT_GATE_METRIC='memory-pack-fit@head-skip/1'`、`PF_ARM='cortex-notes-session-stem-time'`、`PF_MAX_HEAD_SKIPS=4`。类型 `PfRow { lane, stratum, hits, headChars, headSkips, maxChars, breakUnits, breakChars, breakAvailable, fitUnits, fitChars, fitAvailable }`、`PfSource { lane, fixture, fixtureSha256, arm, derivedBy }`、`PfReading`（n、break/fit 的 empty/nonEmpty/units/available、availabilityBreak/Fit、availabilityGainPp、emptyRecovered、goldRecovered、goldLost、oversizedHeads、emptyHits、headSkips、headSkipMax、budgetViolations、maxChars、strata）。`derivePackFitRows(fixture)` 每题新建 `InMemoryCortexStorage` + `CortexJournal` + `EmbeddedMemory`，`ingestLaneTask(..., 'session', true)` 后 `memory.search({task:CORTEX_LANE_TASK,text:question,namespace:task.id,limit:4,stemming:true})`，同一 hits 分别渲染 `breakPack`（旧规则）与生产 `renderPackHits`（新规则），`answerInPack` 判定 gold 在包。9 项 verdict：breakEmptyAboveQuarter、fitEmptyBelowTenth、firstFitShrinksEmpty、firstFitRecoversEmptyPacks、firstFitRaisesAvailability、firstFitLosesNoAvailableRow、firstFitRespectsBudget、headSkipsStayWithinLimit、breakEmptyEqualsOversizedHeads + replicationVerified。
+
+**夹具与记录。** `eval/fixtures/memory-pack-fit-gate.json`（500 行，含 fix 行 sha256）由 `--derive`（需 `POC_PF_LME_FIXTURE`，245 MB，`NODE_OPTIONS=--max-old-space-size=10240`）生成，耗时约 93 s；记录 `eval/results/poc-memory-pack-fit-r387.json` 支持 `--check` 逐字节复算。读数：breakEmpty 136、fitEmpty 9、breakUnits 383、fitUnits 518、breakAvailable 138、fitAvailable 156、emptyRecovered 127、goldRecovered 18、goldLost 0、availabilityGainPp 3.6、oversizedHeads 136、emptyHits 0、headSkips 225、headSkipMax 4、budgetViolations 0。
+
+**挂载。** `package.json`：`eval:memory-pack-fit-gate`，`check` 链在 R386 之后；`host-arms.yml` 增加 `--check`、`--record` 与 3 条 grep；`ci.yml` 镜像步骤加入 `--check`；`eval/index.ts` 导出；`eval/results/poc-coupling.json` 重生成（425 模块 / 166,439 行 / eval 282 / 125,899 / core coupled=0）；README 层表 eval 282 / 125,899。
+
+**测试。** `memory-pack-fit-gate.test.ts` 14 例：记录逐字节复算、读数与分层、行渲染、metric 覆盖/默认、9 项 verdict 逐一翻转、缺失分层、空命中计数、全部 validate 拒绝分支、记录漂移/schema、小夹具派生（超长头部跳过、无命中、单命中正常、双命中多行）、非列表夹具拒绝。模块四维 100/100/100/100。
+
+**门禁结果。** 全量 `pnpm test` EXIT=0：**548 文件 / 11,226 项（11,223 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；新模块 100/100/100/100；`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 12 checks、`node scripts/check-docs.mjs` 11 files pass；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过。

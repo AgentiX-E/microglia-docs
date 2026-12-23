@@ -14127,3 +14127,19 @@ R385 完成：`reasonCodes` 关闭 host reason reach gap；`microglia eval --rec
 | LongMemEval-S 干净 ceiling 记录 | 可选 | ~60 分钟 | 约 ¥33.5，需批准 |
 
 R386 完成：检索缺口门把 R385 的“检索瓶颈”拆开——LME 259 stored 仅 138 retrieved（121 missed，headroom 24.2pp vs use 9.2pp，144 空包），LoCoMo 662 stored / 536 retrieved（126 missed，headroom 8.18pp vs use 4.48pp，74.35% 错答从未写入原文）；manifest 与 R384 全量记录完成测试绑定。本轮零付费，累计仍 ¥107.03。
+
+## R387 — 空包根因修复（first-fit head）与 pack-fit 零调用门
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 渲染规则缺陷定位（144/500 空包 = 超长 session chunk 触发 break） | **完成（R387）** | — | ¥0 |
+| 修复 `renderPackHits` / `renderWindowedPack` 头部规则 + 测试 | **完成（R387）** | — | ¥0 |
+| pack-fit 零调用门（夹具/记录/14 测试/100 覆盖/--check/CI grep） | **完成（R387）** | — | ¥0 |
+| 付费小样本验证 first-fit 的准确率效应（配对，新 prompt 对 R384 旧 prompt） | **下一步** | 1 天 | 顶 ¥5，需批准 |
+| 写入/合成杠杆：LoCoMo multi-hop / open-domain、LME temporal 离线探针 | 下一步 | 1–3 天 | ¥0，之后顶 ¥5 |
+| 使用杠杆：LME multi-session 反转定位 | 下一步 | 1–2 天 | ¥0，之后顶 ¥5 |
+| embedding 成本：lexical 预过滤召回离线量化 | 候选 | 1 天 | ¥0 |
+| LongMemEval-S 干净 ceiling 记录 | 可选 | ~60 分钟 | 约 ¥33.5，需批准 |
+| npm 0.3.0 / 官方协议全量复现 | 永久排除（用户指令） | — | — |
+
+R387 完成：把 R386 的 144 空包追到渲染规则（top-1 超 16k → break 一行不取），修复为头部跳过规则，零调用测得空包 136→9、gold-in-pack 138→156（+3.60pp）、无丢失、无超预算；累计仍 ¥107.03。下一步最省钱的准确率验证是配对重跑新 prompt（顶 ¥5）。

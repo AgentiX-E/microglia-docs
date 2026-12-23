@@ -21932,3 +21932,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **CI 事故与修复。** 首轮 CI（run 51274262692）547 文件 / 11,209 测试全部通过、覆盖率未降，但 vitest worker 心跳 `Timeout calling "onTaskUpdate"` 作为 unhandled error 使 job exit 1；本地 2 worker 未复现，属并发 RPC 争用。将 `vitest.config.ts` 的 `maxWorkers` 由 2 改为 1（注释记录 R386 为第三次触发），本地单 worker 全量 7m26s、EXIT=0（547 文件 / 11,212 项 / 11,209 passed / 3 skipped，四维 99.89/99.62/99.95/99.89）。
 
 **诚实边界。** ① 门是零调用后验分析，不是新付费实验；② `stored` 只重建写入单元，不重放准入/水位过滤，因此是写入上限而非精确 store；③ 词法 oracle 会低估同义改写并高估巧合短数字；④ `retrieved` 以 gold 单元 id 为准，包内通过邻接单元出现答案时可能计为未检索；⑤ LME 记录仍为修复前 `ceilingRespected=false`；⑥ 本轮不含 npm 发布、官方协议全量复现与任何模型/嵌入调用。
+
+## R387 — 审计：空包根因、first-fit 修复与 pack-fit 门
+
+**变更核验。** ① `renderPackHits` 与 `renderWindowedPack` 改为“pack 为空时跳过超预算行，入列后遇溢出即停”；`memory-lane-cortex-arm.test.ts` 更新 1 例并新增 1 例，41 项通过。② 新增 `eval/memory-pack-fit-gate.ts` + `bin/memory-pack-fit-gate.ts`、夹具（500 行）与记录（9 verdict 全 true，`--check` 逐字节复算 ok）。③ 耦合台账 425 模块 / 166,439 行 / eval 282 / 125,899 / core coupled=0；README 层表同步；`pnpm check`、host-arms.yml（3 grep）、ci.yml 挂载。④ 新门 14 测试、模块四维 100/100/100/100。
+
+**根因证据链。** 记录 144 空包；官方夹具复算 499/500 题含 >16,000 字符 session chunk；词法臂复跑旧规则得 136 空包、gold-in-pack 恰为 138（与记录一致）；空包题 100% 由 top-1 超预算触发 `break` 所致。新规则复跑：空包 9、gold-in-pack 156、emptyRecovered 127、goldRecovered 18、goldLost 0、headSkipMax 4、budgetViolations 0。
+
+**缺陷与更正。** ① R386 文档把空包解释为“ranking/threshold miss”，本轮证明是渲染规则，已在 `BENCHMARKS.md` R387 段落明确更正。② 初版 verdict `firstFitSkipsAtMostThreeHeads` 阈值按“跳过至多 3 个”设定，实测 `headSkipMax=4`（limit=4 时 4 条全超预算），已改为 `headSkipsStayWithinLimit`（≤4）并记录为 `PF_MAX_HEAD_SKIPS`。③ 初版校验拒绝 `fitChars > maxChars` 使 `firstFitRespectsBudget` 恒真，已移除该校验、由 verdict 承担，使 9 项 verdict 均可被行扰动翻转。④ 测试的 `rejects` 助手初版在每次构造时强制覆盖 `source`，导致 `source` 相关拒绝分支从未被测到，已修正并重跑覆盖至 100/100/100/100。
+
+**门禁。** 全量 `pnpm test` EXIT=0：**548 文件 / 11,226 项（11,223 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；新模块 100/100/100/100；`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 12 checks、`node scripts/check-docs.mjs` 11 files pass；`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过。`typecheck`/`typecheck:tests`/`typecheck:lanes` 通过；`scripts/check-workflows.py` 16 文件通过；`scripts/check-docs.mjs` 11 文件通过。
+
+**诚实边界。** ① 门跑词法臂、每题独立 store，R384 是 shared-store hybrid 排序，排名可能不同；② gold-in-pack 是词法 oracle（下限），非准确率；③ 新规则增加了模型看到的记忆行，可能有益也可能引入干扰，准确率效应须付费配对测量；④ 9 题四命中全超预算仍为空包；⑤ 本轮不含 npm 发布、官方协议全量复现与任何模型/嵌入调用。

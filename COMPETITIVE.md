@@ -13978,3 +13978,11 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 - 竞品未披露“存储/召回拆分”，因此本表不推测其对应数字；只引用公开可核查读数。
 
 **学习与复刻缺口。** 机制层已覆盖 write/trust/gain/price/assembly/replay/scope/routing/premise-chain/version 门与 Mem0 事实基线；仍缺官方协议全量提交（本轮排除）与闭源内部实现。下一杠杆是 LME 排序/空包与 LoCoMo 写入端合成，均先离线（¥0）再决定付费小样本（顶 ¥5）。
+
+## R387 — 空包是渲染缺陷：对竞品与记忆负效果的对照（零调用）
+
+**领域与榜单不变。** LongMemEval 榜首仍为 Synap 95.6%（@7.4K）与 Mem0 94.4%（@6.8K，vendor 口径），LoCoMo 厂商口径 Mem0 92.5%、Synap 93.2%、Hindsight 89.61%、MemOS 88.83%，独立重评 GoodMem 57.6%、Letta 52.2%、Mem0 50.0%、Zep 37.0%；ALFWorld AutoManual 97.9%、microglia 96.27%（$0.82/1k episodes）。本仓 R384 全量 harness 读数为 LME 0.3400 / LoCoMo 0.4773，未提交官方榜，排名不变。
+
+**R387 的机制发现及其负效果含义。** 本仓 session 粒度记忆臂在 R384 有 144/500 题 pack 为空（0.288），根因是渲染规则遇超长 top-1 命中即停：模型被明确告知“没有记忆”，但 store 中有 4 条命中。修复（头部跳过）零调用测得空包 136→9、gold-in-pack 138→156（+3.60pp）、无一行丢失、无超预算。这一条与用户关心的“记忆的东西和使用记忆的方式导致负面效果”直接对应：负面效果不只来自“给了错的记忆”，也来自“把已写入的记忆渲染成没有”。竞品公开材料（Mem0/Zep/MemOS 等）只发布最终准确率或检索 token，未披露空包率与渲染规则；本仓把“空包率/包内 gold/预算合规”列为可复核门禁（memory-pack-fit-gate），便于后续对照。
+
+**学习与复刻缺口。** 机制层（write/trust/gain/price/assembly/replay/scope/routing/premise-chain/version）与 Mem0 事实基线已覆盖；未覆盖仍是闭源内部与官方协议全量提交（永久排除）。下一个可验证的准确率问题：first-fit 新增的记忆行是否被模型用对，需要配对付费小样本（顶 ¥5）。

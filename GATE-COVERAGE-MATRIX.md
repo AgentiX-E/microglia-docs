@@ -1330,3 +1330,18 @@ held writes, memory restores, guard asserts one digest.
 | 全量测量绑定 | memory-lane-defaults.test.ts | manifest fullSplit 对 R384 记录 arm/n/accuracy/embeddingCny | 4 字段一致，promoted=false | verified |
 | coupling ledger | eval:coupling-check | 424 模块 / 165,946 行 / eval 281 / 125,406 | core coupled=0 | verified |
 | README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 281 / 125,406 | matches | verified |
+
+## R387 — 记忆包渲染适配门（memory-pack-fit-gate）
+
+| 门禁 | 机制 | 判据 | 结果 | 状态 |
+|---|---|---|---|---|
+| 渲染规则单测 | vitest memory-lane-cortex-arm.test.ts | 头部跳过/头部后停止/预算边界，41 项 | pass | verified |
+| 纯函数单测 | vitest memory-pack-fit-gate.test.ts | 14 例，四维覆盖 | 100/100/100/100 | verified |
+| 可证伪 verdicts | build + row 扰动 | 9 项 verdict 均可被夹具翻转，联动 replicationVerified | 9/9 falsifiable | verified |
+| 真实数据来源 | 官方 LME 全量夹具 + 词法臂 | 500 行派生、sha256 绑定 | rows 500 | verified |
+| 派生可复现 | `--derive` | `POC_PF_LME_FIXTURE` 重建并回写 sha256 | 500 rows derived | verified |
+| CLI 逐字节复算 | `--check` | 从夹具字节重建并全等 | byte-for-byte recompute: ok | verified |
+| workflow grep | host-arms.yml | metric + lane 行 + replicationVerified | 3 行 grep | verified |
+| check 链 | package.json check / ci.yml | eval:memory-pack-fit-gate -- --check --record poc-memory-pack-fit-r387 | wired | verified |
+| coupling ledger | eval:coupling-check | 425 模块 / 166,439 行 / eval 282 / 125,899 | core coupled=0 | verified |
+| README layer table | readme-layers.test.ts | protocol 25 / 7,922；eval 282 / 125,899 | matches | verified |

@@ -36067,3 +36067,23 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **成本。** 本轮 ¥0 新增（无模型/嵌入/网络调用）；累计成功记录口径 **¥107.03**（R373 前 ¥1.2516 + R384 ¥105.7775）。R384 嵌入费用占累计 30.7%，其中 LME 嵌入占其单轮成本 97.6%，为后续降本目标。
 
 **剩余步骤（不含本轮已排除的 npm 发布与官方协议全量复现）。** ① 检索杠杆：针对 LME knowledge-update / single-session-user / multi-session 的排序与空包（0.288）做离线重排/阈值探针，再决定付费小样本（顶 ¥5）；② 写入/合成杠杆：LoCoMo multi-hop / open-domain 与 LME temporal 的写入端抽取方案（离线探针 ¥0，付费顶 ¥5）；③ 使用杠杆：LME multi-session retrieved accuracy 0.1212 的反转定位（继续以记录分层与重放定量，付费验证顶 ¥5）；④ embedding 成本：离线 fallback / 截断 / 预过滤探针（¥0）；⑤ 可选 LME 干净 ceiling 重跑（约 ¥33.5 / 60 分钟，需批准）。详见 ROADMAP R386。
+
+## R387 — 空包根因（渲染规则）修复与 pack-fit 零调用门（本轮实付 ¥0，累计 ¥107.03）
+
+**请求边界。** 用户在排除 npm 发布与官方协议全量复现（永久排除）的前提下要求全面并行推进剩余项。本轮零付费，完成记忆检索杠杆的决定性一条：R386 测到的 144/500 空包（0.288）不是排序或阈值失败，而是 `renderPackHits` 的 `break` 规则在 session 粒度下的渲染缺陷。
+
+**1. 根因（离线证据）。** R384 LME 记录 500 条中 144 条 `pack.ids` 为空；官方夹具复算显示 500 题里 499 题至少有一个 session chunk 的行长超过 16,000 字符预算。用真实词法臂 `cortex-notes-session-stem-time`（session / limit 4 / 16,000 / time）复跑：旧规则下空包 136（与记录 144 同量级）、gold-in-pack 恰好 138（与记录一致）；100% 的空包都由“top-1 命中超预算 → 循环首轮 break → 一行未入”造成。语义上 store 有 4 条命中，pack 却告诉模型“没有记忆”。
+
+**2. 修复（`eval/memory-lane-cortex-arm.ts`）。** `renderPackHits` 改为“头部跳过、头部之后仍遇溢出即停”：pack 仍为空时跳过超预算命中，第一条能放下的命中成为 head；head 入列后保持原停规则（不为了让更弱记忆入列而跳过溢出）。`renderWindowedPack` 采用同一头部规则。新增/更新 `memory-lane-cortex-arm.test.ts` 3 处断言（41 项通过）。
+
+**3. pack-fit 零调用门（`eval/memory-pack-fit-gate.ts` + CLI + 夹具 + 记录）。** 对 500 题逐题用新鲜内存 store 跑词法臂，取同一组 hits 渲染旧 `break` 包与新的 first-fit 包，记录 `hits/headChars/headSkips/maxChars/breakUnits/breakChars/breakAvailable/fitUnits/fitChars/fitAvailable`；9 项可翻转 verdict + `replicationVerified`。读数：breakEmpty 136 → fitEmpty 9；breakUnits 383 → fitUnits 518；breakAvailable 138 → fitAvailable 156；emptyRecovered 127；goldRecovered 18；goldLost 0；availability 0.276 → 0.312（+3.60pp）；budgetViolations 0；headSkips 225，headSkipMax 4（=limit）；oversizedHeads 136 = breakEmpty。分层：preference 12→0、single-session-user 21→0、multi-session 38→4、temporal 48→4、knowledge-update 17→1、assistant 0→0；gold-in-pack 提升最多为 knowledge-update 22→26、multi-session 33→40。14 项测试，模块四维 **100/100/100/100**；`--check` 逐字节复算通过；夹具 `eval/fixtures/memory-pack-fit-gate.json`（500 行）由 `--derive` 从官方 LME 全量夹具生成。
+
+**4. 门禁与工作流。** `package.json` 增加 `eval:memory-pack-fit-gate` 并接入 `pnpm check`；`host-arms.yml` 新增 `--check`、`--record` 与 3 条 grep（metric、lane 行、replicationVerified）；`ci.yml` 镜像步骤加入 `--check`；`eval/index.ts` 导出新模块；耦合台账重生成（425 模块 / 166,439 行 / eval 282 / 125,899 / core coupled=0），README 层表同步为 eval 282 / 125,899；`check-workflows.py` 16 文件通过。
+
+**5. 文档修正。** R386 的 BENCHMARKS 解读“Empty packs are not a budget artefact … ranking/threshold miss”已被本轮证据推翻，R387 段落明确更正；审计同时记录 R386 结论偏差的原因（当时只测了包内/包外与预算饱和，未核对单行长度与渲染循环）。
+
+**门禁。** 全量 `pnpm test` EXIT=0：**548 文件 / 11,226 项（11,223 passed、3 skipped）**，四维 **99.9 / 99.62 / 99.95 / 99.9**；`audit:repo` ok、`audit:vocabulary` 0 命中、`check-workflows.py` 16 文件、`check-coupling-ledger.mjs` 通过、`check-docs.mjs` 11 files pass。
+
+**成本。** 本轮 ¥0（无模型/嵌入/网络调用）；累计成功记录口径仍 **¥107.03**。修复不增加任何调用，pack 仍在同一字符预算内，只是把被丢弃的 2–4 名命中放进空包。
+
+**剩余步骤（npm 发布与官方协议全量复现永久排除）。** ① 付费小样本验证本修复的准确率效应：同任务配对（旧规则 prompt 已固定在 R384 记录中，可只重跑新 prompt 的答案臂；建议 60–100 题、顶 ¥5，需批准）；② 写入/合成杠杆：LoCoMo multi-hop / open-domain 与 LME temporal 的写入端抽取离线探针（¥0，之后顶 ¥5）；③ 使用杠杆：multi-session retrieved accuracy 0.1212 反转定位（离线重放 ¥0，之后顶 ¥5）；④ embedding 成本：先离线量化 lexical 预过滤的召回（¥0）；⑤ 可选 LME 干净 ceiling 记录（约 ¥33.5，需批准）。
