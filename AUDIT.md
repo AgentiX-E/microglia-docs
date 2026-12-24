@@ -22058,3 +22058,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 读数是 gold 名次而非答案准确率，付费配对未做（结论是从零调用门直接拒绝）；② gold 行用 `valueMatches` 匹配，日期类短 gold 可能匹配多行；③ 444 道无 gold 的 adversarial 行不在本门内；④ LoCoMo 的 window concise 渲染使每行含两位说话人，本门如实报告而不是对交叠词加过滤；⑤ 无新依赖、无 core 变更。
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.4865**。
+
+
+## R399 — 审计：LoCoMo adversarial 前提零调用门
+
+**变更核验。** 新增 `memory-locomo-premise-gate.ts`、`bin/memory-locomo-premise-gate.ts`、12 项测试（模块四维 100/100/100/100）、夹具 `eval/fixtures/memory-locomo-premise-gate.json`（468,959 B，sha `b75ce943…`）、记录 `eval/results/poc-memory-locomo-premise-gate-r399.json`（sha `e214c40d…`）；接入 `eval/index.ts`、`package.json` `eval:memory-locomo-premise-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 438 模块 / 173,275 行 / eval 294 / 132,531，README 层表同步。
+
+**读数核验。** n=1,986（1,540 可答 + 446 adversarial）；可答 997/1,540=0.6474，adversarial 50/446=0.1121，headroom +19.94pp；reply 弃答 50/446 与 14/1,540；与官方 adversarial_answer 共享词干 254；support AUC 0.5454、grounding 0.5647、attribution 0.7258；规则净正确 −1 / −6 / +58（+2.92pp），命中 12 / 93 / 667（tp 1 / 39 / 306，fp 11 / 54 / 361）。12 项 verdict 全 true。
+
+**缺陷与边界。** ① 弃答 delta 是记录正确性上的反事实，非付费再下发；② 特征只读 R392 渲染包与记录回复，换检索器/预算/窗口即变；③ attribution 只看说话人翻转，同名归因与不问参与者的题不可见，且在可答题上误报 361；④ adversarial 无 gold 串，正确性用官方弃答短语测试，matched 用词干交叠近似；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.4865**。

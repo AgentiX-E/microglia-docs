@@ -1517,3 +1517,16 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-polarity-gate -- --check --record poc-memory-locomo-polarity-gate-r398` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 437 模块 / 172,686 行 / eval 293 / 131,942 / core 86 / 23,855 | 12 checks pass | verified |
 | README layer table | `readme-layers.test.ts` | eval 293 / 131,942、core 86 / 23,855 | matches | verified |
+
+
+## R399 — LoCoMo adversarial 前提零调用门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R399 前提门模块 | `memory-locomo-premise-gate.ts` | 1,986 行、2 分层、3 特征 AUC、3 弃答规则、12 verdicts | 9 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-locomo-premise-gate.json` / `poc-memory-locomo-premise-gate-r399.json` | 1,986 行、support 0.5454、grounding 0.5647、attribution 0.7258、净 +58 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-premise-gate-record.test.ts` | 逐字节复算 + 哈希 + 分层读数 + R392 记录绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-premise-gate -- --check --record poc-memory-locomo-premise-gate-r399` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 438 模块 / 173,275 行 / eval 294 / 132,531 / core 86 / 23,855 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 294 / 132,531、core 86 / 23,855 | matches | verified |

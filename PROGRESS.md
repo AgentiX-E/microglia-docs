@@ -36375,3 +36375,20 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - `pnpm typecheck`、`pnpm typecheck:tests`、耦合台账 12 checks 全过；`--check` 逐字节复算 ok。本轮零模型、零嵌入、零网络调用，实付 **¥0**，累计成功记录口径 **¥134.4865**。
 
 **下一步（不含永久排除项）。** ① LoCoMo 多跳/多证据主导的读侧杠杆：cat1 132/282 题证据仅 partial（all 0.5207 vs partial 0.4015），按 T-MEM 思路做零调用的时间局部/实体桥接证据补全门，再决定付费配对（顶 ¥5）；② LoCoMo adversarial 拒答读侧分支（cat5 446 题、记录正确率 0.1323；CoMMA 的 abstain/clarify 动作）；③ LME knowledge-update/LoCoMo 时态问题的写侧 validity 区间（EverOS Foresight 思路）；④ 可选：LME hybrid window 全量配对（约 ¥1–33，需批准）。
+
+
+## R399 — LoCoMo adversarial 前提零调用门：support/grounding 失守，attribution 翻转有信号（本轮实付 ¥0）
+
+**结论先行。** R392 默认 window 臂在 LoCoMo 全量 1,986 题上 0.5272，其中 adversarial（cat5，446 题，正确回复应为 “no information available”）只有 50/446 = 0.1121，而 1,540 道可答题是 997/1,540 = 0.6474；若 adversarial 层全部答对，总分可到 0.7266（+19.94pp）。新零调用门 `memory-locomo-premise-gate` 在 R392 已渲染的包与已记录回复上测三个模型无关特征，并按记录正确性给每个固定阈值规则定价：
+
+| 特征（低分指向 adversarial） | 精确 rank AUC | 固定阈值规则 | flagged | tp / fp | 净正确 |
+| --- | ---: | --- | ---: | ---: | ---: |
+| support（问句词干在包中出现比例） | 0.5454 | < 0.5 | 12 | 1 / 11 | −1 |
+| grounding（回复词干在包中出现比例） | 0.5647 | < 0.5 | 93 | 39 / 54 | −6 |
+| attribution（最高交叠轮回由另一位说话人说） | 0.7258 | 命中即弃答 | 667 | 306 / 361 | **+58（+2.92pp）** |
+
+- **读数。** adversarial 平均 support 0.9103 对可答题 0.9273，平均 grounding 0.8679 对 0.9578，两特征都几乎不区分。attribution：446 道 adversarial 中 442 道只点名一位参与者，其中 306 道（68.6%）最高交叠轮由另一位说话人说；1,540 道可答题中 1,371 道点名一位，其中 361 道（23.4%）命中。净 +58 仍远低于理论上界，因为 361 个误报。50 道正确 adversarial 全是 “Not mentioned”（模型已有 11.2% 的弃答能力），446 道里 254 道错误回复与官方 `adversarial_answer` 共享词干（跟随假前提）。12 项 verdict 全 true。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-locomo-premise-gate.ts`（schema `microglia.memory-locomo-premise-gate/1`，metric `memory-locomo-premise@zero-call-support/1`，导出 `locomoPremiseFeatures`、`locomoPackTurns`）+ CLI `bin/memory-locomo-premise-gate.ts`；夹具 `eval/fixtures/memory-locomo-premise-gate.json`（468,959 B，sha `b75ce943…`，1,986 行）+ 记录 `eval/results/poc-memory-locomo-premise-gate-r399.json`（sha `e214c40d…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-premise-gate.test.ts` 9 项（四维 **100/100/100/100**）；记录绑定 `memory-locomo-premise-gate-record.test.ts` 3 项（逐字节复算 + 哈希 + 分层/读数 + R392 记录绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-premise-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-premise-gate-r399`；耦合台账 **438 模块 / 173,275 行 / eval 294 / 132,531 / core 86 / 23,855**，README 层表同步。
+- **下一步。** ① 拒答分支的付费候选：仅对 attribution 命中或全量 cat5 走一次前提检查（CoMMA 的 abstain/clarify 动作），顶 ¥3；② LoCoMo 多跳证据补全零调用门（T-MEM 邻接扩展，上限已在本轮模拟：±1/±2/±4 周转只回收 52/77/94 个缺失引用、精度约 1%，会话邻接需 +26k 字符/题）；③ 时态问题写侧 validity 区间。

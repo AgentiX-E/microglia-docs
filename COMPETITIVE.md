@@ -14094,3 +14094,17 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 | **本仓 microglia R395/R397/R398（开源，TS）** | DeepSeek-flash（judge）+ 纯词法，无嵌入 | LME 读侧极性：frame +1.60pp、ordering +1.40pp（合计 +3.00pp, p=0.0059）；LoCoMo 零调用门拒绝同策略（top1 491→103）；tail frame-only 保持顺序但不增 top1 | 同 harness 可复算、每步消融；尚未做 validity 区间、多跳补全、拒答 |
 
 **位置判断。** ① 读侧策略不是普适常数，lane 形态（行内日期、说话人、极占比）决定成败——这是对“竞品通用 read-time 控制器”宣称的直接反证；② 下一步优先级由本轮读数重排：LoCoMo 多跳证据补全（cat1 partial 132/282，all 0.5207 vs partial 0.4015）与对抗拒答（cat5 446 题 0.1323）> 继续重排；③ 厂商闭源实现不可复现，官方协议全量复现永久排除。
+
+
+## R399 — adversarial 拒答读侧分支的竞品机制对比
+
+**领域不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”。R399 的零调用门给出 LoCoMo adversarial 层（446 题、0.1121）的模型无关特征边界：support/grounding 不区分，attribution 翻转 AUC 0.7258、净 +58（+2.92pp）但有 361 误报，因此拒答需要读侧前提检查而非阈值。
+
+| 系统（类型） | 技术栈/LLM | 拒答/冲突机制 | 对本仓的可借鉴点与边界 |
+| --- | --- | --- | --- |
+| CoMMA（研究，AACL-IJCNLP 2026） | 学术原型；LLM | read-time 动作集 direct / qualified / clarification / abstain，按 provenance-aware claim 冲突与 question intent 选择 | 与 R399 的 attribution 信号一致（问句主体与证据主体错位）；可把“前提是否被证据支持”做成一次廉价读侧检查，全量 446 题按 ~4.5k prompt tokens 估约 ¥0.3–1 |
+| Self-RAG（ICLR 2024） | 学术原型；LLM | 反思 token 判断检索是否必要、证据是否支持、答案是否有据 | 拒答前先做“证据支持度”判定；需要模型调用，不能靠词干阈值替代（R399 已测 support AUC 0.5454） |
+| EverOS（开源 Python，云/自托管） | LLM + 混合检索 | 检索充分性校验与查询改写后再回答；厂商 LoCoMo 93.05% | 充分性校验可用于 adversarial 分支；厂商口径不可与本仓同 harness 横比 |
+| **本仓 microglia R399（开源，TS）** | DeepSeek-flash（作答/judge）+ 纯词法，无嵌入 | 零调用前提门：support 0.5454 / grounding 0.5647 / attribution 0.7258；attribution 弃答净 +58（+2.92pp）；50/446 已自发弃答 | 可复算、每步消融；拒答臂待付费配对，预计 ¥0.3–1 |
+
+**位置判断。** ① 模型无关阈值不足以做拒答，attribution 翻转是最强零调用信号，直接对应 CoMMA 的“问句意图 vs 证据主体”；② 下一步是对 attribution 命中（667 题）与全量 adversarial 做一次低成本前提检查读侧臂，上限 ¥3；③ R399 的 +19.94pp headroom 是当前最大的单层提升空间。

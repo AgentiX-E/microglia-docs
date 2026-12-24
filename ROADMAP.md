@@ -14305,3 +14305,16 @@ R397 完成：tail frame-only 394/500 = 0.7880（+1.60pp 对 R391，p=0.2005）�
 | npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
 
 R398 完成：R395/R397 的读侧极性策略在 LoCoMo 1,542 道可答题的 R392 默认 window 记录上不合用——head 策略把 gold top-1 从 491 打到 103、MRR 从 0.3615 降到 0.1732（improved 52 / worsened 520）；tail 策略顺序不动、读数不变（top-1 491、MRR 0.3615）；原因是 LoCoMo 每行带日期且都含说话人，past 极只占 1.36%。10 项 verdict 全 true，因此不采用、不付费配对。本轮实付 ¥0，累计 **¥134.4865**。
+
+
+## R399 — LoCoMo adversarial 前提零调用门（本轮实付 ¥0）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| LoCoMo adversarial 前提零调用门 `memory-locomo-premise-gate`（1,986 行，3 特征 + 3 规则，12 verdict） | **完成（R399）** | — | ¥0 |
+| LoCoMo 多跳/多证据补全零调用门（邻接/会话扩展已测低成本上界） | **下一步** | 0.5 天 | ¥0（门）+ 顶 ¥5 配对 |
+| LoCoMo 拒答读侧分支（CoMMA abstain/clarify；attribution 命中 667 题） | 候选 | 1 天 | ¥0 + 顶 ¥3 配对 |
+| 时态问题写侧 validity 区间（EverOS Foresight 思路） | 候选 | 1 天 | ¥0 |
+| npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
+
+R399 完成：support（AUC 0.5454）与 grounding（0.5647）不能区分 adversarial；attribution 翻转 AUC 0.7258，弃答规则净 +58（+2.92pp，303 误报 361），仍不作为臂发布。adversarial 层正确率 0.1121、提升空间 +19.94pp；446 道中 254 道错误回复共享官方 `adversarial_answer` 词干，50 道已自发 “Not mentioned”。本轮实付 ¥0，累计 **¥134.4865**。
