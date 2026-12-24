@@ -1681,3 +1681,17 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-coverage-ceiling-gate -- --check --record ...-r411` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 451 模块 / 179,212 行 / eval 306 / 138,370 / core 87 / 23,953 | matches | verified |
 | README layer table | `readme-layers.test.ts` | eval 306 / 138,370、core 87 / 23,953 | matches | verified |
+
+
+## R412 — 救援策略产品化与 LoCoMo 错误预算分解门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 产品救援策略 | `memory/premise-rescue.ts` | 点名者、2×400 选择、prompt、标签解析、释放规则 | 7 tests pass；四维 100/100/100/100 | verified |
+| R401/R404 单一实现 | `memory-locomo-premise-check.ts` / `memory-locomo-premise-rescue.ts` | 解析器、证据、prompt、释放规则复用产品模块 | 11+12 tests pass；100/100/100/100 | verified |
+| R412 错误预算门 | `memory-locomo-rescue-product-gate.ts` | 1,986 行联结、错误预算、救援精度、成本 | 5 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-rescue-product-gate.json` / `...-r412.json` | base 1047 → final 1208（+8.11pp）、410 读侧错、219 缺引用错、149 对抗错、层成本 ¥10.1678 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-rescue-product-gate-record.test.ts` | 逐字节复算 + 哈希 + 4 上游夹具/记录 sha 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-rescue-product-gate -- --check --record ...-r412` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 453 模块 / 179,761 行 / eval 307 / 138,781 / core 88 / 24,091 | matches | verified |
+| README layer table | `readme-layers.test.ts` | core 88 / 24,091、eval 307 / 138,781 | matches | verified |

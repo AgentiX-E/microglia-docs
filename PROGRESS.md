@@ -36609,3 +36609,33 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-coverage-ceiling-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-coverage-ceiling-gate-r411`；耦合台账 **451 模块 / 179,212 行 / eval 306 / 138,370 / core 87 / 23,953**，README 层表同步。
 - **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。
 - **下一步。** 读侧答案/记忆选择质量（R411 已排除引用覆盖主因）；R404 提名者救援读产品化（需改 dispatch，约 1–2 天、≤¥10，先零调用门）；排序器/预算消融（零调用先）。
+
+## R412 — 救援策略产品化 + LoCoMo 错误预算分解门：剩余误差主因是读侧答案（本轮实付 ¥0）
+
+**结论先行。** R411 已排除引用覆盖主因（顶格仅 +4.12pp，0.5684）。R412 将 R404 的救援读策略产品化进 `packages/microglia/src/memory/premise-rescue.ts`（纯函数：点名者识别、按共享词干排序取 2 轮、400 字符截断、SUPPORTED/UNSUPPORTED 解析、仅 SUPPORTED 释放弃答），并让 R401 解析器与 R404 评测路径改为调用同一实现，消除“测评一套、产品一套”的漂移风险。零调用门联结 R399 基座（1,986）、R406 引用（1,986）、R401 检查（667）、R404 救援（575）四份夹具复算。
+
+| 指标 | 值 |
+| --- | ---: |
+| 基线正确 / 准确率 | 1,047 / 1,986 = 0.5272 |
+| 救援策略后正确 / 准确率 | 1,208 / 1,986 = 0.6083（+8.11pp） |
+| 距 0.9470 参考 | 33.87pp |
+| 释放 / 保持弃答 | 145 / 430 |
+| 对抗收益 / 可答损失 | 247 / 86（净 +161，precision 0.6372） |
+| 分层成本：基线 / 检查 / 救援 | ¥9.8863 + ¥0.1591 + ¥0.1224 = **¥10.1678**（增量读 ¥0.2815） |
+
+错误预算（互斥，1,986 行）：
+
+| 分层 | n | 基线错误 | 救援后错误 |
+| --- | ---: | ---: | ---: |
+| 可答·引用完整 | 1,262 | 339 | 410 |
+| 可答·引用缺失 | 278 | 204 | 219 |
+| 对抗·引用完整 | 424 | 381 | 142 |
+| 对抗·引用缺失 | 22 | 15 | 7 |
+| **合计** | **1,986** | **939** | **778** |
+
+- **判定。** 10 项 verdict 全 true。救援后剩余 778 错中，**410 个来自引用完整的可答行（读侧答案/记忆选择）**，219 个来自引用缺失可答行，149 个对抗错误；说明下一主战场是读侧答案质量与记忆选择，其次是救援精度（86 个可答行被误弃答）与引用覆盖。R404 产品化把最优纯策略带入产品内存包，但两段式救援接入 lane dispatch 仍是下一步。
+- **文件。** 新模块 `packages/microglia/src/memory/premise-rescue.ts`（产品侧策略，四维 100）；gate 模块 `packages/microglia/src/eval/memory-locomo-rescue-product-gate.ts`（schema `microglia.memory-locomo-rescue-product/1`，metric `memory-locomo-rescue-product@error-budget/1`）+ CLI `bin/memory-locomo-rescue-product-gate.ts`；夹具 `eval/fixtures/memory-locomo-rescue-product-gate.json`（235,399 B，sha `2a79d160…`）、记录 `eval/results/poc-memory-locomo-rescue-product-gate-r412.json`（353,836 B，sha `72572705…`）；`--check` 逐字节复算 ok。
+- **测试。** 产品 `memory/__tests__/premise-rescue.test.ts` 7 项（四维 **100/100/100/100**）；R412 模块 5 项 + 记录绑定 3 项（四维 **100/100/100/100**）；R401（11）与 R404（9+3）既有测试全过且重构后覆盖率仍 100。
+- **接线。** `memory/index.ts` 导出产品策略；`eval/index.ts` 导出 gate；`package.json` 增 `eval:memory-locomo-rescue-product-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-rescue-product-gate-r412`；耦合台账 **453 模块 / 179,761 行 / eval 307 / 138,781 / core 88 / 24,091 / coupledShare 0.2573**，README 层表同步。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。
+- **下一步。** P1 收尾：两段式救援接入 lane dispatch（先零调用投影/回放门，再 ≤¥10 付费回放）；P2 读侧答案/记忆选择与排序器/预算消融（先零调用）；P3 raw-evidence/治理标记对照（¥0–¥5）。
