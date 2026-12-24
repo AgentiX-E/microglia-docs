@@ -1579,3 +1579,40 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-hybrid-polarity-gate -- --check --record poc-memory-hybrid-polarity-gate-r403` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 442 模块 / 175,692 行 / eval 298 / 134,948 / core 86 / 23,855 | 12 checks pass | verified |
 | README layer table | `readme-layers.test.ts` | eval 298 / 134,948、core 86 / 23,855 | matches | verified |
+
+
+## R404 — 提名者前提救援付费探针与读侧门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 付费探针（575 行，上限 700 calls / ¥2 / 15 min） | `.github/workflows/memory-premise-rescue.yml` run 51596247662 | 575 次调用、0 unparsed、¥0.1224 | success | verified |
+| R404 救援模块 | `memory-locomo-premise-rescue.ts` | 575 行、父子两规则定价、145 保留行、+161、11 verdicts | 9 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/探针/记录 | `memory-locomo-premise-rescue-gate.json` / `poc-memory-locomo-premise-rescue-probe-r404.json` / `poc-memory-locomo-premise-rescue-gate-r404.json` | 575 行、救援 +161（+8.11pp）、precision 0.6372、split 1,208 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-premise-rescue-record.test.ts` | 逐字节复算 + 哈希 + 读数 + R392/R401/官方夹具/probe 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-premise-rescue -- --check --record poc-memory-locomo-premise-rescue-gate-r404` | wired | verified |
+
+
+## R405 — 写侧 validity 区间字段零调用门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 区间原语 | `memory/validity-interval.ts` | `isoUtcMinute`、`validityFieldsFor`、`formatValidityField` | 4 tests pass | verified |
+| R405 字段门模块 | `memory-validity-interval-field-gate.ts` | 2,486 行、2,312 标注、逐字节可还原、9 verdicts | 6 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件，原语与门各一） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-validity-interval-field-gate.json` / `poc-memory-validity-interval-field-gate-r405.json` | +976,233 chars、上限 ¥2.1089、gold 244→244 / 683→683 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-validity-interval-field-gate-record.test.ts` | 逐字节复算 + 哈希 + 双 lane 读数 + R395/R392 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-validity-interval-field-gate -- --check --record poc-memory-validity-interval-field-gate-r405` | wired | verified |
+
+
+## R406 — LoCoMo 引用召回零调用门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R406 引用门模块 | `memory-locomo-citation-gate.ts` | 1,986 行、2,815 引用、五类分层、multi-hop 缺失描述、12 verdicts | 4 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-locomo-citation-gate.json` / `poc-memory-locomo-citation-gate-r406.json` | 2,289/2,815 召回 0.8131、multi-hop 0.6346、零交叠 0.6471、提名者 0.8266 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-citation-gate-record.test.ts` | 逐字节复算 + 哈希 + 读数 + R392/官方夹具绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-citation-gate -- --check --record poc-memory-locomo-citation-gate-r406` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 446 模块 / 177,319 行 / eval 301 / 136,477 / core 87 / 23,953 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 301 / 136,477、core 87 / 23,953 | matches | verified |

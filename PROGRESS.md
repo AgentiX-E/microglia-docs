@@ -36462,3 +36462,56 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **下一步（不含永久排除项）。** ① R401 的 361 个可答误报再判别（设计零调用先验，再决定是否一次付费）；② 写侧 validity 区间字段实现 + 付费回放消融（顶 ¥3，需批准）；③ 检索选择回顾（LoCoMo multi-hop 161 题、缺失引用 323 个，HippoRAG 2 方向零调用门）；④ 可选组合臂（hybrid 检索 + polarity 读）付费配对（约 ¥5–33，需批准）。
 
 **成本。** 本轮实付 **¥0.1591**（R401 探针，上限 ¥3）；累计成功记录口径 **¥134.6456**。
+
+
+## R404 — LoCoMo 前提救援：只读被问句提名者说出的轮，命中行产出接近翻倍（本轮实付 ¥0.1224）
+
+**结论先行。** R401 的单词检查在 575 个命中行上净 +117（1,047 → 1,164，0.5861）。R404 只对“问句提名了参与者”的行再读一次，证据限定为被提名者说出、且与问句剩余内容词干有交叠的轮（最多 2 轮、各 400 字符、输出 16 token、thinking off）。付费探针 575 次调用、104,908 prompt tokens、0 cached、2,155 completion tokens、USD 0.0170，实付 **¥0.1224**（每救援行 ¥0.0002；上限 700 calls / ¥2 / 15 min）。
+
+| 规则 | 命中 | 得 / 失 | 净正确 | delta | 准确率 | precision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 父检查 R401（UNSUPPORTED 弃答） | 575 | 276 / 159 | +117 | +5.89pp | 0.5861 | 0.5270 |
+| 提名者救援 R404（UNSUPPORTED 弃答） | 430 | 247 / 86 | **+161** | **+8.11pp** | **0.6083** | **0.6372** |
+
+- **读数。** adversarial n=303：correctBefore 27、supported 29、unsupported 274、unparsed 0；answerable n=272：correctBefore 159、supported 116、unsupported 156。救援保留原答案的 145 行中 adversarial 29（此前全错）、answerable 116（此前对 73），净比父检查 **+44**；adversarial 弃答率 0.9043，answerable 保留率 0.4265。整条 split 到 **1,208/1,986（0.6083）**。11 项 verdict 全 true。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-locomo-premise-rescue.ts`（schema `microglia.memory-locomo-premise-rescue/1`，probe schema `microglia.memory-locomo-premise-rescue-probe/1`，metric `memory-locomo-premise-rescue@read-policy/1`）+ CLI `bin/memory-locomo-premise-rescue.ts`（`--run --record` / `--check-probe` / `--derive` / `--check`）+ 工作流 `.github/workflows/memory-premise-rescue.yml`；探针 `eval/results/poc-memory-locomo-premise-rescue-probe-r404.json`（sha `2745f046…`）、夹具 `eval/fixtures/memory-locomo-premise-rescue-gate.json`（58,331 B，sha `6848bfa0…`）、记录 `eval/results/poc-memory-locomo-premise-rescue-gate-r404.json`（90,061 B，sha `53a22aed…`）；`--check-probe` 与 `--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-premise-rescue.test.ts` 9 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + R392/R401 夹具与记录/官方夹具/probe parent.rows=667 绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-premise-rescue` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-premise-rescue-gate-r404`。
+- **下一步。** 剩余 156 个可答误报的成因（R406 引用缺口门）与组合臂配对（R407 在读）。
+
+
+## R405 — 写侧 validity 区间字段零调用门：全量标注两条 lane 上限 ¥2.1089（本轮实付 ¥0）
+
+**结论先行。** R402 证明仅最新/仅最旧两种删除策略都会抹掉 gold，于是 R405 把区间写进已渲染包：每条与问句词干匹配（≥2，问句仅 1 个词干时为 1）的带日期笔记尾部追加 `[valid_from=<UTC 分钟>,valid_to=<下一不同分钟>|open]`，键内按不同时间戳排序。两套已渲染包 2,486 行、2,312 行被标注：
+
+| lane | 题数 | 标注行 | 匹配笔记 | 闭区间 | 开区间 | 额外字符 | 行均额外 | gold 前 → 后 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| LongMemEval-S | 500 | 496 | 4,461 | 3,124 | 1,337 | 241,357 | 482.7 | 244 → 244 |
+| LoCoMo | 1,986 | 1,816 | 13,327 | 10,397 | 2,930 | 734,876 | 370.0 | 683 → 683 |
+
+- **读数。** 去掉标注逐字节还原每一行（2,486/2,486 保留），gold 存在数不变。按 peak miss 0.30 USD/M token 上界：976,233 额外字符 = 976,233 tokens = USD 0.2929 = **¥2.1089**；单行最大额外 2,307 字符。9 项 verdict 全 true。零模型、零嵌入调用。
+- **文件。** 新原语 `packages/microglia/src/memory/validity-interval.ts`（`isoUtcMinute`、`validityFieldsFor`、`formatValidityField`，4 项测试四维 **100/100/100/100**，`memory/index.ts` 导出）；门模块 `packages/microglia/src/eval/memory-validity-interval-field-gate.ts`（schema `microglia.memory-validity-interval-field-gate/1`，metric `memory-validity-interval-field@write-render-cost/1`）+ CLI `bin/memory-validity-interval-field-gate.ts`；夹具 `eval/fixtures/memory-validity-interval-field-gate.json`（597,610 B，sha `a2198540…`）、记录 `eval/results/poc-memory-validity-interval-field-gate-r405.json`（863,410 B，sha `d301e4b6…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-validity-interval-field-gate.test.ts` 6 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + R395/R392 双记录与官方夹具绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-validity-interval-field-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-validity-interval-field-gate-r405`。
+- **下一步。** 付费回放消融（标注包对 R392/R395 臂，顶 ¥3，需批准）。
+
+
+## R406 — LoCoMo 引用召回零调用门：缺失证据多与问句无关且出自被提名者（本轮实付 ¥0）
+
+**结论先行。** 官方 LoCoMo 每题带 evidence 轮 id；R406 在 R392 臂渲染包上逐条核对 1,986 题、2,815 个引用轮：**2,289 个存在（召回 0.8131），526 个缺失**。
+
+| 类别 | 题数 | 准确率 | 引用 | 存在 | 缺失 | 召回 | 缺失行数 | 缺行准确率 | 全行准确率 | 差 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 multi-hop | 282 | 0.4255 | 884 | 561 | 323 | 0.6346 | 161 | 0.3540 | 0.5207 | 16.67pp |
+| 2 temporal | 321 | 0.6106 | 375 | 341 | 34 | 0.9093 | 30 | 0.2333 | 0.6495 | 41.62pp |
+| 3 open-domain | 96 | 0.3438 | 200 | 94 | 106 | 0.4700 | 48 | 0.1458 | 0.5417 | 39.59pp |
+| 4 single-hop | 841 | 0.7705 | 896 | 856 | 40 | 0.9554 | 39 | 0.0769 | 0.8042 | 72.73pp |
+| 5 adversarial | 446 | 0.1121 | 460 | 437 | 23 | 0.9500 | 22 | 0.3182 | 0.1014 | −21.68pp |
+
+- **读数。** multi-hop 占缺失 323/526、缺失行 161/282（57.09%），与完整行准确率差 16.67pp；open-domain 召回仅 0.47。缺失轮并非“近似命中”：去说话人后与问句内容词干**零交叠** 209/323（0.6471），**出自问句提名的参与者** 267/323（0.8266）——词法窗因缺共同词汇将其丢弃。12 项 verdict 全 true。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-locomo-citation-gate.ts`（schema `microglia.memory-locomo-citation-gate/1`，metric `memory-locomo-citation@evidence-recall/1`）+ CLI `bin/memory-locomo-citation-gate.ts`；夹具 `eval/fixtures/memory-locomo-citation-gate.json`（300,757 B，sha `7ccf2478…`）、记录 `eval/results/poc-memory-locomo-citation-gate-r406.json`（467,146 B，sha `7f936e79…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-citation-gate.test.ts` 4 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + R392 记录与官方夹具绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-citation-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-citation-gate-r406`；耦合台账 **446 模块 / 177,319 行 / eval 301 / 136,477 / core 87 / 23,953 / coupledShare 0.2607**，README 层表同步。
+- **下一步。** 针对“零交叠 + 被提名者发言”的缺失轮做实体/说话人桥接检索的零调用投影门；R407 组合臂（hybrid-pre32 检索 + polarity 读）付费配对在读。
+
+**成本。** 本轮实付 **¥0.1224**（R404 探针，上限 ¥2）+ ¥0（R405/R406 零调用）；累计成功记录口径 **¥134.7680**（¥134.6456 + ¥0.1224）。R407 组合臂在读（上限 LLM ¥5 + 嵌入 ¥4），完成后入账。

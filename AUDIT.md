@@ -22113,3 +22113,36 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 三条记录来自不同轮次与暖缓存条件，冷算账单是反事实；② 只配对已记录臂，未测组合臂（hybrid 检索 + polarity 读）；③ 嵌入按记录记账未冷算；④ 夹具按 `question_id` 绑定官方 LME 夹具的 question_type，三条记录 sha 逐条绑定；⑤ 无新依赖、无 core 变更。
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.6456**。
+
+
+## R404 — 审计：提名者前提救援付费探针与读侧门
+
+**变更核验。** 新增 `memory-locomo-premise-rescue.ts`、`bin/memory-locomo-premise-rescue.ts`、工作流 `memory-premise-rescue.yml`、测试 12 项（模块 9，四维 100/100/100/100；记录 3）；探针 `eval/results/poc-memory-locomo-premise-rescue-probe-r404.json`（sha `2745f046…`）、夹具 `eval/fixtures/memory-locomo-premise-rescue-gate.json`（58,331 B，sha `6848bfa0…`）、记录 `eval/results/poc-memory-locomo-premise-rescue-gate-r404.json`（90,061 B，sha `53a22aed…`）；接入 `eval/index.ts`、`package.json` `eval:memory-locomo-premise-rescue` 与 `check` 链、`ci.yml`/`host-arms.yml`。付费 run 51596247662 success，575 calls、104,908 prompt、0 cached、2,155 completion，¥0.1224。
+
+**读数核验。** 575 行；adversarial 303（correctBefore 27、supported 29、unsupported 274、unparsed 0）、answerable 272（correctBefore 159、supported 116、unsupported 156）；父规则 575 命中 +117（precision 0.5270）、救援规则 430 命中 +161（+8.1067pp、precision 0.6372）；保留 145 行（adversarial 29、answerable 116，answerableCorrect 73，netGainVsParent 44）；answerableRescueShare 0.4265、adversarialAbstainShare 0.9043、splitCorrectAfterRescue 1208。11 项 verdict 全 true。
+
+**缺陷与边界。** ① 探针证据只取被提名者发言且词干交叠的轮，未提名参与者的行回落到无证据分支；② 只在 LoCoMo 1,986 题、单一臂（R392）上测；③ 575 行与 R401 的 667 行不是同一题集（父记录的 667 是命中行，R404 只救援其中 575 个子集），读数不可直接与 R401 的 +117 相加；④ 探针有 700 calls / ¥2 / 15 min 上限，超限会拒绝派发；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0.1224**；累计成功记录口径 **¥134.7680**。
+
+
+## R405 — 审计：写侧 validity 区间字段零调用门
+
+**变更核验。** 新增 `packages/microglia/src/memory/validity-interval.ts`（4 项测试，四维 100/100/100/100）、`packages/microglia/src/eval/memory-validity-interval-field-gate.ts`（6 项，四维 100/100/100/100）、`bin/memory-validity-interval-field-gate.ts`、记录测试 3 项；夹具 `eval/fixtures/memory-validity-interval-field-gate.json`（597,610 B，sha `a2198540…`）、记录 `eval/results/poc-memory-validity-interval-field-gate-r405.json`（863,410 B，sha `d301e4b6…`）；接入 `memory/index.ts`、`eval/index.ts`、`package.json` `eval:memory-validity-interval-field-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`。
+
+**读数核验。** 2,486 行、2,312 标注；LME 500/496、匹配行 4,461（闭 3,124 / 开 1,337）、+241,357 chars、行均 482.714、gold 244→244；LoCoMo 1,986/1,816、匹配行 13,327（闭 10,397 / 开 2,930）、+734,876 chars、行均 370.0282、gold 683→683；总计 976,233 chars/tokens，peak miss 0.30 USD/M → USD 0.2929 / ¥2.1089；9 项 verdict 全 true。
+
+**缺陷与边界。** ① 区间按 key `'question'` 统一构造，未按真实实体键拆分；② 只测渲染文本增量与可还原性，未做付费回放测准确率；③ 成本上界基于 peak miss 价，缓存命中时更低；④ 标注只加在匹配问句词干的笔记上，低交叠笔记保持原样；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.7680**。
+
+
+## R406 — 审计：LoCoMo 引用召回零调用门
+
+**变更核验。** 新增 `memory-locomo-citation-gate.ts`、`bin/memory-locomo-citation-gate.ts`、测试 7 项（模块 4，四维 100/100/100/100；记录 3）；夹具 `eval/fixtures/memory-locomo-citation-gate.json`（300,757 B，sha `7ccf2478…`）、记录 `eval/results/poc-memory-locomo-citation-gate-r406.json`（467,146 B，sha `7f936e79…`）；接入 `eval/index.ts`、`package.json` `eval:memory-locomo-citation-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 446 模块 / 177,319 行 / eval 301 / 136,477 / core 87 / 23,953 / coupledShare 0.2607，README 层表同步。
+
+**读数核验。** 1,986 行、2,815 引用、2,289 存在（0.8131）、526 缺失；五类分层与记录一致（cat1 召回 0.6346、缺行准确率 0.3540 vs 完整 0.5207、差 16.67pp；cat3 召回 0.4700；cat2 召回 0.9093；cat4 0.9554；cat5 0.9500）；multihop 缺失行 161/282（0.5709）、missingZeroOverlap 209/323（0.6471）、missingNamedSpeaker 267/323（0.8266）。12 项 verdict 全 true。
+
+**缺陷与边界。** ① 只核对 evidence id 是否出现在渲染包的 `[D#:# @ …]` 标记中，不判证据轮是否被截断；② 仅对 multi-hop 计算零交叠与被提名者两个描述；③ 在 R392 单一臂上度量，不外推到其他检索臂；④ 夹具按 `sample_id` + `dia_id` 绑定官方 LoCoMo 夹具，记录 sha 逐条校验；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.7680**。
