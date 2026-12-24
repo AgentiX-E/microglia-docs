@@ -22146,3 +22146,25 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 只核对 evidence id 是否出现在渲染包的 `[D#:# @ …]` 标记中，不判证据轮是否被截断；② 仅对 multi-hop 计算零交叠与被提名者两个描述；③ 在 R392 单一臂上度量，不外推到其他检索臂；④ 夹具按 `sample_id` + `dia_id` 绑定官方 LoCoMo 夹具，记录 sha 逐条校验；⑤ 无新依赖、无 core 变更。
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.7680**。
+
+
+## R407 — 审计：组合臂全量付费记录与预设计数修正
+
+**变更核验。** `CORTEX_ARM_PRESETS` 增 `cortex-notes-window-stem-time-hybrid-pre32-polarity`；`memory-lane-cortex-arm.test.ts` 同步 51 项；`memory-lane-recall.test.ts` 修正 `CORTEX_ARM_PRESETS.length` 断言为 `+6`。付费 run 51596289276 success（上限 1,500 calls / ¥5 + 嵌入 ¥4），记录 `eval/results/poc-memory-lane-full-lme-window-hybrid-pre32-polarity-r407.json`（8,261,267 B，sha `47a2b8e8…`）。
+
+**读数核验。** 401/500（0.8020）、999 calls、prompt 1,881,607（cached 368,889）、completion 195,597、LLM USD 0.3454 / ¥2.4869、嵌入 6,216,709 tokens / 1,000 calls / ¥3.1084、合计 ¥5.5953；`--check` 逐字节重放 ok；4 项 verdict 全 true。与 R395 逐题配对 382/19/19/80、delta 0.00pp、p=1.0000。
+
+**缺陷与边界。** ① 暖缓存使 LLM 账面低于 R395，冷算 LLM 为 ¥2.8773；② 嵌入按记录账单；③ 组合臂复用既有预过滤宽度与读侧放置，未调参；④ 首次 CI 因既有预设计数断言 red（已在下一提交修复，CI 全绿）。
+
+**成本。** 本轮实付 **¥5.5953**；累计成功记录口径 **¥140.3633**。
+
+
+## R408 — 审计：组合臂四臂配对零调用门
+
+**变更核验。** 新增 `memory-combined-arm-gate.ts`、`bin/memory-combined-arm-gate.ts`、测试 7 项（模块 4，四维 100/100/100/100；记录 3）；夹具 `eval/fixtures/memory-combined-arm-gate.json`（105,858 B，sha `834a07cd…`）、记录 `eval/results/poc-memory-combined-arm-gate-r408.json`（111,362 B，sha `b847e711…`）；接入 `eval/index.ts`、`package.json` `eval:memory-combined-arm-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 447 模块 / 177,844 行 / eval 302 / 137,002 / core 87 / 23,953 / coupledShare 0.2599，README 层表同步。
+
+**读数核验。** 四臂账单与冷算（lexical 2.4588/2.7946；hybrid 2.4725/2.8322 + 嵌入 3.1084；polarity 2.8649/2.8730；combined 2.4869/2.8773 + 嵌入 3.1084）；配对 combinedVsPolarity 382/19/19/80 p=1.0000、combinedVsHybrid 389/7/12/92 +1.00pp p=0.3593、combinedVsLexical 372/14/29/85 +3.00pp p=0.0315；cost surcharge 2.7304、冷 3.1127、multiple 1.9531、share 0.5555；六分层与记录一致；12 项 verdict 全 true。
+
+**缺陷与边界。** ① 四臂来自不同轮次与暖缓存条件，冷算为反事实；② 嵌入未冷算；③ 仅 LME-S 500 题、未跨到 LoCoMo；④ 夹具按 `question_id` 绑定官方夹具并逐条绑定四臂记录 sha；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥140.3633**。

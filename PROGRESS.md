@@ -36515,3 +36515,36 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **下一步。** 针对“零交叠 + 被提名者发言”的缺失轮做实体/说话人桥接检索的零调用投影门；R407 组合臂（hybrid-pre32 检索 + polarity 读）付费配对在读。
 
 **成本。** 本轮实付 **¥0.1224**（R404 探针，上限 ¥2）+ ¥0（R405/R406 零调用）；累计成功记录口径 **¥134.7680**（¥134.6456 + ¥0.1224）。R407 组合臂在读（上限 LLM ¥5 + 嵌入 ¥4），完成后入账。
+
+
+## R407 — 组合臂（hybrid-pre32 检索 + polarity 读）全量付费配对：与 polarity 默认打平，账单 1.9531 倍（本轮实付 ¥5.5953）
+
+**结论先行。** R407 臂 `cortex-notes-window-stem-time-hybrid-pre32-polarity` 同时启用 R394 的 embedding top-32 预过滤与 R395 的读侧 polarity 头置，在 LongMemEval-S 全量 500 题、同一夹具/模型/judge 上：**401/500（0.8020）**，999 次调用、prompt 1,881,607（cached 368,889）、completion 195,597、LLM USD 0.3454 / **¥2.4869**；embedding-3 6,216,709 tokens、1,000 calls、**¥3.1084**；合计 **¥5.5953**（上限 1,500 calls / ¥5 + 嵌入 ¥4）。4 项 verdict 全 true（ceilingRespected、planComplete、judgeComplete、promptsHashed），`--check` 逐字节重放 ok。
+
+| 臂 | 正确 | 准确率 | LLM ¥ | 冷算 LLM ¥ | 嵌入 ¥ | 合计 ¥ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| R391 词法 | 386 | 0.7720 | 2.4588 | 2.7946 | 0 | 2.4588 |
+| R394 hybrid | 396 | 0.7920 | 2.4725 | 2.8322 | 3.1084 | 5.5809 |
+| R395 polarity | 401 | 0.8020 | 2.8649 | 2.8730 | 0 | 2.8649 |
+| R407 组合 | 401 | 0.8020 | 2.4869 | 2.8773 | 3.1084 | **5.5953** |
+
+| 配对 | both / from-only / to-only / both-wrong | delta | 精确 McNemar p |
+| --- | --- | ---: | ---: |
+| combined vs polarity | 382 / 19 / 19 / 80 | 0.00pp | 1.0000 |
+| combined vs hybrid | 389 / 7 / 12 / 92 | +1.00pp | 0.3593 |
+| combined vs lexical | 372 / 14 / 29 / 85 | +3.00pp | 0.0315 |
+
+- **读数。** 组合臂对 polarity 换入/换出各 19 题、净 0；嵌入账单完全等于 R394（6,216,709 tokens / 1,000 calls / ¥3.1084），相对 polarity 总账单 surcharge ¥2.7304（冷算 ¥3.1127），倍数 1.9531，嵌入占 55.55%。分题型小幅互抵：multi-session 77→78、preference 18→20、single-session-user 70→68、temporal 107→106、knowledge-update 73 平、assistant 56 平。12 项 verdict 全 true → **LongMemEval-S 默认 shipping 配置维持词法 + polarity，嵌入仍为有实测的备选**。
+- **文件。** 记录 `eval/results/poc-memory-lane-full-lme-window-hybrid-pre32-polarity-r407.json`（8,261,267 B，sha `47a2b8e8…`）；臂预设 `memory-lane-cortex-arm.ts` 已注册；`memory-lane-recall.test.ts` 预设计数断言由 `+5` 更正为 `+6`（CI 首次 red 的根因，已修）。
+- **下一步。** R408 四臂零调用配对门（数值已得：见下）。
+
+
+## R408 — 组合臂四臂配对零调用门：组合臂在默认之上零增量（本轮实付 ¥0）
+
+**结论先行。** `memory-combined-arm-gate.ts` 在同 500 题上逐题联结 R391/R394/R395/R407 四条记录，重算三条组合臂精确 McNemar、六题型分层与各臂记账/冷算账单。12 项 verdict 全 true（见 R407 表与配对表）：组合臂与 polarity 打平（p=1.0000）、对 hybrid +1.00pp 不显著（p=0.3593）、对词法 +3.00pp 显著（p=0.0315）、嵌入 token/call 与 hybrid 完全一致、总成本更高、**shipping 默认维持 polarity**。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-combined-arm-gate.ts`（schema `microglia.memory-combined-arm-gate/1`，metric `memory-combined-arm@add-on-accuracy-cost/1`）+ CLI `bin/memory-combined-arm-gate.ts`；夹具 `eval/fixtures/memory-combined-arm-gate.json`（105,858 B，sha `834a07cd…`，500 行）+ 记录 `eval/results/poc-memory-combined-arm-gate-r408.json`（111,362 B，sha `b847e711…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-combined-arm-gate.test.ts` 4 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + 四条臂记录/官方夹具绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-combined-arm-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-combined-arm-gate-r408`；耦合台账 **447 模块 / 177,844 行 / eval 302 / 137,002 / core 87 / 23,953 / coupledShare 0.2599**，README 层表同步。
+- **下一步。** 缺失引用（R406 的 323 个 multi-hop 缺失、64.71% 零交叠、82.66% 被提名者发言）的说话人/实体桥接检索零调用投影门；写侧 validity 区间字段付费回放消融（顶 ¥3，需批准）。
+
+**成本。** 本轮实付 **¥5.5953**（R407：LLM ¥2.4869 + 嵌入 ¥3.1084，上限 ¥9）+ ¥0（R408 零调用）；累计成功记录口径 **¥140.3633**（¥134.7680 + ¥5.5953）。

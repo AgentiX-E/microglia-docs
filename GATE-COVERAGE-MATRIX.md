@@ -1616,3 +1616,26 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-citation-gate -- --check --record poc-memory-locomo-citation-gate-r406` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 446 模块 / 177,319 行 / eval 301 / 136,477 / core 87 / 23,953 | 12 checks pass | verified |
 | README layer table | `readme-layers.test.ts` | eval 301 / 136,477、core 87 / 23,953 | matches | verified |
+
+
+## R407 — 组合臂全量付费记录
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 组合臂付费派发（上限 1,500 calls / ¥5 + 嵌入 ¥4） | `memory-lanes.yml` run 51596289276 | 401/500、999 calls、LLM ¥2.4869、嵌入 ¥3.1084、合计 ¥5.5953 | success | verified |
+| R407 臂预设 | `CORTEX_ARM_PRESETS` | `cortex-notes-window-stem-time-hybrid-pre32-polarity` | `memory-lane-cortex-arm.test.ts` 51 pass | verified |
+| 预设计数断言修正 | `memory-lane-recall.test.ts` | `CORTEX_ARM_PRESETS.length = LEXICAL_RECALL_PRESETS.length + 6` | 68 tests pass | verified |
+| R407 记录 | `poc-memory-lane-full-lme-window-hybrid-pre32-polarity-r407.json` | 8,261,267 B、sha `47a2b8e8…`、`--check` 逐字节重放 | ok | verified |
+
+
+## R408 — 组合臂四臂配对零调用门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R408 四臂门模块 | `memory-combined-arm-gate.ts` | 500 行、四臂账单、三配对、六分层、12 verdicts | 4 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-combined-arm-gate.json` / `poc-memory-combined-arm-gate-r408.json` | combined 401/500、vs polarity 0.00pp p=1.0000、1.9531x | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-combined-arm-gate-record.test.ts` | 逐字节复算 + 哈希 + 读数 + 四臂记录绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-combined-arm-gate -- --check --record poc-memory-combined-arm-gate-r408` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 447 模块 / 177,844 行 / eval 302 / 137,002 / core 87 / 23,953 | matches | verified |
+| README layer table | `readme-layers.test.ts` | eval 302 / 137,002、core 87 / 23,953 | matches | verified |
