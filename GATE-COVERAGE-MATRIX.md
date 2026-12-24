@@ -1543,3 +1543,39 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-completion-gate -- --check --record poc-memory-locomo-completion-gate-r400` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 439 模块 / 173,945 行 / eval 295 / 133,201 / core 86 / 23,855 | 12 checks pass | verified |
 | README layer table | `readme-layers.test.ts` | eval 295 / 133,201、core 86 / 23,855 | matches | verified |
+
+
+## R401 — LoCoMo 前提检查付费探针与读侧门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 付费探针（667 行，上限 1,600 calls / ¥3 / 20 min） | `.github/workflows/memory-premise-check.yml` run 51584420992 | 667 次调用、0 unparsed、¥0.1591 | success | verified |
+| R401 前提检查模块 | `memory-locomo-premise-check.ts` | 667 行、两规则定价、+14.05pp 上限、98.92% 捕获、11 verdicts | 11 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/探针/记录 | `memory-locomo-premise-check-gate.json` / `poc-memory-locomo-premise-probe-r401.json` / `poc-memory-locomo-premise-check-r401.json` | 667 行、LLM 规则 +117、precision 0.5270、recall 0.9902 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-premise-check-record.test.ts` | 逐字节复算 + 哈希 + 读数 + R392/probe 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-premise-check -- --check --record poc-memory-locomo-premise-check-r401` | wired | verified |
+
+
+## R402 — 时态写侧 validity 区间零调用门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R402 区间门模块 | `memory-validity-interval-gate.ts` | 2,486 行、双 lane、最新/最旧删除策略定价、10 verdicts | 8 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-validity-interval-gate.json` / `poc-memory-validity-interval-r402.json` | 2,486 行、LME 314/265、LoCoMo 812/803 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-validity-interval-gate-record.test.ts` | 逐字节复算 + 哈希 + 读数 + R395/R392 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-validity-interval-gate -- --check --record poc-memory-validity-interval-r402` | wired | verified |
+
+
+## R403 — 三臂配对零调用门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R403 三臂门模块 | `memory-hybrid-polarity-gate.ts` | 500 行、三臂账单、三配对 McNemar、六分层、11 verdicts | 4 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-hybrid-polarity-gate.json` / `poc-memory-hybrid-polarity-gate-r403.json` | 500 行、polarity vs hybrid +1.00pp p=0.5327、成本 1.948x | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-hybrid-polarity-gate-record.test.ts` | 逐字节复算 + 哈希 + 读数 + 三臂记录绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-hybrid-polarity-gate -- --check --record poc-memory-hybrid-polarity-gate-r403` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 442 模块 / 175,692 行 / eval 298 / 134,948 / core 86 / 23,855 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 298 / 134,948、core 86 / 23,855 | matches | verified |

@@ -36411,3 +36411,54 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **测试。** 模块 `memory-locomo-completion-gate.test.ts` 8 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + R392 记录绑定）。
 - **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-completion-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-completion-gate-r400`；耦合台账 **439 模块 / 173,945 行 / eval 295 / 133,201 / core 86 / 23,855**，README 层表同步。
 - **下一步。** ① 拒答读侧分支付费候选（R399：attribution 命中 667 题或全量 cat5 446 题，一次廉价前提检查，顶 ¥3）；② 时态问题写侧 validity 区间零调用门（EverOS Foresight 思路）；③ 第一阶段检索选择（multi-hop 161 题）回顾：R398/R400 都指向检索/读侧，而非后处理。
+
+
+## R401 — LoCoMo 前提检查：一次一词读回 adversarial 层（本轮实付 ¥0.1591）
+
+**结论先行。** R399 的 attribution 规则命中 667 行（306 adversarial / 361 可答）仅净 +58（+2.92pp），但留下 +19.94pp 的 adversarial 空间；R401 直接在命中行上做一次廉价读侧检查：每行一个单 prompt，问“记忆轮是否支持问句前提”，证据取与问句内容词干（去说话人）交叠最高的 2 个轮，各截 400 字符，`maxOutputTokens=16`、`thinking=off`。付费探针 667 次调用、136,879 prompt tokens、2,576 completion tokens、USD 0.0221，实付 **¥0.1591**（每命中行 ¥0.0002）。
+
+| 策略 | flagged | gained | lost | 净正确 | delta | precision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| attribution 规则（667 行全弃答） | 667 | 279 | 221 | +58 | +2.92pp | 0.4588 |
+| LLM 前提检查（UNSUPPORTED 弃答） | 575 | 276 | 159 | **+117** | **+5.89pp** | **0.5270** |
+
+- **读数。** 303/306 adversarial 行判 UNSUPPORTED（recall 0.9902，3 个漏判），272/361 可答行判 UNSUPPORTED（precision 0.5270、accuracy 0.5877、0 unparsed）；比 attribution 规则多 59 题，捕获 flagged 行 +14.05pp 上限的 **98.92%**，把整条 1,986 题 split 从 1,047 提到 1,164（0.5272 → 0.5861）。11 项 verdict 全 true。下一步应针对 361 个可答误报做更便宜的读，而不是再调阈值。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-locomo-premise-check.ts`（schema `microglia.memory-locomo-premise-check/1`，probe schema `microglia.memory-locomo-premise-probe/1`，metric `memory-locomo-premise-check@read-policy/1`）+ CLI `bin/memory-locomo-premise-check.ts` + 付费工作流 `.github/workflows/memory-premise-check.yml`；夹具 `eval/fixtures/memory-locomo-premise-check-gate.json`（82,368 B，sha `0f4cf729…`，667 行）+ 探针记录 `eval/results/poc-memory-locomo-premise-probe-r401.json`（248,853 B，sha `a9303ba0…`）+ 门记录 `eval/results/poc-memory-locomo-premise-check-r401.json`（123,925 B，sha `8289ad9d…`）；`--check-probe` 与 `--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-premise-check.test.ts` 11 项（四维 **100/100/100/100**）；记录绑定 `memory-locomo-premise-check-record.test.ts` 3 项（逐字节复算 + 哈希 + 读数 + R392 与 R401 probe 双记录绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-premise-check` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-premise-check-r401`；新工作流 17 文件通过 `check-workflows.py`。
+- **下一步。** ① 361 个可答误报的再判别（更短证据/仅主语；零调用先验分析）；② 写侧 validity 区间门（R402）；③ 三臂配对（R403）。
+
+
+## R402 — 时态写侧 validity 区间零调用门：两种删除策略都在两条 lane 上抹掉 gold（本轮实付 ¥0）
+
+**结论先行。** 两套已渲染包上解析带日期笔记（LME `- [YYYY/MM/DD …]` 行；LoCoMo `[D#:# @ …]` 标记后到下一标记前），用问句词干（去说话人）交叠 ≥2（不足 2 时降为 1）匹配笔记，用 `valueMatches` 判 gold 是否在匹配笔记里。全量读数：
+
+| lane | 题数 | gold 存在 | 仅旧笔记 | 仅新笔记 | 仅最新保留 | 仅最旧保留 | 区间全保留 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| LongMemEval-S | 500 | 239 | 100 | 147 | 314（−17.4pp） | 265（−27.2pp） | 401 |
+| LoCoMo | 1,986 | 431 | 262 | 278 | 812（−11.83pp） | 803（−12.29pp） | 1,047 |
+
+- **读数。** 原正确答案里，87 道 LME（235 道 LoCoMo）的 gold 只在更旧笔记、136（244）只在更新笔记；仅最新/仅最旧两种删除策略在两条 lane 上都抹掉 gold。knowledge-update 最尖锐（78 题：correct 73、goldPresent 62、仅旧 17、仅新 46）。10 项 verdict 全 true。本门零模型、零嵌入调用。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-validity-interval-gate.ts`（schema `microglia.memory-validity-interval-gate/1`，metric `memory-validity-interval@write-deletion-cost/1`）+ CLI `bin/memory-validity-interval-gate.ts`；夹具 `eval/fixtures/memory-validity-interval-gate.json`（637,376 B，sha `006ec24e…`，2,486 行）+ 记录 `eval/results/poc-memory-validity-interval-r402.json`（925,475 B，sha `782b9d04…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-validity-interval-gate.test.ts` 8 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 双 lane/知识更新层读数 + R395/R392 双记录与两份官方夹具绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-validity-interval-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-validity-interval-r402`。
+- **下一步。** ① 写侧 validity 区间字段的零调用设计与付费回放消融（需批准，预算 ≤¥3）；② R403 三臂配对。
+
+
+## R403 — Hybrid 对 Polarity 三臂配对零调用门：嵌入那一半付不起自己的账（本轮实付 ¥0）
+
+**结论先行。** R391 词法窗（386/500，LLM ¥2.4588）、R394 预过滤 hybrid（396/500，LLM ¥2.4725 + 嵌入 ¥3.1084 = ¥5.5809）、R395 读侧 polarity（401/500，LLM ¥2.8649，无嵌入）三条 LME-S 记录同 500 题逐题配对：
+
+| 配对 | both / from-only / to-only / both-wrong | delta | 精确 McNemar p |
+| --- | --- | ---: | ---: |
+| polarity vs lexical | 380 / 6 / 21 / 93 | +3.00pp | 0.0059 |
+| hybrid vs lexical | 374 / 12 / 22 / 92 | +2.00pp | 0.1214 |
+| polarity vs hybrid | 378 / 18 / 23 / 81 | +1.00pp | 0.5327 |
+
+- **读数。** polarity 对 hybrid +1.00pp（23 得 / 18 失）不显著，而 hybrid 账单是 polarity 的 **1.948 倍**（嵌入占其总账单 55.70%，surcharge ¥2.7160；冷算 surcharge ¥3.0676，冷算 LLM 分别 2.7946 / 2.8322 / 2.8730）。分题型：knowledge-update 67/68/73、multi-session 74/77/77、single-session-assistant 55/56/56、single-session-preference 15/18/18、single-session-user 68/68/70、temporal-reasoning 107/109/107。11 项 verdict 全 true → LME-S 默认 shipping 配置是词法 + polarity，嵌入只是有实测的备选，默认路径不买。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-hybrid-polarity-gate.ts`（schema `microglia.memory-hybrid-polarity-gate/1`，metric `memory-hybrid-polarity@paired-accuracy-cost/1`）+ CLI `bin/memory-hybrid-polarity-gate.ts`；夹具 `eval/fixtures/memory-hybrid-polarity-gate.json`（89,525 B，sha `2d4f523a…`，500 行）+ 记录 `eval/results/poc-memory-hybrid-polarity-gate-r403.json`（94,250 B，sha `4d178f6b…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-hybrid-polarity-gate.test.ts` 4 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 三臂账单/配对/分层读数 + 三条臂记录绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-hybrid-polarity-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-hybrid-polarity-gate-r403`；耦合台账 **442 模块 / 175,692 行 / eval 298 / 134,948 / core 86 / 23,855 / coupledShare 0.2631**，README 层表 eval 298 / 134,948 同步。
+- **下一步（不含永久排除项）。** ① R401 的 361 个可答误报再判别（设计零调用先验，再决定是否一次付费）；② 写侧 validity 区间字段实现 + 付费回放消融（顶 ¥3，需批准）；③ 检索选择回顾（LoCoMo multi-hop 161 题、缺失引用 323 个，HippoRAG 2 方向零调用门）；④ 可选组合臂（hybrid 检索 + polarity 读）付费配对（约 ¥5–33，需批准）。
+
+**成本。** 本轮实付 **¥0.1591**（R401 探针，上限 ¥3）；累计成功记录口径 **¥134.6456**。

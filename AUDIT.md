@@ -22080,3 +22080,36 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 覆盖度与正确率是关联而非因果，未下发扩展臂；② 缺失引用若不在会话里则无法回收；③ 两种固定几何（cap 32 邻接 / 整段相邻会话）换检索器即变；④ 官方 evidence 有 2 个畸形 token（`D`、`D:11:26`），按畸形计数并排除；⑤ 无新依赖、无 core 变更。
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.4865**。
+
+
+## R401 — 审计：LoCoMo 前提检查付费探针与读侧门
+
+**变更核验。** 新增 `memory-locomo-premise-check.ts`、`bin/memory-locomo-premise-check.ts`、`.github/workflows/memory-premise-check.yml`、14 项测试（模块四维 100/100/100/100）、夹具 `eval/fixtures/memory-locomo-premise-check-gate.json`（82,368 B，sha `0f4cf729…`）、探针记录 `eval/results/poc-memory-locomo-premise-probe-r401.json`（248,853 B，sha `a9303ba0…`）、门记录 `eval/results/poc-memory-locomo-premise-check-r401.json`（123,925 B，sha `8289ad9d…`）；接入 `eval/index.ts`、`package.json` `eval:memory-locomo-premise-check` 与 `check` 链、`ci.yml`/`host-arms.yml`。
+
+**读数核验。** 付费探针 run 51584420992 success：667 次调用（上限 1,600）、136,879 prompt tokens、2,576 completion tokens、USD 0.0221、¥0.1591、0 unparsed、四 verdict 全 true；adversarial 306 行（探针前 27 正确，判 supported 3 / unsupported 303），可答 361 行（探针前 221 正确，supported 89 / unsupported 272）；precision 0.5270、recall 0.9902、accuracy 0.5877；attribution 规则 +58（+2.92pp）、LLM 规则 flagged 575 / gained 276 / lost 159 / +117（+5.89pp）、betterBy 59、上限 +14.0483pp、捕获 0.9892。11 项 verdict 全 true。
+
+**缺陷与边界。** ① 证据只取词干交叠前 2 轮、每轮 400 字符，换检索器/窗口即变；② `thinking=off`、16 输出 token 要求单词标签，模型若解释则记 unparsed（本轮 0）；③ +117 是记录正确性上的反事实，未做完整二次付费回放（只对 667 行做了一次检查）；④ 探针记录绑定 R392 记录与官方 `locomo-full.json`，夹具逐字节重放；⑤ 无新依赖、无 core 变更、PAT 与 API Key 未入仓库。
+
+**成本。** 本轮实付 **¥0.1591**；累计成功记录口径 **¥134.6456**。
+
+
+## R402 — 审计：时态写侧 validity 区间零调用门
+
+**变更核验。** 新增 `memory-validity-interval-gate.ts`、`bin/memory-validity-interval-gate.ts`、11 项测试（模块四维 100/100/100/100）、夹具 `eval/fixtures/memory-validity-interval-gate.json`（637,376 B，sha `006ec24e…`）、记录 `eval/results/poc-memory-validity-interval-r402.json`（925,475 B，sha `782b9d04…`）；接入 `eval/index.ts`、`package.json` `eval:memory-validity-interval-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`。
+
+**读数核验。** 2,486 行（LME 500 + LoCoMo 1,986）；LME：datedNotes 5,229、withMatch 496、multiDate 467、goldPresent 239、latest 139、oldest 92、onlyOlder 100、onlyNewer 147、correct 401、correctGoldPresent 212、correctOnlyOlder 87、correctOnlyNewer 136、latestRetained 314（−17.4pp）、oldestRetained 265（−27.2pp）；LoCoMo：datedNotes 159,420、withMatch 1,816、multiDate 1,486、goldPresent 431、latest 169、oldest 153、onlyOlder 262、onlyNewer 278、correct 1,047、correctGoldPresent 383、correctOnlyOlder 235、correctOnlyNewer 244、latestRetained 812（−11.8328pp）、oldestRetained 803（−12.286pp）；knowledge-update 78 题（correct 73、goldPresent 62、onlyOlder 17、onlyNewer 46）。10 项 verdict 全 true。
+
+**缺陷与边界。** ① gold 匹配用 `valueMatches` 归一化，短值可能匹配多行；② 笔记解析依赖两条 lane 的既有渲染格式；③ 删除策略代价是记录正确性上的反事实，未实现写侧字段与付费回放；④ 未区分同日期多笔记的次序语义；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.6456**。
+
+
+## R403 — 审计：Hybrid vs polarity 三臂配对零调用门
+
+**变更核验。** 新增 `memory-hybrid-polarity-gate.ts`、`bin/memory-hybrid-polarity-gate.ts`、7 项测试（模块四维 100/100/100/100）、夹具 `eval/fixtures/memory-hybrid-polarity-gate.json`（89,525 B，sha `2d4f523a…`）、记录 `eval/results/poc-memory-hybrid-polarity-gate-r403.json`（94,250 B，sha `4d178f6b…`）；接入 `eval/index.ts`、`package.json` `eval:memory-hybrid-polarity-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 442 模块 / 175,692 行 / eval 298 / 134,948 / core 86 / 23,855，README 层表同步。
+
+**读数核验。** 500 行；三臂 lexical 386（LLM 2.4588 / 冷算 2.7946）、hybrid 396（LLM 2.4725 / 冷算 2.8322 / 嵌入 3.1084，6,216,709 tokens、1,000 calls / 合计 5.5809 / 冷合计 5.9406）、polarity 401（LLM 2.8649 / 冷算 2.8730）；配对 polarityVsLexical 380/6/21/93 +3.00pp p=0.0059、hybridVsLexical 374/12/22/92 +2.00pp p=0.1214、polarityVsHybrid 378/18/23/81 +1.00pp p=0.5327；成本块 surcharge 2.7160、冷 surcharge 3.0676、multiple 1.9480、embeddingShare 0.5570；六分层读数与记录一致。11 项 verdict 全 true。
+
+**缺陷与边界。** ① 三条记录来自不同轮次与暖缓存条件，冷算账单是反事实；② 只配对已记录臂，未测组合臂（hybrid 检索 + polarity 读）；③ 嵌入按记录记账未冷算；④ 夹具按 `question_id` 绑定官方 LME 夹具的 question_type，三条记录 sha 逐条绑定；⑤ 无新依赖、无 core 变更。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥134.6456**。
