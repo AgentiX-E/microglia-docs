@@ -22175,3 +22175,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 - **R409 桥接投影**：`bridgeNotPromoted`、`costExceedsCeiling` 均以事实判定为 true 记录；未把失败门槛的机制包装成“待验证”去花费 ¥10–15；1,986 行、四维 100 覆盖、逐字节复算。
 - **R410 validity 回放**：记录与门模块逐字节可复算；判定全部改为可证伪的事实语句（`validityAccuracyNotAboveBase`、`promotionFloorNotMet` 等），10 项全 true；记录文件名 `...-lme-polarity-validity-r410.json` 与实际 artifact 一致，未伪装成 `window-*` 命名。
 - **成本台账**：R409 ¥0 + R410 ¥2.9484 = 本轮 ¥2.9484；累计 ¥143.3117。无密钥入库、无跳测、无 `continue-on-error`。
+
+
+## R411 — 审计：引用覆盖天花板 oracle 投影与文档/台账一致性
+
+**变更核验。** 新增 `memory-locomo-coverage-ceiling-gate.ts`、`bin/memory-locomo-coverage-ceiling-gate.ts`、测试 7 项（模块 4，四维 100/100/100/100；记录 3）；夹具 `eval/fixtures/memory-locomo-coverage-ceiling-gate.json`（124,480 B，sha `6a866ef1…`）、记录 `eval/results/poc-memory-locomo-coverage-ceiling-gate-r411.json`（211,055 B，sha `54da062c…`）；接入 `eval/index.ts`、`package.json` `eval:memory-locomo-coverage-ceiling-gate` 与 `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 451 模块 / 179,212 行 / eval 306 / 138,370 / core 87 / 23,953，README 层表同步。
+
+**读数核验。** base 1,047/1,986 = 0.5272；projected 1,128.9139/1,986 = 0.5684；gain +4.12pp；gap 37.86pp；分类别 deltaPp：+16.67 / +41.62 / +39.59 / +72.73 / −21.68；8 项 verdict 全 true；`--check` 逐字节重放 ok。
+
+**缺陷与边界。** ① oracle 以“每类别 complete-row 准确率”作重赋值，不是实际模型可达成值，只是上界；② SOTA 0.9470 为外部登记参考、不重测；③ 只覆盖 LoCoMo 1,986 题；④ 夹具逐条绑定 R406 夹具与记录 sha；⑤ 无新依赖、无 core 变更、无密钥入库、无跳测。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。

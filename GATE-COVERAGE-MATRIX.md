@@ -1668,3 +1668,16 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-validity-arm-gate -- --check --record ...-r410` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 450 模块 / 178,874 行 / eval 305 / 138,032 / core 87 / 23,953 | matches | verified |
 | README layer table | `readme-layers.test.ts` | eval 305 / 138,032、core 87 / 23,953 | matches | verified |
+
+
+## R411 — LoCoMo 引用覆盖天花板 oracle 投影门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R411 覆盖天花板模块 | `memory-locomo-coverage-ceiling-gate.ts` | 1,986 行、逐类别 complete-row 准确率、oracle 投影、SOTA 参考 | 4 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-locomo-coverage-ceiling-gate.json` / `...-r411.json` | base 1047/1986=0.5272、projected 1128.9139=0.5684、+4.12pp、gap 37.86pp、8 verdicts | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-coverage-ceiling-gate-record.test.ts` | 逐字节复算 + 哈希 + 读数 + R406 夹具/记录 sha 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-coverage-ceiling-gate -- --check --record ...-r411` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 451 模块 / 179,212 行 / eval 306 / 138,370 / core 87 / 23,953 | matches | verified |
+| README layer table | `readme-layers.test.ts` | eval 306 / 138,370、core 87 / 23,953 | matches | verified |

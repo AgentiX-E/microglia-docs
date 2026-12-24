@@ -36589,3 +36589,23 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 
 - **成本。** 本轮实付 **¥0（R409）+ ¥2.9484（R410）= ¥2.9484**；累计成功记录口径 **¥143.3117**（¥140.3633 + ¥2.9484）。
 - **下一步。** 剩余候选：R404 提名者救援读产品化进 lane 默认清单（需把两段式救援接进 dispatch 读路径，约 1–2 天、估算 ≤¥10）；引用覆盖/排序器预算消融（R409 已否定包内实体扩展，须回到检索侧）；更强图记忆/嵌入（>¥30）。永久排除：npm 0.3.0（issue #1）、官方协议全量复现。
+
+## R411 — LoCoMo 引用覆盖天花板 oracle 投影门：顶格 0.5684，距 0.947 参考仍差 37.86pp（本轮实付 ¥0）
+
+**结论先行。** R406 测得 R392 渲染包对 LoCoMo 官方 evidence 的召回为 0.8131（2,289/2,815，缺 526 个引用），R409 证明一跳实体桥接仅回收 9/526。R411 零调用量化“完美引用覆盖”能买到多少上限：对 1,986 行中每个 missing>0 的行，重赋其所在类别的 complete-row 准确率，再取全体均值。
+
+| 指标 | 值 |
+| --- | ---: |
+| 题数 / 基线正确 / 基线准确率 | 1,986 / 1,047 / 0.5272 |
+| oracle 投影正确数 / 准确率 | 1,128.9139 / 0.5684 |
+| 投影增益 | +4.12pp |
+| 距已发表 0.9470 参考 | 37.86pp |
+
+分类别投影：cat1 complete 0.5207（missing 161 行，+16.67pp）、cat2 0.6495（30 行，+41.62pp）、cat3 0.5417（48 行，+39.59pp）、cat4 0.8042（39 行，+72.73pp）、cat5 0.1014（22 行，−21.68pp）。
+
+- **判定。** 8 项 verdict 全 true（`projectedGainBelowFivePoints`、`projectedCeilingBelowSixtyPercent`、`projectionBelowSotaReference`、`replicationVerified` 等）：即便官方引用 100% 召回，LoCoMo 也仅能到 56.84%，说明**引用覆盖不是主要瓶颈**；剩余 37.86pp 差距主要来自答案/阅读推理与记忆选择（连 complete-row 自身准确率也仅 52.72%，cat5 仅 10.14%）。下一步应回到读侧答案与记忆选择/排序，而非继续堆检索覆盖。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-locomo-coverage-ceiling-gate.ts`（schema `microglia.memory-locomo-coverage-ceiling/1`，metric `memory-locomo-coverage-ceiling@oracle-upper-bound/1`）+ CLI `bin/memory-locomo-coverage-ceiling-gate.ts`；夹具 `eval/fixtures/memory-locomo-coverage-ceiling-gate.json`（124,480 B，sha `6a866ef1…`）、记录 `eval/results/poc-memory-locomo-coverage-ceiling-gate-r411.json`（211,055 B，sha `54da062c…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-coverage-ceiling-gate.test.ts` 4 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + R406 夹具/记录绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-coverage-ceiling-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-coverage-ceiling-gate-r411`；耦合台账 **451 模块 / 179,212 行 / eval 306 / 138,370 / core 87 / 23,953**，README 层表同步。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。
+- **下一步。** 读侧答案/记忆选择质量（R411 已排除引用覆盖主因）；R404 提名者救援读产品化（需改 dispatch，约 1–2 天、≤¥10，先零调用门）；排序器/预算消融（零调用先）。
