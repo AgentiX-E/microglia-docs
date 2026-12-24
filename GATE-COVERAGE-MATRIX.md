@@ -1639,3 +1639,32 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-combined-arm-gate -- --check --record poc-memory-combined-arm-gate-r408` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 447 模块 / 177,844 行 / eval 302 / 137,002 / core 87 / 23,953 | matches | verified |
 | README layer table | `readme-layers.test.ts` | eval 302 / 137,002、core 87 / 23,953 | matches | verified |
+
+
+## R409 — 缺失引用实体桥接零调用投影门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R409 桥接投影模块 | `memory-locomo-bridge-projection.ts` | 1,986 行、5 类别、multi-hop 画像、成本上界 | 4 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-locomo-bridge-projection-gate.json` / `...-r409.json` | bridged 9/526、投影召回 0.8163、¥3.3516、bridgeNotPromoted | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-bridge-projection-record.test.ts` | 逐字节复算 + 哈希 + 读数 + R392/官方夹具绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-bridge-projection -- --check --record ...-r409` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 449 模块 / 178,413 行 / eval 304 / 137,571 / core 87 / 23,953 | matches | verified |
+| README layer table | `readme-layers.test.ts` | eval 304 / 137,571、core 87 / 23,953 | matches | verified |
+
+
+## R410 — validity 区间字段预设与双门配对
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 共享渲染原语 | `memory-validity-pack.ts` | `validityFieldAnnotatedPack` / `stripValidityAnnotations`；R405 门 re-export | 四维 100 / 100 / 100 / 100 | verified |
+| R410 臂预设 | `CORTEX_ARM_PRESETS` | `cortex-notes-window-stem-time-polarity-validity`（window/stem/16/16k/time/head+validity） | `memory-lane-cortex-arm.test.ts` 54 pass | verified |
+| R410 全量回放（上限 1,500 calls / ¥4） | `memory-lanes.yml` run 51607230731 | 394/500、997 calls、LLM ¥2.9484、冷算 ¥3.1027 | success | verified |
+| R410 双门模块 | `memory-validity-arm-gate.ts` | 500 行、配对 McNemar、六分层、晋级规则、10 verdicts | 4 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-validity-arm-gate.json` / `...-r410.json` | delta −1.40pp、p=0.2295、surcharge ¥0.0835 / 冷算 ¥0.2297、默认维持 polarity | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-validity-arm-gate-record.test.ts` | 逐字节复算 + 哈希 + 读数 + R395/R410 双记录绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-validity-arm-gate -- --check --record ...-r410` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 450 模块 / 178,874 行 / eval 305 / 138,032 / core 87 / 23,953 | matches | verified |
+| README layer table | `readme-layers.test.ts` | eval 305 / 138,032、core 87 / 23,953 | matches | verified |

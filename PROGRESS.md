@@ -36548,3 +36548,44 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **下一步。** 缺失引用（R406 的 323 个 multi-hop 缺失、64.71% 零交叠、82.66% 被提名者发言）的说话人/实体桥接检索零调用投影门；写侧 validity 区间字段付费回放消融（顶 ¥3，需批准）。
 
 **成本。** 本轮实付 **¥5.5953**（R407：LLM ¥2.4869 + 嵌入 ¥3.1084，上限 ¥9）+ ¥0（R408 零调用）；累计成功记录口径 **¥140.3633**（¥134.7680 + ¥5.5953）。
+
+
+## R409 — LoCoMo 缺失引用一跳实体桥接零调用投影门：仅回收 9/526，判不上付费臂（本轮实付 ¥0）
+
+**结论先行。** R406 显示 R392 渲染包对官方 evidence 的召回为 0.8131（2,289/2,815），缺失 526 个引用，其中 multi-hop 缺失 323 个且 64.71% 与问句零词干交叠、82.66% 出自问句提名的参与者。R409 零调用投影“一跳实体桥”：以渲染包已携带的轮为 anchor，把同对话中每个未携带轮按与 anchor 共享的内容词干数（剔除说话人名）降序、轮序升序取 top-2 作为桥接候选，再看多少缺失官方引用落在桥接候选里。
+
+| 指标 | 值 |
+| --- | ---: |
+| 题数 | 1,986 |
+| 官方引用 / 包内存在 / 缺失 | 2,815 / 2,289 / 526 |
+| 基线召回 → 投影召回 | 0.8131 → 0.8163 (+0.32pp) |
+| 回收缺失引用 | 9 / 526（1.71%） |
+| multi-hop 召回（n=282，缺 323） | 0.6346 → 0.6414；回收 6 |
+| 零交叠缺失回收 | 2 / 209（0.96%） |
+| 被提名者缺失回收 | 6 / 267（2.25%） |
+| multi-hop 全引用行 | 121 → 123 |
+| 注入字符上界 / 峰值成本上界 | 1,551,746 / USD 0.4655 = ¥3.3516 |
+
+- **判定。** 预先登记的晋级门槛（回收 ≥5% 缺失、零交叠回收 ≥5%、召回增益 ≥1pp、冷成本 ≤¥3）全部未达：`bridgeNotPromoted=true`、`costExceedsCeiling=true`，因此不派发原计划的 ¥10–15 桥接臂付费配对——零调用投影省下了该笔预算。结论：缺失引用不是“离包一拍”的共享实体邻居，包内扩展难以补齐，下一步应回到检索覆盖本身（预算/排序器），而非在渲染包上做实体扩展。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-locomo-bridge-projection.ts`（schema `microglia.memory-locomo-bridge-projection/1`，metric `memory-locomo-bridge@entity-expansion-projection/1`）+ CLI `bin/memory-locomo-bridge-projection.ts`；夹具 `eval/fixtures/memory-locomo-bridge-projection-gate.json`（483,795 B，sha `3cd63b76…`）、记录 `eval/results/poc-memory-locomo-bridge-projection-gate-r409.json`（729,611 B，sha `b3bcea4f…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-bridge-projection.test.ts` 4 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + R392 记录与官方夹具绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-bridge-projection` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-bridge-projection-gate-r409`；耦合台账 **449 模块 / 178,413 行 / eval 304 / 137,571 / core 87 / 23,953**，README 层表同步。
+- **并行项。** R410（读侧 validity 区间字段预设 `cortex-notes-window-stem-time-polarity-validity` 全量 LME 付费回放，上限 1,500 calls / ¥4）已按同一提交派发并在读。
+
+
+## R410 — 读侧 validity 区间字段付费回放：394/500（−1.40pp），默认维持 polarity（本轮实付 ¥2.9484）
+
+**结论先行。** R405 零调用门把 validity 区间字段写进匹配笔记（LongMemEval-S 行均 +482.7 字符、gold 不变）；R410 将其作为读写预设 `cortex-notes-window-stem-time-polarity-validity` 接入 cortex-arm 并全量付费回放 500 题（run `51607230731` success，999/997 调用内，上限 1,500 calls / ¥4）。读数：**394/500 = 0.7880**，比 R395 polarity 默认 **401/500 = 0.8020 低 1.40pp**；配对表 bothCorrect 385 / baseOnly 16 / validityOnly 9 / bothWrong 90，gain 9、loss 16，McNemar **p = 0.2295**（不显著）。账单：prompt 1,997,701（cached 145,789）、completion 218,853、LLM USD 0.4095 = **¥2.9484**（记录实付，+¥0.0835；冷算 ¥3.1027，+¥0.2297；1.0291 倍；额外 124,461 prompt token）。10 项 verdict 全 true：`validityAccuracyNotAboveBase`、`validityVsBaseNotSignificant`、`promotionFloorNotMet`、`shippingDefaultStaysPolarity`、`replicationVerified`。分层：multi-session 77→78、knowledge-update 73→72、single-session-user 70→68、temporal-reasoning 107→103、preference 18→17、assistant 56→56。**判定：默认维持词法 + polarity，不启用 validity 字段；提前登记的晋级规则（≥1pp、p<0.05、冷成本 ≤+¥0.50）未达，避免把注意力噪声写进默认包。**
+
+| 模块 / 文件 | 说明 |
+| --- | --- |
+| `memory-validity-pack.ts` | 从 R405 门抽出共享渲染原语 `validityFieldAnnotatedPack` / `stripValidityAnnotations`，R405 门改为 re-export（四维 100） |
+| `memory-lane-cortex-arm.ts` | 新增 `validityField` 预设维度与 `cortex-notes-window-stem-time-polarity-validity` 预设（LME/LoCoMo 通用，speakers 由 lane 推导），limitations 记录 read-side validity field |
+| `memory-validity-arm-gate.ts` + `bin/memory-validity-arm-gate.ts` | schema `microglia.memory-validity-arm-gate/1`，metric `memory-validity-arm@paired-accuracy-cost/1`；冷算账单、配对 McNemar、六分层、晋级规则 |
+| 夹具/记录 | `eval/fixtures/memory-validity-arm-gate.json`（72,861 B，sha `393eadbc…`）；`eval/results/poc-memory-validity-arm-gate-r410.json`（76,362 B，sha `82dd62b3…`）；`--check` 逐字节复算 ok |
+| R410 记录 | `eval/results/poc-memory-lane-full-lme-polarity-validity-r410.json`（8,475,641 B，sha `4fc6cb49…`）；artifact `17777713588` |
+| 测试 | 模块 `memory-validity-arm-gate.test.ts` 4 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + 680 行/500 行绑定）；预设测试 `memory-lane-cortex-arm.test.ts` 54 项；`memory-lane-recall.test.ts` 10 项 |
+| 接线 | `eval/index.ts`、`package.json`（`eval:memory-validity-arm-gate` + check 链）、`ci.yml`、`host-arms.yml`；`memory-lanes.yml` 输入说明列出新预设；耦合台账 **450 模块 / 178,874 行 / eval 305 / 138,032 / core 87 / 23,953**，README 层表同步 |
+
+- **成本。** 本轮实付 **¥0（R409）+ ¥2.9484（R410）= ¥2.9484**；累计成功记录口径 **¥143.3117**（¥140.3633 + ¥2.9484）。
+- **下一步。** 剩余候选：R404 提名者救援读产品化进 lane 默认清单（需把两段式救援接进 dispatch 读路径，约 1–2 天、估算 ≤¥10）；引用覆盖/排序器预算消融（R409 已否定包内实体扩展，须回到检索侧）；更强图记忆/嵌入（>¥30）。永久排除：npm 0.3.0（issue #1）、官方协议全量复现。
