@@ -36639,3 +36639,26 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **接线。** `memory/index.ts` 导出产品策略；`eval/index.ts` 导出 gate；`package.json` 增 `eval:memory-locomo-rescue-product-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-rescue-product-gate-r412`；耦合台账 **453 模块 / 179,761 行 / eval 307 / 138,781 / core 88 / 24,091 / coupledShare 0.2573**，README 层表同步。
 - **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。
 - **下一步。** P1 收尾：两段式救援接入 lane dispatch（先零调用投影/回放门，再 ≤¥10 付费回放）；P2 读侧答案/记忆选择与排序器/预算消融（先零调用）；P3 raw-evidence/治理标记对照（¥0–¥5）。
+
+
+## R413 — 两段式 premise-rescue 读策略接入 lane dispatch：1,208/1,986 = 0.6083（本轮实付 ¥0）
+
+**结论先行。** R412 只在已记录探针上验证了救援策略，R413 把它接进产品侧 `memory-lane-dispatch.ts` 的真实读路径：基线回答 → 归因旗标命中时发 premise check（16 token 上限）→ 仅 UNSUPPORTED 才发 rescue（16 token 上限）→ SUPPORTED 释放原弃答。同时把 `premiseAttributionFlag`、`selectPremiseCheckEvidence`、`buildPremiseCheckPrompt`、`premiseRescueOutcome` 收归产品模块 `memory/premise-rescue.ts`，R399/R401 改为复用同一实现；旧记录逐字节向后兼容，新记录携带 `readPolicy`、`item.rescue`、`totals.readPolicy`、`verdicts.readPolicyComplete`。零调用门联结 R399/R401/R404/R412 四份夹具复算全部读数。
+
+| 指标 | 值 |
+| --- | ---: |
+| 题数 / 基线正确 / 基线准确率 | 1,986 / 1,047 / 0.5272 |
+| 两段式最终正确 / 准确率 | 1,208 / 1,986 = 0.6083（+8.11pp） |
+| 距已发表 0.9470 参考 | 33.87pp |
+| 命中旗标 / check 调用 / 支持 / 不支持 | 667 / 667 / 92 / 575 |
+| rescue 调用 / 支持 / 不支持 | 575 / 145 / 430 |
+| 释放 / 弃答 / 截断未完成 | 145 / 430 / 0 |
+| 分层成本：基线 + 检查 + 救援 | ¥9.8863 + ¥0.1591 + ¥0.1224 = **¥10.1678** |
+| 增量读成本 / 每个净正确 | ¥0.2815 / ¥0.0017 |
+
+- **判定。** 11 项 verdict 全 true（`rowsAligned`、`baseMatchesRecordedScore`、`flaggedMatchesPremiseGate`、`checkRowCountsMatchParentProbe`、`rescueRowCountsMatchParentProbe`、`onlyUnsupportedInitiatesRescue`、`outcomesMatchProductGate`、`finalMatchesRecordedRescueSplit`、`stagedPolicyPositive`、`gapToSotaAboveThirtyPoints`、`replicationVerified`）。剩余 778 错仍为 410 读侧可答 + 219 缺引用可答 + 149 对抗；主战场与 R412 一致。
+- **文件。** `packages/microglia/src/memory/premise-rescue.ts` 扩展（归因旗标/check 证据/prompt/outcome）；`packages/microglia/src/eval/memory-locomo-premise-gate.ts`、`memory-locomo-premise-check.ts` 改为复用；`memory-lane-dispatch.ts` 新增 readPolicy 两段式执行、成本、totals、lines、replay；`bin/memory-lane-dispatch.ts` 新增 `--read-policy`；`.github/workflows/memory-lanes.yml` 新增 `read_policy` 输入；新门 `eval/memory-locomo-rescue-dispatch-gate.ts`（schema `microglia.memory-locomo-rescue-dispatch-gate/1`，metric `memory-locomo-rescue-dispatch@staged-policy/1`）+ CLI `bin/memory-locomo-rescue-dispatch-gate.ts`；夹具 `eval/fixtures/memory-locomo-rescue-dispatch-gate.json`（368,534 B，sha `35ed3487…`）、记录 `eval/results/poc-memory-locomo-rescue-dispatch-gate-r413.json`（533,909 B，sha `963ed336…`）；`--check` 逐字节复算 ok。
+- **测试。** 产品 `memory/__tests__/premise-rescue.test.ts` 10 项（四维 **100/100/100/100**）；dispatch 新增 `memory-lane-dispatch-read-policy.test.ts` 13 项（完整两段式、四类截断、校验错误、付费 loopback 全流程 + 截断拒绝 + 字节回放）；`memory-lane-dispatch.test.ts` 补并发非空内存臂与 stride 付费路径 2 项（共 69 项，四文件合计 114 项全过），`memory-lane-dispatch.ts` 四维 **100/100/100/100**；R413 门模块 4 项 + 记录绑定 3 项（四维 **100/100/100/100**）。
+- **接线。** `memory/index.ts` 新增导出；`eval/index.ts` 导出 gate；`package.json` 增 `eval:memory-locomo-rescue-dispatch-gate` 并接入 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-rescue-dispatch-gate-r413`；耦合台账 **454 模块 / 180,662 行 / eval 308 / 139,573 / core 88 / 24,200 / coupledShare 0.256**，README 层表同步；工作流校验脚本通过。
+- **成本。** 本轮实付 **¥0**（零模型、零嵌入调用；两段式成本为已记录分层口径算术和）；累计成功记录口径 **¥143.3117**。
+- **下一步。** P2 读侧答案/记忆选择与排序器/预算消融（先零调用）；P3 raw-evidence/治理标记对照（1 天，¥0–¥5）；P4 条件触发图记忆/嵌入（3–5 天，>¥30）；npm 0.3.0 与官方协议全量复现按用户指令永久排除。

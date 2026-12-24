@@ -22197,3 +22197,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 最终正确数为记录回复上的反事实，不是全新分层运行；② 救援收益建立在已记录 R401/R404 探针之上，分层总账为算术和；③ 仅覆盖 LoCoMo 1,986 题，未改变 dispatch 默认两段式执行路径（下一步）；④ 无新依赖、无 core 场景词、无密钥入库、无跳测。
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。
+
+
+## R413 — 审计：两段式读策略接入、单实现复用与覆盖率收口
+
+**变更核验。** 扩展产品模块 `memory/premise-rescue.ts`（`premiseAttributionFlag`、`selectPremiseCheckEvidence`、`buildPremiseCheckPrompt`、`premiseRescueOutcome`）；R399/R401 改为复用；`eval/memory-lane-dispatch.ts` 新增 readPolicy 两段式执行、`item.rescue`、`totals.readPolicy`、`verdicts.readPolicyComplete`、`--read-policy` CLI 与 `memory-lanes.yml` `read_policy` 输入；新门 `eval/memory-locomo-rescue-dispatch-gate.ts` + CLI；夹具 `eval/fixtures/memory-locomo-rescue-dispatch-gate.json`（368,534 B，sha `35ed3487…`）、记录 `eval/results/poc-memory-locomo-rescue-dispatch-gate-r413.json`（533,909 B，sha `963ed336…`）；接入 `memory/index.ts`、`eval/index.ts`、`package.json` script + `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 454 模块 / 180,662 行 / eval 308 / 139,573 / core 88 / 24,200，README 层表同步。
+
+**读数核验。** base 1,047/1,986 = 0.5272；final 1,208/1,986 = 0.6083；delta +161/+8.11pp；gap 33.87pp；flagged 667 / check 92 支持 575 不支持 / rescue 145 支持 430 不支持 / released 145 / abstained 430 / incomplete 0；剩余错误 149 对抗 + 410 可答完整 + 219 可答缺失 = 778；分层成本 9.8863+0.1591+0.1224=10.1678，增量 0.2815，每净正确 0.0017；11 项 verdict 全 true；`--check` 逐字节重放 ok。
+
+**缺陷与边界。** ① 两段式成本仍为已记录分层算术和，非本轮新付费分层运行；② 策略仅对 LoCoMo 且禁用 judge、要求 concurrency 1；③ 截断行记为 `incomplete` 且 `readPolicyComplete=false`，不把未完成策略计为有效释放；④ 记录字段仅在存在 policy 时写入以保持旧记录逐字节兼容；⑤ 无新依赖、无 core 场景词、无密钥入库、无跳测；⑥ 本轮顺带删除 dispatch 并发路径不可达的 `waveStop ?? 'completed'` 默认分支并补齐并发非空内存臂与 stride 付费路径测试，`memory-lane-dispatch.ts` 四维覆盖率 100/100/100/100。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。

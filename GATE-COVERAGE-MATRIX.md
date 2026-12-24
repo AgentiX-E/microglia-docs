@@ -1695,3 +1695,19 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-rescue-product-gate -- --check --record ...-r412` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 453 模块 / 179,761 行 / eval 307 / 138,781 / core 88 / 24,091 | matches | verified |
 | README layer table | `readme-layers.test.ts` | core 88 / 24,091、eval 307 / 138,781 | matches | verified |
+
+
+## R413 — 两段式 premise-rescue 读策略接入 lane dispatch
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 产品策略扩展 | `memory/premise-rescue.ts` | 归因旗标、check 证据与 prompt、三态 outcome 映射 | 10 tests pass；四维 100/100/100/100 | verified |
+| R399/R401 单一实现复用 | `memory-locomo-premise-gate.ts` / `memory-locomo-premise-check.ts` | 归因旗标、证据选择、prompt、标签解析委托产品模块 | 9+11 tests pass；四维 100/100/100/100 | verified |
+| dispatch 两段式读策略 | `eval/memory-lane-dispatch.ts` | readPolicy 校验、check/rescue 阶段、截断 incomplete、成本、totals、lines、回放兼容 | 13 新用例 + 69 既有，四维 100/100/100/100 | verified |
+| 付费 loopback 回放 | `memory-lane-dispatch-read-policy.test.ts` | 全流程两段式、调用/成本/客户端预算截断、拒绝后不乱序、逐字节回放 | 13 tests pass | verified |
+| R413 dispatch 门 | `eval/memory-locomo-rescue-dispatch-gate.ts` | 1,986 行联结、阶段计数、错误预算、分层成本、11 verdicts | 4 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-rescue-dispatch-gate.json` / `...-r413.json` | 1,208/1,986 = 0.6083、+8.11pp、gap 33.87pp、145/430/0、¥10.1678 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-rescue-dispatch-gate-record.test.ts` | 逐字节复算 + 哈希 + 4 上游夹具/记录 sha 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml`、`memory-lanes.yml` | `eval:memory-locomo-rescue-dispatch-gate -- --check --record ...-r413`；`--read-policy` + `read_policy` 输入 | wired | verified |
+| coupling ledger | `eval:coupling-check` | 454 模块 / 180,662 行 / eval 308 / 139,573 / core 88 / 24,200 | matches | verified |
+| README layer table | `readme-layers.test.ts` | core 88 / 24,200、eval 308 / 139,573 | matches | verified |
