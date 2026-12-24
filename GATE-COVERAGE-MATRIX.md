@@ -1530,3 +1530,16 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-premise-gate -- --check --record poc-memory-locomo-premise-gate-r399` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 438 模块 / 173,275 行 / eval 294 / 132,531 / core 86 / 23,855 | 12 checks pass | verified |
 | README layer table | `readme-layers.test.ts` | eval 294 / 132,531、core 86 / 23,855 | matches | verified |
+
+
+## R400 — LoCoMo 证据补全零调用门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R400 补全门模块 | `memory-locomo-completion-gate.ts` | 1,986 行、4 覆盖桶、5 类别、3 邻接策略、邻接会话、词法上限、12 verdicts | 8 tests pass | verified |
+| 模块四维覆盖率 | vitest v8（单文件） | stmts/branch/funcs/lines | 100 / 100 / 100 / 100 | verified |
+| 门夹具/记录 | `memory-locomo-completion-gate.json` / `poc-memory-locomo-completion-gate-r400.json` | 1,986 行、missing 525、上限 +4.51pp、邻接精度 0.15–0.23% | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-completion-gate-record.test.ts` | 逐字节复算 + 哈希 + 读数 + R392 记录绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-completion-gate -- --check --record poc-memory-locomo-completion-gate-r400` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 439 模块 / 173,945 行 / eval 295 / 133,201 / core 86 / 23,855 | 12 checks pass | verified |
+| README layer table | `readme-layers.test.ts` | eval 295 / 133,201、core 86 / 23,855 | matches | verified |

@@ -36392,3 +36392,22 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **测试。** 模块 `memory-locomo-premise-gate.test.ts` 9 项（四维 **100/100/100/100**）；记录绑定 `memory-locomo-premise-gate-record.test.ts` 3 项（逐字节复算 + 哈希 + 分层/读数 + R392 记录绑定）。
 - **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-premise-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-premise-gate-r399`；耦合台账 **438 模块 / 173,275 行 / eval 294 / 132,531 / core 86 / 23,855**，README 层表同步。
 - **下一步。** ① 拒答分支的付费候选：仅对 attribution 命中或全量 cat5 走一次前提检查（CoMMA 的 abstain/clarify 动作），顶 ¥3；② LoCoMo 多跳证据补全零调用门（T-MEM 邻接扩展，上限已在本轮模拟：±1/±2/±4 周转只回收 52/77/94 个缺失引用、精度约 1%，会话邻接需 +26k 字符/题）；③ 时态问题写侧 validity 区间。
+
+
+## R400 — LoCoMo 证据补全零调用门：覆盖缺口真实，局部扩展噪声过大（本轮实付 ¥0）
+
+**结论先行。** R392 默认 window 臂在 1,986 题中有 298 题证据未覆全（167 部分、131 全无；2,821 个有效证据引用里缺 525 个，官方 evidence 字符串含 2 个畸形 token）。正确率随覆盖度陡降：全覆 0.5724、部分 0.3473、全无 0.1756，因此**完美补全的理论上限只有 +4.51pp**；缺失引用中 323 个（61.5%）属于 multi-hop（282 题中的 161 题）。新零调用门 `memory-locomo-completion-gate` 在 R392 已渲染包上给三种模型无关扩展定价：
+
+| 扩展 | 回收 / 525 | 受益题数 | 新增轮 | 新增字符 | 每题均摊字符 | 精度 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 同会话相邻轮 ±1（cap 32） | 52（9.9%） | 52 | 22,746 | 3,227,264 | 1,625 | 0.23% |
+| 同会话相邻轮 ±2（cap 32） | 77（14.7%） | 74 | 44,938 | 6,035,195 | 3,039 | 0.17% |
+| 同会话相邻轮 ±4（cap 32） | 91（17.3%） | 85 | 61,930 | 8,126,694 | 4,092 | 0.15% |
+| 时间相邻会话（整段） | 196（37.3%） | 131 | — | 50,288,089 | 25,321 | — |
+| 问句词项词法上限 | 178（33.9%） | — | — | — | — | — |
+
+- **读数。** 邻接扩展回收不足 1/5、精度 0.15–0.23%、每题多 1.6k–4.1k 字符；相邻会话回收 37.3% 但每题 +25,321 字符；即使完美问句词项检索也只覆盖 33.9%。12 项 verdict 全 true。结论：不新增补全臂，缺口要靠**第一阶段检索选择**而不是事后扩展。
+- **文件。** 新模块 `packages/microglia/src/eval/memory-locomo-completion-gate.ts`（schema `microglia.memory-locomo-completion-gate/1`，metric `memory-locomo-completion@evidence-expansion/1`，导出 `locomoCompletionFeatures`、`parseLocomoEvidence`、`locomoPackDias`）+ CLI `bin/memory-locomo-completion-gate.ts`；夹具 `eval/fixtures/memory-locomo-completion-gate.json`（612,295 B，sha `9102fb02…`，1,986 行）+ 记录 `eval/results/poc-memory-locomo-completion-gate-r400.json`（sha `9ad34278…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-completion-gate.test.ts` 8 项（四维 **100/100/100/100**）；记录绑定 3 项（逐字节复算 + 哈希 + 读数 + R392 记录绑定）。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-completion-gate` 并接 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-completion-gate-r400`；耦合台账 **439 模块 / 173,945 行 / eval 295 / 133,201 / core 86 / 23,855**，README 层表同步。
+- **下一步。** ① 拒答读侧分支付费候选（R399：attribution 命中 667 题或全量 cat5 446 题，一次廉价前提检查，顶 ¥3）；② 时态问题写侧 validity 区间零调用门（EverOS Foresight 思路）；③ 第一阶段检索选择（multi-hop 161 题）回顾：R398/R400 都指向检索/读侧，而非后处理。
