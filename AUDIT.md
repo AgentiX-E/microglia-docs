@@ -22389,3 +22389,5 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 本轮没有任何模型调用与任务成功率读数；② `opening` 是环境文本，不是模型输出，floor 的 wins 来自随机 walker，不是基线；③ 三臂配对仅登记未派发，成本为 0；④ 设计中的 MDE 16.73pp 来自 R430 同一 n，若 cortex 与 microglia 检索高度重合则配对不可分辨，只能报一致率；⑤ 无密钥/PAT 入库、无跳测。
 
 **成本。** 本轮实付 **¥0**；累计 **¥206.9404**。
+
+**CI 记录。** 推 `73679df2` 的 ci run `51819675460` 失败：`test_cli.py::test_every_suite_here_is_a_suite_the_ci_runs` 发现新增的 `test_openings` 未在 `ci.yml` 的 `for suite in` 清单里（CI 跑 `ci.yml` 时该断言会检查声明集合与磁盘集合相等）。修复：`ci.yml` 清单加入 `test_openings`、`alfworld.yml` 的 unit 步加入 `test_openings.py`，推 `946bb92e`；ci run `51821215794` success，`73679df2` 的 alfworld push run `51819675476` success。
