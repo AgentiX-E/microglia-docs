@@ -22278,3 +22278,25 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 仅回放 R418 记录与 pack 特征，不重跑 prompt；② 否定结论仅限这些词法信号，不代表 rubric/prompt 改动无效；③ oracle 为给定 flag 上界，不是更好检索器；④ SOTA 0.947 不重测；⑤ 行级校验强制 unflagged 零特征、rescueEvidence≤2、replyInRescue≤replyTerms 等；⑥ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
 
 **成本。** 本轮实付 **¥0**；累计 **¥153.3621**。
+
+
+## R421 — 审计：证据可见性头寸与探针成本上界
+
+**变更核验。** 新门 `eval/memory-locomo-read-policy-headroom-gate.ts` + CLI；夹具 `memory-locomo-read-policy-headroom-gate.json`（220,939 B，sha `72ce5347…`）、记录 `...-r421.json`（311,615 B，sha `c5cdde31…`）；接入 `eval/index.ts`、`package.json`、`ci.yml`、`host-arms.yml`；README 层表与 coupling 台账同步至 461 模块 / 185,445 行 / eval 315 / 144,356。
+
+**读数核验。** 逐字节复算 ok；667 行 flag 分区 loss 87 / gain 251 / abstainedAnswerableWrong 72 / released 144 / outside 89；loss packHasGold=81，current check/rescue/either = 31/25/36，wider = 38/47/53，newly = 7/22/17，unseenEvenWider=34；gain stratum 全零；探针 434 行、至多 868 calls、checkPromptChars 560,247、rescuePromptChars 483,405、最大单 prompt 1,729/1,632 字符、worstCaseCny 2.4947 ≤ ceiling 3.00、expected 0.40–0.90；阈值 77/43；sotaGapPp 34.5288；9 verdict 全 true。
+
+**缺陷与边界。** ① 零调用，可见性仅词干匹配，不含语义；② 第 4 轮与 300 字符之外的证据不可见；③ 17 条仅为头寸，未证收益；④ SOTA 0.947 不重测；⑤ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
+
+**成本。** 本轮实付 **¥0**；累计 **¥153.3621**。
+
+
+## R422 — 审计：加宽证据探针回放与 precision-candidate 决策
+
+**变更核验。** 新模块 `eval/memory-locomo-read-policy-evidence-gate.ts` + CLI + workflow `memory-locomo-read-policy-evidence.yml`；探针 `...-probe-r422.json`（344,415 B，sha `4e1b3d40…`）、夹具 `...-gate.json`（118,263 B，sha `d7943caa…`）、记录 `...-gate-r422.json`（172,257 B，sha `1939acc6…`）；接入 `eval/index.ts`、`package.json`、`ci.yml`、`host-arms.yml`。
+
+**读数核验。** 探针逐字节复算 ok；864 calls（434 check / 430 rescue），tokens 245,481/512/3,416，USD 0.0388 = ¥0.2794，标签 40/824/0，4 verdict 全 true；探针源绑定 R418 sha `b036e174…`、R421 夹具 sha `72ce5347…`、full fixture sha `aae63643…`。门逐字节复算 ok；667 行，final 1,219（+24 vs staged，+188 vs base）；losses 60 / gains 248；paired staged 1,192/27/3/400 p=0.000008430332；paired base 971/248/60/707 p=2.638921e-28；类别 104/187/24/612/292（net -12/-8/-5/-35/+248），lossShare 0.1034/0.041/0.1724/0.0541；9 判据 7 真 2 假 → precision-candidate；sotaGapPp 33.3203；8 verdict 全 true。
+
+**缺陷与边界。** ① 仅重读 434 条 abstained 行，233 条保留记录结果；② 加宽证据来自渲染 pack，措辞/parser/判定不改；③ unparsed 沿用产品语义；④ 词干重叠忽略第 4 轮与 300 字符之外；⑤ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
+
+**成本。** 本轮实付 **¥0.2794**；累计 **¥153.6415**。

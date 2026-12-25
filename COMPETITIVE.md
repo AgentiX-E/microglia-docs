@@ -14239,3 +14239,22 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 
 **位置判断。** ① 读策略的净增益（+8.26pp）在 1,986 题上达到 p = 1.4e-19，但收益与损害结构不可分割：cat5 对抗 +251、可答类 −87，且四类可答全部净负，因此只能 `conditional`，默认保持 `read_policy: none`；② 87 条 policy loss 与 251 条 policy gain 在词面溯源（79/87 vs 224/251 全溯源）、回复长度、rescue 证据数上不可分，下一杠杆是 rubric/证据选择（全历史或 swap-check 探针），而非 flag 阈值；③ oracle 0.6606 是给定 flag 集合的上界，不代表更好检索器；④ LongMemEval / τ²-bench / ALFWorld 位置不变（R419/R420 未触碰），本仓仍无任何公开榜名次，不宣称 SOTA；⑤ 公开协议全量复现与 npm 0.3.0 按用户指令永久排除。
 
+
+## R421–R422 — 加宽证据读探针：LoCoMo 0.6138，precision-candidate 与 SOTA 位置
+
+R421 零调用头寸门证明 87 条 policy loss 中 81 条 gold 词干在 pack 内，当前 2 轮×400 字符窗口任一可见 36 条，加宽到 4 轮×300 字符任一可见 53 条（新暴露 17 条，仍有 34 条不可见）。R422 按预注册计划派发付费探针（workflow run `51722023817`，864 calls，all off-peak，实付 **¥0.2794**；40 supported / 824 unsupported / 0 unparsed），在 667 行策略上得 **1,219/1,986 = 0.6138**：相对 staged 0.6017 **+24（+1.2085pp）**，相对 base 0.5191 **+188（+9.4663pp）**；损失 87→60、收益 251→248，配对 staged 27 new-only / 3 staged-only（精确 McNemar p=8.43e-6）。四个可答类损失占比均 ≤0.20，但 cat1–4 净额仍为负、收益全部来自 cat5，决策 **`precision-candidate`**，默认 read policy 保持 opt-in。
+
+| 系统 / 读数 | LoCoMo 准确率 | 口径与说明 |
+| --- | ---: | --- |
+| Zep | 94.7 | 自报官方榜，prompt/检索/评测设置与本地 harness 不同 |
+| Agent Zero | 93.60 | 自报官方榜 |
+| Synap | 93.2 | 自报官方榜 |
+| Mem0 | 92.5 | 自报官方榜 |
+| MemOS | 88.83 | 自报官方榜 |
+| 第三方独立重评区间 | 37.0–57.6 | GoodMem 57.6 / Letta 52.2 / Mem0 50.0 / LangMem 45.7 / Zep 37.0 |
+| **microglia（R422 加宽证据）** | **0.6138** | 1,986 题全量（1,540 可答 + 446 对抗），答案臂 deepseek-flash，读策略 opt-in，探针另计 ¥0.2794 |
+| microglia（R418 staged） | 0.6017 | 同 harness，两段式 2 轮×400 字符 |
+| microglia（base 无策略） | 0.5191 | 同 harness |
+| SOTA 参考 | 0.947 | 外部参考，不重测；当前差距 33.3203pp |
+
+**位置判断。** ① 与第三方独立重评区间（37.0–57.6）相比，R422 的 0.6138 已高于该区间上界 3.8pp，且与自报官方榜（88.8–94.7）之间仍有 27.4–33.3pp 差距；② 加宽证据以 3 个收益换回 27 个损失，是本 harness 首次在 staged 之上取得显著净增（p=8.43e-6）而可答损害守则仍受控的读数；③ 决策仍为 `precision-candidate`，跨类净额守则未过，因此不能把 0.6138 作为默认产品读数对外宣称；④ 剩余 60 条损失集中在 cat4（35）与 cat1（12），下一步应针对可答弃答做 rubric/证据精度，而非继续加宽窗口；⑤ 竞争位次结论以同 harness 口径为准，官方榜数字仅作外部参照，不直接横比。

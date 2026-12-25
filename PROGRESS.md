@@ -36807,3 +36807,29 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **边界。** ① 仅回放 R418 记录与 pack 轮次特征，不重跑 check/rescue prompt；② 细化结论只否定这些词法信号，不断言 prompt/rubric 改动无效；③ oracle 是给定 flag 的上界，不代表更好检索器；④ SOTA 0.947 为外部参考；⑤ 模块与记录测试四维 100/100/100/100。
 - **文件。** `eval/fixtures/memory-locomo-read-policy-residual-gate.json`（642,702 B，sha `eb35ba6c…`）；`eval/results/poc-memory-locomo-read-policy-residual-gate-r420.json`（971,162 B，sha `46c9ae87…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`。
 - **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥153.3621**。
+
+
+## R421 — 读策略证据头寸门：87 条损失中 17 条藏在加宽证据里，探针最坏 ¥2.4947
+
+**结论先行。** R421（`eval/memory-locomo-read-policy-headroom-gate.ts`，schema `microglia.memory-locomo-read-policy-headroom-gate/1`，metric `memory-locomo-read-policy@evidence-headroom/1`）零调用重放 R418 旗标与 pack 轮次，核算 87 条 policy loss 的 gold 词干在渲染 pack、当前两段证据（2 轮 × 400 字符）与加宽证据（4 轮 × 300 字符：check 任意说话人 / rescue 仅被提名说话人）中的可见性。**87 条损失中 81 条 pack 含 gold 词干；当前窗口任一可见 36 条（check 31 / rescue 25），加宽后任一可见 53 条（check 38 / rescue 47），新暴露 17 条（check 7 / rescue 22 / either 17），仍有 34 条在更宽证据之外。** 251 条 policy gain 的 pack 均无 gold 词干（类别 5 无 gold 答案词），词面不可分，故加宽探针是针对弃答行的精度测试而非全量重派发。
+
+434 条 R418 abstained 行的探针计划：434 check + 至多 434 rescue = 868 calls，峰值价最坏 **¥2.4947**，预期 ¥0.40–0.90，在 900 calls / ¥3 ceiling 内。预注册阈值：staged losses ≤77（救回 10 条）为 `precision-candidate` 门槛、≤43 为减半目标、每个可答类损失占比 ≤0.20、相对 base 精确 McNemar p<0.001、净增 ≥164 才达 staged。9 项 verdict 全 true，`--check` 逐字节复算 ok。
+
+- **边界。** ① 零调用，仅基于 R418 记录与 pack 词干可见性；② 加宽选择为词干重叠启发式，第 4 轮以后与 300 字符截断之外仍不可见；③ 17 条是可文档化头寸，非已证收益；④ SOTA 0.947 为外部参考；⑤ 模块与记录测试四维 100/100/100/100。
+- **文件。** `eval/fixtures/memory-locomo-read-policy-headroom-gate.json`（220,939 B，sha `72ce5347…`）；`eval/results/poc-memory-locomo-read-policy-headroom-gate-r421.json`（311,615 B，sha `c5cdde31…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`。
+- **台账。** 461 模块 / 185,445 行 / eval 315 / 144,356 / core 88 / 24,200（README 层表同步）。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥153.3621**。
+
+
+## R422 — 加宽证据读探针：27 损失换回 3 收益，0.6017 → 0.6138，决策 precision-candidate
+
+**结论先行。** R422（`eval/memory-locomo-read-policy-evidence-gate.ts`，schema `microglia.memory-locomo-read-policy-evidence-gate/1`，metric `memory-locomo-read-policy@evidence-widened-probe/1`）把两段读取从 2 轮 × 400 字符加宽到 4 轮 × 300 字符（check 任意说话人，rescue 仅被提名说话人），在 434 条 R418 abstained 行上保留产品原文 prompt 与 parser 不变，做了一次付费探针（workflow run `51722023817`，ceiling 900 calls / ¥3）：**864 calls（434 check + 430 rescue，4 条 check supported 跳过 rescue），prompt 245,481 / cached 512 / completion 3,416 tokens，USD 0.0388 = ¥0.2794（全部 off-peak），标签 40 supported / 824 unsupported / 0 unparsed，探针 4 项 verdict 全 true。**
+
+在 667 行策略上得 **1,219/1,986 = 0.6138**：相对 staged 1,195 **+24（+1.2085pp）**、相对 base 1,031 **+188（+9.4663pp）**。损失 87→**60**、收益 251→**248**；配对 staged 1,192 both / 27 new-only / 3 staged-only / 400 both-wrong，精确 McNemar **p=8.43e-6**；配对 base 971/248/60/707，p=2.64e-28。类别：cat1 116→104（-12）、cat2 195→187（-8）、cat3 29→24（-5）、cat4 647→612（-35）、cat5 44→292（+248，较 staged -3）。四个可答类损失占比全部 ≤0.20（0.1034 / 0.041 / 0.1724 / 0.0541），`answerableHarmBounded=true`。
+
+**决策 `precision-candidate`**：9 判据中 7 真，失败 `lossesHalved`（60>43）与 `perCategoryNetNonNegative`（cat1–4 仍净负；任何可答类弃答都是损失，收益只来自 cat5）。默认 read policy 仍保持 opt-in。加宽证据以 3 个收益换回 27 个损失，精度高；剩余 60 条损失为 cat4 35、cat1 12、cat2 8、cat3 5，下一步应转向避免可答弃答的 rubric/证据信号而非继续加宽窗口。8 项 verdict 全 true，`--check` 与 `--check-probe` 均逐字节复算 ok。
+
+- **边界。** ① 探针仅重读 434 条 abstained 行，233 条 released/outside 保留记录结果，非 667 行全量重派发；② 加宽证据来自渲染 pack 而非原始转写，prompt 措辞、标签 parser 与 rescue 判定沿用产品实现；③ unparsed 保持产品语义（仅显式 UNSUPPORTED 才弃答，rescue unparsed 保持弃答）；④ 词干重叠启发式仍忽略第 4 轮之后与 300 字符之外，类 5 无 gold 词；⑤ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
+- **文件。** 探针 `eval/results/poc-memory-locomo-read-policy-evidence-probe-r422.json`（344,415 B，sha `4e1b3d40…`）；夹具 `eval/fixtures/memory-locomo-read-policy-evidence-gate.json`（118,263 B，sha `d7943caa…`）；记录 `eval/results/poc-memory-locomo-read-policy-evidence-gate-r422.json`（172,257 B，sha `1939acc6…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`、workflow `memory-locomo-read-policy-evidence.yml`。
+- **台账。** 461 模块 / 185,445 行 / eval 315 / 144,356 / core 88 / 24,200。
+- **成本。** 本轮实付 **¥0.2794**（864 calls，all off-peak）；累计成功记录口径 **¥153.6415**（含 R418 ¥6.4382 + R422 ¥0.2794）。
