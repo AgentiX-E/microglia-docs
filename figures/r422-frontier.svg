@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="900" height="420" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="24" y="32" font-size="18" font-weight="700" fill="#0f172a">LoCoMo full split — read-policy accuracy and probe cost (R418 → R422)</text>
+  <text x="24" y="54" font-size="12" fill="#475569">n=1,986 (1,540 answerable + 446 adversarial); microglia harness, answer arm deepseek-flash. Competitor bars are self-reported and not directly comparable.</text>
+  <g font-size="12" fill="#334155" font-weight="700">
+    <text x="24" y="92">Accuracy (share correct)</text>
+    <text x="560" y="92">Probe spend (CNY)</text>
+  </g>
+  <g stroke="#e2e8f0"><line x1="24" y1="100" x2="520" y2="100"/><line x1="560" y1="100" x2="876" y2="100"/></g>
+  <g font-size="12" fill="#0f172a">
+    <text x="24" y="126">microglia base (no policy)</text>
+    <text x="24" y="156">microglia R418 staged</text>
+    <text x="24" y="186">microglia R422 wider evidence</text>
+    <text x="24" y="216">R420 flag-set oracle</text>
+    <text x="24" y="246">SOTA reference (external)</text>
+    <text x="24" y="276">third-party re-eval ceiling</text>
+    <text x="24" y="306">Zep self-reported</text>
+  </g>
+  <g>
+    <rect x="230" y="114" width="104" height="16" rx="3" fill="#94a3b8"/>
+    <rect x="230" y="144" width="120" height="16" rx="3" fill="#64748b"/>
+    <rect x="230" y="174" width="123" height="16" rx="3" fill="#059669"/>
+    <rect x="230" y="204" width="132" height="16" rx="3" fill="#7c3aed"/>
+    <rect x="230" y="234" width="189" height="16" rx="3" fill="#334155"/>
+    <rect x="230" y="264" width="115" height="16" rx="3" fill="#cbd5e1"/>
+    <rect x="230" y="294" width="189" height="16" rx="3" fill="#e2e8f0"/>
+  </g>
+  <g font-size="11" fill="#0f172a">
+    <text x="340" y="126">0.5191 (1,031)</text>
+    <text x="356" y="156">0.6017 (1,195)</text>
+    <text x="359" y="186">0.6138 (1,219) +24</text>
+    <text x="368" y="216">0.6606 (1,312)</text>
+    <text x="425" y="246">0.947</text>
+    <text x="351" y="276">0.576</text>
+    <text x="425" y="306">0.947</text>
+  </g>
+  <g font-size="12" fill="#0f172a">
+    <text x="560" y="126">R418 answer + policy</text>
+    <text x="560" y="156">R422 widened probe</text>
+    <text x="560" y="186">R421 headroom gate</text>
+    <text x="560" y="216">Cumulative committed spend</text>
+  </g>
+  <g>
+    <rect x="680" y="114" width="120" height="16" rx="3" fill="#64748b"/>
+    <rect x="680" y="144" width="5" height="16" rx="2" fill="#f59e0b"/>
+    <rect x="680" y="174" width="0.1" height="16" fill="#2563eb"/>
+    <rect x="690" y="204" width="176" height="16" rx="3" fill="#94a3b8" opacity="0.5"/>
+  </g>
+  <g font-size="11" fill="#0f172a">
+    <text x="808" y="126">6.4382</text>
+    <text x="700" y="156">0.2794 (864 calls, all off-peak)</text>
+    <text x="690" y="186">0</text>
+    <text x="706" y="216">153.6415</text>
+  </g>
+  <text x="24" y="348" font-size="11" fill="#475569">R422: final 1,219 (+24 vs staged, +188 vs base); losses 87→60, gains 251→248; paired vs staged 27 new-only / 3 staged-only; exact McNemar p=8.43e-6.</text>
+  <text x="24" y="366" font-size="11" fill="#475569">Decision precision-candidate: answerable loss shares all ≤0.20 (0.1034 / 0.041 / 0.1724 / 0.0541) but cat1–4 net remains negative; default read policy stays opt-in.</text>
+  <text x="24" y="384" font-size="11" fill="#475569">SOTA gap 33.32pp; remaining 60 losses: cat4 35, cat1 12, cat2 8, cat3 5. Next: rubric/abstention-precision probe before any default switch.</text>
+  <text x="24" y="406" font-size="11" fill="#64748b">Sources: eval/results/poc-memory-lane-full-locomo-staged-r418.json; poc-memory-locomo-read-policy-evidence-probe-r422.json; poc-memory-locomo-read-policy-evidence-gate-r422.json.</text>
+</svg>

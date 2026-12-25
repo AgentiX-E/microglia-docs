@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" font-family="Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="880" height="460" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="24" y="32" font-size="18" font-weight="700" fill="#0f172a">LoCoMo read-policy precision path — remaining steps (2026-12-25 onward)</text>
+  <text x="24" y="52" font-size="12" fill="#475569">Done: R418 staged 0.6017, R419 promotion gate, R420 residual gate, R421 headroom (17 losses visible), R422 widened probe 0.6138 (+24, p=8.43e-6, precision-candidate, CNY 0.2794).</text>
+  <g font-size="12" fill="#334155">
+    <text x="24" y="88" font-weight="700">Step</text>
+    <text x="340" y="88" font-weight="700">Cost / gate</text>
+    <text x="570" y="88" font-weight="700">Dec 25</text>
+    <text x="650" y="88" font-weight="700">Dec 26</text>
+    <text x="730" y="88" font-weight="700">Dec 27</text>
+    <text x="810" y="88" font-weight="700">Later</text>
+  </g>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="24" y1="96" x2="856" y2="96"/>
+    <line x1="568" y1="70" x2="568" y2="410"/>
+    <line x1="648" y1="70" x2="648" y2="410"/>
+    <line x1="728" y1="70" x2="728" y2="410"/>
+    <line x1="808" y1="70" x2="808" y2="410"/>
+  </g>
+  <g font-size="12" fill="#0f172a">
+    <text x="24" y="118">R421 evidence headroom gate</text>
+    <text x="24" y="148">R422 widened-evidence probe + gate</text>
+    <text x="24" y="178">P2 rubric / abstention-precision design</text>
+    <text x="24" y="208">P2 paid probe (60 losses left)</text>
+    <text x="24" y="238">Probe gate + promotion re-decision</text>
+    <text x="24" y="268">monthYear productization review (parallel)</text>
+    <text x="24" y="298">Default wiring (conditional trigger)</text>
+    <text x="24" y="328">P4 graph memory / embeddings (conditional)</text>
+  </g>
+  <g font-size="11" fill="#475569">
+    <text x="340" y="118">CNY 0 · 17 visible / 34 unseen</text>
+    <text x="340" y="148">CNY 0.2794 · 1,219 = 0.6138</text>
+    <text x="340" y="178">CNY 0 · 0.5 day</text>
+    <text x="340" y="208">CNY 0.3–1 (cap 3) · 0.5 day</text>
+    <text x="340" y="238">CNY 0 · 0.5 day</text>
+    <text x="340" y="268">CNY 0 · 0.5 day</text>
+    <text x="340" y="298">CNY 0 · only if cat1–4 net ≥ 0</text>
+    <text x="340" y="328">&gt; CNY 30 · 3–5 days</text>
+    <text x="340" y="358">Cumulative spend CNY 153.6415</text>
+  </g>
+  <g>
+    <rect x="120" y="104" width="140" height="18" rx="4" fill="#94a3b8"/>
+    <rect x="430" y="134" width="138" height="18" rx="4" fill="#94a3b8"/>
+    <rect x="574" y="174" width="74" height="18" rx="4" fill="#2563eb"/>
+    <rect x="648" y="204" width="74" height="18" rx="4" fill="#f59e0b"/>
+    <rect x="722" y="234" width="80" height="18" rx="4" fill="#2563eb"/>
+    <rect x="574" y="264" width="148" height="18" rx="4" fill="#60a5fa" opacity="0.7"/>
+    <rect x="716" y="294" width="80" height="18" rx="4" fill="#cbd5e1" stroke="#94a3b8" stroke-dasharray="4 3"/>
+    <rect x="800" y="324" width="52" height="18" rx="4" fill="#cbd5e1" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  </g>
+  <g font-size="11" fill="#64748b">
+    <rect x="24" y="438" width="10" height="10" fill="#94a3b8"/><text x="40" y="447">done</text>
+    <rect x="86" y="438" width="10" height="10" fill="#2563eb"/><text x="102" y="447">zero-call (CNY 0)</text>
+    <rect x="216" y="438" width="10" height="10" fill="#f59e0b"/><text x="232" y="447">paid probe (cap CNY 3)</text>
+    <rect x="374" y="438" width="10" height="10" fill="#cbd5e1" stroke="#94a3b8"/><text x="390" y="447">conditional trigger</text>
+    <text x="580" y="447">Excluded forever: npm publish, full official-protocol rerun</text>
+  </g>
+</svg>
