@@ -1765,3 +1765,24 @@ held writes, memory restores, guard asserts one digest.
 | 策略默认 | `memory-lanes.yml` `read_policy` | 维持 `none`（opt-in），待预注册晋级门 | unchanged | pending |
 | coupling ledger | `eval:coupling-check` | 457 模块 / 182,159 行 / eval 311 / 141,070 / core 88 / 24,200 | matches | verified |
 | README layer table | `readme-layers.test.ts` | core 88 / 24,200、eval 311 / 141,070 | matches | verified |
+
+## R419 — 读策略晋级门（conditional）
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R419 promotion 门 | `eval/memory-locomo-read-policy-promotion-gate.ts` | 1,986 行配对 2×2、精确 McNemar、八判据、热/冷成本、决策 | 7 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-read-policy-promotion-gate.json` / `...-r419.json` | base 1,031 / final 1,195；decision `conditional`；failed `[perCategoryNetNonNegative]`；p=1.405684e-19 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-read-policy-promotion-gate-record.test.ts` | 逐字节复算 + 哈希 + R418 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-read-policy-promotion-gate -- --check --record ...-r419` | wired | verified |
+| 策略默认 | `memory-lanes.yml` `read_policy` | 维持 `none`（conditional 不晋级） | unchanged | verified |
+| coupling ledger | `eval:coupling-check` | 459 模块 / 183,848 行 / eval 313 / 142,759 / core 88 / 24,200 | matches | verified |
+
+## R420 — 读策略残差归因门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R420 residual 门 | `eval/memory-locomo-read-policy-residual-gate.ts` | 791 残差五桶、12 格决策表、oracle 1,312、11 行细化表 | 5 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-read-policy-residual-gate.json` / `...-r420.json` | best `releaseReplyAtLeastEightTerms` +2 < 阈值 5.85；15 verdict 全 true | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-read-policy-residual-gate-record.test.ts` | 逐字节复算 + 哈希 + R418 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-read-policy-residual-gate -- --check --record ...-r420` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 459 模块 / 183,848 行 / eval 313 / 142,759 / core 88 / 24,200 | matches | verified |

@@ -22258,3 +22258,23 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 新答案采样臂，非与 R392 逐行配对；R418 1,195 与 R413 投影 1,208 的差异来自 base 1,031 vs 1,047 的跨日漂移，不是策略失效；② 87 条可答行误弃答是既定精度代价；③ 策略仍为 opt-in（`read_policy: none`），晋级需预注册门（配对 McNemar、冷成本、失败代价、lane 边界），本轮不擅自改默认；④ R418 记录 32.7 MB 存于 eval/results，完整 replay 需外部 full fixture（CI 不可复算，靠本地逐字节校验）；⑤ 无密钥入库、无跳测、无 `as any`。
 
 **成本。** 本轮实付 **¥6.4382**；累计成功记录口径 **¥153.3621**（¥146.9239 + ¥6.4382）。
+
+## R419 — 审计：预注册晋级规则、规则不可篡改与 `conditional` 判定
+
+**变更核验。** 新门 `eval/memory-locomo-read-policy-promotion-gate.ts` + CLI；夹具 `memory-locomo-read-policy-promotion-gate.json`（1,020,344 B，sha `5fff8bd0…`）、记录 `...-r419.json`（1,394,370 B，sha `1fa1764d…`）；接入 `eval/index.ts`、`package.json`、`ci.yml`、`host-arms.yml`；耦合台账 459 模块 / 183,848 行 / eval 313 / 142,759 / core 88 / 24,200，README 层表同步并通过 `readme-layers.test.ts`。
+
+**读数核验。** 逐字节复算 ok；配对 944/251/87/704；精确 McNemar p=1.405684e-19；热成本 ¥5.9184 + ¥0.5198 = ¥6.4382（USD 0.8942），冷成本 ¥23.2546 + ¥0.5335 = ¥23.7881；策略 ¥0.003170/净正确、占比 0.0807、1,245 调用（peak 1,105，0.8876）；类别 cat1 116→97、cat2 195→183、cat3 29→24、cat4 647→596、cat5 44→295；八判据七真一假 → `conditional`，failed `[perCategoryNetNonNegative]`；14 项 verdict 中除 `perCategoryNetNonNegative=false` 外全 true，`decisionMatchesRegistered=true`、`replicationVerified=true`。
+
+**缺陷与边界。** ① 仅单条 R418 记录、单次答案采样；② 损害守则只看类内损失占比与净额，不度量其他数据集对抗占比；③ 冷成本按全 miss 价，属时段/缓存外推；④ SOTA 0.947 不重测；⑤ 行级校验强制 outcome/label/final 一致与 unflagged 零策略用量；⑥ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
+
+**成本。** 本轮实付 **¥0**；累计 **¥153.3621**。
+
+## R420 — 审计：残差归因、oracle 上界与零调用细化证伪
+
+**变更核验。** 新门 `eval/memory-locomo-read-policy-residual-gate.ts` + CLI；夹具 `memory-locomo-read-policy-residual-gate.json`（642,702 B，sha `eb35ba6c…`）、记录 `...-r420.json`（971,162 B，sha `46c9ae87…`）；接入 `eval/index.ts`、`package.json`、`ci.yml`、`host-arms.yml`。
+
+**读数核验。** 逐字节复算 ok；791 残差 五桶 533/30/69/72/87（+gain 251）；12 格决策表和 = 1,986；stages flagged 667（flagAdversarial 306、flaggedBase 245）、check 89/578/0、rescue 144/434/0、released 144、abstained 434、outsideFlagged 89；precision 0.4588、recall 0.6861；unflagged adversarial 140（base 19）；oracle 1,312 = 0.6606（+117 = 87 + 30）；11 条细化：identity 0、flagMarginAtLeastOne −35、flagMarginAtLeastTwo −93、flagSumOtherStrict −10、flagCntOtherStrict −41、flagNamedZeroOnly −161、releaseFullyAttested −145、releaseReplyAtLeastEightTerms +2（救 3 失 1）、releaseReplyAtLeastTenTerms +1、releaseEmptyRescueEvidence −3、releaseAttestedInRescue −53；阈值 5.85；15 verdict 全 true。
+
+**缺陷与边界。** ① 仅回放 R418 记录与 pack 特征，不重跑 prompt；② 否定结论仅限这些词法信号，不代表 rubric/prompt 改动无效；③ oracle 为给定 flag 上界，不是更好检索器；④ SOTA 0.947 不重测；⑤ 行级校验强制 unflagged 零特征、rescueEvidence≤2、replyInRescue≤replyTerms 等；⑥ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
+
+**成本。** 本轮实付 **¥0**；累计 **¥153.3621**。

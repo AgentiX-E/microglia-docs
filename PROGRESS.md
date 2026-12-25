@@ -36773,3 +36773,37 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **边界。** ① 新答案采样臂，非 R392 逐行配对；② 87 条可答误弃答是策略精度代价，未在默认开启；③ 策略仍为 opt-in（`read_policy: none` 默认），需预注册晋级门；④ 5 项 verdict 全 true；无密钥入库、无跳测。
 - **文件。** `eval/results/poc-memory-lane-full-locomo-staged-r418.json`（32,701,071 B，sha `b036e174…`，91,930 行）；无源码变更，耦合台账不变（457 模块 / 182,159 行 / eval 311 / 141,070 / core 88 / 24,200）。
 - **成本。** 本轮实付 **¥6.4382**；累计成功记录口径 **¥153.3621**（¥146.9239 + ¥6.4382）。
+
+## R419 — 读策略晋级门：`conditional`，唯一阻断项 `perCategoryNetNonNegative`
+
+**结论先行。** 在 R418 全量 staged 记录上应用**预注册晋级规则**（`eval/memory-locomo-read-policy-promotion-gate.ts`，schema `microglia.memory-locomo-read-policy-promotion-gate/1`，metric `memory-locomo-read-policy@promotion-decision/1`）：配对 2×2 为 both 944 / policy-only 251 / base-only 87 / both-wrong 704，精确双侧 McNemar p = **1.405684e-19**，净增 **+164（+8.2578pp）**；667 条 flagged → check 89 supported / 578 unsupported（0 unparsed）→ rescue 144 supported / 434 unsupported（0 unparsed），released 144 / abstained 434 / outside-flagged 89；答案侧 987→900（**−87**），对抗侧 44→295（**+251**）。规则八项判据中七项为真，唯一失败是 `perCategoryNetNonNegative`（cat1 116→97、cat2 195→183、cat3 29→24、cat4 647→596 全部净负；各类损失占比 0.1638/0.0615/0.1724/0.0788，均在 20% 损害上限内）。因此决策为 **`conditional`**：默认 `read_policy: none` 保持不变，阻断项记录为 `perCategoryNetNonNegative`，精度守卫交给 R420。
+
+| 读数 | 值 |
+| --- | ---: |
+| split / base / final | 1,986 / 1,031（0.5191）/ 1,195（0.6017） |
+| 净增 | +164（+8.2578pp） |
+| 配对 both / policy-only / base-only / both-wrong | 944 / 251 / 87 / 704 |
+| 精确 McNemar p | 1.405684e-19 |
+| 可答 base→final / 对抗 base→final | 987→900（−87）/ 44→295（+251） |
+| 类别 delta | cat1 −19、cat2 −12、cat3 −5、cat4 −51、cat5 +251 |
+| 热成本 答案/策略/合计 | ¥5.9184 / ¥0.5198 / ¥6.4382（USD 0.8942） |
+| 冷成本 答案/策略/合计 | ¥23.2546 / ¥0.5335 / ¥23.7881（USD 3.3039） |
+| 策略成本/净正确 / 占比 | ¥0.003170 / 0.0807 |
+| 策略 calls / peak calls / peak 占比 | 1,245 / 1,105 / 0.8876 |
+
+- **预注册判据。** McNemar p<0.001；净增≥5pp；gains>losses；解析失败率≤1%；策略热成本/净正确 ≤¥0.01 且热账单与记录一致；每类可答损失占比≤20%；每类可答净额≥0。七真一假 → `conditional`。
+- **冷成本说明。** prompt 缓存命中 93.4%，同等 token 无缓存冷派发为 ¥23.7881（答案 ¥23.2546 + 策略 ¥0.5335），策略冷增量 ¥0.003253/净正确。
+- **边界。** ① 单条 R418 记录、单次答案采样，不重测新派发；② 可答损害守则是类内损失占比与净额，不度量其他数据集的对抗占比；③ 冷成本按全 miss 价，属时段与缓存的外推；④ SOTA 0.947 为外部参考，不重测；⑤ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
+- **文件。** `eval/fixtures/memory-locomo-read-policy-promotion-gate.json`（1,020,344 B，sha `5fff8bd0…`）；`eval/results/poc-memory-locomo-read-policy-promotion-gate-r419.json`（1,394,370 B，sha `1fa1764d…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`。
+- **台账。** 459 模块 / 183,848 行 / eval 313 / 142,759 / core 88 / 24,200（README 层表同步）。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥153.3621**（含 R418 ¥6.4382）。
+
+## R420 — 读策略残差归因门：791 残差分解、flag-set oracle 1,312、零调用细化全部被证伪
+
+**结论先行。** R420（`eval/memory-locomo-read-policy-residual-gate.ts`，schema `microglia.memory-locomo-read-policy-residual-gate/1`，metric `memory-locomo-read-policy@residual-diagnosis/1`）对 R418 的 791 条残差做零调用分解：unflagged wrong 533、outside-flagged wrong 30、released wrong 69、abstained answerable wrong 72、policy loss 87（另有 policy gain 251）；12 格决策表（outcome×base×final）覆盖全部 1,986 行（最大格 outside/T/T 845、outside/F/F 563）。flag 集合命中 306/446 条对抗（precision 0.4588、recall 0.6861；245 条 flagged 为 base 正确），140 条对抗未被旗标（19 条 base 正确）。在同一 flag 集合上「完美保留/弃答」的 oracle 为 **1,312/1,986 = 0.6606（+117：可救回的 policy loss 87 + 仍错 30 条 flagged 对抗）**。
+
+十条固定零调用细化（5 条 flag 细化 + 5 条 release 细化）反事实评分：最好的是 `releaseReplyAtLeastEightTerms`（+2：救 3 失 1），低于预注册的 5% headroom 阈值（0.05×117 = 5.85 行）；其余均为负（如 `releaseFullyAttested` −145：救 79 失 224；`flagMarginAtLeastOne` −35：救 36 失 71）。**结论：87 条 policy loss 与 251 条 policy gain 在词面溯源（79/87 vs 224/251 全溯源）、回复长度、rescue 证据存在性上不可分，残差属 rubric/证据选择问题，需付费探针，而非 flag 阈值问题。** 15 项 verdict 全 true，记录逐字节复算 ok。
+
+- **边界。** ① 仅回放 R418 记录与 pack 轮次特征，不重跑 check/rescue prompt；② 细化结论只否定这些词法信号，不断言 prompt/rubric 改动无效；③ oracle 是给定 flag 的上界，不代表更好检索器；④ SOTA 0.947 为外部参考；⑤ 模块与记录测试四维 100/100/100/100。
+- **文件。** `eval/fixtures/memory-locomo-read-policy-residual-gate.json`（642,702 B，sha `eb35ba6c…`）；`eval/results/poc-memory-locomo-read-policy-residual-gate-r420.json`（971,162 B，sha `46c9ae87…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥153.3621**。
