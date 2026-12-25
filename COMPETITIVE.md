@@ -14375,3 +14375,18 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① 记忆中最大可复核 Δ 仍是 R426 的 +43.28pp（flash，蒸馏 bank）；② R427 是唯一「同一 bank 跨两个 backbone」的可复算读数：迁移真实（CI 排除 0）但低于 134 局 9.81pp 分辨率（矩阵判 UNRESOLVED），且 pro 上比手写 bank 低 30.37pp（跨派发，不是对比）；③ 蒸馏段来自 flash 胜局，pro 轨迹未参与 → 推荐下一步「pro 对齐蒸馏」（valid_seen 140 局 pro 训练 → distill → 134 局 pro sweep，预计 ¥25–28，ceiling ≤ ¥30）；④ 绝对成功率 98.51%（flash）仍依赖本 harness 的 any-line 读文件规则，不可与文献绝对分横比。
 
 图：`figures/r427-frontier.svg`（两 backbone × 三臂）；数据：`eval/results/history/alfworld-r427-reading.json`、`poc-public-matrix-r427.json`。
+
+## R429 — ALFWorld pro 对齐蒸馏（deepseek-v4-pro 自己胜局蒸出的 bank）：+0.00pp
+
+| 系统 / 方法（ALFWorld held-out 记忆增益） | Δ（记忆 vs 无记忆） | 口径 | 成本 |
+|---|---:|---|---:|
+| **microglia R426 蒸馏 bank（flash pass → flash sweep）** | **+43.28pp**（55.22% → 98.51%，134 held-out） | 同 harness 配对，any-line，p=0.0，harm 0.0 | ¥5.28 / 268 局；记忆臂 ¥0.0127/局 |
+| **microglia R427 蒸馏 bank（flash pass → pro sweep）** | **+8.96pp**（4.48% → 13.43%，134 held-out，p=0.0118，MDE 9.81，UNRESOLVED） | 同 harness 配对，any-line，harm 3.76% | ¥17.12 / 268 局；记忆臂 ¥0.0599/局 |
+| **microglia R429 蒸馏 bank（pro pass → pro sweep）** | **+0.00pp**（4.48% → 4.48%，134 held-out，p=1.0，MDE 5.91，UNRESOLVED） | 同 harness 配对，any-line，harm 3.01% | ¥25.55 / 408 局（含 140 局训练）；记忆臂 ¥0.0616/局 |
+| microglia R323 手写 bank（pro） | +37.96pp（5.84% → 43.80%，274 局，harm 31.25%） | 同 harness，kind+anyline | ¥32.99 / 548 局 |
+| microglia R186 手写 bank（flash） | +24.45pp（71.90% → 96.35%，274 局） | 同 harness，kind+anyline | ¥6.17 / 548 局 |
+| 文献：RPMS / MemArbiter / ExpeL（二手消融） | +23.9pp（rules-only +14.9）/ +20.90pp / ~+19pp | 各自模型与协议 | 未报告 |
+
+**位置判断。** ① 记忆增益的记分牌仍是「固定模型 + 固定 prompt 的 Δ 任务成功率」；microglia 在 ALFWorld flash 上的 R426 +43.28pp 仍是本仓最大可复核 Δ，在文献可查的 ExpeL/RPMS/MemArbiter 之上（口径不同，仅作定位）。② R429 把 R427 的两个混淆项拆开：训练轨迹换成 pro 自己的 140 局胜局（8/140 = 5.71%，蒸出 3 条 / 751 字符）后，pro 上增益归零（+0.00pp，MDE 5.91pp，比 R427 的 9.81pp 更紧）；pro 上唯一有效行仍是手写 `bank-putscope-2` 的 43.80%（R323）。③ microglia 仍不宣称任何 cortex 榜位（cortex 采用臂 93.40% 是其自身读数）；主线 1 ALFWorld 的 pro 对齐飞轮至此闭合，下一步主线 3（cortex 任务成功率配对）与主线 2（nl2charts 外部宿主新臂）。
+
+图：`figures/r429-frontier.svg`（pro 四臂：none / flash-distilled / pro-aligned / 手写）、`figures/r429-gantt.svg`（GMT+8 时间线）；数据：`eval/results/history/alfworld-r429-reading.json`、`eval/drivers/alfworld/banks/bank-51776168536.json`、`poc-public-matrix-r429.json`。
