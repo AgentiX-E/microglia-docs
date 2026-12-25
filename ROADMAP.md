@@ -14638,4 +14638,23 @@ R419/R420 均零调用、零实付：策略收益真实显著但全部来自 cat
 
 **结论。** microglia 对 cortex 的交付层增益已有可复核读数：在同一 cortex 存储+检索、同一 reader 与预算下，读侧极性包把 LME-S notes harness 从 77.20% 提到 80.20%（+3.00pp，21 得 6 失，p=0.0059）；但该 harness 扣留 transcript，不是 cortex 的 93.40% 采用臂，microglia 仍不宣称任何 cortex 榜位。下一步如果要继续主线 3，优先做**任务成功率口径**的「cortex 为记忆基底 + microglia 交付」配对（与 ALFWorld 同口径），而不是在已 closed 的 cortex 读取侧再买读数。
 
-累计成功记录口径 **¥159.1841**（memory-lane 支线 ≈¥150 已冻结；R427 尚未计费）。
+累计成功记录口径 **¥159.1841**（memory-lane 支线 ≈¥150 已冻结）。
+
+## R427 更新 — 蒸馏 bank 跨 backbone（deepseek-v4-pro）：+8.96pp，低于分辨率且远低于手写 bank
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R427 跨 backbone sweep（run `51751288317`，hold 07:59:32 → 10:00:00 UTC，付费步 10:00–10:46 UTC） | **完成：none 6/134 = 4.48% vs always-in 18/134 = 13.43%；+8.96pp [2.24, 15.67]，p=0.0118，MDE 9.81pp，discordant 17/5，engagement 99.25%，harm 3.76%，helped 12.78%** | — | **$2.3782 = ¥17.1230**（ceiling ¥20） |
+| 预注册评分 | 预测 1 **被证伪**（幅度 +8.96pp < +15pp；CI 排除 0 但低于 MDE → 矩阵判 `UNRESOLVED noise=unresolved`）；预测 2 确认（engagement 99.25% ≥ 70%、harm 3.76% ≤ 25%）；预测 3 **被证伪**（13.43% < 43.8% 手写 pro 行） | — | ¥0 |
+| 公开矩阵 r427 + 检查链 | **完成：`poc-public-matrix-r427.json` 9 arms / 13 contrasts / QCRI 22/22 / noise 3/4/6 / 60/63 维 / gaps 0 / $12.9391 = ¥93.1619 / 101,216 calls；新 contrast `alfworld/anyline-vs-none-anyline@deepseek-v4-pro`；`package.json` + `host-arms.yml` 已接** | — | ¥0 |
+| 代码与测试 | **完成：`SINGLE_SECTION` 共享、R427 读取路径、R427 构建/拒绝测试（16/16）、`measured-effects.json` R427 行、REGISTRATION 回读；microglia CI `4e90a96d` success** | — | ¥0 |
+| 按类/分层 | clean 3/31 vs 0/31、cool 3/21 vs 1/21、heat 8/23 vs 1/23、examine 0/18 vs 4/18、put 0/24 vs 0/24、puttwo 4/17 vs 0/17；hard 17/128 vs 0/128（+13.28pp）、easy 1/6 vs 6/6（−83.33pp） | — | — |
+| 读法 | 跨 backbone 迁移真实但太小（低于 134 局 9.81pp 分辨率）；pro 上比手写 `bank-putscope-2` 的 43.80% 低 30.37pp（跨派发，不是对比）；蒸馏段是 flash 胜局，pro 轨迹未参与 | — | — |
+| **推荐下一步（P0）**：pro 对齐蒸馏（valid_seen 140 局 pro 训练 pass → distill → 134 局 pro sweep） | 候选：闭合「同一 backbone 的飞轮」；预计 2h off-peak | 运行约 1.5–2h + 回读 0.5h | 预计 ¥25–28，ceiling ≤ ¥30 |
+| P1：cortex 为记忆基底的任务成功率配对（主线 3 下一步） | 设计 1–2 天 | 2 天 | 预计 ¥10–20 |
+| P1：nl2charts 新臂 | 需重新预注册 | — | ¥10–40 |
+| P2：`retrieved` 臂 + 蒸馏 bank | 预测平（历史 retrieved==always-in，99/134），不买 | — | 省 ¥5 |
+
+**结论。** R426 的 flash 读数（98.51%）没有跨到 pro：同一蒸馏 bank 在 pro 上只把控制率从 4.48% 提到 13.43%（+8.96pp，p=0.0118，但低于 MDE 9.81pp），且显著低于手写 bank 的 pro 读数（43.80%）。两条预注册预测被证伪并如实记录。下一步按顺序推荐「pro 对齐蒸馏」（让飞轮在目标 backbone 自己的胜局上蒸馏），其次才是 cortex 任务成功率配对。
+
+累计成功记录口径 **¥176.3071**（memory-lane 支线 ≈¥150 已冻结）。

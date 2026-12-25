@@ -1866,3 +1866,16 @@ held writes, memory restores, guard asserts one digest.
 | 文档同步 | microglia README/BENCHMARKS/ARCHITECTURE/GLOSSARY；microglia-docs ROADMAP/PROGRESS/COMPETITIVE/AUDIT/COST-OPTIMIZATION | 英文（microglia）/ 中文（microglia-docs） | verified |
 | 付费决策 | — | 不在 cortex 采用臂（93.4%）上再买配对（省 ≥ ¥45） | decided |
 
+## R427 — 跨 backbone 蒸馏 bank 读数与公开矩阵 r427
+
+| 项 | 位置 | 备注 | 状态 |
+|---|---|---|---|
+| R427 reading | `eval/results/history/alfworld-r427-reading.json` | aggregate.py 重新汇总 8 slice；18/134 vs 6/134；+8.96pp [2.24,15.67] p=0.0118；sha `7113d261…3349` | verified |
+| measured-effects | `eval/drivers/alfworld/measured-effects.json` | R427 行：delta_pp 8.96，games 134，p 0.0118 | verified |
+| R427 public matrix | `eval/results/poc-public-matrix-r427.json` | 9 arms / 13 contrasts / QCRI 22/22 / noise 3/4/6 / gaps 0；新 contrast `alfworld/anyline-vs-none-anyline@deepseek-v4-pro` | verified |
+| R427 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r427` + `microglia eval --record poc-public-matrix-r427` + grep 断言 | wired |
+| 单段 entry 共享 | `public-matrix.ts` `SINGLE_SECTION` | R426/R427 共用；R427 card command 带 backbone 与 not_before | verified |
+| 测试 | `public-matrix-bin.test.ts` | R427 构建/拒绝测试；16/16 | verified |
+| 既有矩阵复算 | `poc-public-matrix-r319/r324/r381/r426` | 保持可复算 | verified |
+| 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r427-frontier.svg` / `r427-gantt.svg` | 英文 / 中文 | verified |
+

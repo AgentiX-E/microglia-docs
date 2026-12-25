@@ -22347,3 +22347,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **成本。** 本轮实付 **¥0**；累计 **¥159.1841**。
 
+## R427 — 审计：跨 backbone 蒸馏 bank 读数、公开矩阵 r427 与检查链
+
+**变更核验。** `eval/results/history/alfworld-r427-reading.json`（aggregate.py 由 8 个 slice 重新汇总，sha `7113d261…3349`）；`measured-effects.json` 追加 R427 行；`public-matrix.ts` 新增 `ALFWORLD_R427`、`R427_RECORD`、`ALFWORLD_R427_COMMAND` 与共享 `SINGLE_SECTION`；`public-matrix-bin.test.ts` 新增 R427 构建/拒绝测试（16/16）；`poc-public-matrix-r427.json`（9 arms / 13 contrasts / QCRI 22/22 / noise 3/4/6 / 60/63 维 / gaps 0 / $12.9391 = ¥93.1619 / 101,216 calls）；`package.json` 与 `host-arms.yml` 接入 r427 `--check` 与 grep 断言；REGISTRATION 回读；microglia 四文档 + microglia-docs 六文档。
+
+**读数核验。** 独立重算：always-in 6,111 calls / $1.1150 / 18 胜；none 6,453 calls / $1.2632 / 6 胜；配对 17/5，bootstrap CI [0.0224, 0.1567]，p=0.0118，MDE 9.81pp；bill $2.3782 / 12,564 calls = ¥17.1230（峰值同量 $4.7564）；off-peak hold 等待 07:59:32 → 10:00:00 UTC；`pnpm audit:repo`、`audit:vocabulary`、`check-workflows.py`、score_bank 测试、aggregate/audit 测试与 r427 `--check` 通过；`poc-public-matrix-r319/r324/r381/r426` 保持可复算。
+
+**诚实边界。** ① 预测 1 与 3 被证伪并记录；② pro 上与 R323 的 30.37pp 差为跨派发比较，不是对比；③ 审计脚本 `audit.py` 固定 r324 两臂两模型，不适用于 r427（未扩展）；④ R427 为单段 134 局 entry，不能与两段 274 局 entry 混分母；⑤ 无密钥/PAT 入库、无跳测。
+
+**成本。** 本轮实付 **¥17.1230**；累计 **¥176.3071**。
+

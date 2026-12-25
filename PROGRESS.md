@@ -36921,3 +36921,17 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物。** `eval/results/history/cortex-gain-r428.json`（六个源记录 sha256 与六组配对复算）、`microglia-docs/figures/r428-cortex-gain.svg`、microglia 四文档与 microglia-docs 六文档。
 
 **成本。** 本轮实付 **¥0**；累计 **¥159.1841**（R427 尚未计费）。
+
+## R427 回读（run 51751288317，25 Dec）— pro backbone：18/134 = 13.43% vs 6/134 = 4.48%，+8.96pp，预测 2 条被证伪
+
+**结论先行。** 同一蒸馏 bank（`bank-44754440122.json`，4 条、1,312 字符、sha `b3e0b1eb…`）在 `deepseek-v4-pro` 上、134 held-out 局、`any-line` 通道：**always-in 18/134 = 13.43% 对 none 6/134 = 4.48%**，配对 **+8.96pp [2.24, 15.67]**，p = 0.0118，MDE 9.81pp，discordant 17 治疗独赢 / 5 对照独赢，engagement 133/134 = 99.25%，harm share 3.76%（5/133），helped 12.78%（17/133）。按类：clean 3/31 vs 0/31、cool 3/21 vs 1/21、heat 8/23 vs 1/23、examine 0/18 vs 4/18、put 0/24 vs 0/24、puttwo 4/17 vs 0/17；按层：hard 17/128 vs 0/128（+13.28pp）、easy 1/6 vs 6/6（−83.33pp）。
+
+**成本。** 账单 $2.3782 / 12,564 calls = **¥17.1230**（ceiling ¥20）；两臂单价：always-in $1.1150（6,111 calls，¥0.0599/局）、none $1.2632（6,453 calls，¥0.0679/局）。off-peak hold 生效（wait 步 07:59:32 → 10:00:00 UTC），若按峰值价同量计 $4.7564。
+
+**预注册评分。** 预测 1（delta ≥ +15pp 且 CI 排除 0）**被证伪**：CI 排除 0 且 p=0.0118，但 +8.96pp 低于 +15pp 门槛，也低于 9.81pp MDE → 公开矩阵判 `UNRESOLVED noise=unresolved`；预测 2（engagement ≥ 70%、harm ≤ 25%）确认；预测 3（treatment ≥ 43.8%）**被证伪**：13.43% 远低于手写 bank 的 pro 行（43.80%）。
+
+**读法。** 跨 backbone 迁移真实但太小、且远弱于手写 bank；蒸馏段来自 flash 胜局，pro 轨迹未参与。与 R323 的 30.37pp 差是跨派发比较（不同 bank、不同轮次），不是对比。下一步推荐 pro 对齐蒸馏（同 backbone 闭环）。
+
+**产物与校验。** `eval/results/history/alfworld-r427-reading.json`（sha `7113d261…3349`）、`measured-effects.json` R427 行、`poc-public-matrix-r427.json`（9 arms / 13 contrasts / QCRI 22/22 / noise 3/4/6 / 60/63 维 / gaps 0 / $12.9391 = ¥93.1619 / 101,216 calls）、`public-matrix.ts` `SINGLE_SECTION` + R427 路径、`public-matrix-bin.test.ts` 16/16、`package.json` + `host-arms.yml` r427 检查与断言；REGISTRATION 回读。
+
+**成本。** 本轮实付 **¥17.1230**；累计 **¥176.3071**。

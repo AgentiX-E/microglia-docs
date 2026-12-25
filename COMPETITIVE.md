@@ -14361,3 +14361,17 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **读法。** ① 这是 microglia 的交付层（渲染进 prompt 的包与放置）在**同一 cortex 存储+检索**之上的配对读数：+3.00pp 显著，尾巴与 validity 不采；② harness 扣留 transcript，77.20% 基线**不是** cortex 的 93.40% 采用臂（run `45923435343`），不构成 cortex 榜位，也不与 93.4 横比；③ cortex 终局审计（最新 `db228a95`）判 reader-selection 12 + delivery 21 全部 closed，且 `AssembleOptions` 无自由文本注入钩子、嵌入全量 ¥32.66、KU 余量 < 6 题可检测下界 → 不在采用臂上再买；④ 下一步主线 3 应走任务成功率口径（cortex 为记忆基底 + microglia 交付），与 ALFWorld 同口径，而不是再买 cortex 读取侧。
 
 图：`figures/r428-cortex-gain.svg`（各臂准确率×账单与配对注释）；数据：`eval/results/history/cortex-gain-r428.json`。
+
+## R427 — ALFWorld 跨 backbone（deepseek-v4-pro）：蒸馏 bank +8.96pp vs 手写 +37.96pp
+
+| 系统 / 方法（ALFWorld held-out 记忆增益） | Δ（记忆 vs 无记忆） | 口径 | 成本 |
+|---|---:|---|---:|
+| **microglia R426 蒸馏 bank（flash）** | **+43.28pp**（55.22% → 98.51%，134 held-out） | 同 harness 配对，any-line，p=0.0，harm 0.0 | ¥5.28 / 268 局；记忆臂 ¥0.0127/局 |
+| **microglia R427 蒸馏 bank（pro）** | **+8.96pp**（4.48% → 13.43%，134 held-out，p=0.0118，MDE 9.81，UNRESOLVED） | 同 harness 配对，any-line，harm 3.76% | ¥17.12 / 268 局；记忆臂 ¥0.0599/局 |
+| microglia R323 手写 bank（pro） | +37.96pp（5.84% → 43.80%，274 局，harm 31.25%） | 同 harness，kind+anyline | ¥32.99 / 548 局 |
+| microglia R186 手写 bank（flash） | +24.45pp（71.90% → 96.35%，274 局） | 同 harness，kind+anyline | ¥6.17 / 548 局 |
+| 文献：RPMS / MemArbiter / ExpeL | +23.9pp（rules-only +14.9）/ +20.90pp / ~+19pp | 各自模型与协议，二手消融 | 未报告 |
+
+**位置判断。** ① 记忆中最大可复核 Δ 仍是 R426 的 +43.28pp（flash，蒸馏 bank）；② R427 是唯一「同一 bank 跨两个 backbone」的可复算读数：迁移真实（CI 排除 0）但低于 134 局 9.81pp 分辨率（矩阵判 UNRESOLVED），且 pro 上比手写 bank 低 30.37pp（跨派发，不是对比）；③ 蒸馏段来自 flash 胜局，pro 轨迹未参与 → 推荐下一步「pro 对齐蒸馏」（valid_seen 140 局 pro 训练 → distill → 134 局 pro sweep，预计 ¥25–28，ceiling ≤ ¥30）；④ 绝对成功率 98.51%（flash）仍依赖本 harness 的 any-line 读文件规则，不可与文献绝对分横比。
+
+图：`figures/r427-frontier.svg`（两 backbone × 三臂）；数据：`eval/results/history/alfworld-r427-reading.json`、`poc-public-matrix-r427.json`。
