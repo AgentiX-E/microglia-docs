@@ -14701,3 +14701,20 @@ R427 的读数把两件事混在了一起：backbone（pro）与蒸馏轨迹的�
 **成本。** 本轮实付 **¥25.5520**；累计成功记录口径 **¥201.8591**（memory-lane 支线 ≈¥150 已冻结）。
 
 **剩余步骤与时间。** P0 主线 3 设计（cortex 为记忆基底的任务成功率配对，1–2 天，运行 ¥10–20，需先确认注入钩子/成本）；P1 主线 2（nl2charts 新臂，重新预注册，¥10–40）；均为设计先行、零调用。
+
+## R430 预注册 — 情景记忆 bank（逐字获胜轨迹）：记忆格式消融（蒸馏规则 vs 原始经验）
+
+R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 渲染字符），在 `deepseek-flash`、`any-line` 上读到 132/134 = 98.51% 对 74/134 = 55.22%（+43.28pp）。那条 bank 是**总结**：一次 critique 保留了 4 句话，丢掉了产生它们的 episode。R430 测产品命题的另一半——**经验本身**——且**零模型参与**：同一次 140 局 pass 的每个胜局成为一条 bank 条目，文本是逐字 transcript，按该局的任务类型打 `kinds` 标签；`retrieved --top-k 1 --gate-kind` 每局从同类池里按词法锚点取一条获胜示例注入（与 prompt 自带的两条示例同形）。
+
+**为什么重跑一次训练 pass。** 产出 `bank-44754440122` 的那次 140 局 pass（run `44754440122`，11 月 20 日）当时开了 `--record-transcripts`，但工作流未上传 shard 产物，bank 是唯一存留；因此本轮买一次新的 140 局 `eval_in_distribution` pass（默认 backbone、当前 off-peak），由新的 `experience.py`（确定性、零调用）把 `train-*.json` 的胜局转成 `banks/bank-experience-<run>.json`（schema 与 `distill.validate_bank` 同一套，`render: "transcript"`，`votes: 1`，`kinds: [task_kind]`），再以 `["none","retrieved"] --top-k 1 --gate-kind --parser any-line` sweep 134 局 held-out。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| ① 新增 `experience.py`（15 项 TDD 测试，先写测试后实现；拒绝：无 transcripts 的 shard、胜局缺 trajectory、重复 gamefile、零胜局、非 `eval_in_distribution`、带 bank 的 arm、kind 非法、重复包含由 `validate_bank` 拦） | **完成**：`test_experience.py` 15/15、`test_banks.py` 73/73；`ci.yml`/`alfworld.yml` 接入 | — | ¥0 |
+| ② R430 预注册写入 `REGISTRATION.md`（4 条预测：①治疗臂 ≥80% ②配对 Δ ≥+25pp 且 CI 排除 0 ③**低于** R426 蒸馏 bank ≥2 局（≤130/134）④engagement ≥70% 且 harm ≤25%） | **完成**（commit `a83ce66a`） | — | — |
+| ③ 140 局 flash 训练 pass（`--train 140`，4×35 分片，`--record-transcripts`，off-peak） | **待派发**（等 CI） | 约 40 min | 约 ¥3.7 |
+| ④ 由 4 个 shard 产物构建 `banks/bank-experience-<run>.json` 并提交（零调用） | 待 ③ | 15 min | ¥0 |
+| ⑤ sweep 134 局 `["none","retrieved"]` `--top-k 1 --gate-kind --parser any-line` | 待 ④ | 约 25 min | 约 ¥5.3 |
+| ⑥ 回读（paired delta、按类/分层、pack 字符与成本、矩阵 r430、双仓文档+图） | 待 ⑤ | 40 min | ¥0 |
+
+**预设读法。** 若预测 1–3 兑现（治疗臂 80–98% 之间、低于蒸馏 bank 至少 2 局），则说明「总结」（4 条规则）确实压掉了原始经验能带的迁移，且成本上蒸馏 bank 更便宜；若治疗臂 ≥98.51% 或以 1 局以内打平，则说明情景检索与蒸馏摘要在该 n 下不可分辨，产品可把 bank 视为「不必蒸馏」；若治疗臂 <80%，则「逐字经验检索」不足，需要更结构化的经验抽取（如下一步的 action-skeleton 抽取）。上限 **≤ ¥12**（预计 ¥8–10）。
