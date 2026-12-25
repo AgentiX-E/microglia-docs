@@ -36980,3 +36980,14 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 
 **R432 + R433（26 Dec 02:15–02:23 GMT+8，¥0）。** 离线 cortex 检索夹具 `packs-cortex-51815599059.json`（134/134 有 pick，selector `cortex-bm25`，模块 `alfworld-cortex-packs.ts` + bin `eval:alfworld-cortex-packs -- --check`，vitest 17 测试 / 100% 行分支）推 `e8705886`；驱动的 `packs` 臂（`load_packs`、fixture 预检、标签 `packs@<selector>`、summary `packs_selector`/`packs_digest`、aggregate 一标签一 fixture 守卫、dispatch `--packs` 预检、`alfworld.yml` 第 25 槽：`state_admissible` → `vars.ALFWORLD_STATE_ADMISSIBLE`）推 `3d1956b6`；Python 测试 320+（test_agent 新增 26、test_aggregate 4、test_openings 3、test_alf_dispatch 9）全绿，agent.py 99.5% / aggregate.py 99.0%。**离线重合**：cortex BM25 与 R430 anchor 选同一条 transcript 的局 78/134 = 58.21%，R431 的 ≥70% 预测证伪。**R434 已预注册**（三臂、4 条预测、ceiling ≤ ¥10），待 CI 绿后派发。
 
+
+
+## R434 更新（26 Dec）— cortex BM25 夹具三臂配对回读：packs 120/134 = 89.55%，retrieved 122/134 = 91.04%，Δ −1.49pp
+
+**结论先行。** 预注册三臂 sweep（run `51838892681`，commit `b9bf265f`，`deepseek-flash`，134 局 held-out，`any-line`，off-peak）读出：`none` 74/134 = 55.22%、`retrieved` **122/134 = 91.04%**、`packs` **120/134 = 89.55%**。`packs` vs `retrieved` 配对 **−1.49pp [−6.72, +2.99]，p = 0.6564，MDE 7.24pp**，discordant 5/7，66/134 结局相同；`packs` vs `none` +34.33pp [24.63, 44.03]，`retrieved` vs `none` +35.82pp [26.12, 45.52]。engagement 93.28%，harm 6.40% / 5.60%，pack 均长 3,591 / 3,646 字符。四条预注册预测全部成立；n=134 下报「no resolved difference at this n」。sweep $0.5199 = ¥3.7433；首次派发（`51834119653`）因 workflow 给所有 treatment 臂传 `--packs` 失败，已付费的 none/packs 部分 ¥2.8281 不入账，本轮实付 ¥6.5714。
+
+**修复。** `alfworld.yml` 两处 `--packs` 仅在 `ARM == "packs"` 追加；`test_cli.py` 新增结构测试；推 `b9bf265f`（CI `51836846812` success）。此前 CI 失败修复：`eb3adab5`（README 层表 + host-arms 检查命名）、`a3cbd0ee`（耦合台账重走 463→464 模块，ci `51832678488` success）。
+
+**产物与校验。** `eval/results/history/alfworld-r434-reading.json`、`measured-effects.json` R434 两行、`poc-public-matrix-r434.json`（9 arms / 18 contrasts / QCRI 27/27 / noise 6/6/6 / 60/63 维 / gaps 0 / $16.2164 = ¥116.7584 / 131,810 calls）、`public-matrix-bin.test.ts` 24/24、`package.json` + `host-arms.yml` r434 检查与断言、`REGISTRATION.md` R434 回读、microglia 四文档 + microglia-docs 六文档 + `figures/r434-frontier.svg` / `r434-gantt.svg`。
+
+**成本。** 本轮实付 **¥6.5714**；累计成功记录口径 **¥210.6837**；含失败派发现金 **¥213.5118**。

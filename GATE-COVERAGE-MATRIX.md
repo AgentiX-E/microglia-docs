@@ -1913,3 +1913,13 @@ held writes, memory restores, guard asserts one digest.
 | R433 packs arm | `agent.py` `packs` / `load_packs`；`aggregate.py` pack 族 + one-fixture guard | test_agent 26 新测试、test_aggregate 4、test_alf_dispatch 9；agent 99.5% / aggregate 99.0%；推 `3d1956b6` | verified |
 | R433 workflow slot | `alfworld.yml` `packs` 输入；`state_admissible` → `vars.ALFWORLD_STATE_ADMISSIBLE` | `check-workflows.py` 25 输入上限 PASS；dispatch 拒绝并指向变量 | verified |
 
+
+| R434 reading | `eval/results/history/alfworld-r434-reading.json` | 3 臂 134 局；packs 120 / retrieved 122 / none 74；配对 −1.49pp [−6.72, 2.99] p=0.6564 MDE 7.24；packs vs none +34.33pp；retrieved vs none +35.82pp | verified |
+| R434 measured-effects | `eval/drivers/alfworld/measured-effects.json` | R434 两行：delta_pp 34.33 / 35.82，games 134，p 0.0 | verified |
+| R434 public matrix | `eval/results/poc-public-matrix-r434.json` | 9 arms / 18 contrasts / QCRI 27/27 / noise 6/6/6 / 60/63 维 / gaps 0 / `|packs` 卡片键 / `@deepseek-flash-packs` 行 id | verified |
+| R434 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r434` + `microglia eval --record poc-public-matrix-r434` + 3 条 grep 断言 | wired |
+| R434 workflow guard | `alfworld.yml`、`test_cli.py` | 两处 `--packs` 仅 `ARM == "packs"` 追加；`test_only_the_packs_arm_is_handed_the_packs_fixture` | verified |
+| R434 CI 记录 | `51828570172`（failure）→ `51830480333`（failure）→ `51832678488`（success）→ `51836846812`（success） | README 层表、host-arms 检查、耦合台账 464 模块、workflow `--packs` 修复 | verified |
+| R434 失败派发记录 | run `51834119653` | 4 retrieved 分片首调前拒；none 69/134、packs 117/134，$0.3928 = ¥2.8281 不入账 | verified |
+| 既有矩阵复算 | `poc-public-matrix-r319/r324/r381/r426/r427/r429/r430` | 保持可复算 | verified |
+| 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r434-frontier.svg` / `r434-gantt.svg` | 英文 / 中文 | verified |

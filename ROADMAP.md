@@ -14786,3 +14786,22 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径仍为 **¥206.9404**（memory-lane 支线 ≈¥150 已冻结）。
 
+
+## R434 回读（26 Dec 04:17 GMT+8）— cortex BM25 与 microglia 词法锚在同 n 下无分辨差异；四条预测全部成立
+
+**结论先行。** 预注册三臂 sweep（run `51838892681`，commit `b9bf265f`，`deepseek-flash`，134 局 held-out，`any-line`，off-peak）：`none@anyline` 74/134 = 55.22%，`retrieved@k1+kind+anyline` **122/134 = 91.04%**，`packs@cortex-bm25+anyline` **120/134 = 89.55%**。预注册的配对 `packs` vs `retrieved`：**−1.49pp [−6.72, +2.99]，p = 0.6564，MDE 7.24pp**，discordant 5/7（12 局），66/134（49.25%）结局相同，68/134（50.75%）分歧；`packs` vs `none` +34.33pp [24.63, 44.03] p=0.0（54/8），`retrieved` vs `none` +35.82pp [26.12, 45.52] p=0.0（55/7）。engagement 93.28% 两臂相同；harm 6.40%（packs）对 5.60%（retrieved）；pack 均长 3,591 对 3,646 字符。四条预测全部成立：① packs 89.55% ≥ 80%；② |Δ| 1.49pp 落在 ±16.73pp 内；③ engagement ≥70%、harm ≤25%；④ sweep $0.5199 = ¥3.7433，含失败派发 ¥6.5714 ≤ ceiling ¥10。**n=134 下只能报「no resolved difference at this n」，不宣称等价。**
+
+**首次派发失败（付费）。** run `51834119653`（03:08 GMT+8，commit `a3cbd0ee`）4 个 `retrieved` 分片在首调前被驱动拒绝（工作流把 `--packs` 传给所有 treatment 臂），`none`（69/134）与 `packs`（117/134）已付费 ¥2.8281，未入 reading/矩阵。修复 `b9bf265f`：`alfworld.yml` 两处 `--packs` 仅在 `ARM == "packs"` 追加，`test_cli.py` 加结构测试钉住；CI `51836846812` success 后重派发。
+
+**产物。** `eval/results/history/alfworld-r434-reading.json`、`measured-effects.json` R434 两行、`poc-public-matrix-r434.json`（9 arms / 18 contrasts / QCRI 27/27 / noise 6/6/6 / 60/63 维 / gaps 0 / $16.2164 = ¥116.7584 / 131,810 calls；新行 `alfworld/packs-cortex-bm25+anyline-vs-none-anyline@deepseek-flash-packs` BENEFIT、`…-vs-retrieved-…@deepseek-flash-packs` UNRESOLVED）、`public-matrix.ts` R434 成员 + `|packs` 卡片键、`public-matrix-bin.test.ts` 24/24、`package.json` + `host-arms.yml` r434 检查与断言、`REGISTRATION.md` R434 回读、microglia 四文档 + microglia-docs 六文档、`figures/r434-frontier.svg` / `r434-gantt.svg`。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R432 cortex 夹具 + R433 `packs` 臂 + workflow 第 26 槽 | **完成**（推 `e8705886` / `3d1956b6`） | — | ¥0 |
+| CI 修复：README 层表、host-arms 检查、耦合台账重走 | **完成**（`eb3adab5` → `a3cbd0ee` → `a3cbd0ee`) | — | ¥0 |
+| R434 首次派发（失败）| 已记录，未入账 | — | **¥2.8281**（paid, not pooled） |
+| R434 三臂 sweep（重派发） | **完成**（run `51838892681`） | — | **¥3.7433** |
+| R434 回读 + 公开矩阵 + 双仓文档 | **完成**（当前轮） | — | ¥0 |
+| P1 主线 2（nl2charts 外部宿主新臂） | 未动 | 0.5–1 天 | 预计 ¥10–40 |
+
+**成本。** 本轮实付 **¥6.5714**（sweep ¥3.7433 + 失败派发 ¥2.8281）；累计成功记录口径 **¥210.6837**（= ¥206.9404 + ¥3.7433）；含失败派发现金 **¥213.5118**。

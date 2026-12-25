@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="410" viewBox="0 0 900 410" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="410" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R434: cortex BM25 pack fixture vs microglia lexical anchor on ALFWorld deepseek-flash</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, one dispatch, any-line, off-peak. Same 69-entry episodic bank, same renderer.</text>
+<line x1="100" y1="60.0" x2="870" y2="60.0" stroke="#eef2f7"/>
+<text x="92" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="100" y1="120.0" x2="870" y2="120.0" stroke="#eef2f7"/>
+<text x="92" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="100" y1="180.0" x2="870" y2="180.0" stroke="#eef2f7"/>
+<text x="92" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="100" y1="240.0" x2="870" y2="240.0" stroke="#eef2f7"/>
+<text x="92" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="100" y1="300.0" x2="870" y2="300.0" stroke="#eef2f7"/>
+<text x="92" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="100" y1="360.0" x2="870" y2="360.0" stroke="#eef2f7"/>
+<text x="92" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="190" y="194.3" width="100" height="165.7" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="240" y="184.3" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">55.22%</text>
+<text x="240" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none</text>
+<text x="240" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">74/134 · R434 (134)</text>
+<rect x="420" y="86.9" width="100" height="273.1" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="470" y="76.9" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">91.04%</text>
+<text x="470" y="376" font-size="10.5" fill="#374151" text-anchor="middle">retrieved</text>
+<text x="470" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">122/134 · R434 (134)</text>
+<rect x="650" y="91.4" width="100" height="268.6" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="700" y="81.4" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">89.55%</text>
+<text x="700" y="376" font-size="10.5" fill="#374151" text-anchor="middle">packs (cortex BM25)</text>
+<text x="700" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">120/134 · R434 (134)</text>
+<text x="24" y="402" font-size="10" fill="#6b7280">packs vs retrieved: -1.49pp [-6.72, +2.99] p=0.6564 MDE 7.24 (UNRESOLVED); packs vs none +34.33pp [24.63, 44.03] BENEFIT; retrieved vs none +35.82pp [26.12, 45.52] BENEFIT; sweep $0.5199 = CNY 3.7433.</text>
+</svg>

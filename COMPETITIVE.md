@@ -14405,3 +14405,18 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① 记忆增益的记分牌仍是「固定模型 + 固定 prompt 的 Δ 任务成功率」；microglia 在 ALFWorld flash 上的 R426 +43.28pp 仍是本仓最大可复核 Δ。② R430 用「零模型构建的逐字情景 bank」把同一 backbone 拉到 93.28%（+41.79pp，MDE 16.73pp），证明**不蒸馏也能拿到大部分迁移**，但比 4 条蒸馏规则少赢 7 局、pack 长 2.8 倍；该差是跨派发比较（本轮 pass 69 胜 / R426 pass 76 胜），不是配对对比。③ 情景 path 的真实优势是单局成本 −42%（¥0.0078 对 ¥0.0136）与零构建成本；蒸馏 path 的优势是精度与 2.8 倍更短 prompt。④ microglia 仍不宣称任何 cortex 榜位；主线 1 ALFWorld 至此可标 **closed**，下一步 P0 主线 3（cortex 为记忆基底的任务成功率配对）、P1 主线 2（nl2charts 外部宿主新臂，重新预注册）。
 
 图：`figures/r430-frontier.svg`（flash 四臂：none / episodic / 4-rules distilled / hand-written）、`figures/r430-gantt.svg`（GMT+8 时间线）；数据：`eval/results/history/alfworld-r430-reading.json`、`eval/drivers/alfworld/banks/bank-experience-51799345180.json`、`poc-public-matrix-r430.json`。
+
+
+## R434 — 检索器选择对任务成功率的净效应：cortex BM25 与 microglia 词法锚在 n=134 下无分辨差异
+
+| 系统 / 方法（ALFWorld flash held-out 记忆增益） | Δ（记忆 vs 无记忆） | 口径 | 成本 |
+|---|---:|---|---:|
+| **microglia R434 cortex BM25 夹具（packs@cortex-bm25+anyline）** | **+34.33pp**（55.22% → 89.55%，134 held-out，p=0.0，MDE 16.46，BENEFIT） | 同 harness 配对，kind 门烤进 fixture，harm 6.40%，engagement 93.28% | sweep $0.5199 = ¥3.7433 / 402 局-臂；含失败派发 ¥6.5714 |
+| **microglia R434 词法锚（retrieved@k1+kind+anyline）** | **+35.82pp**（55.22% → 91.04%，p=0.0，MDE 16.46，BENEFIT） | 同 dispatch 配对，harm 5.60% | 同上 |
+| **R434 配对：packs vs retrieved** | **−1.49pp [−6.72, +2.99]，p=0.6564，MDE 7.24，UNRESOLVED** | 同 bank、同渲染器、同频道；66/134 结局相同 | — |
+| microglia R426 蒸馏 bank（4 条规则） | +43.28pp（55.22% → 98.51%） | 跨 dispatch，any-line | ¥5.28 / 268 局 |
+| microglia R430 情景 bank（逐字轨迹 ×69） | +41.79pp（51.49% → 93.28%） | 跨 dispatch，kind+anyline@k1 | ¥5.0813 |
+
+**位置判断。** ① 两种检索器在 58.21%（离线）与 50.75%（结果分歧）的局上选了不同 transcript，却只改变 12 局结局——**检索器选择在 n=134 下不是可分辨的增益来源**；同一 bank 的收益（+34~36pp）主要来自「有一条同 kind 的获胜示例」本身。② microglia 自带的词法锚（`retrieved@k1+kind@anyline`）不弱于 cortex 的 BM25（同 dispatch 内差 −1.49pp，CI 覆盖 0），且零 embed 成本；这为「任务成功率主线不需要把 cortex 当检索器替换」提供了直接证据。③ 记忆增益的记分牌最大可复核 Δ 仍是 R426 的 +43.28pp；R434 不宣称任何榜位或 SOTA 排名。④ 下一步：P1 主线 2（nl2charts 外部宿主新臂，重新预注册，¥10–40）；若继续任务成功率线，可考虑把 packs vs retrieved 的 n 不做扩大（当前无可分辨效应），把预算给更强设计（例如新 kind 或跨 backbone）。
+
+图：`figures/r434-frontier.svg`、`figures/r434-gantt.svg`；数据：`eval/results/history/alfworld-r434-reading.json`、`eval/drivers/alfworld/packs-cortex-51815599059.json`、`poc-public-matrix-r434.json`。
