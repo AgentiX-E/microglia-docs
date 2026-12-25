@@ -23,6 +23,30 @@ reproduced is a hypothesis with a citation, not evidence.
 > host-task score is `host`, a measured memory gain is `memory`, and a tie is `ambiguous`. The table is retained for
 > the historical record of *why each number was read*, not as a current competitor claim.
 
+## 0.1 R425 撤回（25 Dec）— memory-lane 的记分牌是 cortex 的，R418–R424 的「SOTA 位置」表述作废
+
+> **先读这一段，再读本文件其余部分。** R373–R424 的 LoCoMo/LongMemEval 支线把两件事搞混了：**测量仪器**与
+> **本项目的记分牌**。按 `AgentiX-E/microglia` 自己写下的归属判据（`docs/ARCHITECTURE.md` §归属表，以及
+> `CORTEX-HANDOFF-PROMPT.md` 第 0 节）：**直接向存储提问的分数（LoCoMo、LongMemEval、QA F1）归 cortex；
+> 固定模型、固定 prompt 下的任务成功率归 microglia**。memory lane 之所以存在，只是 `eval` 为补齐公开矩阵而建的
+> 仪器（R373 起）；R391 之后它被当成优化目标，累计 52 个迭代、约 ¥150 / ¥153.90（≈97%）的付费记账都在这条支线上，
+> 这就是跑偏本身。
+>
+> 因此撤回以下说法，全部作废：
+> - 「microglia 在 LoCoMo 的 SOTA 位置 / 与 SOTA 参考差 32.21pp（或 33.32pp）」；
+> - R421–R424 及 R418–R420 条目里的竞品排名表（把 0.6249 与 Zep 94.7 / Mem0 92.5 等自报榜同表比较）；
+> - 把「precision-candidate」当成产品进展叙述的段落。
+>
+> 0.6249 与 cortex 的 LongMemEval-S 93.4–93.5 **不是同一个量**，三层都不同：数据集（LoCoMo 1,986 题含 446 条对抗
+> vs LongMemEval-S 500 题）、判分（声明式二值化 token-F1 ≥ 0.5 vs 官方 LLM judge）、读法（**闭卷读便签**：
+> prompt 写明 「using only notes remembered from it」，只给 `Memory notes:`，不给原文 vs 带 24k–48k token 检索预算的
+> reader）。把「闭卷便签 + F1 阈值」当成「带预算检索 + 官方 judge」去排名，是把两把尺子的刻度当成了两个系统的能力。
+>
+> **可复算的记录不删**：夹具、探针与判门记录保留原样，作为这条支线的测量证据，所有权交还 cortex；read policy 默认
+> 本就没有晋级（dispatch 里 absent），所以产品零回归。**唯一记分牌复位为**：固定模型/固定 prompt 下的 Δ 任务成功率
+> （+ 成本）。当前该记分牌的真实读数：ALFWorld `always-in@kind+anyline` vs `none` **+24.45pp**（flash）/ **+37.96pp**
+> （pro，274 局）；BIRD（敌意宿主、一次性基准）train 样本外 **−0.71pp**、读侧过滤后 −0.20pp；τ² 为 null。
+
 This document is titled *competitive anatomy* and every system it names arrives through that door, which
 produced a category error worth correcting before anything else: **a system appears here for one of three
 reasons that have nothing to do with each other, and only the first is a competitor.**
@@ -14279,3 +14303,22 @@ R423 零调用头寸门证明问题词干排序下 87 条损失中仅 31 条 gol
 | SOTA 参考 | 0.947 | 外部参考，不重测；当前差距 32.2126pp |
 
 **位置判断。** ① 0.6249 高于第三方独立重评区间上界（57.6）6.7pp，与自报官方榜（88.8–94.7）仍有 26.3–32.2pp 差距，距 SOTA 参考 32.2126pp；② 答案播种是本 harness 首个在 previous 之上继续显著净增（p=0.0003125512）且可答损失占比全部 ≤0.06 的读数，说明“以 base 回复为种子的证据选择”确实提高了可答判定精度；③ 决策仍为 `precision-candidate`：`lossesHalved`（39>30）与跨类净额守则未过，不能作为默认产品读数对外宣称；④ 剩余 39 条损失集中在 cat4（18）与 cat2（11），且 previous-only 7 条提示播种可能放大 base 错误，下一步应做回复噪声校准或 rubric 判据；⑤ 竞争位次结论以同 harness 口径为准，官方榜数字仅作外部参照，不直接横比。
+
+
+## R425 — 撤回与冻结（25 Dec）：memory-lane 归 cortex，主线复位为 ALFWorld → nl2charts → cortex×microglia
+
+**撤回。** 见文件开头 §0.1：R421–R424 的「SOTA 位置 / 差 32.21pp / 竞品排名表」全部作废。0.6249 是 LoCoMo 闭卷便签记录
+（F1≥0.5 二值化）的读数，与 cortex 的 LongMemEval-S 93.4–93.5（官方 judge）不可比；且按归属判据这个分数归 cortex，
+microglia 不拥有精度数字（README 原文：*measurement dimensions of the gain microglia gives the substrate, never
+microglia's private leaderboard*）。R373–R424 共 52 个迭代、≈¥150 付费在这条支线上（R384 单次全量六 lane 复现 ¥105.78；
+R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
+
+**冻结。** 不再派发任何 LoCoMo / LongMemEval 付费探针；read policy 维持默认 absent；记录/夹具保留可复算，所有权交 cortex；
+`GATE-COVERAGE-MATRIX` 中 memory-lane 门标 `handed to cortex`。产品代码零改动、零回归。
+
+**复位。** 唯一对外记分牌 = 固定模型/固定 prompt 的 Δ 任务成功率（+ 成本）。主线顺序（用户 25 Dec 指定）：
+1. **ALFWorld 主线**（唯一已有显著正增益：flash +24.45pp、pro +37.96pp，274 局；补 `retrieved` 臂到可分辨分辨率、第三 backbone、压单局成本）；
+2. **nl2charts 场景**（校正→蒸馏→注入端到端任务成功率增量）——**产品侧绝不与 nl2charts 耦合**，nl2charts 已正式发布，只作为外部宿主出现在 `eval`/文档，microglia 保持场景无关；
+3. **cortex × microglia 增益**（在 cortex 的 LongMemEval-S harness 上做 microglia pack 注入消融，回答「交付层在 93.4 之上还能加多少」）。
+
+**成本。** 本轮 ¥0；累计成功记录口径 **¥153.9007**（其中 memory-lane 支线 ≈¥150；后续开支只进上述三条主线）。

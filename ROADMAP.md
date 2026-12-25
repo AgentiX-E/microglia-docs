@@ -14565,3 +14565,17 @@ R419/R420 均零调用、零实付：策略收益真实显著但全部来自 cat
 | npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
 
 答案播种把可答损失从 60 压到 39 且收益基本守住（+1），是本 harness 首个在 previous 之上继续显著净增（p=0.0003125512）且可答损失占比全部 ≤0.06 的读数；但 lossesHalved 与跨类净额仍未通过，默认 read policy 维持 opt-in。累计成功记录口径 **¥153.9007**。
+
+## R425 更新 — 定位纠偏：撤回记忆榜叙述，主线复位（ALFWorld → nl2charts → cortex×microglia）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 撤回 + 冻结 memory-lane（P0） | **完成：COMPETITIVE §0.1 横幅、PROGRESS R425、GATE-COVERAGE-MATRIX 标 handed to cortex；不再派发 LoCoMo/LongMemEval 付费探针** | — | ¥0 |
+| **1. ALFWorld 主线** | **下一步**：复核 274 局、+24.45pp/+37.96pp 纪录；设计 `retrieved` 臂可分辨分辨率实验（5pp ≈ 942 局）、第三 backbone、单局成本 | 2–3 天 | 预计 ¥40–¥120（按 § 预注册 ceiling） |
+| **2. nl2charts 场景** | 待办：外部宿主端到端（校正→蒸馏→注入）任务成功率增量；**产品侧零耦合**（只走 `eval` 外部驱动，不 import nl2charts，不写场景类型进公开签名） | 2–3 天 | 预计 ¥10–¥40 |
+| **3. cortex × microglia 增益** | 待办：在 cortex 的 LongMemEval-S harness 上做 microglia pack 注入配对消融（交付层在 93.4 之上的增量） | 2 天 | 预计 ¥10–¥30 |
+| 记忆榜 / LoCoMo / LongMemEval 作为 microglia 记分牌 | **永久撤回**（归 cortex） | — | — |
+| npm 0.3.0（issue #1）/ 官方协议全量复现 | 永久排除（用户指令） | — | — |
+
+三条主线按 ALFWorld → nl2charts → cortex×microglia 的顺序推进（用户 25 Dec 指定）；`nl2charts` 已正式发布，microglia 产品侧绝不与其耦合。累计成功记录口径 **¥153.9007**（其中 memory-lane 支线 ≈¥150 已冻结）。
+

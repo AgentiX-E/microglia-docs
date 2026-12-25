@@ -36859,3 +36859,24 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **文件。** 探针 `eval/results/poc-memory-locomo-read-policy-seeded-probe-r424.json`（sha `c6e082c7…`）；夹具 `eval/fixtures/memory-locomo-read-policy-seeded-gate.json`（sha `1878dd01…`）；记录 `eval/results/poc-memory-locomo-read-policy-seeded-gate-r424.json`（sha `f4e8b760…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`、workflow `memory-locomo-read-policy-seeded.yml`。
 - **台账。** 463 模块 / 187,123 行 / eval 317 / 146,034 / core 88 / 24,200。
 - **成本。** 本轮实付 **¥0.2592**（810 calls，all off-peak）；累计成功记录口径 **¥153.9007**（含 R418 ¥6.4382 + R422 ¥0.2794 + R424 ¥0.2592）。
+
+## R425 — 定位纠偏（25 Dec）：memory-lane 记分牌归 cortex，撤回 SOTA 表述，主线复位 1→3→2（本轮 ¥0）
+
+**结论先行。** 用户指出定位错误，核查后成立：**microglia 不该打记忆榜**。按仓库自己的归属判据（`docs/ARCHITECTURE.md` 归属表 / `CORTEX-HANDOFF-PROMPT.md` 第 0 节），直接向存储提问的分数（LoCoMo、LongMemEval、QA F1）归 **cortex**；固定模型/固定 prompt 的**任务成功率**归 microglia。R373–R424 共 **52 个迭代**把为公开矩阵补 lane 而建的 memory-lane 仪器变成了优化目标，付费累计约 **¥150 / ¥153.90（≈97%）**（R384 单次全量六 lane 复现 ¥105.78、R392 ¥10.76、R418 ¥6.44、R407 ¥5.60、R394 ¥5.58、R424 ¥0.2592），而 microglia 自己记分牌上最近一次付费实验是 R323（ALFWorld 第二 backbone，¥32.99），距今 101 轮。
+
+**为什么 0.6249 与 cortex 的 93.5 不可比（三层都不同）。** 数据集：LoCoMo 1,986 题（含 446 条对抗）vs LongMemEval-S 500 题；判分：声明式二值化 token-F1 ≥ 0.5（`LOCOMO_CORRECT_THRESHOLD`）vs 官方 LLM judge；读法：**闭卷读便签**（prompt 写明 “using only notes remembered from it”，只给 `Memory notes:`）vs 带 24k–48k token 检索预算的 reader。把两者同表排名是 category error。
+
+**撤回。** 以下全部作废：R421–R424 与 R418–R420 条目中的「SOTA 位置 / 与 SOTA 参考差 32.21pp（33.32pp）」、把 0.6249 与 Zep 94.7 / Mem0 92.5 等自报榜同表的竞品排名表、以及把 `precision-candidate` 当作产品进展的叙述。COMPETITIVE.md 头部已加 §0.1 撤回横幅（仿 cortex `RETRACTIONS.md` 的留痕方式）。
+
+**冻结。** 不再派发任何 LoCoMo / LongMemEval 付费探针；read policy 在 dispatch 里默认 absent（产品零改动、零回归）；夹具/探针/判门记录保留可复算，所有权交还 cortex；`GATE-COVERAGE-MATRIX` 中 memory-lane 门标 `handed to cortex`。
+
+**复位。** 唯一对外记分牌 = 固定模型/固定 prompt 的 Δ 任务成功率（+ 成本）。该记分牌当前真实读数：ALFWorld `always-in@kind+anyline` vs `none` **+24.45pp**（flash，274 局）/ **+37.96pp**（pro，274 局）；BIRD（敌意宿主、一次性基准）train 7,000 题样本外 **−0.71pp**、读侧过滤 +0.51pp 后 gated −0.20pp；τ² 为 null；README 自评 “pays commercially in any scenario: untested”。
+
+**主线顺序（用户 25 Dec 指定，三条都做）：**
+1. **ALFWorld 主线**：唯一已有显著正增益的公开任务成功率语料；补 `retrieved` 臂到可分辨分辨率（5pp ≈ 942 局）、第三 backbone、压单局成本；
+2. **nl2charts 场景**：校正→蒸馏→注入端到端任务成功率增量——**产品侧绝不与 nl2charts 耦合**（nl2charts 已正式发布；它只作为外部宿主出现在 `eval`/文档，microglia 保持场景无关：`task` 是自由字符串，无场景类型进入公开签名）；
+3. **cortex × microglia 增益**：在 cortex 的 LongMemEval-S harness 上做 microglia pack 注入配对消融，回答「交付层在 93.4 之上还能加多少」。
+
+- **边界。** ① 本轮零调用、零产品改动；② 撤回的是记分牌与叙述，不是删除记录；③ 三条主线均先零调用设计/预注册，再按 ceiling 小额付费；④ 任何迭代开工前先过「这是哪张记分牌」的前置校验。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥153.9007**，后续只进三条主线。
+

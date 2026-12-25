@@ -1836,3 +1836,12 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-read-policy-seeded-gate -- --check --record ...-r424` | wired | verified |
 | 策略默认 | `memory-lanes.yml` `read_policy` | 维持 `none`（precision-candidate 不晋级） | unchanged | verified |
 | coupling ledger | `eval:coupling-check` | 463 模块 / 187,123 行 / eval 317 / 146,034 / core 88 / 24,200 | matches | verified |
+
+## R425 — 记分牌归属更正（memory-lane 归 cortex，冻结）
+
+| 项 | 位置 | 备注 | 状态 |
+|---|---|---|---|
+| memory-lane 仪器（LongMemEval / LoCoMo / JudgeBench / RM-Bench / SWE-bench Pro V2 / τ²） | `eval/memory-lane-*.ts`、`eval/agent-lane-adapters.ts`、`eval/judge-lane-adapters.ts` | 仅作测量仪器保留、可复算；**不再作为 microglia 记分牌、不再派发付费探针** | **handed to cortex** |
+| read-policy 门（R401/R404/R417–R424） | `eval/memory-locomo-read-policy-*.ts` | 记录保留、默认策略 absent（产品零改动）；「SOTA 位置 / 32.21pp」表述已撤回 | **frozen / handed to cortex** |
+| R423/R424 check 链 | `package.json`、`ci.yml`、`host-arms.yml` | 仍保留逐字节复算（历史证据），不新增探针 | unchanged |
+| 唯一对外记分牌 | 任务成功率 Δ（固定模型/固定 prompt）+ 成本 | ALFWorld +24.45pp（flash）/ +37.96pp（pro）；BIRD train 样本外 −0.71pp；τ² null | **active** |
