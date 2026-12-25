@@ -14221,3 +14221,21 @@ R381 的厂报/第三方表（Mem0、Zep、MemOS、Mnemon、cortex 等）多为�
 | **本仓 microglia R407/R408（开源，TS）** | DeepSeek-flash + 嵌入-3（可选） | hybrid-pre32 + polarity 读 | 12 verdict 证明默认坚持词法 + polarity，嵌入为实测备选 |
 
 **位置判断。** ① 叠加不等于更好：组合臂换入/换出各 19 题净 0；② 默认配置以 0 嵌入成本取得同等准确率；③ 下一步的改进空间在引用缺失（R406）而非叠加已有模块。
+
+
+## R418–R420 — 读策略全量回放、晋级门与残差归因：LoCoMo 读数与 SOTA 位置
+
+**领域不变。** microglia 竞争“通过提取总结记忆和经验提高任务成功率”。R418 在 `memory-lanes.yml` 上实付跑完 LoCoMo 全量 1,986 题（run `51696881768`，`deepseek-flash`，ceiling 3,400 calls / ¥26）：无策略基线 1,031（0.5191）→ 两段式读策略（premise check + rescue）**1,195（0.6017，+8.2578pp）**，实付 ¥6.4382；R419 晋级门判 `conditional`（八判据七真；唯一阻断 `perCategoryNetNonNegative`，cat1–4 全净负，+251 全部来自 cat5），R420 残差门给出 flag-set oracle **1,312（0.6606）**、flag precision 0.4588 / recall 0.6861，十天零调用细化最好 `releaseReplyAtLeastEightTerms` 仅 +2（阈值 5.85）。R417 的 `monthYear` 词法整形在 R413 投影上为 **1,221（0.6148，+13）**，但收益集中在 cat2。
+
+| 系统（类型） | 技术栈/LLM | LoCoMo 口径 | 公开读数 | 与本仓的位置关系 |
+| --- | --- | --- | ---: | --- |
+| Zep / Graphiti（开源 Python/TS + 云） | LLM + 时序知识图谱 | 官方 F1（厂商） | 94.7% | 上限参考；独立重评 37.0% 说明口径差极大 |
+| Mem0（开源 + 云） | LLM + 向量库 | 官方 F1（厂商/托管） | 92.5%（~7.0K token/query） | 独立重评 50.0% |
+| Synap（闭源云） | 未见公开细节 | 厂商 | 93.2% | 不可复核 |
+| Agent Zero（开源） | LLM agent | 厂商 | 93.60% | 协议差异未复核 |
+| MemOS（开源/云） | MemCube 分块 | 第三方同 harness | 88.83% | 同 harness 对照已记录 |
+| 独立重评区间 | GoodMem / Letta / Mem0 / LangMem / Zep | 第三方复评 | 57.6 / 52.2 / 50.0 / 45.7 / 37.0 | **本仓读数落在此区间** |
+| **本仓 microglia（开源，TS）** | DeepSeek-flash + 无嵌入、词法 pack（window 1,600 字符 + 时间归一）+ 读策略 opt-in | 自建 harness，阈值 0.5 正确（非 F1 权威口径） | 基线 0.5191（R418 同批）/ 0.6017（R418 staged）/ 0.6148（R417 monthYear 投影）/ 0.6606（R420 oracle 上限） | 距 0.947 参考 **34.53pp**（R419）；非榜位、不宣称 SOTA |
+
+**位置判断。** ① 读策略的净增益（+8.26pp）在 1,986 题上达到 p = 1.4e-19，但收益与损害结构不可分割：cat5 对抗 +251、可答类 −87，且四类可答全部净负，因此只能 `conditional`，默认保持 `read_policy: none`；② 87 条 policy loss 与 251 条 policy gain 在词面溯源（79/87 vs 224/251 全溯源）、回复长度、rescue 证据数上不可分，下一杠杆是 rubric/证据选择（全历史或 swap-check 探针），而非 flag 阈值；③ oracle 0.6606 是给定 flag 集合的上界，不代表更好检索器；④ LongMemEval / τ²-bench / ALFWorld 位置不变（R419/R420 未触碰），本仓仍无任何公开榜名次，不宣称 SOTA；⑤ 公开协议全量复现与 npm 0.3.0 按用户指令永久排除。
+
