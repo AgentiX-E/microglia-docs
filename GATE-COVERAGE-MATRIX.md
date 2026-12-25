@@ -1891,3 +1891,13 @@ held writes, memory restores, guard asserts one digest.
 | 链式 backbone 守卫 | `scripts/alf_dispatch.py`、`test_alf_dispatch.py` | `--chain` 可驱动 backbone；轮询 60×5s；90/90 | verified |
 | 既有矩阵复算 | `poc-public-matrix-r319/r324/r381/r426/r427` | 保持可复算 | verified |
 | 文档同步 | microglia 四文档 + microglia-docs 五文档 + `figures/r429-frontier.svg` / `r429-gantt.svg` | 英文 / 中文 | verified |
+
+| R430 reading | `eval/results/history/alfworld-r430-reading.json` | aggregate.py 重新汇总 8 slice；125/134 vs 69/134；+41.79pp [32.09, 51.49] p=0.0 MDE 16.73；sha `105937c2…da3e` | verified |
+| R430 bank | `eval/drivers/alfworld/banks/bank-experience-51799345180.json` | 69 条 / 221,033 字符（均 3,646）；来自 69 胜局；sha `d69f28b8…7fcd`；`test_banks.py` 73/73 | verified |
+| experience.py | `eval/drivers/alfworld/experience.py`、`test_experience.py` | 覆盖率 100% 行/分支（21 测试）；9 类拒绝路径 | verified |
+| measured-effects | `eval/drivers/alfworld/measured-effects.json` | R430 行：delta_pp 41.79，games 134，p 0.0 | verified |
+| R430 public matrix | `eval/results/poc-public-matrix-r430.json` | 9 arms / 15 contrasts / QCRI 24/24 / noise 4/5/6 / gaps 0；contrast `alfworld/retrieved-k1+kind+anyline-vs-none-anyline` | verified |
+| R430 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r430` + `microglia eval --record poc-public-matrix-r430` + grep 断言 | wired |
+| R430 CI 修复记录 | run `51794887227` (failure, 91.2%) → `51797099859` (success) | `experience.py` 初始被 95% floor 拦下，补齐拒绝路径后 100% | verified |
+| 既有矩阵复算 | `poc-public-matrix-r319/r324/r381/r426/r427/r429` | 保持可复算 | verified |
+| 文档同步 | microglia 四文档 + microglia-docs 五文档 + `figures/r430-frontier.svg` / `r430-gantt.svg` | 英文 / 中文 | verified |

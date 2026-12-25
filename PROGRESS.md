@@ -36949,3 +36949,20 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r429-reading.json`（sha `7ab9080f…c78e`）、`banks/bank-51776168536.json`（sha `36ff8caf…d327`）、`measured-effects.json` R429 行、`poc-public-matrix-r429.json`（9 arms / 14 contrasts / QCRI 23/23 / noise 3/5/6 / 60/63 维 / gaps 0 / $15.2978 = ¥110.1445 / 114,159 calls）、`public-matrix.ts` R429 路径 + `@deepseek-v4-pro-aligned` 独立 id 与 `|aligned` 卡片键、`public-matrix-bin.test.ts` 18/18、`package.json` + `host-arms.yml` r429 检查与断言；先写测试后修的 3 处派发前缺陷（训练步 backbone、chain+backbone 守卫、5 分钟轮询）。
 
 **成本。** 本轮实付 **¥25.5520**；累计 **¥201.8591**。
+
+
+## R430 回读（runs 51799345180 / 51804949650，25 Dec）— 情景记忆 bank：125/134 = 93.28%，比四条蒸馏规则少赢 7 局
+
+**结论先行。** 同一次 140 局 `valid_seen` flash pass 的**胜局 transcript 原文**直接做记忆（69 条、221,033 字符，零模型调用构建），每局按任务类型门控 + 词法锚点取 1 条注入，在 134 局 held-out、`deepseek-flash`、`any-line` 上：**125/134 = 93.28% 对 none 69/134 = 51.49%**，配对 **+41.79pp [32.09, 51.49]**，p = 0.0，MDE 16.73pp，discordant 60 治疗独赢 / 4 对照独赢，engagement 92.54%（124/134），harm 3.23%（4/124），helped 48.39%（60/124）。单局成本 ¥0.0078 对 ¥0.0136（−42%），但相对 R426 的 4 条蒸馏规则 bank（132/134 = 98.51%，跨派发）**少赢 7 局**、pack 长 2.8 倍（均 3,646 字符对 1,312）。
+
+**训练与 bank。** 140 局 flash 4 分片胜 16/21/14/18 = 69 局（49.29%），5,204 calls，$0.2946 = ¥2.1211；随 run 的 1 次蒸馏 9 calls、$0.0124 = ¥0.0895（5 条规则，未入库）。`experience.py` 只保留胜局（须带 trajectory）、按 gamefile 排序、kinds 取 task_kind、source 记录 4 个分片 sha256 与 `train_run`；拒绝无 transcripts、胜局缺 trajectory、重复 gamefile、零胜局、别的 split、带 bank 的 arm、非法 kind、多模型、raw 不对齐；21 项 TDD 测试覆盖率 100% 行/分支（首版 91.2% 被 CI 门禁拦下后补齐拒绝路径）。bank 69 条（clean 17 / cool 15 / examine 13 / heat 9 / put 7 / puttwo 8），sha `d69f28b8…7fcd`，`render: "transcript"`。
+
+**sweep 与配对。** none 4,936 calls / $0.2528（¥0.0136/局），retrieved 2,572 calls / $0.1459（¥0.0078/局），每局 1 条、pack 1,420–7,154 字符（均 3,646），步数 17–21 对 36；合计 $0.3987 = ¥2.8709。按类：clean 31/31 vs 17/31、put 24/24 vs 3/24、heat 18/23 vs 19/23（−4.35）、cool 21/21 vs 7/21、examine 17/18 vs 15/18、puttwo 14/17 vs 8/17；按层：hard 60/65 vs 0/65（+92.31pp）、easy 65/69 vs 69/69（−5.80pp）。
+
+**预注册评分（4/4 确认）。** ① 治疗臂 ≥80%：93.28% 确认；② 配对 Δ ≥+25pp 且 CI 排除 0：+41.79pp [32.09, 51.49] 确认；③ 低于 R426 的 132/134 至少 2 局（≤130/134）：125 确认；④ engagement ≥70% 且 harm ≤25%：92.54% / 3.23% 确认。
+
+**读法。** 总结（4 句规则）仍是该 backbone 上更便宜也更准的一半：7 局差、prompt 短 2.8 倍；但这是跨派发比较（本次 pass 胜 69，R426 的 pass 胜 76），不是配对对比。情景路线的不可替代价值是**零模型构建**且在单局成本上低 42%。下一轮 P0：主线 3 的任务成功率配对（cortex 为记忆基底）；P1：nl2charts 新臂（重新预注册）。
+
+**产物与校验。** `eval/results/history/alfworld-r430-reading.json`（sha `105937c2…da3e`）、`banks/bank-experience-51799345180.json`（sha `d69f28b8…7fcd`）、`measured-effects.json` R430 行、`poc-public-matrix-r430.json`（9 arms / 15 contrasts / QCRI 24/24 / noise 4/5/6 / 60/63 维 / gaps 0 / $15.6965 = ¥113.0151 / 121,667 calls；新行 `alfworld/retrieved-k1+kind+anyline-vs-none-anyline` BENEFIT）、`public-matrix.ts` R430 路径 + `|episodic` 卡片键、`public-matrix-bin.test.ts` 20/20、`package.json` + `host-arms.yml` r430 检查与断言。
+
+**成本。** 本轮实付 **¥5.0813**（训练 ¥2.1211 + 蒸馏 ¥0.0895 + sweep ¥2.8709）；累计成功记录口径 **¥206.9404**（memory-lane 支线 ≈¥150 已冻结）。

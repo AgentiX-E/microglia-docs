@@ -22367,3 +22367,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 预测 1、2 被证伪并记录；② 与 R427/R323 为跨派发比较（不同 bank、不同轮次），不是对比；③ R429 bank 只有 3 条 / 751 字符，与 R427 的 4 条 / 1,312 字符存在长度混淆，不把 +0.00pp 归因于「对齐无效」单一原因；④ 重复派发 run 已取消且零调用，未删除记录；⑤ 无密钥/PAT 入库、无跳测。
 
 **成本。** 本轮实付 **¥25.5520**；累计 **¥201.8591**。
+
+
+## R430 — 审计：情景记忆 bank 构建、公开矩阵 r430 与覆盖率门禁修复
+
+**变更核验。** `eval/drivers/alfworld/experience.py`（新，`build_bank` + CLI，拒绝 9 类坏输入）；`test_experience.py` 21 项（首版 91.2% 被 floor 拦下 → 补齐拒绝路径后 100% 行/分支，`__main__` 守卫加 pragma）；`banks/bank-experience-51799345180.json`（69 条，221,033 字符，sha `d69f28b8…7fcd`）；`test_banks.py` 73/73；`measured-effects.json` R430 行（delta_pp 41.79，games 134，p 0.0）；`readings[0]` 由 `aggregate.py` 汇总（sha `105937c2…da3e`）；`public-matrix.ts` 新增 `ALFWORLD_R430`/`R430_RECORD`/`SINGLE_SECTION` 成员、`|episodic` 卡片键、contrast `alfworld/retrieved-k1+kind+anyline-vs-none-anyline`；`public-matrix-bin.test.ts` 20/20；`package.json` + `host-arms.yml` r430 检查与 grep 断言；`REGISTRATION.md` 预注册 4 条预测与回读；`ci.yml`/`alfworld.yml` 接 `test_experience`。
+
+**读数核验。** 独立重算：训练 69/140 胜（16/21/14/18）、5,204 calls、$0.2946；蒸馏 9 calls、$0.0124；sweep none 69/134（4,936 calls，$0.2528）、retrieved 125/134（2,572 calls，$0.1459），discordant 60/4，CI [32.09, 51.49]，p=0.0，MDE 16.73pp；总账单 $0.6933 / 12,721 calls = ¥5.0813；`poc-public-matrix-r430.json` $15.6965 / 121,667 calls，QCRI 24/24，gaps 0；`--check` 复算通过，`poc-public-matrix-r319/r324/r381/r426/r427/r429` 保持可复算。
+
+**诚实边界。** ① 与 R426 为跨派发比较（本轮 pass 胜 69，R426 的 pass 胜 76），不是配对对比；② pack 长 2.8 倍（3,646 对 1,312 字符）与 7 局差存在长度/回合混淆，不归因于单一因素；③ 初始 CI `51794887227` 因 `experience.py` 91.2% 失败，修复后 `51797099859` 全绿，失败记录保留；④ 无密钥/PAT 入库、无跳测、`--check` 不复用缓存。
+
+**成本。** 本轮实付 **¥5.0813**；累计成功记录口径 **¥206.9404**。

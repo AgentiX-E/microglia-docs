@@ -14712,9 +14712,31 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 |---|---|---|---|
 | ① 新增 `experience.py`（15 项 TDD 测试，先写测试后实现；拒绝：无 transcripts 的 shard、胜局缺 trajectory、重复 gamefile、零胜局、非 `eval_in_distribution`、带 bank 的 arm、kind 非法、重复包含由 `validate_bank` 拦） | **完成**：`test_experience.py` 15/15、`test_banks.py` 73/73；`ci.yml`/`alfworld.yml` 接入 | — | ¥0 |
 | ② R430 预注册写入 `REGISTRATION.md`（4 条预测：①治疗臂 ≥80% ②配对 Δ ≥+25pp 且 CI 排除 0 ③**低于** R426 蒸馏 bank ≥2 局（≤130/134）④engagement ≥70% 且 harm ≤25%） | **完成**（commit `a83ce66a`） | — | — |
-| ③ 140 局 flash 训练 pass（`--train 140`，4×35 分片，`--record-transcripts`，off-peak） | **待派发**（等 CI） | 约 40 min | 约 ¥3.7 |
-| ④ 由 4 个 shard 产物构建 `banks/bank-experience-<run>.json` 并提交（零调用） | 待 ③ | 15 min | ¥0 |
-| ⑤ sweep 134 局 `["none","retrieved"]` `--top-k 1 --gate-kind --parser any-line` | 待 ④ | 约 25 min | 约 ¥5.3 |
+| ③ 140 局 flash 训练 pass（`--train 140`，4×35 分片，`--record-transcripts`，off-peak） | **已派发**：run `51799345180`（head `646be8b0`，CI `51797099859` success；14:26 UTC 创建） | 约 40 min | 约 ¥3.7 |
+| ④ 由 4 个 shard 产物构建 `banks/bank-experience-<run>.json` 并提交（零调用） | **完成**：`banks/bank-experience-51799345180.json`（69 条胜局 = clean 17 / cool 15 / examine 13 / heat 9 / put 7 / puttwo 8；221,033 字符、均 3,203；sha `d69f28b8…7fcd`）；训练 69/140 = 49.29%（分片 16/21/14/18 胜，5,204 calls），$0.2946 = ¥2.121；随 run 触发的蒸馏 9 calls $0.0124 = ¥0.089（5 条规则，未入库） | — | ¥2.210 |
+| ⑤ sweep 134 局 `["none","retrieved"]` `--top-k 1 --gate-kind --parser any-line` | **完成**：run `51804949650`（head `a51f31e2`，15:10 UTC 派发、15:44 UTC 全绿）；`none@anyline` 69/134 = 51.49% 对 `retrieved@k1+kind+anyline` **125/134 = 93.28%**，配对 **+41.79pp [32.09, 51.49]**，p = 0.0，MDE 16.73pp，discordant 60/4，engagement 92.54%，harm 3.23%，helped 48.39% | — | **$0.3987 = ¥2.8709** |
+| ⑥ 回读（paired delta、按类/分层、pack 字符与成本、矩阵 r430、双仓文档+图） | **完成**：`poc-public-matrix-r430.json` 9 arms / 15 contrasts / QCRI 24/24 / noise 4/5/6 / 60/63 维 / gaps 0 / $15.6965 = ¥113.0151 / 121,667 calls；contrast `alfworld/retrieved-k1+kind+anyline-vs-none-anyline`；4 条预测全部确认 | — | ¥0 |
 | ⑥ 回读（paired delta、按类/分层、pack 字符与成本、矩阵 r430、双仓文档+图） | 待 ⑤ | 40 min | ¥0 |
 
 **预设读法。** 若预测 1–3 兑现（治疗臂 80–98% 之间、低于蒸馏 bank 至少 2 局），则说明「总结」（4 条规则）确实压掉了原始经验能带的迁移，且成本上蒸馏 bank 更便宜；若治疗臂 ≥98.51% 或以 1 局以内打平，则说明情景检索与蒸馏摘要在该 n 下不可分辨，产品可把 bank 视为「不必蒸馏」；若治疗臂 <80%，则「逐字经验检索」不足，需要更结构化的经验抽取（如下一步的 action-skeleton 抽取）。上限 **≤ ¥12**（预计 ¥8–10）。
+
+
+## R430 回读（runs `51799345180` / `51804949650`，25 Dec）— 情景记忆 bank：125/134 = 93.28%，比四条蒸馏规则少赢 7 局
+
+**结论先行。** 用同一次 140 局 `valid_seen` pass 的**胜局 transcript 原文**作记忆（69 条、221,033 字符，零模型调用构建），每局按任务类型门控 + 词法锚点取 1 条注入，在 134 局 held-out、`deepseek-flash`、`any-line` 上：**125/134 = 93.28% 对 `none` 69/134 = 51.49%**，配对 **+41.79pp [32.09, 51.49]**，p = 0.0，MDE 16.73pp，discordant 60 治疗独赢 / 4 对照独赢，engagement 92.54%（124/134），harm 3.23%（4/124），helped 48.39%（60/124）。单局成本 ¥0.0078 对 ¥0.0136（−42%，步数 17–21 对 36），但相对 R426 的 4 条蒸馏规则 bank（132/134 = 98.51%，跨派发）**少赢 7 局**、pack 长 2.8 倍（均 3,646 字符对 1,312）。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| ① `experience.py` + 21 项 TDD 测试（覆盖率 100% 行/分支；首版 91.2% 被 CI 门禁拦下后补齐拒绝路径） | **完成** | — | ¥0 |
+| ② 140 局 flash 训练 pass（run `51799345180`） | **完成**：69/140 = 49.29%（分片 16/21/14/18），5,204 calls | — | $0.2946 = ¥2.1211 |
+| ③ 随 train 触发的蒸馏（未入库） | 9 calls，5 条规则 | — | $0.0124 = ¥0.0895 |
+| ④ `banks/bank-experience-51799345180.json`（69 条，clean 17 / cool 15 / examine 13 / heat 9 / put 7 / puttwo 8，sha `d69f28b8…7fcd`） | **完成** | — | ¥0 |
+| ⑤ sweep（run `51804949650`） | **完成**：见上；pack 每局 1 条，均 3,646 字符（1,420–7,154） | — | $0.3987 = ¥2.8709 |
+| ⑥ 预注册评分 | ① 93.28% ≥ 80% 确认；② +41.79pp ≥ +25pp 且 CI 排除 0 确认；③ 125 ≤ 130 确认（低于 R426 至少 2 局）；④ engagement 92.54% / harm 3.23% 确认 | — | ¥0 |
+| ⑦ 按类/分层 | clean 31/31 vs 17/31、put 24/24 vs 3/24、heat 18/23 vs 19/23（−4.35）、cool 21/21 vs 7/21、examine 17/18 vs 15/18、puttwo 14/17 vs 8/17；hard 60/65 vs 0/65（+92.31pp）、easy 65/69 vs 69/69（−5.80pp） | — | — |
+| ⑧ 公开矩阵 r430 + 检查链 | **完成**：`poc-public-matrix-r430.json`（`\|episodic` 卡片键；contrast `alfworld/retrieved-k1+kind+anyline-vs-none-anyline` BENEFIT）；`package.json` + `host-arms.yml` 已接 | — | ¥0 |
+| ⑨ 双仓文档 + `figures/r430-frontier.svg` / `r430-gantt.svg` | **完成** | — | ¥0 |
+
+**读法。** 总结（4 句规则）仍是该 backbone 上更便宜也更准的一半：7 局差、prompt 短 2.8 倍；但这是跨派发比较（本次 pass 胜 69，R426 的 pass 胜 76），不是配对对比。情景路线的不可替代价值是**零模型构建**且在单局成本上低 42%。下一轮 P0：主线 3 的任务成功率配对（cortex 为记忆基底）；P1：nl2charts 新臂（重新预注册）。
+
+**成本。** 本轮实付 **¥5.0813**（训练 ¥2.1211 + 蒸馏 ¥0.0895 + sweep ¥2.8709）；累计成功记录口径 **¥206.9404**（memory-lane 支线 ≈¥150 已冻结）。

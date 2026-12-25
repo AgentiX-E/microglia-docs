@@ -14390,3 +14390,18 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① 记忆增益的记分牌仍是「固定模型 + 固定 prompt 的 Δ 任务成功率」；microglia 在 ALFWorld flash 上的 R426 +43.28pp 仍是本仓最大可复核 Δ，在文献可查的 ExpeL/RPMS/MemArbiter 之上（口径不同，仅作定位）。② R429 把 R427 的两个混淆项拆开：训练轨迹换成 pro 自己的 140 局胜局（8/140 = 5.71%，蒸出 3 条 / 751 字符）后，pro 上增益归零（+0.00pp，MDE 5.91pp，比 R427 的 9.81pp 更紧）；pro 上唯一有效行仍是手写 `bank-putscope-2` 的 43.80%（R323）。③ microglia 仍不宣称任何 cortex 榜位（cortex 采用臂 93.40% 是其自身读数）；主线 1 ALFWorld 的 pro 对齐飞轮至此闭合，下一步主线 3（cortex 任务成功率配对）与主线 2（nl2charts 外部宿主新臂）。
 
 图：`figures/r429-frontier.svg`（pro 四臂：none / flash-distilled / pro-aligned / 手写）、`figures/r429-gantt.svg`（GMT+8 时间线）；数据：`eval/results/history/alfworld-r429-reading.json`、`eval/drivers/alfworld/banks/bank-51776168536.json`、`poc-public-matrix-r429.json`。
+
+
+## R430 — 情景记忆 bank（69 条逐字获胜轨迹，零模型调用构建）：+41.79pp，比四条蒸馏规则少赢 7 局
+
+| 系统 / 方法（ALFWorld flash held-out 记忆增益） | Δ（记忆 vs 无记忆） | 口径 | 成本 |
+|---|---:|---|---:|
+| **microglia R430 情景 bank（逐字获胜轨迹 ×69）** | **+41.79pp**（51.49% → 93.28%，134 held-out，p=0.0，MDE 16.73，BENEFIT） | 同 harness 配对，kind+anyline@k1，harm 3.23%，engagement 92.54% | ¥5.0813 / 274 局（含 140 局训练）；记忆臂 ¥0.0078/局 |
+| **microglia R426 蒸馏 bank（4 条规则）** | **+43.28pp**（55.22% → 98.51%，134 held-out，p=0.0，harm 0.0） | 同 harness 配对，any-line | ¥5.28 / 268 局；记忆臂 ¥0.0127/局 |
+| microglia R186 手写 bank（flash） | +24.45pp（71.90% → 96.35%，274 局） | 同 harness，kind+anyline | ¥6.17 / 548 局 |
+| microglia R323 手写 bank（pro） | +37.96pp（5.84% → 43.80%，274 局，harm 31.25%） | 同 harness，kind+anyline | ¥32.99 / 548 局 |
+| 文献：RPMS / MemArbiter / ExpeL（二手消融） | +23.9pp / +20.90pp / ~+19pp | 各自模型与协议 | 未报告 |
+
+**位置判断。** ① 记忆增益的记分牌仍是「固定模型 + 固定 prompt 的 Δ 任务成功率」；microglia 在 ALFWorld flash 上的 R426 +43.28pp 仍是本仓最大可复核 Δ。② R430 用「零模型构建的逐字情景 bank」把同一 backbone 拉到 93.28%（+41.79pp，MDE 16.73pp），证明**不蒸馏也能拿到大部分迁移**，但比 4 条蒸馏规则少赢 7 局、pack 长 2.8 倍；该差是跨派发比较（本轮 pass 69 胜 / R426 pass 76 胜），不是配对对比。③ 情景 path 的真实优势是单局成本 −42%（¥0.0078 对 ¥0.0136）与零构建成本；蒸馏 path 的优势是精度与 2.8 倍更短 prompt。④ microglia 仍不宣称任何 cortex 榜位；主线 1 ALFWorld 至此可标 **closed**，下一步 P0 主线 3（cortex 为记忆基底的任务成功率配对）、P1 主线 2（nl2charts 外部宿主新臂，重新预注册）。
+
+图：`figures/r430-frontier.svg`（flash 四臂：none / episodic / 4-rules distilled / hand-written）、`figures/r430-gantt.svg`（GMT+8 时间线）；数据：`eval/results/history/alfworld-r430-reading.json`、`eval/drivers/alfworld/banks/bank-experience-51799345180.json`、`poc-public-matrix-r430.json`。

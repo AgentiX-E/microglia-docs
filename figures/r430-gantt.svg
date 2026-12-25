@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="345" viewBox="0 0 980 345" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="980" height="345" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R430 Gantt: episodic bank from a flash training pass, then sweep and readback</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Training run 51799345180 (14:25-14:51 UTC), sweep run 51804949650 (15:10-15:44 UTC), off-peak.</text>
+<line x1="220.0" y1="66" x2="220.0" y2="300" stroke="#eef2f7"/>
+<text x="220.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">22:15</text>
+<line x1="366.0" y1="66" x2="366.0" y2="300" stroke="#eef2f7"/>
+<text x="366.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">22:40</text>
+<line x1="512.0" y1="66" x2="512.0" y2="300" stroke="#eef2f7"/>
+<text x="512.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">23:05</text>
+<line x1="658.0" y1="66" x2="658.0" y2="300" stroke="#eef2f7"/>
+<text x="658.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">23:30</text>
+<line x1="804.0" y1="66" x2="804.0" y2="300" stroke="#eef2f7"/>
+<text x="804.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">23:55</text>
+<line x1="950.0" y1="66" x2="950.0" y2="300" stroke="#eef2f7"/>
+<text x="950.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">00:20</text>
+<text x="24" y="92" font-size="11.5" fill="#1f2937">R430 dispatch + pre-registration (experience.py, CI gate)</text>
+<rect x="220.0" y="76" width="58.4" height="24" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="283.4" y="92" font-size="10" fill="#374151">done</text>
+<text x="24" y="132" font-size="11.5" fill="#1f2937">flash training pass, 4 shards x 35 games</text>
+<rect x="278.4" y="116" width="151.8" height="24" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="435.2" y="132" font-size="10" fill="#374151">done: 69/140 wins</text>
+<text x="24" y="172" font-size="11.5" fill="#1f2937">build episodic bank (experience.py, 0 model calls)</text>
+<rect x="436.1" y="156" width="81.8" height="24" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="522.8" y="172" font-size="10" fill="#374151">done: 69 entries</text>
+<text x="24" y="212" font-size="11.5" fill="#1f2937">sweep none + retrieved, 134 games</text>
+<rect x="547.0" y="196" width="192.7" height="24" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="744.8" y="212" font-size="10" fill="#374151">done: +41.79pp</text>
+<text x="24" y="252" font-size="11.5" fill="#1f2937">readback: aggregate, matrix r430, docs</text>
+<rect x="739.8" y="236" width="151.8" height="24" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="896.6" y="252" font-size="10" fill="#374151">this push</text>
+<text x="24" y="292" font-size="11.5" fill="#1f2937">P0 next: cortex task-success pair design</text>
+<rect x="920.8" y="276" width="29.2" height="24" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="955.0" y="292" font-size="10" fill="#374151">next</text>
+</svg>
