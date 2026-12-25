@@ -22248,3 +22248,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 三规则并列读取，monthYear 收益全部集中在 cat2，未跨数据集验证；② 官方指标为阈值化 token F1，缩短短语可能以精度换细节，故同时报告 4 条损失；③ 仅重评已记录 reply，不是新模型运行或检索改动；④ 无新依赖、无密钥入库、无跳测；模块与记录测试四维 100/100/100/100。
 
 **成本。** 本轮实付 **¥0**；累计 **¥146.9239**。
+
+## R418 — 审计：全量 staged premise-rescue 回放、成本拆分与 opt-in 边界
+
+**变更核验。** 新增记录 `eval/results/poc-memory-lane-full-locomo-staged-r418.json`（32,701,071 B，sha `b036e174…`，91,930 行），来自 `memory-lanes.yml` run `51696881768`（head `afe9112d`，`stop: completed`）；无源码变更，耦合台账 457 模块 / 182,159 行 / eval 311 / 141,070 / core 88 / 24,200 不变。本地 `pnpm eval:memory-lane-dispatch -- --check --record poc-memory-lane-full-locomo-staged-r418 --fixture full --fixture-dir /tmp/full-fixtures` 输出 `byte-for-byte replay: ok`。
+
+**读数核验。** answered 1,978、parse failures 8、correct 1,195（0.6017）、metricMean 0.5745、calls 3,231（1,986 答案 + 667 check + 578 rescue）、prompt 9,342,338 / cached 8,726,102（93.4%）/ completion 589,100、USD 0.8942 / CNY 6.4382；readPolicy flagged 667 / check 89 supported / 578 unsupported / checkUnparsed 0 / rescue 144 supported / 434 unsupported / rescueUnparsed 0 / released 144 / abstained 434 / incomplete 0；5 项 verdict 全 true。同批 reply 重评基线 1,031（0.5191），策略净增 164（+8.26pp）；abstained 275/434、released 75/144、checkSupported 59/89；类别 cat1 97/282、cat2 183/321、cat3 24/96、cat4 596/841、cat5 295/446。成本拆分：答案 ¥5.9184 + 策略 ¥0.5198，88.05% 调用为 peak 档，增量 ¥0.0032/净正确。
+
+**缺陷与边界。** ① 新答案采样臂，非与 R392 逐行配对；R418 1,195 与 R413 投影 1,208 的差异来自 base 1,031 vs 1,047 的跨日漂移，不是策略失效；② 87 条可答行误弃答是既定精度代价；③ 策略仍为 opt-in（`read_policy: none`），晋级需预注册门（配对 McNemar、冷成本、失败代价、lane 边界），本轮不擅自改默认；④ R418 记录 32.7 MB 存于 eval/results，完整 replay 需外部 full fixture（CI 不可复算，靠本地逐字节校验）；⑤ 无密钥入库、无跳测、无 `as any`。
+
+**成本。** 本轮实付 **¥6.4382**；累计成功记录口径 **¥153.3621**（¥146.9239 + ¥6.4382）。

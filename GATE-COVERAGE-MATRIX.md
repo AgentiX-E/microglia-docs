@@ -1719,7 +1719,7 @@ held writes, memory restores, guard asserts one digest.
 | R414 全量记录 | `eval/results/poc-memory-lane-full-locomo-staged-r414.json` | 1,986 行、2,653 调用、¥3.6122、667 check 全 unparsed、0 rescue | 本地 `--check --fixture full` 逐字节 replay ok | verified |
 | 单次调用 thinking 覆盖 | `eval/model-client.ts` | `chat(..., thinking?)` 覆盖客户端默认；仅该次请求生效 | 58 tests pass；四维 100/100/100/100 | verified |
 | 探针 thinking off | `eval/memory-lane-dispatch.ts` | check/rescue 传 `'off'`，答案/judge 维持默认；loopback 断言请求体 | 13 tests pass + 69 既有；四维 100/100/100/100 | verified |
-| R418 重派 | memory-lanes run `51696881768` | 修复提交 `afe9112d` 上重跑全量 staged 回放 | dispatched | pending |
+| R418 重派 | memory-lanes run `51696881768` | 修复提交 `afe9112d` 上重跑全量 staged 回放 | 1,195/1,986 = 0.6017、3,231 调用、¥6.4382 | verified |
 | coupling ledger | `eval:coupling-check` | 457 模块 / 182,159 行 / eval 311 / 141,070 / core 88 / 24,200 | matches | verified |
 
 ## R415 — raw-evidence / 治理标记对照
@@ -1753,3 +1753,15 @@ held writes, memory restores, guard asserts one digest.
 | 记录绑定测试 | `memory-locomo-answer-shaping-gate-record.test.ts` | 逐字节复算 + 哈希 + R392/R413 绑定 | 3 tests pass | verified |
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-answer-shaping-gate -- --check --record ...-r417` | wired | verified |
 | coupling ledger | `eval:coupling-check` | 457 模块 / 182,153 行 / eval 311 / 141,064 / core 88 / 24,200 | matches | verified |
+
+## R418 — 全量 staged premise-rescue 回放完成
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R418 全量记录 | `eval/results/poc-memory-lane-full-locomo-staged-r418.json`（sha `b036e174…`） | 1,986 行、3,231 调用、1,195 = 0.6017、¥6.4382、check/rescue 全解析 | 本地 `--check --fixture full` 逐字节 replay ok | verified |
+| 策略阶段计数 | record `totals.readPolicy` | flagged 667（89/578）、rescue 578（144/434）、released 144、abstained 434、incomplete 0 | 5 verdict 全 true | verified |
+| 同批基线重评 | `locomoItemMetric` 重评 reply | 无策略 1,031 = 0.5191；策略 +164（+8.26pp）；abstained 275/434、released 75/144 | computed | verified |
+| 成本拆分 | `eval/cost.js` banded bill | 答案 ¥5.9184 + 策略 ¥0.5198 = ¥6.4382；88.05% peak；¥0.0032/净正确 | computed | verified |
+| 策略默认 | `memory-lanes.yml` `read_policy` | 维持 `none`（opt-in），待预注册晋级门 | unchanged | pending |
+| coupling ledger | `eval:coupling-check` | 457 模块 / 182,159 行 / eval 311 / 141,070 / core 88 / 24,200 | matches | verified |
+| README layer table | `readme-layers.test.ts` | core 88 / 24,200、eval 311 / 141,070 | matches | verified |

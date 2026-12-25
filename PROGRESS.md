@@ -36751,3 +36751,25 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **测试。** 模块 `memory-locomo-answer-shaping-gate.test.ts` 4 项 + 记录绑定 3 项全过；四维 **100/100/100/100**。
 - **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-answer-shaping-gate` 并接入 `check` 链；`ci.yml`/`host-arms.yml` 各增 check 行；工作流校验通过。
 - **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥146.9239**（含 R414 ¥3.6122）。
+
+## R418 — 全量 staged premise-rescue 回放：1,195/1,986 = 0.6017，实付 ¥6.4382
+
+**结论先行。** 在 R414 探针 thinking 修复提交 `afe9112d` 上，经 `memory-lanes.yml` 以 `readPolicy: premise-rescue` 实付跑完整 1,986 题（run `51696881768`，`stop: completed`，ceiling 3,400 calls / ¥26，concurrency 1，`deepseek-flash`，无 judge）。与 R414 不同，本轮所有探针均解析：667 条 flagged → check 89 supported / 578 unsupported；578 条 rescue → 144 supported（released）/ 434 unsupported（abstained），`checkUnparsed=0`、`rescueUnparsed=0`。最终 **1,195/1,986 = 0.6017**（metricMean 0.5745）；同一批 reply 若不启用策略为 1,031/1,986 = 0.5191，策略净增 **+164（+8.26pp）**：251 条 base 错误的对抗行因两段式弃答转正，87 条 base 正确的可答行被误弃答（全为 flagged 且 check/rescue 均 unsupported）。记录本地 `--check --fixture full` 逐字节 replay ok。
+
+| 读数 | R414（探针被 thinking 吃空） | R418（staged 实际） |
+| --- | ---: | ---: |
+| answered / parse failures | 1,977 / 9 | 1,978 / 8 |
+| 无策略基线（同批 reply 重评） | 1,033（0.5201） | 1,031（0.5191） |
+| 最终正确 / 准确率 | 1,033 / 0.5201 | **1,195 / 0.6017** |
+| metric mean | 0.4938 | 0.5745 |
+| flagged / check supported / unsupported | 667 / 0 / 667 | 667 / 89 / 578 |
+| released / abstained / incomplete | 0 / 0 / 0 | 144 / 434 / 0 |
+| calls / prompt / cached / completion | 2,653 / 9,254,294 / 8,555,408 / 618,637 | 3,231 / 9,342,338 / 8,726,102 / 589,100 |
+| USD / CNY | 0.5017 / 3.6122 | 0.8942 / **6.4382** |
+
+- **阶段读数。** abstained 434 条正确 275（0.6336，其中 275 条为对抗）；released 144 条保留原 reply，正确 75（0.5208，74 条可答 + 1 条 base 正确的对抗）；check supported 89 条正确 59（0.6629）。类别：cat1 97/282 = 0.3440；cat2 183/321 = 0.5701；cat3 24/96 = 0.2500；cat4 596/841 = 0.7087；cat5 295/446 = 0.6614。
+- **与 R413 投影差异。** R413 的 1,208 = 0.6083 是在 R392 回复（base 1,047）上的反事实投影；R418 是新一次答案采样（base 1,031，−16），探针计数 89/578/144/434 vs 92/575/145/430 几乎一致。差异来自跨日服务答案漂移而非策略失效；已验证的策略收益方向成立。
+- **成本拆分。** 总实付 **¥6.4382**（USD 0.8942）：答案调用 ¥5.9184，读策略 ¥0.5198（1,245 次 16-token thinking-off 短调用；若全部 off-peak 为 ¥0.275）；prompt 缓存命中 93.4%，但 2,845/3,231 = 88.05% 调用落在 peak 档（2 倍 off-peak 价），因此同等 prompt 量下为 R414 全 off-peak ¥3.6122 的 1.78 倍；增量读成本 ¥0.5198/164 = **¥0.0032/净正确**。
+- **边界。** ① 新答案采样臂，非 R392 逐行配对；② 87 条可答误弃答是策略精度代价，未在默认开启；③ 策略仍为 opt-in（`read_policy: none` 默认），需预注册晋级门；④ 5 项 verdict 全 true；无密钥入库、无跳测。
+- **文件。** `eval/results/poc-memory-lane-full-locomo-staged-r418.json`（32,701,071 B，sha `b036e174…`，91,930 行）；无源码变更，耦合台账不变（457 模块 / 182,159 行 / eval 311 / 141,070 / core 88 / 24,200）。
+- **成本。** 本轮实付 **¥6.4382**；累计成功记录口径 **¥153.3621**（¥146.9239 + ¥6.4382）。
