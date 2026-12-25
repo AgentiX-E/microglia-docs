@@ -22408,3 +22408,5 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 首次派发 run `51834119653` 失败并付费 ¥2.8281（none 69/134 + packs 117/134，retrieved 0 调用），未入 reading/矩阵；② n=134 下 packs vs retrieved 的 −1.49pp 报「no resolved difference at this n」，不宣称等价；③ 控制组在 R430 与 R434 间从 69 移到 74 胜（同 bank、同频道、跨派发），对比只在同 dispatch 内读；④ 两臂 pack 长度的均值接近（3,591 vs 3,646），长度不是该配对的混淆项；⑤ `packs` 重放离线选定、不读观测的逐局 fixture，`retrieved` 读首观测做词法排序，两者都按 task kind 门控；⑥ 无密钥/PAT 入库、无跳测、`--check` 不复用缓存。
 
 **成本。** 本轮实付 **¥6.5714**（sweep ¥3.7433 + 失败派发 ¥2.8281）；累计成功记录口径 **¥210.6837**；含失败派发现金 **¥213.5118**。
+
+**R434 最终 CI 记录。** 推 `21d1587f`（R434 回读 + 矩阵 r434 + 检查链）→ microglia ci `51843113563` **success**；docs 推 `f24c9b2c` → docs `51843159664` **success**。本地复核：`eval:public-matrix -- --check --record poc-public-matrix-r434` 重算通过；`public-matrix-bin.test.ts` 24/24；`test_cli.py` 13/13；`check-chain.test.ts` 2/2；`readme-layers.test.ts` 7/7；`check-workflows.py` PASS；`pnpm typecheck` 绿。
