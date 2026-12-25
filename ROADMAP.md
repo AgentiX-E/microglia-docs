@@ -14740,3 +14740,25 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 **读法。** 总结（4 句规则）仍是该 backbone 上更便宜也更准的一半：7 局差、prompt 短 2.8 倍；但这是跨派发比较（本次 pass 胜 69，R426 的 pass 胜 76），不是配对对比。情景路线的不可替代价值是**零模型构建**且在单局成本上低 42%。下一轮 P0：主线 3 的任务成功率配对（cortex 为记忆基底）；P1：nl2charts 新臂（重新预注册）。
 
 **成本。** 本轮实付 **¥5.0813**（训练 ¥2.1211 + 蒸馏 ¥0.0895 + sweep ¥2.8709）；累计成功记录口径 **¥206.9404**（memory-lane 支线 ≈¥150 已冻结）。
+
+
+## R431 — 主线 3 第一步：cortex 为记忆基底的任务成功率配对（设计 + 零调用夹具，25 Dec）
+
+**结论先行。** 本轮不动任何任务成功率读数（¥0 调用），只把主线 3 的配对把**缺的那件东西**补齐并登记：134 局 held-out 的**初始观测原文**。`floor.py` 现在在每条 episode 上记录 `opening`（reset 观测全文，不像 `last_line` 截到 120 字符），并让它进确定性比对；push 触发的无模型 floor 作业产出的 `alfworld-floor` 工件就是夹具。另派发 `cortex` 一致性工作流（run `51815342694`，success）确认 microglia 对 cortex 的结构拷贝对最新 cortex `26bc4890`（25 Dec 15:46 UTC）仍逐字段一致。
+
+**为什么是它。** ① 驱动在开局只检索一次：`agent.py` 在 `opening is None` 时用 `last`（初始观测）选 pack，之后整局不变——所以任何检索策略（cortex 的存储 + BM25、microglia 的词法锚点）都能离线算出逐局 pack，再作为固定 pack 注入。② 但 R430 sweep 工件只记 `observe_chars`，不记文本；训练 pass 的 `--record-transcripts` 只覆盖 valid_seen。没有初始观测就没有 cortex 检索的输入。③ 最新 cortex 仍无 microglia 模块、`AssembleOptions` 仍无自由文本包字段（R428 的结论未变），所以这条路只能走「cortex 存储/检索为基底 + microglia 渲染交付」。
+
+**登记的配对设计（未派发）。** 同一 134 局 held-out、`deepseek-flash`、`any-line`，三臂：`none`（R430 对照 69/134 = 51.49%）、`retrieved`（microglia 词法锚点，R430 治疗臂 125/134 = 93.28%）、`cortex`（候选与排序来自 cortex 自己的存储 + BM25，即 `CortexJournal` + `EmbeddedMemory`，与 `memory-lane-cortex-arm.ts` 同一条路；microglia 只做渲染）。只换检索器。n=134 的 MDE 为 16.73pp（R430），所以只能分辨大差距；若两检索器在多数局选出同一条，诚实读法是「cortex 基底在本 n 下复现 microglia 的选择」，不是排名。预测：① `cortex` ≥ 80%；② 与 `retrieved` 的 pack 重合 ≥ 70% 局；③ `cortex` 对 `retrieved` 的差不超过 MDE。ceiling ≤ ¥10（一次 sweep）；夹具本身 ¥0。
+
+**本轮改动。** `eval/drivers/alfworld/floor.py`（`opening` 字段 + `compare` 加入该字段）；`test_floor.py` 新增 2 项（opening 为完整 reset 观测；opening 变化在确定性比对里作为独立字段报出），41/41 通过、floor.py 覆盖率 99%（仅 `__main__` 守卫行）；`REGISTRATION.md` 追加 R431 登记。推 `85a830d1`；alfworld push 作业（无模型）产出带 134 条 opening 的 floor 工件。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| ① `opening` 夹具（floor.py + 2 测试 + 登记） | **完成**，推 `85a830d1`，push 作业在途 | — | ¥0 |
+| ② cortex 一致性（最新 `26bc4890`） | **完成**：run `51815342694` success，结构拷贝逐字段一致 | — | ¥0 |
+| ③ 离线 cortex 检索（CortexJournal + BM25，69 条情景 bank，134 局 opening） | 待 ① 工件落地 | 1 天 | ¥0 |
+| ④ 驱动的 `packs` 臂（逐局固定 pack，policy-agnostic） | 待设计 | 1 天 | ¥0 |
+| ⑤ 付费三臂 sweep（none / retrieved / cortex） | 需重新预注册与 ceiling | 0.5 天 | 预计 ¥3–6（ceiling ≤ ¥10） |
+| P1 主线 2（nl2charts 新臂） | 未动 | — | ¥10–40 |
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径仍为 **¥206.9404**（memory-lane 支线 ≈¥150 已冻结）。

@@ -1901,3 +1901,8 @@ held writes, memory restores, guard asserts one digest.
 | R430 CI 修复记录 | run `51794887227` (failure, 91.2%) → `51797099859` (success) | `experience.py` 初始被 95% floor 拦下，补齐拒绝路径后 100% | verified |
 | 既有矩阵复算 | `poc-public-matrix-r319/r324/r381/r426/r427/r429` | 保持可复算 | verified |
 | 文档同步 | microglia 四文档 + microglia-docs 五文档 + `figures/r430-frontier.svg` / `r430-gantt.svg` | 英文 / 中文 | verified |
+
+| R431 opening fixture | `eval/drivers/alfworld/floor.py`、`test_floor.py` | episode 记录完整 reset 观测 `opening`；`compare` 比较该字段；41/41；floor.py 99%（`__main__` 守卫行） | verified |
+| R431 registration | `eval/drivers/alfworld/REGISTRATION.md` | 三臂配对设计、3 条预测、ceiling ≤ ¥10、诚实边界；未派发 | registered |
+| R431 cortex conformance | run `51815342694` | 最新 cortex `26bc4890`；`cortex-conformance.mjs` 逐字段一致；success | verified |
+| R431 floor artifact | `alfworld-floor` 工件（push `85a830d1`） | 含 134 条 `opening`；无模型调用 | wired |

@@ -36966,3 +36966,14 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r430-reading.json`（sha `105937c2…da3e`）、`banks/bank-experience-51799345180.json`（sha `d69f28b8…7fcd`）、`measured-effects.json` R430 行、`poc-public-matrix-r430.json`（9 arms / 15 contrasts / QCRI 24/24 / noise 4/5/6 / 60/63 维 / gaps 0 / $15.6965 = ¥113.0151 / 121,667 calls；新行 `alfworld/retrieved-k1+kind+anyline-vs-none-anyline` BENEFIT）、`public-matrix.ts` R430 路径 + `|episodic` 卡片键、`public-matrix-bin.test.ts` 20/20、`package.json` + `host-arms.yml` r430 检查与断言。
 
 **成本。** 本轮实付 **¥5.0813**（训练 ¥2.1211 + 蒸馏 ¥0.0895 + sweep ¥2.8709）；累计成功记录口径 **¥206.9404**（memory-lane 支线 ≈¥150 已冻结）。
+
+
+## R431 更新（25 Dec）— 主线 3 夹具：held-out 初始观测入 floor 工件；cortex 一致性对最新 `26bc4890` 通过
+
+**结论先行。** 本轮零模型调用。① `floor.py` 记录每条 episode 的 `opening`（reset 观测全文）并纳入确定性比对，`test_floor.py` 41/41、floor.py 覆盖率 99%；推 `85a830d1`，push 触发的 alfworld 作业（unit/selfcheck/floor/agreement，均零调用）将上传含 134 条 opening 的 `alfworld-floor` 工件。② `cortex` 工作流 run `51815342694`（success）确认 microglia 的结构拷贝对最新 cortex `26bc4890`（25 Dec 15:46 UTC）仍一致——R428「最新 cortex 仍无 microglia 模块、无自由文本包注入口」的结论不变。③ 登记了「cortex 为记忆基底的任务成功率三臂配对」设计（none / retrieved / cortex，同一 134 局，MDE 16.73pp，ceiling ≤ ¥10，预测 3 条），未派发。
+
+**读法。** 这是主线 3 的**夹具与设计**一步：没有它，cortex 检索没有输入（sweep 工件只有 `observe_chars`）；有了它，下一步可离线算 cortex 的逐局 pack（`CortexJournal` + `EmbeddedMemory` BM25），再由驱动以固定 pack 注入。本轮没有任何任务成功率移动，也不宣称任何数字。
+
+**产物与校验。** `eval/drivers/alfworld/floor.py`、`test_floor.py`（+2 测试）、`REGISTRATION.md` R431 登记；microglia `85a830d1`；cortex 一致性 run `51815342694`。
+
+**成本。** 本轮实付 **¥0**；累计 **¥206.9404**。

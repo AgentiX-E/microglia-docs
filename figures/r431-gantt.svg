@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="345" viewBox="0 0 980 345" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="980" height="345" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R431 Gantt: opening fixture, cortex conformance, docs (zero model calls)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8), 26 Dec 00:40-02:40 window. Commit 85a830d1.</text>
+<line x1="220.0" y1="66" x2="220.0" y2="300" stroke="#eef2f7"/>
+<text x="220.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">00:40</text>
+<line x1="341.7" y1="66" x2="341.7" y2="300" stroke="#eef2f7"/>
+<text x="341.7" y="317" font-size="10" fill="#6b7280" text-anchor="middle">01:00</text>
+<line x1="463.3" y1="66" x2="463.3" y2="300" stroke="#eef2f7"/>
+<text x="463.3" y="317" font-size="10" fill="#6b7280" text-anchor="middle">01:20</text>
+<line x1="585.0" y1="66" x2="585.0" y2="300" stroke="#eef2f7"/>
+<text x="585.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">01:40</text>
+<line x1="706.7" y1="66" x2="706.7" y2="300" stroke="#eef2f7"/>
+<text x="706.7" y="317" font-size="10" fill="#6b7280" text-anchor="middle">02:00</text>
+<line x1="828.3" y1="66" x2="828.3" y2="300" stroke="#eef2f7"/>
+<text x="828.3" y="317" font-size="10" fill="#6b7280" text-anchor="middle">02:20</text>
+<line x1="950.0" y1="66" x2="950.0" y2="300" stroke="#eef2f7"/>
+<text x="950.0" y="317" font-size="10" fill="#6b7280" text-anchor="middle">02:40</text>
+<text x="24" y="92" font-size="11.5" fill="#1f2937">R431 TDD: opening field + 2 floor tests</text>
+<rect x="220.0" y="76" width="109.5" height="24" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="334.5" y="92" font-size="10" fill="#374151">done: 41/41, 99%</text>
+<text x="24" y="132" font-size="11.5" fill="#1f2937">push 85a830d1 -> ci + alfworld push jobs</text>
+<rect x="329.5" y="116" width="48.7" height="24" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="383.2" y="132" font-size="10" fill="#374151">done</text>
+<text x="24" y="172" font-size="11.5" fill="#1f2937">cortex conformance run 51815342694</text>
+<rect x="305.2" y="156" width="97.3" height="24" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="407.5" y="172" font-size="10" fill="#374151">success: 26bc4890</text>
+<text x="24" y="212" font-size="11.5" fill="#1f2937">docs R431 + gantt, push microglia-docs</text>
+<rect x="402.5" y="196" width="133.8" height="24" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="541.3" y="212" font-size="10" fill="#374151">this push</text>
+<text x="24" y="252" font-size="11.5" fill="#1f2937">alfworld floor job (134 openings, 0 calls)</text>
+<rect x="378.2" y="236" width="182.5" height="24" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="565.7" y="252" font-size="10" fill="#374151">in flight</text>
+<text x="24" y="292" font-size="11.5" fill="#1f2937">next: offline cortex retrieval + packs arm (zero calls)</text>
+<rect x="585.0" y="276" width="73.0" height="24" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="663.0" y="292" font-size="10" fill="#374151">next</text>
+</svg>

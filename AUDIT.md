@@ -22378,3 +22378,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 与 R426 为跨派发比较（本轮 pass 胜 69，R426 的 pass 胜 76），不是配对对比；② pack 长 2.8 倍（3,646 对 1,312 字符）与 7 局差存在长度/回合混淆，不归因于单一因素；③ 初始 CI `51794887227` 因 `experience.py` 91.2% 失败，修复后 `51797099859` 全绿，失败记录保留；④ 无密钥/PAT 入库、无跳测、`--check` 不复用缓存。
 
 **成本。** 本轮实付 **¥5.0813**；累计成功记录口径 **¥206.9404**。
+
+
+## R431 — 审计：opening 夹具、cortex 一致性重跑与主线 3 配对登记
+
+**变更核验。** `eval/drivers/alfworld/floor.py`：`drive` 在 reset 后取 `opening = str(observation[0])` 并写入 episode；`compare` 的字段元组加入 `opening`（同长度的不同文本不再被 `observe_fingerprint` 漏掉）。`test_floor.py` 先写后改：2 项新测试（完整 reset 观测、opening 差异作为独立字段）在实现前失败（KeyError）、实现后 41/41 通过；`coverage` 行+分支 99%（仅 `if __name__ == "__main__": sys.exit(main())` 守卫行，历史状态）。`REGISTRATION.md` 追加 R431（设计、3 条预测、ceiling、诚实边界）。
+
+**外部核验。** `cortex` 工作流 run `51815342694`（完成于 25 Dec 16:35 UTC，success）：克隆并构建最新 cortex（`26bc4890`，15:46 UTC），`scripts/cortex-conformance.mjs` 对 `MemoryValue` 结构拷贝与 cortex 自己的 `createMemory` 逐字段一致；`CORTEX_STORAGE_DIST` 的 journal 半场同过。
+
+**诚实边界。** ① 本轮没有任何模型调用与任务成功率读数；② `opening` 是环境文本，不是模型输出，floor 的 wins 来自随机 walker，不是基线；③ 三臂配对仅登记未派发，成本为 0；④ 设计中的 MDE 16.73pp 来自 R430 同一 n，若 cortex 与 microglia 检索高度重合则配对不可分辨，只能报一致率；⑤ 无密钥/PAT 入库、无跳测。
+
+**成本。** 本轮实付 **¥0**；累计 **¥206.9404**。
