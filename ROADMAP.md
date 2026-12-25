@@ -14658,3 +14658,19 @@ R419/R420 均零调用、零实付：策略收益真实显著但全部来自 cat
 **结论。** R426 的 flash 读数（98.51%）没有跨到 pro：同一蒸馏 bank 在 pro 上只把控制率从 4.48% 提到 13.43%（+8.96pp，p=0.0118，但低于 MDE 9.81pp），且显著低于手写 bank 的 pro 读数（43.80%）。两条预注册预测被证伪并如实记录。下一步按顺序推荐「pro 对齐蒸馏」（让飞轮在目标 backbone 自己的胜局上蒸馏），其次才是 cortex 任务成功率配对。
 
 累计成功记录口径 **¥176.3071**（memory-lane 支线 ≈¥150 已冻结）。
+
+## R429 预注册 — pro 对齐蒸馏（valid_seen 140 局 deepseek-v4-pro 训练 pass → distill → 134 局 pro sweep）
+
+R427 的读数把两件事混在了一起：backbone（pro）与蒸馏轨迹的来源模型（flash）。R429 只动轨迹来源：用 `deepseek-v4-pro` 在 `valid_seen` 上驱动 140 局（4 个固定 35 局分片，`--arm none --policy model --record-transcripts`），由同一蒸馏提示（`distill.py` 默认模型 flash、`--cap 20`、`--critique-num 8`、identity `substring`，与 `bank-44754440122.json` 相同）蒸馏，再在 134 局 held-out 上以 `arms=["none","always-in"]`、reader `any-line`、`backbone=deepseek-v4-pro` 做链式 sweep。`not_before=10:00` UTC（当前 10:54 UTC 落在 10:00–01:00 谷段内，等待步立即返回）。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 派发前修复 ①：训练步携带 `ALFWORLD_MODEL: ${{ inputs.backbone }}` + provider 前缀守卫（原训练步不读 backbone，链式 pro 派发会用 flash 训练却标注 pro） | **完成**：先写 `test_cli.py` 契约测试（每个 `--policy model` 步必须带变量与前缀守卫，3 步全过），再改 `.github/workflows/alfworld.yml` | — | ¥0 |
+| 派发前修复 ②：`alf_dispatch.py` 允许 `--chain` 作为 backbone 的驱动 pass（原守卫 `--sweep or --games` 拒绝所有链式 backbone 派发） | **完成**：先写 `test_alf_dispatch.py` 测试（89/89 通过），dry-run 输出合法 payload | — | ¥0 |
+| R429 预注册写入 `REGISTRATION.md` | **完成**：3 条预测（① +15pp 且 CI 排除 0 ② 治疗臂 ≥ 25% ③ engagement ≥ 70% 且 harm ≤ 25%）、不可声明边界、ceiling | — | — |
+| 派发（commit `1e60da70`；等 CI 绿后 `alf_dispatch.py --train 140 --chain true --arms '["none","always-in"]' --parser any-line --backbone deepseek-v4-pro --not-before 10:00`） | **待派发**（CI 约 18 分钟） | 派发+运行约 1.5h + 回读 0.5h | 预计 ¥25–28，ceiling ≤ ¥30 |
+| 回读（paired delta、engagement/harm、按类/分层、账单、公开矩阵 r429 行、`measured-effects.json`、双仓文档+图） | 待运行结束 | 0.5h | ¥0 |
+
+**结论（注册时点）。** R429 是 ALFWorld 主线「同一 backbone 的飞轮」的最后一块拼图：若 +15pp 兑现，说明 pro 自己的胜局能蒸馏出可迁移到 pro 的 bank；若证伪，则 13.43% 的行说明 134 局上蒸馏 bank 的量级上限就在分辨率附近，主线转向 cortex 任务成功率配对。
+
+累计成功记录口径 **¥176.3071**（R429 尚未计费；memory-lane 支线 ≈¥150 已冻结）。
