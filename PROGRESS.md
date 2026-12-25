@@ -36662,3 +36662,73 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **接线。** `memory/index.ts` 新增导出；`eval/index.ts` 导出 gate；`package.json` 增 `eval:memory-locomo-rescue-dispatch-gate` 并接入 `check` 链；`ci.yml`、`host-arms.yml` 各增 `--check --record poc-memory-locomo-rescue-dispatch-gate-r413`；耦合台账 **454 模块 / 180,662 行 / eval 308 / 139,573 / core 88 / 24,200 / coupledShare 0.256**，README 层表同步；工作流校验脚本通过。
 - **成本。** 本轮实付 **¥0**（零模型、零嵌入调用；两段式成本为已记录分层口径算术和）；累计成功记录口径 **¥143.3117**。
 - **下一步。** P2 读侧答案/记忆选择与排序器/预算消融（先零调用）；P3 raw-evidence/治理标记对照（1 天，¥0–¥5）；P4 条件触发图记忆/嵌入（3–5 天，>¥30）；npm 0.3.0 与官方协议全量复现按用户指令永久排除。
+
+## R415 — raw-evidence / 治理标记对照门：pack 可用 0.9134 领先，残差 75.2% 已有证据（本轮实付 ¥0）
+
+**结论先行。** R413 留下 778 错，R415 零调用回答「是检索覆盖还是读侧问题」：对官方全量 1,986 题的可答行做词干级 gold 可用性（0.5 阈值），对比三类底物——受治理渲染 pack、官方 evidence turns、原始 transcript，并切出 717 条相对时间题做治理标记对照。门 `eval/memory-locomo-raw-evidence-gate.ts`（schema `microglia.memory-locomo-raw-evidence-gate/1`，metric `memory-raw-evidence@governance-contrast/1`）联结 R392 全量记录与 R413 夹具/记录，12 项 verdict 全 true。
+
+| 指标 | 值 |
+| --- | ---: |
+| 题数 / 基线正确 / 基线准确率 | 1,986 / 1,047 / 0.5272 |
+| R413 staged final / 准确率 | 1,208 / 0.6083（+8.11pp） |
+| 距已发表 0.9470 参考 | 33.87pp |
+| 有内容词 gold 的可答行 | 1,535 |
+
+| 底物 | 可用 | 可用率 | 可用行正确 | oracle 正确 | oracle 准确率 | headroom | 独有行 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 受治理 pack | 1,402 / 1,535 | 0.9134 | 882 (0.6291) | 1,728 | 0.8701 | +26.18pp | 169 |
+| 官方 evidence turns | 1,093 / 1,535 | 0.7121 | 704 (0.6441) | 1,597 | 0.8041 | +19.59pp | 0 |
+| 原始 transcript | 1,308 / 1,535 | 0.8521 | 768 (0.5872) | 1,748 | 0.8802 | +27.19pp | 45 |
+| 三者并集 oracle | — | — | — | 1,793 | 0.9028 | +29.46pp | — |
+
+- **治理标记。** 717 条相对时间题上 pack 可用 541、原始 transcript 459、官方 evidence turns 329；159,420 个渲染 turn 全部带绝对日期标记（coverage 1.0000）。pack 的可用性优势来自绝对日期解析与说话人/窗口治理，而不是原始文本本身。
+- **分类别（n / gold / pack / evid / raw / final 正确）。** cat1 282/278/239/225/266/102；cat2 321/321/287/55/139/184；cat3 96/96/53/16/66/28；cat4 841/838/822/797/835/597；cat5 446/2/1/0/2/297。
+- **残差。** 778 错中 goldless 151、pack 可用 520、evidence turns 可用 389、任一底物可用 585（75.2%）、三者皆不可用 193（24.8%）。证据已在大半残差行的 pack 里 —— 下一杠杆是读侧答案/选择而非加图记忆或嵌入。
+- **判定。** 12 项 verdict 全 true（`rowsAligned`、`baseMatchesRecordedScore`、`finalMatchesStagedGate`、`packAvailabilityAboveRawEvidence`、`temporalPackLiftPositive`、`packOnlyRowsPositive`、`rawEvidenceAddsNoRows`、`rawTranscriptAddsRows`、`combinedOracleAboveFinal`、`mostResidualErrorsAvailable`、`governanceMarkersComplete`、`replicationVerified`）；官方 evidence turns 不新增任何 pack 未覆盖行，raw transcript 新增 45 行。
+- **文件。** `packages/microglia/src/eval/memory-locomo-raw-evidence-gate.ts`、`bin/memory-locomo-raw-evidence-gate.ts`；夹具 `eval/fixtures/memory-locomo-raw-evidence-gate.json`（484,057 B，sha `2a6bebd7…`）、记录 `eval/results/poc-memory-locomo-raw-evidence-gate-r415.json`（714,751 B，sha `7280545d…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-raw-evidence-gate.test.ts` 4 项 + 记录绑定 3 项全过；四维 **100/100/100/100**。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-raw-evidence-gate` 并接入 `check` 链；`ci.yml`/`host-arms.yml` 各增 check 行；耦合台账 **455 模块 / 181,186 行 / eval 309 / 140,097 / core 88 / 24,200 / coupledShare 0.255**，README 层表同步；工作流校验通过。
+- **成本。** 本轮实付 **¥0**（零模型、零嵌入调用）；累计成功记录口径 **¥143.3117**（R414 待入账）。
+
+## R416 — 读侧残差错误分类门：86 政策误伤 + 89 答案修整候选 + 239 无词干命中（本轮实付 ¥0）
+
+**结论先行。** R415 证明证据大多已在 pack，R416 零调用把 778 条残差按 recorded reply 与官方 gold 的词法关系及 staged outcome 分进 10 个互斥桶：86 行为基线答对但两段式策略误弃答（`policy_loss`），89 行 reply 已含 gold 串或过半词干却低于 0.5 F1（`answerTrimCandidates`，便于整形），239 行 reply 不含任何 gold 词干；149 条对抗残差由 117 条未触发归因旗标主导。门 `eval/memory-locomo-read-residual-gate.ts`（schema `microglia.memory-locomo-read-residual-gate/1`，metric `memory-locomo-read-residual@error-taxonomy/1`）12 项 verdict 全 true。
+
+| 桶 | n | 占残差 | pack 可用 |
+| --- | ---: | ---: | ---: |
+| policy_loss | 86 | 0.1105 | 80 |
+| exact_gold_substring | 9 | 0.0116 | 8 |
+| gold_stems_majority | 80 | 0.1028 | 79 |
+| gold_stems_partial | 187 | 0.2404 | 168 |
+| gold_stems_none | 239 | 0.3072 | 167 |
+| abstention_reply | 24 | 0.0308 | 17 |
+| goldless | 4 | 0.0051 | 0 |
+| adversarial_unflagged | 117 | 0.1504 | 0 |
+| adversarial_released | 29 | 0.0373 | 1 |
+| adversarial_outside | 3 | 0.0039 | 0 |
+| **合计** | **778** | | **520** |
+
+- **分类别（n / 残差 / policy / exact / maj / part / none / abst / goldless / adv）。** cat1 282/180/18/1/26/67/58/6/4/0；cat2 321/137/12/4/34/43/39/5/0/0；cat3 96/68/5/0/1/13/45/4/0/0；cat4 841/244/51/4/19/64/97/9/0/0；cat5 446/149/0/0/0/0/0/0/0/149。
+- **杠杆。** policyLoss 86（全部 baseCorrect→abstained，policy 精度代价）；answerTrim 89（exact 9 + majority 80）；partial 187；none 239；abstention 24；goldless 4；packAvailable 520（0.6684）；citationMissing 226；对抗 149 = unflagged 117 + released 29 + outside 3。
+- **判定。** 12 项 verdict 全 true（含 `bucketsPartitionResidual` 桶和 778、pack 可用和 520 与 R415 一致、`policyLossMatchesAnswerableLoss` 86、`mostResidualPackAvailable` 0.6684、`adversarialUnflaggedDominates` 117>32、`replicationVerified`）。
+- **文件。** `packages/microglia/src/eval/memory-locomo-read-residual-gate.ts`、`bin/memory-locomo-read-residual-gate.ts`；夹具 `eval/fixtures/memory-locomo-read-residual-gate.json`（570,233 B，sha `51b5d932…`）、记录 `eval/results/poc-memory-locomo-read-residual-gate-r416.json`（833,402 B，sha `d94eecdc…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-read-residual-gate.test.ts` 5 项 + 记录绑定 3 项全过；四维 **100/100/100/100**。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-read-residual-gate` 并接入 `check` 链；`ci.yml`/`host-arms.yml` 各增 check 行；耦合台账 **457 模块 / 182,153 行 / eval 311 / 141,064 / core 88 / 24,200 / coupledShare 0.254**，README 层表同步；工作流校验通过。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**（R414 待入账）。
+
+## R417 — 答案整形后处理消融：month-year 抽取 +13 行（1,221/1,986 = 0.6148，实付 ¥0）
+
+**结论先行。** 针对 R416 的 89 条修整候选，R417 用零调用、预注册的两条词法整形规则重评已记录 reply：`firstClause`（首个 `;`/破折号/连字符前）与 `monthYear`（首个月份+年份子串）。identity 对照复现 R413 staged 1,208（0.6083）；firstClause 中性（1,208，+1/-1）；monthYear 达 **1,221/1,986 = 0.6148（+13，17 得 4 失）**，全部落在 180 条匹配行、全部在 cat2（184→197，321 中 176 行匹配），距 0.9470 参考缩至 33.22pp。门 `eval/memory-locomo-answer-shaping-gate.ts`（schema `microglia.memory-locomo-answer-shaping-gate/1`，metric `memory-locomo-answer-shaping@postprocess-ablation/1`）8 项 verdict 全 true。
+
+| 整形器 | 正确 / 1,986 | 准确率 | delta | 得 | 失 | 匹配行 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| identity（R413 staged 对照） | 1,208 | 0.6083 | 0 | 0 | 0 | 0 |
+| firstClause | 1,208 | 0.6083 | 0 | 1 | 1 | 0 |
+| monthYear | 1,221 | 0.6148 | +13 | 17 | 4 | 180 |
+
+- **得失结构。** 得点是冗长日期范围（如 "Week of 12 June 2023 to 18 June 2023"，gold "June 2023"）；失点是 gold 指定具体星期的周范围。cat1/3/4/5 不变（matched 1/0/3/0）——收益集中在 category 2 那一类，须如实标注为词法后处理候选而非排行榜成绩。
+- **判定。** 8 项 verdict 全 true（`rowsAligned`、`identityMatchesStagedGate`、`firstClauseNotHarmful`、`monthYearNetPositive`、`monthYearGainsExceedLosses`、`monthYearGainsMatchNetDelta`、`monthYearBelowSota`、`replicationVerified`）。
+- **文件。** `packages/microglia/src/eval/memory-locomo-answer-shaping-gate.ts`、`bin/memory-locomo-answer-shaping-gate.ts`；夹具 `eval/fixtures/memory-locomo-answer-shaping-gate.json`（412,815 B，sha `c307c384…`）、记录 `eval/results/poc-memory-locomo-answer-shaping-gate-r417.json`（594,443 B，sha `0fe1f5dd…`）；`--check` 逐字节复算 ok。
+- **测试。** 模块 `memory-locomo-answer-shaping-gate.test.ts` 4 项 + 记录绑定 3 项全过；四维 **100/100/100/100**。
+- **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-answer-shaping-gate` 并接入 `check` 链；`ci.yml`/`host-arms.yml` 各增 check 行；工作流校验通过。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**（R414 待入账）。

@@ -1711,3 +1711,35 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml`、`memory-lanes.yml` | `eval:memory-locomo-rescue-dispatch-gate -- --check --record ...-r413`；`--read-policy` + `read_policy` 输入 | wired | verified |
 | coupling ledger | `eval:coupling-check` | 454 模块 / 180,662 行 / eval 308 / 139,573 / core 88 / 24,200 | matches | verified |
 | README layer table | `readme-layers.test.ts` | core 88 / 24,200、eval 308 / 139,573 | matches | verified |
+
+## R415 — raw-evidence / 治理标记对照
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R415 raw-evidence 门 | `eval/memory-locomo-raw-evidence-gate.ts` | 1,986 行三底物可用性、oracle、类别、治理标记、残差、12 verdicts | 4 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-raw-evidence-gate.json` / `...-r415.json` | pack 0.9134 / evid 0.7121 / raw 0.8521 / union 0.9028；残差 585/778 可用 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-raw-evidence-gate-record.test.ts` | 逐字节复算 + 哈希 + R392/R413 夹具记录绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-raw-evidence-gate -- --check --record ...-r415` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 455 模块 / 181,186 行 / eval 309 / 140,097 / core 88 / 24,200 | matches | verified |
+| README layer table | `readme-layers.test.ts` | core 88 / 24,200、eval 309 / 140,097 | matches | verified |
+
+## R416 — 读侧残差错误分类
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R416 read-residual 门 | `eval/memory-locomo-read-residual-gate.ts` | 1,986 行 10 桶分类、类别、杠杆、12 verdicts | 5 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-read-residual-gate.json` / `...-r416.json` | 残差 778：policy 86 / trim 89 / partial 187 / none 239 / adv 149；pack 可用 520 | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-read-residual-gate-record.test.ts` | 逐字节复算 + 哈希 + R392/R413/R415 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-read-residual-gate -- --check --record ...-r416` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 457 模块 / 182,153 行 / eval 311 / 141,064 / core 88 / 24,200 | matches | verified |
+| README layer table | `readme-layers.test.ts` | core 88 / 24,200、eval 311 / 141,064 | matches | verified |
+
+## R417 — 答案整形后处理消融
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R417 answer-shaping 门 | `eval/memory-locomo-answer-shaping-gate.ts` | 1,986 行 identity/firstClause/monthYear 重评、类别、8 verdicts | 4 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-answer-shaping-gate.json` / `...-r417.json` | identity 1,208 / firstClause 1,208 / monthYear 1,221（+13，17 得 4 失，180 匹配） | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-answer-shaping-gate-record.test.ts` | 逐字节复算 + 哈希 + R392/R413 绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-answer-shaping-gate -- --check --record ...-r417` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 457 模块 / 182,153 行 / eval 311 / 141,064 / core 88 / 24,200 | matches | verified |

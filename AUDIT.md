@@ -22208,3 +22208,33 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 两段式成本仍为已记录分层算术和，非本轮新付费分层运行；② 策略仅对 LoCoMo 且禁用 judge、要求 concurrency 1；③ 截断行记为 `incomplete` 且 `readPolicyComplete=false`，不把未完成策略计为有效释放；④ 记录字段仅在存在 policy 时写入以保持旧记录逐字节兼容；⑤ 无新依赖、无 core 场景词、无密钥入库、无跳测；⑥ 本轮顺带删除 dispatch 并发路径不可达的 `waveStop ?? 'completed'` 默认分支并补齐并发非空内存臂与 stride 付费路径测试，`memory-lane-dispatch.ts` 四维覆盖率 100/100/100/100。
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。
+
+## R415 — 审计：raw-evidence 对照门、治理标记与零调用边界
+
+**变更核验。** 新门 `eval/memory-locomo-raw-evidence-gate.ts` + CLI `bin/memory-locomo-raw-evidence-gate.ts`；夹具 `eval/fixtures/memory-locomo-raw-evidence-gate.json`（484,057 B，sha `2a6bebd7…`）、记录 `eval/results/poc-memory-locomo-raw-evidence-gate-r415.json`（714,751 B，sha `7280545d…`）；接入 `eval/index.ts`、`package.json` script + `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 455 模块 / 181,186 行 / eval 309 / 140,097 / core 88 / 24,200，README 层表同步。
+
+**读数核验。** base 1,047/1,986 = 0.5272；final 1,208 = 0.6083；gap 33.87pp；pack 1,402/1,535 = 0.9134（oracle 0.8701，+26.18pp）、rawEvidence 0.7121（oracle 0.8041，+19.59pp，only 0）、rawTranscript 0.8521（oracle 0.8802，+27.19pp，only 45）；union oracle 0.9028（+29.46pp）；相对时间 717 行 pack 541 / evid 329 / raw 459；159,420 turns 全带日期标记（1.0000）；残差 778：goldless 151、pack 520、evid 389、任一 585（75.2%）、none 193；12 verdict 全 true；`--check` 逐字节 ok。
+
+**缺陷与边界。** ① 可用性是词干词法下限而非读者准确率；② oracle 是上限头寸而非可达成臂；③ 官方 evidence turns 不新增任何行，raw transcript 新增 45 行但治理切片落后；④ 官方 SOTA 0.9470 仅登记参考未重测；⑤ 无新依赖、无密钥入库、无跳测、无模型/嵌入调用。
+
+**成本。** 本轮实付 **¥0**；累计 **¥143.3117**（R414 待入账）。
+
+## R416 — 审计：读侧残差 10 桶分类与恒等式
+
+**变更核验。** 新门 `eval/memory-locomo-read-residual-gate.ts` + CLI；夹具 `memory-locomo-read-residual-gate.json`（570,233 B，sha `51b5d932…`）、记录 `...-r416.json`（833,402 B，sha `d94eecdc…`）；接入 `eval/index.ts`、`package.json`、`ci.yml`、`host-arms.yml`；耦合台账 457 模块 / 182,153 行 / eval 311 / 141,064 / core 88 / 24,200，README 层表同步。
+
+**读数核验。** 残差 778 分桶：policy_loss 86（pack 80）、exact 9、majority 80、partial 187、none 239、abstention 24、goldless 4、adv_unflagged 117、adv_released 29、adv_outside 3；桶和 778、pack 可用和 520 与 R415 一致；policyLoss 86 = base 1,047 − 非误伤基线 961；cat1 180 / cat2 137 / cat3 68 / cat4 244 / cat5 149；12 verdict 全 true；`--check` 逐字节 ok。
+
+**缺陷与边界。** ① 分桶规则为词法与阈值式，只排序已记录错误、不提改写方案；② exact_gold_substring 仍可能因过度精确失分，是候选而非保证修复；③ 对抗残差按 staged outcome 而非 reply 质量分类；④ packAvailable 为 R415 上限指示；⑤ 无 `as any`、无死分支、无跳测；模块与记录测试四维 100/100/100/100。
+
+**成本。** 本轮实付 **¥0**；累计 **¥143.3117**。
+
+## R417 — 审计：答案整形消融、得失对称报告与类别集中度
+
+**变更核验。** 新门 `eval/memory-locomo-answer-shaping-gate.ts` + CLI；夹具 `memory-locomo-answer-shaping-gate.json`（412,815 B，sha `c307c384…`）、记录 `...-r417.json`（594,443 B，sha `0fe1f5dd…`）；接入 `eval/index.ts`、`package.json`、`ci.yml`、`host-arms.yml`。
+
+**读数核验。** identity 1,208（0.6083，= R413 staged）；firstClause 1,208（+1/-1，delta 0）；monthYear 1,221（0.6148，delta +13，17 得 4 失，matched 180/1,986）；cat2 184→197（matched 176/321），cat1/3/4/5 不变；gap 33.87→33.22pp；8 verdict 全 true；`--check` 逐字节 ok。
+
+**缺陷与边界。** ① 三规则并列读取，monthYear 收益全部集中在 cat2，未跨数据集验证；② 官方指标为阈值化 token F1，缩短短语可能以精度换细节，故同时报告 4 条损失；③ 仅重评已记录 reply，不是新模型运行或检索改动；④ 无新依赖、无密钥入库、无跳测；模块与记录测试四维 100/100/100/100。
+
+**成本。** 本轮实付 **¥0**；累计 **¥143.3117**。
