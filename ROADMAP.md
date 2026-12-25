@@ -14579,3 +14579,15 @@ R419/R420 均零调用、零实付：策略收益真实显著但全部来自 cat
 
 三条主线按 ALFWorld → nl2charts → cortex×microglia 的顺序推进（用户 25 Dec 指定）；`nl2charts` 已正式发布，microglia 产品侧绝不与其耦合。累计成功记录口径 **¥153.9007**（其中 memory-lane 支线 ≈¥150 已冻结）。
 
+## R426 更新 — ALFWorld 主线第一步已派发（蒸馏 bank × 134 局 × any-line）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R426 预注册 + 派发（蒸馏 bank `bank-44754440122`，arms none/always-in，134 held-out，any-line） | **已派发：run 51735076775（queued）。预测 delta ≥ +8pp / CI 排除 0；engagement ≥ 70%、harm ≤ 25%；小于 R199 的 +14.18pp** | 运行约 40–70 分钟 | ceiling ≤ ¥5（预计 ¥2–3） |
+| R426 读数回读 + 公开矩阵/提交包新增「蒸馏 bank」行 | 待运行完成 | 0.5 天 | ¥0 |
+| 蒸馏 vs 手写 bank 同小时配对（若 R426 为正） | 条件 | 0.5 天 | 预计 ¥5–7 |
+| **2. nl2charts 外部宿主端到端**（校正→蒸馏→注入；**产品侧零耦合**） | 待 R426 后启动（或并行零调用设计） | 2–3 天 | 预计 ¥10–¥40 |
+| **3. cortex × microglia 增益**（cortex LME-S harness 上 pack 注入配对消融） | 待办 | 2 天 | 预计 ¥10–¥30 |
+
+累计成功记录口径 **¥153.9007**（memory-lane 支线 ≈¥150 已冻结）。
+

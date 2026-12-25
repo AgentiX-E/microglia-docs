@@ -36880,3 +36880,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **边界。** ① 本轮零调用、零产品改动；② 撤回的是记分牌与叙述，不是删除记录；③ 三条主线均先零调用设计/预注册，再按 ceiling 小额付费；④ 任何迭代开工前先过「这是哪张记分牌」的前置校验。
 - **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥153.9007**，后续只进三条主线。
 
+## R426 — ALFWorld 主线重启：蒸馏 bank 在发布通道（any-line）的 134 局读数已派发（预注册，¥0 本轮）
+
+**结论先行。** 纠偏后的第一条主线按序启动，且只做一件事：把「飞轮蒸馏出的 bank」在**发布通道**上测出来。R186 的 +24.45pp（flash）与 R323 的 +37.96pp（pro）都由手写 551 字符的 `bank-putscope-2.json` 承担；蒸馏 bank（`distill.py`，来自 76 个胜局）曾在 134 局上以默认 reader 读出 +14.18pp（replicate A）与 +14.93pp（replicate B，6 条规则），但从未在 `any-line` 通道上读过，而所有对外数字都在 `any-line`。
+
+**设计与守卫。** 预注册写入 `eval/drivers/alfworld/REGISTRATION.md`（R426，commit `a0388abf`，CI success）。bank = `banks/bank-44754440122.json`（4 条规则、1,103 字符、sha `b3e0b1eb…`，provenance `eval_in_distribution` 76 胜局）；arms `["none","always-in"]`；reader `any-line`；`max_steps` 50；134 held-out 局一轮 sweep；ceiling ≤ ¥5（预计 ¥2–3）。**为什么不是 274 局**：`alf_dispatch.py` 拒绝在 `eval_in_distribution` 上评分 provenance 指向该段的 bank（蒸馏段与评分段必须不同），所以 274 局对蒸馏 bank 构造上不可得，134 held-out 是其全部合法分包。
+
+**预注册预测（付钱之前）。** ① delta ≥ +8pp 且 95% CI 排除 0（否则蒸馏 bank 在发布通道不付账，公开行仍是手写 bank）；② engagement ≥ 70%、harm share ≤ 25%（否则不可出货）；③ delta 小于 R199 的 +14.18pp（any-line 控制率更高、headroom 更小）。**不能说什么**：与手写 bank 的跨派发差值不是对比（控制臂在相同派发间移动 8–11 局），蒸馏 vs 手写的配对对比需另一次同小时派发。
+
+**派发。** `alf_dispatch.py` 校验 head CI success 后派发 workflow `alfworld.yml`，run **`51735076775`**（queued）；结果待回读后更新 R426 读数与公开矩阵/提交包行。
+
