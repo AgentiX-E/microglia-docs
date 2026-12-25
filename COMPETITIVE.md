@@ -14346,3 +14346,18 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 | P2 诊断 24 层 | 1→3，+2，p=0.625 | 无精度结论 | ¥0.17 级 |
 
 结论：nl2charts 是外部宿主，连接器只证接线/隔离/时机，`accuracyLift` 仍 `unproven`；microglia 记分牌仍是固定模型/固定 prompt 的 Δ 任务成功率，ALFWorld 行为唯一显著正读数（R426 +43.28pp），BIRD/nl2charts 仍为 null/未过 bar。
+
+## R428 — cortex × microglia：交付层在 cortex 检索之上的配对增益（不是 cortex 榜位）
+
+| 臂（LME-S notes harness，cortex 存储+检索，500 题，deepseek-flash，judge=true） | 正确/500 | 准确率 | 对 R391 配对 | 账单 |
+|---|---:|---:|---|---:|
+| R391 cortex store only（`cortex-notes-window-stem-time`） | 386 | 77.20% | 基线 | ¥2.4588 |
+| R397 + microglia tail frame-only | 394 | 78.80% | +1.60pp（19/11，p=0.20） | ¥1.1318 |
+| R394 hybrid-pre32 检索（无 pack） | 396 | 79.20% | +2.00pp（未配对复算） | ¥2.4725 |
+| **R395 + microglia 极性读包（head）** | **401** | **80.20%** | **+3.00pp（21/6，p=0.0059）** | ¥2.8649 |
+| R407 hybrid-pre32 + microglia 极性包 | 401 | 80.20% | +3.00pp（29/14，p=0.032）；对 R395 平（p=1.0） | ¥2.4869 |
+| R410 + validity 字段预设 | 394 | 78.80% | 对 R395 −1.40pp（p=0.23） | ¥2.9484 |
+
+**读法。** ① 这是 microglia 的交付层（渲染进 prompt 的包与放置）在**同一 cortex 存储+检索**之上的配对读数：+3.00pp 显著，尾巴与 validity 不采；② harness 扣留 transcript，77.20% 基线**不是** cortex 的 93.40% 采用臂（run `45923435343`），不构成 cortex 榜位，也不与 93.4 横比；③ cortex 终局审计（最新 `db228a95`）判 reader-selection 12 + delivery 21 全部 closed，且 `AssembleOptions` 无自由文本注入钩子、嵌入全量 ¥32.66、KU 余量 < 6 题可检测下界 → 不在采用臂上再买；④ 下一步主线 3 应走任务成功率口径（cortex 为记忆基底 + microglia 交付），与 ALFWorld 同口径，而不是再买 cortex 读取侧。
+
+图：`figures/r428-cortex-gain.svg`（各臂准确率×账单与配对注释）；数据：`eval/results/history/cortex-gain-r428.json`。

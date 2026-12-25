@@ -36909,3 +36909,15 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **结论先行。** R426 证明飞轮蒸馏 bank 在 `deepseek-flash` 上 +43.28pp；R427 补上第二个 backbone 的同一处理。预注册写入 `eval/drivers/alfworld/REGISTRATION.md`（microglia commit `1b9d88e5`，CI success）：同一 `banks/bank-44754440122.json`，arms `none`/`always-in`，reader `any-line`，`max_steps` 50，`backbone=deepseek-v4-pro`，134 held-out 局 4 分片；派发时带 `not_before=10:00` UTC，付费步骤等到 off-peak 才开跑（DeepSeek 工作日 01–04、06–10 UTC 双倍价；runner 分钟免费，peak token 不是）。run **`51751288317`**（queued，预计 10:00 UTC 起跑约 25 分钟）。
 
 **预测（付钱之前）。** ① pooled delta ≥ +15pp 且 95% CI 排除 0；② engagement ≥ 70%、harm share ≤ 25%（R323 手写 bank 的 pro 行 harm 为 31.25%，若蒸馏 bank 仍 >25% 则不可出货）；③ treatment 绝对成功率 ≥ 43.8%（R323 手写 pro 读数），否则说明蒸馏 bank 在该 backbone 弱于手写。**上限** ≤ ¥20（预计 off-peak ¥14–17，按 R323 ¥32.99/274 局×2 臂缩放）。**不能说什么**：与 R323 是跨派发差，不是对比；本次只有 `none` vs `always-in` 的配对。
+
+## R428 — 主线 3 零调用：cortex × microglia 增益的现成配对读数与「不在 93.4 采用臂上再买」的算术
+
+**结论先行。** 主线 3（cortex × microglia 增益）在现有记录里已有可复核的配对答案：在**同一 cortex 存储 + cortex 检索**、同一 reader（deepseek-flash）、同一 500 题 LME-S 夹具下，microglia 的读侧极性包把 notes harness 从 **386/500 = 77.20% 提到 401/500 = 80.20%（+3.00pp，gains 21 / losses 6，精确 McNemar p = 0.0059）**；tail 放置 +1.60pp（p = 0.20），hybrid 检索 + pack 也到 401 但相对极性包打平（p = 1.0）且账单 1.95×，validity 字段回放 −1.40pp（p = 0.23）不晋级。**但该 harness 扣留 transcript，基线 77.20% 不是 cortex 的 93.40% 采用臂**，microglia 仍不宣称任何 cortex 榜位。
+
+**最新 cortex 核对（零调用）。** 拉取 `AgentiX-E/cortex` 远端最新 `db228a95`（25 Dec 08:01 UTC，2,711 文件）：仍无 microglia 模块；`cortex-core/src/domain/memory.ts` 的 `MemoryValue` 13 字段（含 `reads`）与 `domain/fact.ts` 的 `Fact` 11 字段和 microglia 的结构拷贝 `packages/microglia/src/memory/cortex-contract.ts` 逐字段一致，每周一致性工作流的前提未变。cortex 自己仍是 467/500 = 93.40%（run `45923435343`），终局审计把 33 道错题归为 reader-selection 12 + delivery 21 且所有注册机制 closed，最近领先 Synap 95.6%（478）、ContextStream 96.8%（484）。
+
+**为什么不在 cortex 采用臂上再买一轮。** ① 最新 `AssembleOptions` 只暴露枚举 prompt 契约 / ask / 渲染选项，无自由文本包注入字段；注入须改 cortex 产品代码（越界）或在 runner 打补丁（仪器不再等于登记臂）。② 全量 Haystack 嵌入 R384 实测 ¥32.6643，Zhipu 429 配额未决；采用臂单遍 LLM 约 ¥3–6/500 题，配对硬下限 ≥ ¥40。③ cortex 口径最小可认证效应 6 题/500（1.2pp），而 pack 收益主在 KU 层，采用臂 KU 已 134/144 = 93.06%，余量低于下界。
+
+**产物。** `eval/results/history/cortex-gain-r428.json`（六个源记录 sha256 与六组配对复算）、`microglia-docs/figures/r428-cortex-gain.svg`、microglia 四文档与 microglia-docs 六文档。
+
+**成本。** 本轮实付 **¥0**；累计 **¥159.1841**（R427 尚未计费）。

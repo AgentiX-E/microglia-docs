@@ -22333,3 +22333,17 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **成本。** 本轮实付 **¥5.2834**；累计 **¥159.1841**。
 
+## R428 — 审计：cortex 最新契约核对与 cortex × microglia 配对读数复算（零调用）
+
+**变更核验。** 新增 `eval/results/history/cortex-gain-r428.json`（sha `fec3c5cd…`，六个源记录 sha256 + 六组逐题配对复算）；`microglia-docs/figures/r428-cortex-gain.svg`（sha `3d557556…`）；microglia 文档四份（README/BENCHMARKS/ARCHITECTURE/GLOSSARY）与 microglia-docs 六份（ROADMAP/PROGRESS/COMPETITIVE/AUDIT/COST-OPTIMIZATION/GATE-COVERAGE-MATRIX）。无产品代码改动、无新模块、无新 workflow。
+
+**合约核对（零调用）。** 拉取 `AgentiX-E/cortex` `db228a95`（25 Dec 08:01:09 UTC，tarball 10,305,254 B，sha256 `dc1289f1…`）：无 microglia 模块；`packages/cortex-core/src/domain/memory.ts` 的 `MemoryValue` 13 字段（id/content/value/confidence/source/sourceTrust/type/tags/createdAt/lastAccessedAt/stability/difficulty/reads）与 `domain/fact.ts` 的 `Fact` 11 字段与 `packages/microglia/src/memory/cortex-contract.ts` 逐字段一致；`AssembleOptions` 可选字段里无自由文本指令/包字段（只有枚举契约、ask、检索/渲染开关）——这是「不在 93.4 采用臂上再买」的第一条依据。
+
+**读数复算。** 从六个记录 `items` 逐题取 `correct` 复算：R391 386/500 = 77.20%（¥2.4588）→ R395 401/500 = 80.20%，gains 21 / losses 6，Δ +3.00pp，精确 McNemar p = 0.0059246123；R391→R397 19/11，+1.60pp，p = 0.2004884221；R394→R407 12/7，+1.00pp，p = 0.3592834473；R391→R407 29/14，+3.00pp，p = 0.0315394974；R395→R407 19/19，0.00pp，p = 1.0；R395→R410 9/16，−1.40pp，p = 0.229523。各臂 totals 与记录一致（386/394/396/401/401/394；账单 ¥2.4588/¥1.1318/¥2.4725/¥2.8649/¥2.4869/¥2.9484）。
+
+**「不买」的算术。** 嵌入全量 R384 实测 ¥32.6643；采用臂单遍 LLM 约 ¥3–6/500 题（9.81M prompt / 92.65% 缓存、0.97M completion）；cortex 口径最小可认证效应 6 题/500；采用臂 KU 134/144 = 93.06%（错 ~10 题），终局审计 reader-selection 12 / delivery 21 均 closed。
+
+**诚实边界。** ① notes harness 扣留 transcript，77.20% 不是 cortex 93.40% 采用臂，+3.00pp 不能写成「93.4 → 96.4」；② 复算只读既有记录，未新增付费调用；③ cortex 的采用臂报告 artefact 未下载、未重放；④ 最新 cortex 只做源码字段核对，未在其 CI 重跑一致性工作流（该工作流每周一自动运行）；⑤ 无密钥/PAT 入库、无跳测。
+
+**成本。** 本轮实付 **¥0**；累计 **¥159.1841**。
+

@@ -1856,3 +1856,13 @@ held writes, memory restores, guard asserts one digest.
 | 既有矩阵复算 | `poc-public-matrix-r319/r324/r381` | 逐字节不变 | verified |
 | 单段 entry 测试 | `public-matrix-bin.test.ts` | R426 构建/拒绝用例；14/14 | verified |
 
+## R428 — cortex × microglia 增益记录与最新 cortex 契约核对（零调用）
+
+| 项 | 位置 | 备注 | 状态 |
+|---|---|---|---|
+| cortex 最新源码核对 | `AgentiX-E/cortex` `db228a95`（tarball sha `dc1289f1…`） | `MemoryValue` 13 / `Fact` 11 字段与 `memory/cortex-contract.ts` 一致；`AssembleOptions` 无自由文本包字段 | verified（源码级） |
+| 配对读数汇总 | `eval/results/history/cortex-gain-r428.json`（sha `fec3c5cd…`） | 六个源记录 sha256；六组逐题配对；R391→R395 +3.00pp p=0.0059 等 | verified |
+| 图表 | `microglia-docs/figures/r428-cortex-gain.svg` | 六臂准确率×账单与配对注释 | verified |
+| 文档同步 | microglia README/BENCHMARKS/ARCHITECTURE/GLOSSARY；microglia-docs ROADMAP/PROGRESS/COMPETITIVE/AUDIT/COST-OPTIMIZATION | 英文（microglia）/ 中文（microglia-docs） | verified |
+| 付费决策 | — | 不在 cortex 采用臂（93.4%）上再买配对（省 ≥ ¥45） | decided |
+

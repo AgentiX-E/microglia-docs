@@ -14620,3 +14620,22 @@ R419/R420 均零调用、零实付：策略收益真实显著但全部来自 cat
 | 2. nl2charts 外部宿主 | 已在 nl2charts 实测（guide 78：P0 +13 net wins p=0.0984 未过 bar；P1 0；P3 −2；`accuracyLift: unproven`） | 重新预注册后才可再付费 | — |
 
 累计成功记录口径 **¥159.1841**（memory-lane 支线 ≈¥150 已冻结；R427 尚未计费）。
+
+## R428 更新 — cortex × microglia 增益：交付层在 cortex 检索之上的现存配对读数（+3.00pp）与不在 93.4 采用臂上再买的算术
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 最新 cortex 拉取与契约核对（`db228a95`，25 Dec 08:01 UTC，2,711 文件） | **完成：仍无 microglia 模块；`MemoryValue` 13 字段（含 `reads`）、`Fact` 11 字段与 microglia 结构拷贝逐字段一致 → 每周 cortex 一致性门的前提不变** | — | ¥0 |
+| cortex 位置复核（采用臂 run `45923435343`；layered run `45543010618`；终局审计） | **完成：467/500 = 93.40%（layered 93.50%）；终局审计 33 错 = reader-selection 12 + delivery 21，全部注册机制 closed；最近领先 Synap 95.6%（478）、ContextStream 96.8%（484）** | — | ¥0 |
+| microglia pack 注入配对消融（现成记录的逐题复算：LME-S notes harness，cortex 存储+检索，500 题，deepseek-flash，judge=true） | **完成：R391 386/500 = 77.20% → R395 401/500 = 80.20%，+3.00pp（gains 21 / losses 6，精确 McNemar p=0.0059）；R397 tail +1.60pp（p=0.20）；R407 hybrid+pack 对 R391 +3.00pp（p=0.032）但相对 R395 平（p=1.0）、账单 1.95×；R410 validity −1.40pp（p=0.23）** | — | ¥0（历史已付） |
+| 是否在 cortex 采用臂（93.4%）上再买一轮配对 | **决策：不购买**（理由见表下三条算术） | 省 ≥ 0.5 天 | **省 ≥ ¥45** |
+| 产物 | `eval/results/history/cortex-gain-r428.json`（六个源记录 sha256 + 六组配对复算）、`figures/r428-cortex-gain.svg`、microglia 四文档（README/BENCHMARKS/ARCHITECTURE/GLOSSARY）+ microglia-docs 六文档 | 完成 | ¥0 |
+| **1. ALFWorld 主线** | R427（跨 backbone）在途；残差 2 局（puttwo safe）低于 134 局可检测下界（MDE 15.92pp）→ 不买 | 等 R427 回读 | R427 ≤ ¥20 |
+| **2. nl2charts 外部宿主** | 已实测未过 bar；任何新臂须重新预注册 | 待 R427 后 | — |
+| **3. cortex × microglia 增益** | 已有配对读数 +3.00pp（p=0.0059）并完成「不买」算术 | 等下一步设计（见下） | ¥0 |
+
+**「不买」的三条算术（零调用）。** ① **没有注入钩子**：最新 cortex 的 `AssembleOptions` 只暴露枚举的 prompt 契约 / ask / 渲染选项，没有自由文本包字段；把 microglia pack 注入采用臂要么改 cortex 产品代码（越界，且违反 handoff 边界），要么在 runner 上打补丁（仪器不再等于 cortex 登记臂）。② **嵌入账单**：LME-S 全量 Haystack 嵌入在 R384 实测 ¥32.6643，且 Zhipu 429 配额仍是未决项；采用臂单遍 LLM 约 ¥3–6/500 题（9.81M prompt 92.65% 缓存命中、0.97M completion），配对的硬下限 ≥ ¥40。③ **收益上限低于可检测下界**：cortex 自己的口径是最小可认证效应 6 题/500（1.2pp）；R395 pack 的增益主在 KU 层（0.9359 对 0.8590），而采用臂 KU 已 134/144 = 93.06%、错题仅 ~10 题，且终局审计判定 reader-selection 12 题不来自记忆呈现。预测 Δ 落在 0 附近。
+
+**结论。** microglia 对 cortex 的交付层增益已有可复核读数：在同一 cortex 存储+检索、同一 reader 与预算下，读侧极性包把 LME-S notes harness 从 77.20% 提到 80.20%（+3.00pp，21 得 6 失，p=0.0059）；但该 harness 扣留 transcript，不是 cortex 的 93.40% 采用臂，microglia 仍不宣称任何 cortex 榜位。下一步如果要继续主线 3，优先做**任务成功率口径**的「cortex 为记忆基底 + microglia 交付」配对（与 ALFWorld 同口径），而不是在已 closed 的 cortex 读取侧再买读数。
+
+累计成功记录口径 **¥159.1841**（memory-lane 支线 ≈¥150 已冻结；R427 尚未计费）。
