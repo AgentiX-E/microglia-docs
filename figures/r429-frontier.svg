@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="860" height="420" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">ALFWorld deepseek-v4-pro, any-line: which bank moves the backbone</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%). R427 134 held-out games (flash-distilled bank), R429 134 held-out games (bank distilled on pro's own 140-game pass), R323 274 games (hand-written, cross-dispatch).</text>
+<line x1="100" y1="360.0" x2="930" y2="360.0" stroke="#eef2f7"/>
+<text x="92" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<line x1="100" y1="306.0" x2="930" y2="306.0" stroke="#eef2f7"/>
+<text x="92" y="310.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="100" y1="252.0" x2="930" y2="252.0" stroke="#eef2f7"/>
+<text x="92" y="256.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="100" y1="198.0" x2="930" y2="198.0" stroke="#eef2f7"/>
+<text x="92" y="202.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="100" y1="144.0" x2="930" y2="144.0" stroke="#eef2f7"/>
+<text x="92" y="148.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="100" y1="90.0" x2="930" y2="90.0" stroke="#eef2f7"/>
+<text x="92" y="94.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<rect x="230" y="347.9" width="90" height="12.1" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="275.0" y="339.9" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">4.48%</text>
+<text x="275.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none</text>
+<text x="275.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">R427</text>
+<rect x="405" y="323.7" width="90" height="36.3" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="450.0" y="315.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">13.43%</text>
+<text x="450.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">flash-distilled</text>
+<text x="450.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">R427</text>
+<rect x="580" y="347.9" width="90" height="12.1" rx="3" fill="#7c3aed" opacity="0.92"/>
+<text x="625.0" y="339.9" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">4.48%</text>
+<text x="625.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">pro-aligned</text>
+<text x="625.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">R429</text>
+<rect x="755" y="241.7" width="90" height="118.3" rx="3" fill="#64748b" opacity="0.92"/>
+<text x="800.0" y="233.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">43.80%</text>
+<text x="800.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">hand-written</text>
+<text x="800.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">R323 (274)</text>
+<text x="24" y="405" font-size="10" fill="#6b7280">Paired vs own none: R427 +8.96pp [2.24, 15.67] p=0.0118 MDE 9.81 UNRESOLVED; R429 +0.00pp [-4.48, 3.73] p=1.0 MDE 5.91 UNRESOLVED; R323 +37.96pp (cross-dispatch). Pro training pass won 8/140 = 5.71% -> bank 3 entries / 751 rendered chars.</text>
+</svg>

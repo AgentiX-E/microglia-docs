@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="330" viewBox="0 0 980 330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="980" height="330" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R429 Gantt: pro-aligned distillation (train to distill to sweep) and readback</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Dispatch 11:14:11 UTC, run completed 12:54 UTC (run 51776168536, all jobs green, off-peak).</text>
+<line x1="348.0" y1="66" x2="348.0" y2="295" stroke="#eef2f7"/>
+<text x="348.0" y="312" font-size="10" fill="#6b7280" text-anchor="middle">19:30</text>
+<line x1="496.0" y1="66" x2="496.0" y2="295" stroke="#eef2f7"/>
+<text x="496.0" y="312" font-size="10" fill="#6b7280" text-anchor="middle">20:00</text>
+<line x1="644.0" y1="66" x2="644.0" y2="295" stroke="#eef2f7"/>
+<text x="644.0" y="312" font-size="10" fill="#6b7280" text-anchor="middle">20:30</text>
+<line x1="792.0" y1="66" x2="792.0" y2="295" stroke="#eef2f7"/>
+<text x="792.0" y="312" font-size="10" fill="#6b7280" text-anchor="middle">21:00</text>
+<line x1="940.0" y1="66" x2="940.0" y2="295" stroke="#eef2f7"/>
+<text x="940.0" y="312" font-size="10" fill="#6b7280" text-anchor="middle">21:30</text>
+<text x="24" y="92" font-size="11.5" fill="#1f2937">R429 dispatch + CI gate (1e60da70)</text>
+<rect x="238.5" y="76" width="35.5" height="24" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="282.0" y="92" font-size="10" fill="#374151">done</text>
+<text x="24" y="132" font-size="11.5" fill="#1f2937">pro training pass, 4 shards x 35 games</text>
+<rect x="271.0" y="116" width="245.7" height="24" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="524.7" y="132" font-size="10" fill="#374151">done: 8/140 wins</text>
+<text x="24" y="172" font-size="11.5" fill="#1f2937">distill bank (1 critique)</text>
+<rect x="516.7" y="156" width="5.9" height="24" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="530.6" y="172" font-size="10" fill="#374151">done: 3 entries</text>
+<text x="24" y="212" font-size="11.5" fill="#1f2937">sweep none + always-in, 134 games</text>
+<rect x="516.7" y="196" width="245.7" height="24" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="770.4" y="212" font-size="10" fill="#374151">done: +0.00pp</text>
+<text x="24" y="252" font-size="11.5" fill="#1f2937">readback: aggregate, matrix r429, docs</text>
+<rect x="762.4" y="236" width="59.2" height="24" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="829.6" y="252" font-size="10" fill="#374151">this push</text>
+<text x="24" y="292" font-size="11.5" fill="#1f2937">P0 next: cortex task-success pair design</text>
+<rect x="821.6" y="276" width="103.6" height="24" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="933.2" y="292" font-size="10" fill="#374151">next</text>
+</svg>

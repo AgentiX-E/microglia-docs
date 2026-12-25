@@ -14668,9 +14668,36 @@ R427 的读数把两件事混在了一起：backbone（pro）与蒸馏轨迹的�
 | 派发前修复 ①：训练步携带 `ALFWORLD_MODEL: ${{ inputs.backbone }}` + provider 前缀守卫（原训练步不读 backbone，链式 pro 派发会用 flash 训练却标注 pro） | **完成**：先写 `test_cli.py` 契约测试（每个 `--policy model` 步必须带变量与前缀守卫，3 步全过），再改 `.github/workflows/alfworld.yml` | — | ¥0 |
 | 派发前修复 ②：`alf_dispatch.py` 允许 `--chain` 作为 backbone 的驱动 pass（原守卫 `--sweep or --games` 拒绝所有链式 backbone 派发） | **完成**：先写 `test_alf_dispatch.py` 测试（89/89 通过），dry-run 输出合法 payload | — | ¥0 |
 | R429 预注册写入 `REGISTRATION.md` | **完成**：3 条预测（① +15pp 且 CI 排除 0 ② 治疗臂 ≥ 25% ③ engagement ≥ 70% 且 harm ≤ 25%）、不可声明边界、ceiling | — | — |
-| 派发（commit `1e60da70`；等 CI 绿后 `alf_dispatch.py --train 140 --chain true --arms '["none","always-in"]' --parser any-line --backbone deepseek-v4-pro --not-before 10:00`） | **待派发**（CI 约 18 分钟） | 派发+运行约 1.5h + 回读 0.5h | 预计 ¥25–28，ceiling ≤ ¥30 |
+| 派发（commit `1e60da70`；等 CI 绿后 `alf_dispatch.py --train 140 --chain true --arms '["none","always-in"]' --parser any-line --backbone deepseek-v4-pro --not-before 10:00`） | **已派发**：run `51776168536`（head `1e60da70`，11:14:11 UTC 创建，4 个训练分片 11:14:20 UTC 启动；CI `51773755807` success 已满足绿树门） | 运行约 1.5h + 回读 0.5h | 预计 ¥25–28，ceiling ≤ ¥30 |
 | 回读（paired delta、engagement/harm、按类/分层、账单、公开矩阵 r429 行、`measured-effects.json`、双仓文档+图） | 待运行结束 | 0.5h | ¥0 |
+
+**派发事故与处置（诚实记录）。** 派发脚本的 60 秒轮询窗口未等到 GitHub 运行列表索引新 run（索引滞后约 7 分钟），于是人工补发了一次相同 payload 的 POST，生成重复 run `51776482304`。发现后立即 `cancel`：4 个训练分片在 11:22:34 UTC 全部终止，日志显示均停在 `Initializing AlfredTWEnv...`（尚未完成任何一局、未发起模型调用），重复 run 账单为 $0。主 run `51776168536` 不受影响；训练日志已确认 `ALFWORLD_MODEL: deepseek-v4-pro` 生效。
 
 **结论（注册时点）。** R429 是 ALFWorld 主线「同一 backbone 的飞轮」的最后一块拼图：若 +15pp 兑现，说明 pro 自己的胜局能蒸馏出可迁移到 pro 的 bank；若证伪，则 13.43% 的行说明 134 局上蒸馏 bank 的量级上限就在分辨率附近，主线转向 cortex 任务成功率配对。
 
 累计成功记录口径 **¥176.3071**（R429 尚未计费；memory-lane 支线 ≈¥150 已冻结）。
+
+## R429 回读（run `51776168536`，25 Dec）— pro 对齐蒸馏：+0.00pp；pro 自己的训练 pass 140 局只赢 8 局
+
+**结论先行。** 链式派发（`train=140 → distill → 134 局 sweep`，commit `1e60da70`，11:14:11 UTC 创建、12:54 UTC 全绿完成）在 `deepseek-v4-pro` 上：**always-in 6/134 = 4.48% 对 none 6/134 = 4.48%**，配对 **+0.00pp [−4.48, +3.73]**，p = 1.0，MDE 5.91pp，discordant 4/4，engagement 99.25%（133/134），harm 3.01%（4/133），helped 3.01%（4/133）。pro 自己在 `valid_seen` 的 140 局训练 pass 只赢 **8 局（5.71%，分片 2/3/1/2）**，1 次 critique 蒸出 **3 条规则、546 字符原文 / 751 渲染字符**（4 操作解析、3 应用、1 拒绝；R426 的 flash pass 赢 76 局、蒸出 4 条 / 1,312 字符）。全链路 off-peak。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| 派发前修复 ①：训练步携带 `ALFWORLD_MODEL` + 前缀守卫；② `alf_dispatch.py` 接受 `--chain` + `--backbone`；③ 轮询延长到 5 分钟（①先写 `test_cli.py` 契约测试、②先写 `test_alf_dispatch.py` 测试 90/90） | **完成** | — | ¥0 |
+| R429 链式运行（run `51776168536`） | **完成**：训练 4 分片 success（8/140）、蒸馏 1 次调用 success（3 条）、sweep 8 作业 + 一致性与账单作业全绿 | — | **$3.5489 = ¥25.5520**（ceiling ¥30，预计 ¥25–28） |
+| 训练 pass | 8/140 = 5.71%（高于 held-out 对照 4.48%，但只够蒸 8 条轨迹） | — | $1.1892 = ¥8.5623（6,709 calls） |
+| 蒸馏 | 1 调用，flash 默认模型，3 条 / 751 渲染字符，sha `36ff8caf…d327`，digest `9dae433d` | — | $0.000939 = ¥0.0068 |
+| sweep 两臂 | none 6/134 = 4.48%（6,466 calls，$1.2128）；always-in 6/134 = 4.48%（6,477 calls，$1.1460） | — | $2.3587 = ¥16.9828（12,943 calls） |
+| 预注册评分 | 1 **被证伪**（0.00pp < +15pp，CI 含 0，p=1.0）；2 **被证伪**（4.48% < 25%）；3 确认（engagement 99.25% ≥ 70%、harm 3.01% ≤ 25%） | — | ¥0 |
+| 公开矩阵 r429 + 检查链 | **完成**：`poc-public-matrix-r429.json` 9 arms / 14 contrasts / QCRI 23/23 / noise 3/5/6 / 60/63 维 / gaps 0 / $15.2978 = ¥110.1445 / 114,159 calls；新 contrast `alfworld/anyline-vs-none-anyline@deepseek-v4-pro-aligned`（独立 `\|aligned` 卡片键）；`package.json` + `host-arms.yml` 已接 | — | ¥0 |
+| 派发重复事故 | 发现列表索引滞后 7 分钟导致人工补发；重复 run `51776482304` 在 11:22:34 UTC 取消，4 个训练分片均停在 `Initializing AlfredTWEnv...`，**零模型调用、$0** | — | ¥0 |
+| **产物** | `eval/results/history/alfworld-r429-reading.json`（sha `7ab9080f…c78e`）、`banks/bank-51776168536.json`、`measured-effects.json` R429 行、REGISTRATION R429 回读、公开矩阵 r429、`figures/r429-frontier.svg`、`figures/r429-gantt.svg`、microglia 四文档 + 本仓五文档 | 完成 | ¥0 |
+| **1. ALFWorld 主线** | **pro 对齐飞轮闭合：两条蒸馏路线在 pro 上均无可靠增益**（R427 +8.96pp 低于分辨率；R429 +0.00pp）；手写 bank 的 43.80%（R323）仍是 pro 唯一有效行；残差 2 局低于分辨率 → 不买 | 主线 1 可标 closed（除零调用审计） | ¥0 |
+| **2. nl2charts 外部宿主** | 已实测未过 bar；任何新臂须重新预注册（issue #1 仍开） | 设计 1–2 天 + 运行 | 预计 ¥10–40 |
+| **3. cortex × microglia 增益** | 已有配对读数 +3.00pp（p=0.0059）；下一步任务成功率口径配对需先设计（与 ALFWorld 同口径） | 设计 1–2 天 | 预计 ¥10–20 |
+
+**读法。** R429 把 R427 的两个混淆项拆开：轨迹来源换成 pro 自己的胜局后，增益从 +8.96pp（MDE 9.81pp）降到 +0.00pp（MDE 5.91pp），是比 R427 更紧的零结果。机制线索（不作战果声明）：pro 无 bank 时在 valid_seen 只赢 8/140 = 5.71%，与 held-out 对照 4.48% 接近，飞轮几乎没有可学的胜局；且 3 条 / 751 字符的短包与 R427 的 4 条 / 1,312 字符在长度上也不同（跨派发、非对比）。与 R427/R323 的差都是跨派发比较，不是对比；本派发内唯一对比是 `none`。
+
+**成本。** 本轮实付 **¥25.5520**；累计成功记录口径 **¥201.8591**（memory-lane 支线 ≈¥150 已冻结）。
+
+**剩余步骤与时间。** P0 主线 3 设计（cortex 为记忆基底的任务成功率配对，1–2 天，运行 ¥10–20，需先确认注入钩子/成本）；P1 主线 2（nl2charts 新臂，重新预注册，¥10–40）；均为设计先行、零调用。

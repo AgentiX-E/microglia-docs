@@ -36935,3 +36935,17 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r427-reading.json`（sha `7113d261…3349`）、`measured-effects.json` R427 行、`poc-public-matrix-r427.json`（9 arms / 13 contrasts / QCRI 22/22 / noise 3/4/6 / 60/63 维 / gaps 0 / $12.9391 = ¥93.1619 / 101,216 calls）、`public-matrix.ts` `SINGLE_SECTION` + R427 路径、`public-matrix-bin.test.ts` 16/16、`package.json` + `host-arms.yml` r427 检查与断言；REGISTRATION 回读。
 
 **成本。** 本轮实付 **¥17.1230**；累计 **¥176.3071**。
+
+## R429 回读（run 51776168536，25 Dec）— pro 对齐蒸馏：+0.00pp，pro 训练 pass 8/140 胜
+
+**结论先行。** 同一蒸馏提示（`distill.py` 默认 flash、cap 20、critique-num 8、identity `substring`）、同一 reader `any-line`、同一 134 局 held-out，只把训练轨迹换成 `deepseek-v4-pro` 在 `valid_seen` 140 局上的 pass：**always-in 6/134 = 4.48% 对 none 6/134 = 4.48%**，配对 **+0.00pp [−4.48, +3.73]**，p = 1.0，MDE 5.91pp，discordant 4/4，engagement 99.25%，harm 3.01%，helped 3.01%。按类：cool 2/21 vs 0/21、examine 3/18 vs 5/18、heat 1/23 vs 1/23、clean 0/31、put 0/24、puttwo 0/17；按层：hard 4/128 vs 0/128（+3.12pp）、easy 2/6 vs 6/6（−66.67pp）。
+
+**训练与 bank。** 140 局 4 分片胜 2/3/1/2 = 8 局（5.71%），6,709 calls，$1.1892 = ¥8.5623；1 次 critique 蒸出 3 条、546 原文 / 751 渲染字符（4 操作、3 应用、1 拒绝，peak 3），账单 $0.000939 = ¥0.0068；bank sha `36ff8caf…d327`，digest `9dae433d`。
+
+**预注册评分。** 1 **被证伪**（0.00pp < +15pp，CI 含 0）；2 **被证伪**（4.48% < 25%）；3 确认（engagement 99.25%、harm 3.01%）。
+
+**读法。** pro 自己在 valid_seen 的无 bank 胜率（5.71%）与 held-out 对照（4.48%）接近，飞轮只有 8 条胜局可学；3 条 / 751 字符的短包比 flash bank（4 条 / 1,312 字符）更短。R427 的 +8.96pp（MDE 9.81pp）与 R429 的 +0.00pp（MDE 5.91pp）合起来说明 pro 上两条蒸馏路线都无可靠增益；手写 `bank-putscope-2` 的 43.80%（R323）仍是唯一有效行。跨派发比较不是对比。
+
+**产物与校验。** `eval/results/history/alfworld-r429-reading.json`（sha `7ab9080f…c78e`）、`banks/bank-51776168536.json`（sha `36ff8caf…d327`）、`measured-effects.json` R429 行、`poc-public-matrix-r429.json`（9 arms / 14 contrasts / QCRI 23/23 / noise 3/5/6 / 60/63 维 / gaps 0 / $15.2978 = ¥110.1445 / 114,159 calls）、`public-matrix.ts` R429 路径 + `@deepseek-v4-pro-aligned` 独立 id 与 `|aligned` 卡片键、`public-matrix-bin.test.ts` 18/18、`package.json` + `host-arms.yml` r429 检查与断言；先写测试后修的 3 处派发前缺陷（训练步 backbone、chain+backbone 守卫、5 分钟轮询）。
+
+**成本。** 本轮实付 **¥25.5520**；累计 **¥201.8591**。

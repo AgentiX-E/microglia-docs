@@ -1879,3 +1879,15 @@ held writes, memory restores, guard asserts one digest.
 | 既有矩阵复算 | `poc-public-matrix-r319/r324/r381/r426` | 保持可复算 | verified |
 | 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r427-frontier.svg` / `r427-gantt.svg` | 英文 / 中文 | verified |
 
+
+| 项 | 位置 | 备注 | 状态 |
+|---|---|---|---|
+| R429 reading | `eval/results/history/alfworld-r429-reading.json` | aggregate.py 重新汇总 8 slice；6/134 vs 6/134；+0.00pp [−4.48, 3.73] p=1.0 MDE 5.91；sha `7ab9080f…c78e` | verified |
+| R429 bank | `eval/drivers/alfworld/banks/bank-51776168536.json` | 3 条 / 751 渲染字符；来自 pro 8 胜局；sha `36ff8caf…d327` | verified |
+| measured-effects | `eval/drivers/alfworld/measured-effects.json` | R429 行：delta_pp 0.0，games 134，p 1.0 | verified |
+| R429 public matrix | `eval/results/poc-public-matrix-r429.json` | 9 arms / 14 contrasts / QCRI 23/23 / noise 3/5/6 / gaps 0；contrast `alfworld/anyline-vs-none-anyline@deepseek-v4-pro-aligned` | verified |
+| R429 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r429` + `microglia eval --record poc-public-matrix-r429` + grep 断言 | wired |
+| 训练步 backbone 契约 | `alfworld.yml`、`test_cli.py` | 每个 `--policy model` 步携带 `ALFWORLD_MODEL` 与前缀守卫；12/12 | verified |
+| 链式 backbone 守卫 | `scripts/alf_dispatch.py`、`test_alf_dispatch.py` | `--chain` 可驱动 backbone；轮询 60×5s；90/90 | verified |
+| 既有矩阵复算 | `poc-public-matrix-r319/r324/r381/r426/r427` | 保持可复算 | verified |
+| 文档同步 | microglia 四文档 + microglia-docs 五文档 + `figures/r429-frontier.svg` / `r429-gantt.svg` | 英文 / 中文 | verified |

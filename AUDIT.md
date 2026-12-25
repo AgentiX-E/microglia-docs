@@ -22357,3 +22357,13 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **成本。** 本轮实付 **¥17.1230**；累计 **¥176.3071**。
 
+
+## R429 — 审计：pro 对齐蒸馏链式运行、公开矩阵 r429 与三处派发前修复
+
+**变更核验。** `.github/workflows/alfworld.yml` 训练步新增 `ALFWORLD_MODEL: ${{ inputs.backbone }}` 与前缀守卫（`test_cli.py` 断言每个 `--policy model` 步携带变量，12/12）；`scripts/alf_dispatch.py` 允许 `--chain` 驱动 backbone、轮询 12→60 次（`test_alf_dispatch.py` 90/90）；`eval/results/history/alfworld-r429-reading.json`（aggregate.py 由 8 slice 汇总，sha `7ab9080f…c78e`）；`banks/bank-51776168536.json`（sha `36ff8caf…d327`）；`measured-effects.json` R429 行；`public-matrix.ts` 新增 `ALFWORLD_R429`/`R429_RECORD`/`SINGLE_SECTION` 成员、`@deepseek-v4-pro-aligned` id、`|aligned` 卡片键；`public-matrix-bin.test.ts` 18/18；`poc-public-matrix-r429.json`（9 arms / 14 contrasts / QCRI 23/23 / noise 3/5/6 / 60/63 维 / gaps 0 / $15.2978 = ¥110.1445 / 114,159 calls）；`package.json` + `host-arms.yml` r429 检查与 grep 断言。
+
+**读数核验。** 独立重算：训练 8/140 胜、6,709 calls、$1.1892；蒸馏 1 call、$0.000939、3 条 / 751 渲染字符；sweep none 6/134（6,466 calls，$1.2128）、always-in 6/134（6,477 calls，$1.1460），配对 4/4，CI [−0.0448, +0.0373]，p=1.0，MDE 5.91pp；总账单 $3.5489 / 19,653 calls = ¥25.5520（上限 ¥30）；全 off-peak（`usd_in_other_band` 反事实 $4.7175 仅 sweep）。`--check` 复算通过，`poc-public-matrix-r319/r324/r381/r426/r427` 保持可复算。
+
+**诚实边界。** ① 预测 1、2 被证伪并记录；② 与 R427/R323 为跨派发比较（不同 bank、不同轮次），不是对比；③ R429 bank 只有 3 条 / 751 字符，与 R427 的 4 条 / 1,312 字符存在长度混淆，不把 +0.00pp 归因于「对齐无效」单一原因；④ 重复派发 run 已取消且零调用，未删除记录；⑤ 无密钥/PAT 入库、无跳测。
+
+**成本。** 本轮实付 **¥25.5520**；累计 **¥201.8591**。
