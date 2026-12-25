@@ -1811,3 +1811,28 @@ held writes, memory restores, guard asserts one digest.
 | check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-read-policy-evidence-gate -- --check --record ...-r422` | wired | verified |
 | 策略默认 | `memory-lanes.yml` `read_policy` | 维持 `none`（precision-candidate 不晋级） | unchanged | verified |
 | coupling ledger | `eval:coupling-check` | 461 模块 / 185,445 行 / eval 315 / 144,356 / core 88 / 24,200 | matches | verified |
+
+
+## R423 — 答案播种头寸门（零调用）
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R423 seeded headroom 门 | `eval/memory-locomo-read-policy-seeded-headroom-gate.ts` | loss 87 可见性当前 9/27/31 → 播种 67/71/75；gain 179/14/185 → 217/21/220；探针 868 calls / ¥2.5924 | 6 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-read-policy-seeded-headroom-gate.json` / `...-r423.json` | 9 verdict 全 true；阈值 50/30；sotaGapPp 33.3203；sha `33ddd8fc…` / `972b66dc…` | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-read-policy-seeded-headroom-gate-record.test.ts` | 逐字节复算 + 哈希 + R418/R422 夹具绑定 | 3 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-read-policy-seeded-headroom-gate -- --check --record ...-r423` | wired | verified |
+| coupling ledger | `eval:coupling-check` | 463 模块 / 187,123 行 / eval 317 / 146,034 / core 88 / 24,200 | matches | verified |
+
+
+## R424 — 答案播种读探针与门
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| 探针 workflow | `.github/workflows/memory-locomo-read-policy-seeded.yml` | 900 calls / ¥3 ceiling；run 51727332104：810 calls、¥0.2592、0 unparsed | completed success | verified |
+| 探针记录回放 | `poc-memory-locomo-read-policy-seeded-probe-r424.json` | 810 items（434 check + 376 rescue）；75/735/0；totals 重算 | `--check-probe` 逐字节 ok | verified |
+| R424 seeded 门 | `eval/memory-locomo-read-policy-seeded-gate.ts` | final 1,241（+22 vs previous）；losses 39 / gains 249；p=0.0003125512；decision precision-candidate | 7 tests pass；四维 100/100/100/100 | verified |
+| 门夹具/记录 | `memory-locomo-read-policy-seeded-gate.json` / `...-r424.json` | failed `[lossesHalved, perCategoryNetNonNegative]`；sotaGapPp 32.2126；9 verdict 全 true；sha `1878dd01…` / `f4e8b760…` | `--check` 逐字节 ok | verified |
+| 记录绑定测试 | `memory-locomo-read-policy-seeded-gate-record.test.ts` | 逐字节复算 + 探针回放 + R418/R422/R423/full fixture 绑定 | 4 tests pass | verified |
+| check 链 / CI | `package.json`、`ci.yml`、`host-arms.yml` | `eval:memory-locomo-read-policy-seeded-gate -- --check --record ...-r424` | wired | verified |
+| 策略默认 | `memory-lanes.yml` `read_policy` | 维持 `none`（precision-candidate 不晋级） | unchanged | verified |
+| coupling ledger | `eval:coupling-check` | 463 模块 / 187,123 行 / eval 317 / 146,034 / core 88 / 24,200 | matches | verified |

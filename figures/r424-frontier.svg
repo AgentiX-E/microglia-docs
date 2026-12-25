@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="900" height="460" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="24" y="32" font-size="18" font-weight="700" fill="#0f172a">LoCoMo full split — read-policy accuracy and probe cost (R418 → R424)</text>
+  <text x="24" y="54" font-size="12" fill="#475569">n=1,986 (1,540 answerable + 446 adversarial); microglia harness, answer arm deepseek-flash. Competitor bars are self-reported and not directly comparable.</text>
+  <g font-size="12" fill="#334155" font-weight="700">
+    <text x="24" y="92">Accuracy (share correct)</text>
+    <text x="560" y="92">Probe spend (CNY)</text>
+  </g>
+  <g stroke="#e2e8f0"><line x1="24" y1="100" x2="520" y2="100"/><line x1="560" y1="100" x2="876" y2="100"/></g>
+  <g font-size="12" fill="#0f172a">
+    <text x="24" y="126">microglia base (no policy)</text>
+    <text x="24" y="156">microglia R418 staged</text>
+    <text x="24" y="186">microglia R422 wider evidence</text>
+    <text x="24" y="216">microglia R424 answer-seeded</text>
+    <text x="24" y="246">R420 flag-set oracle</text>
+    <text x="24" y="276">SOTA reference (external)</text>
+    <text x="24" y="306">third-party re-eval ceiling</text>
+    <text x="24" y="336">Zep self-reported</text>
+  </g>
+  <g>
+    <rect x="230" y="114" width="104" height="16" rx="3" fill="#94a3b8"/>
+    <rect x="230" y="144" width="120" height="16" rx="3" fill="#64748b"/>
+    <rect x="230" y="174" width="123" height="16" rx="3" fill="#059669"/>
+    <rect x="230" y="204" width="125" height="16" rx="3" fill="#16a34a"/>
+    <rect x="230" y="234" width="132" height="16" rx="3" fill="#7c3aed"/>
+    <rect x="230" y="264" width="189" height="16" rx="3" fill="#334155"/>
+    <rect x="230" y="294" width="115" height="16" rx="3" fill="#cbd5e1"/>
+    <rect x="230" y="324" width="189" height="16" rx="3" fill="#e2e8f0"/>
+  </g>
+  <g font-size="11" fill="#0f172a">
+    <text x="340" y="126">0.5191 (1,031)</text>
+    <text x="356" y="156">0.6017 (1,195)</text>
+    <text x="359" y="186">0.6138 (1,219) +24</text>
+    <text x="361" y="216">0.6249 (1,241) +22</text>
+    <text x="368" y="246">0.6606 (1,312)</text>
+    <text x="425" y="276">0.947</text>
+    <text x="351" y="306">0.576</text>
+    <text x="425" y="336">0.947</text>
+  </g>
+  <g font-size="12" fill="#0f172a">
+    <text x="560" y="126">R418 answer + policy</text>
+    <text x="560" y="156">R422 widened probe</text>
+    <text x="560" y="186">R424 answer-seeded probe</text>
+    <text x="560" y="216">R423 headroom gate</text>
+    <text x="560" y="246">Cumulative committed spend</text>
+  </g>
+  <g>
+    <rect x="680" y="114" width="120" height="16" rx="3" fill="#64748b"/>
+    <rect x="680" y="144" width="5" height="16" rx="2" fill="#f59e0b"/>
+    <rect x="680" y="174" width="5" height="16" rx="2" fill="#16a34a"/>
+    <rect x="680" y="204" width="0.1" height="16" fill="#2563eb"/>
+    <rect x="690" y="234" width="176" height="16" rx="3" fill="#94a3b8" opacity="0.5"/>
+  </g>
+  <g font-size="11" fill="#0f172a">
+    <text x="808" y="126">6.4382</text>
+    <text x="700" y="156">0.2794 (864 calls, all off-peak)</text>
+    <text x="700" y="186">0.2592 (810 calls, all off-peak)</text>
+    <text x="690" y="216">0</text>
+    <text x="706" y="246">153.9007</text>
+  </g>
+  <text x="24" y="370" font-size="11" fill="#475569">R424: final 1,241 (+22 vs previous, +46 vs staged, +210 vs base); losses 60→39, gains 248→249; paired vs previous 29 new-only / 7 previous-only; exact McNemar p=0.0003125512.</text>
+  <text x="24" y="388" font-size="11" fill="#475569">Decision precision-candidate: answerable loss shares all ≤0.06 (0.0517 / 0.0564 / 0.1379 / 0.0278), lossesHalved (39&gt;30) and cat1–4 net-negative fail; default read policy stays opt-in.</text>
+  <text x="24" y="406" font-size="11" fill="#475569">SOTA gap 32.21pp; remaining 39 losses: cat4 18, cat2 11, cat1 6, cat3 4. Next: rubric / reply-noise calibration before any default switch.</text>
+  <text x="24" y="430" font-size="11" fill="#64748b">Sources: eval/results/poc-memory-lane-full-locomo-staged-r418.json; poc-memory-locomo-read-policy-seeded-probe-r424.json; poc-memory-locomo-read-policy-seeded-gate-r424.json.</text>
+</svg>

@@ -36833,3 +36833,29 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **文件。** 探针 `eval/results/poc-memory-locomo-read-policy-evidence-probe-r422.json`（344,415 B，sha `4e1b3d40…`）；夹具 `eval/fixtures/memory-locomo-read-policy-evidence-gate.json`（118,263 B，sha `d7943caa…`）；记录 `eval/results/poc-memory-locomo-read-policy-evidence-gate-r422.json`（172,257 B，sha `1939acc6…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`、workflow `memory-locomo-read-policy-evidence.yml`。
 - **台账。** 461 模块 / 185,445 行 / eval 315 / 144,356 / core 88 / 24,200。
 - **成本。** 本轮实付 **¥0.2794**（864 calls，all off-peak）；累计成功记录口径 **¥153.6415**（含 R418 ¥6.4382 + R422 ¥0.2794）。
+
+
+## R423 — 答案播种读策略头寸门：损失证据可见性 31 → 75，零调用
+
+**结论先行。** R423（`eval/memory-locomo-read-policy-seeded-headroom-gate.ts`，schema `microglia.memory-locomo-read-policy-seeded-headroom/1`，metric `memory-locomo-read-policy@answer-seeded-headroom/1`）零调用核算 R422 434 条弃答行的答案播种头寸：**loss 87 / gain 251 / neutral 96**。R422 问题词干排序下 gold 证据在当前窗口仅可见 loss check 9 / rescue 27 / either 31（85/87 在 pack 内），原因多为问题与 gold 轮无共享词干（如问 martial arts、gold 轮说 kickboxing）。**答案播种（问题词干权重 1 + base 回复词干权重 2，弃答回复不播种，4 轮 × 300 字符，rescue 仅被提名说话人）把 loss 可见性提升到 67 / 71 / 75**；同时 gain 见证覆盖保持 217 / 21 / 220（原 179 / 14 / 185，pack 243），不压制对抗信号。归因严格 rescue prompt 要求被提名说话人确实做了/说了所问之事，仅提及话题或间接相关判 UNSUPPORTED，防止加宽证据被弱话题匹配滥用。
+
+探针计划 434 行：至多 868 calls，check 562,263 / rescue 526,618 字符，最大单 prompt 1,728 / 1,675，最坏峰值价 **¥2.5924**、预期 ¥0.30–0.70，在 900 calls / ¥3 ceiling 内。预注册阈值：losses ≤50 为 `precision-candidate`、≤30 为减半目标、每可答类损失占比 ≤0.2、McNemar vs base 与 vs previous p<0.001、净增 ≥164、unparsed ≤0.01。9 项 verdict 全 true，`--check` 逐字节复算 ok。
+
+- **边界。** ① 零调用，仅词干排序头寸非已证收益；② 第 4 轮与 300 字符之外仍不可见；③ gain 行几乎总能选出被提名说话人轮次（246/248），因此依赖归因严格 prompt 并在 R424 实测；④ SOTA 0.947 为外部参考；⑤ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
+- **文件。** `eval/fixtures/memory-locomo-read-policy-seeded-headroom-gate.json`（sha `33ddd8fc…`）；`eval/results/poc-memory-locomo-read-policy-seeded-headroom-gate-r423.json`（sha `972b66dc…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`。
+- **台账。** 463 模块 / 187,123 行 / eval 317 / 146,034 / core 88 / 24,200（README 层表同步）。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥153.6415**。
+
+
+## R424 — 答案播种读探针：1,241/1,986 = 0.6249（+22），losses 39，决策 precision-candidate
+
+**结论先行。** R424（`eval/memory-locomo-read-policy-seeded-gate.ts`，probe schema `microglia.memory-locomo-read-policy-seeded-probe/1`，gate schema `microglia.memory-locomo-read-policy-seeded-gate/1`）在 434 条 R418 弃答行上派发答案播种 check 与归因严格 rescue（仅 check UNSUPPORTED 后发送；233 条 released/outside 保留记录决策），workflow run `51727332104`（ceiling 900 calls / ¥3）：**810 calls（434 check + 376 rescue，58 条 check supported 跳过 rescue），prompt 238,057 / cached 10,868 / completion 3,165 tokens，USD 0.0360 = ¥0.2592（全部 off-peak），标签 75 supported / 735 unsupported / 0 unparsed，探针 4 项 verdict 全 true。**
+
+在 667 行策略上得 **1,241/1,986 = 0.6249**：相对 previous 1,219 **+22（+1.1078pp）**、相对 staged 1,195 **+46（+2.3162pp）**、相对 base 1,031 **+210（+10.5740pp）**。损失 60→**39**（staged 87）、收益 248→**249**（staged 251）；配对 previous 1,212 both / 29 new-only / 7 previous-only / 374 both-wrong，精确 McNemar **p=0.0003125512**；配对 base 992/249/39/706，p=1.298743e-38。类别：cat1 116→110（-6）、cat2 195→184（-11）、cat3 29→25（-4）、cat4 647→629（-18）、cat5 44→293（+249）；四个可答类损失占比 0.0517 / 0.0564 / 0.1379 / 0.0278 均 ≤0.20。
+
+**决策 `precision-candidate`**：11 判据中 9 真，失败 `lossesHalved`（39>30）与 `perCategoryNetNonNegative`（cat1–4 仍净负；任何可答弃答都是损失，收益只来自 cat5）。sotaGapPp 32.2126；默认 read policy 维持 opt-in。相对 R422 净增 22 且 previous-only 仅 7，说明答案播种提高了可答类的判定精度；下一步应集中打 cat4/cat1 的剩余 39 条损失（如 rubric 判据或回复证据校准），而非继续加宽窗口。9 项 verdict 全 true，`--check` 与 `--check-probe` 均逐字节复算 ok。
+
+- **边界。** ① 探针仅重读 434 条 abstained 行，233 条 released/outside 保留记录结果；② 答案播种以 base 回复为种子，可能放大 base 错误（本轮 previous-only 7 条）；③ 类 5 无 gold 词，词面不可分；④ unparsed 保持产品语义（仅显式 UNSUPPORTED 才弃答，rescue unparsed 保持弃答）；⑤ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
+- **文件。** 探针 `eval/results/poc-memory-locomo-read-policy-seeded-probe-r424.json`（sha `c6e082c7…`）；夹具 `eval/fixtures/memory-locomo-read-policy-seeded-gate.json`（sha `1878dd01…`）；记录 `eval/results/poc-memory-locomo-read-policy-seeded-gate-r424.json`（sha `f4e8b760…`）；接入 `eval/index.ts`、`package.json`（script + check 链）、`ci.yml`、`host-arms.yml`、workflow `memory-locomo-read-policy-seeded.yml`。
+- **台账。** 463 模块 / 187,123 行 / eval 317 / 146,034 / core 88 / 24,200。
+- **成本。** 本轮实付 **¥0.2592**（810 calls，all off-peak）；累计成功记录口径 **¥153.9007**（含 R418 ¥6.4382 + R422 ¥0.2794 + R424 ¥0.2592）。
