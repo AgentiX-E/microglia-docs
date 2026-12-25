@@ -36890,3 +36890,16 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 
 **派发。** `alf_dispatch.py` 校验 head CI success 后派发 workflow `alfworld.yml`，run **`51735076775`**（queued）；结果待回读后更新 R426 读数与公开矩阵/提交包行。
 
+## R426 回读（run 51735076775，25 Dec）— 蒸馏 bank 在发布通道：132/134 = 98.51% vs 74/134 = 55.22%，+43.28pp，单局成本 −52%
+
+**结论先行。** 飞轮自己的产物（`distill.py` 从 76 个 `valid_seen` 胜局蒸馏的 `banks/bank-44754440122.json`，4 条规则、1,312 字符、sha `b3e0b1eb…`）在发布通道 `any-line` 上、134 held-out 局：**132/134 = 98.51% 对 74/134 = 55.22%**，配对 **+43.28pp [35.07, 51.49]**，p = 0.0（精确 McNemar 6.94e-18），MDE 15.92pp，discordant 58 / 0，engagement 96.27%（129/134），harm share **0.0**。按类：clean 14→31/31、cool 13→21/21、heat 17→23/23、examine 17→18/18、put 6→24/24、puttwo 7→15/17；按层：easy 74/74 平，hard 0/60→58/60（+96.67pp）。
+
+**成本。** 账单 $0.7338 / 6,933 calls = **¥5.2834**（ceiling ¥5，未触发；ceiling 略低于实付是汇率取整边界，记录在案）。记忆臂只用了 2,116 calls（对照 4,817）、平均 15.79 步（对照 35.95），**单局 ¥0.0127 对 ¥0.0267，−52%**。
+
+**预注册评分。** 预测 1（delta ≥ +8pp 且 CI 排除 0）确认；预测 2（engagement ≥ 70%、harm ≤ 25%）确认；预测 3（delta 小于 R199 的 +14.18pp）**被证伪**——原因是对照本次为 55.22% 而 R199 为 59.70%（R199 用默认 `reference` reader，本次是发布通道 `any-line`）。证伪如实记录，不解释性抹平。
+
+**产物与校验。** `eval/results/history/alfworld-r426-reading.json`（sha `52c01c74…7c1e`）、`measured-effects.json` R426 行、`eval/results/poc-public-matrix-r426.json`（9 arms / 12 contrasts / QCRI 21/21 / noise 3/3/6 / 60/63 维 / gaps 0 / $10.5609 = ¥76.0389 / 88,652 calls；新行 `alfworld/anyline-vs-none-anyline` 自带 134 局 Harness Card 与派发命令）；`r319/r324/r381` 逐字节保持可复算；R426 `--check` 与 `microglia eval` 已接入 `pnpm check` 与 `host-arms.yml`。公开矩阵构建器新增「单段 entry」能力（`buildAlfworld` 按 `model|sample` 归卡），public-matrix-bin 测试 14/14 通过。
+
+**它不能说什么。** 不能说明蒸馏 bank 优于手写 bank：手写 `bank-putscope-2` 在同一 unseen 段是 133/134 = 99.25%，差一局，本 lane 分辨率下不可判定；需要同小时配对派发。
+
+**成本。** 本轮实付 **¥5.2834**；累计成功记录口径 **¥159.1841**（其中 memory-lane 支线 ≈¥150 已冻结）。

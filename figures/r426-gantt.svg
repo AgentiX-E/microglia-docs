@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="380" viewBox="0 0 920 380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="380" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#111827">R426 complete: the flywheel's own distilled bank pays on the published channel (+43.28pp, 98.51%, cost -52%)</text>
+<text x="24" y="50" font-size="12" fill="#6b7280">Dec 25 2026. Spend so far CNY 159.18, of which CNY 150 (frozen memory lane) and CNY 5.28 on R426.</text>
+<line x1="230" y1="70" x2="230" y2="345" stroke="#e5e7eb"/>
+<line x1="360" y1="70" x2="360" y2="345" stroke="#e5e7eb"/>
+<line x1="490" y1="70" x2="490" y2="345" stroke="#e5e7eb"/>
+<line x1="620" y1="70" x2="620" y2="345" stroke="#e5e7eb"/>
+<line x1="750" y1="70" x2="750" y2="345" stroke="#e5e7eb"/>
+<text x="230" y="66" font-size="10" fill="#9ca3af" text-anchor="middle">Dec 25 12:00</text>
+<text x="360" y="66" font-size="10" fill="#9ca3af" text-anchor="middle">Dec 25 18:00</text>
+<text x="490" y="66" font-size="10" fill="#9ca3af" text-anchor="middle">Dec 26 06:00</text>
+<text x="620" y="66" font-size="10" fill="#9ca3af" text-anchor="middle">Dec 27</text>
+<text x="750" y="66" font-size="10" fill="#9ca3af" text-anchor="middle">Dec 29</text>
+
+<text x="24" y="98" font-size="12" fill="#111827">R425 retract + freeze</text>
+<rect x="150" y="86" width="80" height="16" rx="3" fill="#10b981"/>
+<text x="236" y="98" font-size="11" fill="#065f46">done · CNY 0</text>
+
+<text x="24" y="128" font-size="12" fill="#111827">R426 register + dispatch (distilled bank, 134g, any-line)</text>
+<rect x="275" y="116" width="70" height="16" rx="3" fill="#3b82f6"/>
+<text x="351" y="128" font-size="11" fill="#1d4ed8">run 51735076775 · CNY 5.28</text>
+
+<text x="24" y="158" font-size="12" fill="#111827">R426 readback: 132/134 vs 74/134, +43.28pp, harm 0</text>
+<rect x="385" y="146" width="90" height="16" rx="3" fill="#10b981"/>
+<text x="481" y="158" font-size="11" fill="#065f46">done · p=0.0 · CI [35.07, 51.49]</text>
+
+<text x="24" y="188" font-size="12" fill="#111827">R426 public matrix r426 + check chain + docs</text>
+<rect x="430" y="176" width="90" height="16" rx="3" fill="#10b981"/>
+<text x="526" y="188" font-size="11" fill="#065f46">QCRI 21/21 · CI green</text>
+
+<text x="24" y="218" font-size="12" fill="#111827">2. nl2charts external host end-to-end (zero-call design)</text>
+<rect x="455" y="206" width="150" height="16" rx="3" fill="#f59e0b"/>
+<text x="611" y="218" font-size="11" fill="#92400e">no product coupling · CNY 10–40</text>
+
+<text x="24" y="248" font-size="12" fill="#111827">3. cortex × microglia gain (LME-S harness ablation)</text>
+<rect x="500" y="236" width="130" height="16" rx="3" fill="#8b5cf6"/>
+<text x="636" y="248" font-size="11" fill="#5b21b6">CNY 10–30</text>
+
+<text x="24" y="278" font-size="12" fill="#111827">ALFWorld follow-up: paired distilled vs handwritten</text>
+<rect x="540" y="266" width="100" height="16" rx="3" fill="#93c5fd"/>
+<text x="646" y="278" font-size="11" fill="#1d4ed8">conditional · CNY 5–7</text>
+
+<text x="24" y="308" font-size="12" fill="#111827">Decision + full 9-question report</text>
+<rect x="780" y="296" width="20" height="16" rx="3" fill="#111827"/>
+
+<text x="24" y="345" font-size="11" fill="#6b7280">Frozen permanently: LoCoMo / LongMemEval as microglia's scoreboard (cortex's), npm publish, full official-protocol replay.</text>
+</svg>

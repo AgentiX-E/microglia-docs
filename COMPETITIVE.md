@@ -14322,3 +14322,27 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 3. **cortex × microglia 增益**（在 cortex 的 LongMemEval-S harness 上做 microglia pack 注入消融，回答「交付层在 93.4 之上还能加多少」）。
 
 **成本。** 本轮 ¥0；累计成功记录口径 **¥153.9007**（其中 memory-lane 支线 ≈¥150；后续开支只进上述三条主线）。
+
+## R426 — ALFWorld 记忆复用 Δ 对比（复位后唯一记分牌）
+
+| 系统 / 方法 | ALFWorld 记忆增益 Δ | 口径 | 成本 |
+|---|---:|---|---|
+| **microglia（R426 蒸馏 bank，flash）** | **+43.28pp**（55.22% → **98.51%**，134 held-out） | 同 harness 配对，any-line，p=0.0，CI [35.07, 51.49]，harm 0.0，QCRI 21/21 | ¥5.28 / 268 局；记忆臂 ¥0.0127/局 |
+| microglia（R186 手写 bank，flash） | +24.45pp（71.90% → 96.35%，274 局） | 同 harness，kind+anyline | ¥6.17 / 548 局 |
+| microglia（R323 手写 bank，pro） | +37.96pp（5.84% → 43.80%，274 局；harm 31.25%） | 同 harness，kind+anyline | ¥32.99 / 548 局 |
+| RPMS（arXiv 2603.17831，二手消融） | +23.9pp（full）/ rules-only +14.9pp（p=0.008） | Llama 3.1 8B，134 unseen，单次试验 | 未报告 |
+| MemArbiter（arXiv 2608.02113） | +20.90pp vs 最强 flat-retrieval | 134 unseen，500-token 预算 | 未报告 |
+| ExpeL（arXiv 2308.10144） | ~+19pp（其控制 40.0 基线；不同模型） | 文献自报 | 未报告 |
+
+**位置判断。** ① 在「固定模型 + 固定 prompt 的 Δ 任务成功率」这一唯一记分牌上，R426 的 +43.28pp 高于文献中可查的 ExpeL/RPMS/MemArbiter 记忆增益，且是唯一同时带配对 CI、harm=0、逐字节可复算记录与公开矩阵行的读数；② 绝对成功率 98.51% 依赖本 harness 的 `any-line` 读文件规则，不可与文献自报绝对值直接横比；③ 记忆臂单局 ¥0.0127 比其对照（¥0.0267）低 52%；与 R186 手写 kind-gated bank 的记忆臂单局 ¥0.0055 相比仍更贵（4 条规则、1,312 字符 vs 单条 551 字符），成本优势来自「任务步数减半」，不是协议更省；④ 下一步补同小时配对（蒸馏 vs 手写）与跨 backbone；⑤ 记忆榜（LoCoMo/LongMemEval）仍归 cortex，不在此表。
+
+## R426 核对 — nl2charts 外部宿主读数（对照，不混榜）
+
+| 臂（nl2charts guide 78） | 结果 | 预注册 bar | 成本 |
+|---|---|---|---:|
+| P3 新库全量 BIRD dev | 996 vs 994，−2 net wins（−0.13pp），p=0.878 | 不可达（构造上 ≤6） | ¥7.2103 |
+| P0 训练预热确认性 | 991→1,004，+13 net wins（+0.85pp），p=0.0984 | ≥16 且 p<0.05：**未过** | ¥32.0794 |
+| P1 语义反馈 512 层 | 95 vs 95，0 net wins，p=1.0 | ≥20 且 p<0.05：**未过** | ¥4.1548 / ¥5.40 |
+| P2 诊断 24 层 | 1→3，+2，p=0.625 | 无精度结论 | ¥0.17 级 |
+
+结论：nl2charts 是外部宿主，连接器只证接线/隔离/时机，`accuracyLift` 仍 `unproven`；microglia 记分牌仍是固定模型/固定 prompt 的 Δ 任务成功率，ALFWorld 行为唯一显著正读数（R426 +43.28pp），BIRD/nl2charts 仍为 null/未过 bar。

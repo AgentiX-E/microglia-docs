@@ -14591,3 +14591,19 @@ R419/R420 均零调用、零实付：策略收益真实显著但全部来自 cat
 
 累计成功记录口径 **¥153.9007**（memory-lane 支线 ≈¥150 已冻结）。
 
+## R426 更新 — 蒸馏 bank 134 局已回读：+43.28pp / 98.51% / 单局 −52%
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R426 蒸馏 bank × 134 held-out × any-line | **完成（run 51735076775 success）：132/134 = 98.51% vs 74/134 = 55.22%，+43.28pp [35.07, 51.49]，harm 0.0，¥5.2834；预测 3 被证伪** | — | 已付 ¥5.2834（累计 ¥159.1841） |
+| R426 公开矩阵 r426 + 检查链 + 双仓文档 | **完成**（`poc-public-matrix-r426` QCRI 21/21；CI 全绿） | — | ¥0 |
+| 下一项 ALFWorld 候选 | 蒸馏 vs 手写同小时配对（需派发器支持双 bank，设计 0.5 天）或第三 backbone（需第二凭证） | 条件 | 预计 ¥5–7 / ¥16 |
+| **2. nl2charts 外部宿主端到端**（校正→蒸馏→注入；**产品侧零耦合**） | **下一步（零调用设计）** | 2–3 天 | 预计 ¥10–¥40 |
+| **3. cortex × microglia 增益**（cortex LongMemEval-S harness 上 pack 注入配对消融） | **并行（零调用设计）** | 2 天 | 预计 ¥10–¥30 |
+
+累计成功记录口径 **¥159.1841**（memory-lane 支线 ≈¥150 已冻结）。
+
+## R426 核对 — 其余两条主线的当前真实状态
+
+- **2. nl2charts 外部宿主端到端**：已在 `AgentiX-E/nl2charts` 落地并实测（guide 78，rounds 433–434）：宿主侧连接器 `test/fixtures/microglia/bridge.ts`（零模型调用、零数据库调用；产品侧零耦合，nl2charts 只暴露通用 hook）。已跑读数：P3 新库全量 dev **−2 net wins（996 vs 994，p=0.878，¥7.2103）**；P0 训练预热确认性 **+13 net wins（991→1,004，+0.85pp，p=0.0984，未达 bar ≥16 且 p<0.05，bill ¥32.0794）**；P1 语义反馈 **0 net wins（95 vs 95，p=1.0，bill ¥4.1548/¥5.40）**；P2 诊断 +2（p=0.625，仅证明 pack 被送入 repair turn）。`accuracyLift: unproven`，连接器仍 opt-in；下一步任何付费臂需重新预注册与 ceiling。**microglia 本轮不需要也不应该去 nl2charts 打榜**。
+- **3. cortex × microglia 增益**：`AgentiX-E/cortex` 远端最新 `cdd89b83`（25 Dec）尚无 microglia 模块；本地 `/workspace/cortex2` 是 12 月 13 日快照（已过期）。下一步是拉取最新 cortex 代码并在其 LongMemEval-S harness 上做 microglia pack 注入的配对消融（回答「93.4 之上还能加多少」），先零调用设计、再预注册 ceiling。

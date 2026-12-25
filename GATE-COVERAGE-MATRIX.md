@@ -1845,3 +1845,14 @@ held writes, memory restores, guard asserts one digest.
 | read-policy 门（R401/R404/R417–R424） | `eval/memory-locomo-read-policy-*.ts` | 记录保留、默认策略 absent（产品零改动）；「SOTA 位置 / 32.21pp」表述已撤回 | **frozen / handed to cortex** |
 | R423/R424 check 链 | `package.json`、`ci.yml`、`host-arms.yml` | 仍保留逐字节复算（历史证据），不新增探针 | unchanged |
 | 唯一对外记分牌 | 任务成功率 Δ（固定模型/固定 prompt）+ 成本 | ALFWorld +24.45pp（flash）/ +37.96pp（pro）；BIRD train 样本外 −0.71pp；τ² null | **active** |
+
+## R426 — 公开矩阵单段 entry 与 R426 检查链
+
+| 项 | 位置 | 备注 | 状态 |
+|---|---|---|---|
+| R426 reading | `eval/results/history/alfworld-r426-reading.json` | aggregate.py 重新汇总 8 slice；132/134 vs 74/134；+43.28pp [35.07,51.49]；sha `52c01c74…7c1e` | verified |
+| R426 public matrix | `eval/results/poc-public-matrix-r426.json` | 9 arms / 12 contrasts / QCRI 21/21 / gaps 0；新 contrast `alfworld/anyline-vs-none-anyline` | verified |
+| R426 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r426` + grep 断言 | wired |
+| 既有矩阵复算 | `poc-public-matrix-r319/r324/r381` | 逐字节不变 | verified |
+| 单段 entry 测试 | `public-matrix-bin.test.ts` | R426 构建/拒绝用例；14/14 | verified |
+

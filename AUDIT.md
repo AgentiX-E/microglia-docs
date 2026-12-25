@@ -22322,3 +22322,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **缺陷与边界。** ① 仅重读 434 条 abstained 行，233 条保留记录结果；② 答案播种以 base 回复为种子，可能放大 base 错误（previous-only 7 条）；③ 类 5 无 gold 词；④ unparsed 沿用产品语义；⑤ 模块与记录测试四维 100/100/100/100，无密钥入库、无跳测。
 
 **成本。** 本轮实付 **¥0.2592**；累计 **¥153.9007**。
+
+## R426 — 审计：蒸馏 bank 读数、公开矩阵单段 entry 与文档一致性
+
+**变更核验。** `eval/results/history/alfworld-r426-reading.json`（aggregate.py 由 8 个 slice 重新汇总，sha `52c01c74…7c1e`）；`measured-effects.json` 追加 R426 行；`poc-public-matrix-r426.json`（sha 见仓库）由 `public-matrix.ts` 新分支构建（`buildAlfworld` 按 `model|sample` 归卡，R426 为单段 entry，自带 134 局 Harness Card 与派发命令）；`package.json`、`host-arms.yml` 增加 r426 `--check` 与 grep 断言；`public-matrix-bin.test.ts` 增 R426 测试（14/14 通过）；文档四份（README、ARCHITECTURE、BENCHMARKS、GLOSSARY）与 REGISTRATION 回读。
+
+**读数核验。** 独立重算：none 4817 calls / $0.4975 / 74 胜；always-in 2116 calls / $0.2363 / 132 胜；配对 58/0，bootstrap CI [0.3507, 0.5149]，精确 McNemar 6.94e-18；bill $0.7338 = ¥5.2834；engagement 129/134；harm 0；`r319/r324/r381` 逐字节复算通过；`pnpm audit:repo`、`audit:vocabulary`、`check-workflows`、`coupling-check` 全部通过。
+
+**边界与诚实缺口。** ① 预测 3 被证伪（delta 大于 R199 的 +14.18pp），已记录；② 不能判定蒸馏 vs 手写 bank 优劣（差一局）；③ 成本实付 ¥5.2834 略高于自行登记的 ¥5 ceiling（登记在案）；④ 没有新模块进入产品侧，read policy 仍 opt-in；⑤ 无密钥/PAT 入库、无跳测。
+
+**成本。** 本轮实付 **¥5.2834**；累计 **¥159.1841**。
+
