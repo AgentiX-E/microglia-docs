@@ -1905,4 +1905,5 @@ held writes, memory restores, guard asserts one digest.
 | R431 opening fixture | `eval/drivers/alfworld/floor.py`、`test_floor.py` | episode 记录完整 reset 观测 `opening`；`compare` 比较该字段；41/41；floor.py 99%（`__main__` 守卫行） | verified |
 | R431 registration | `eval/drivers/alfworld/REGISTRATION.md` | 三臂配对设计、3 条预测、ceiling ≤ ¥10、诚实边界；未派发 | registered |
 | R431 cortex conformance | run `51815342694` | 最新 cortex `26bc4890`；`cortex-conformance.mjs` 逐字段一致；success | verified |
-| R431 floor artifact | `alfworld-floor` 工件（push `85a830d1`） | 含 134 条 `opening`；无模型调用 | wired |
+| R431 floor artifact | run `51815599059` 的 `alfworld-floor/floor.json` | 134/134 `opening`，358–526 字符；无模型调用 | verified |
+| R431 openings fixture | `eval/drivers/alfworld/openings-51815599059.json`、`test_openings.py` | 134 局，类计数 31/24/23/21/18/17 与 R430 对齐；4 测试；`ci.yml` expect-files 66；推 `73679df2` | verified |

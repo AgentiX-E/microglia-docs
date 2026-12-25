@@ -14754,9 +14754,9 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 
 | 步骤 | 状态 | 余量 | 金钱 |
 |---|---|---|---|
-| ① `opening` 夹具（floor.py + 2 测试 + 登记） | **完成**，推 `85a830d1`，push 作业在途 | — | ¥0 |
+| ① `opening` 夹具（floor.py + 2 测试 + 登记） | **完成**，推 `85a830d1`；push run `51815599059`（success）产出 134/134 opening（均 462 字符，358–526）；夹具 `openings-51815599059.json` + `test_openings.py`（4 测试）推 `73679df2` | — | ¥0 |
 | ② cortex 一致性（最新 `26bc4890`） | **完成**：run `51815342694` success，结构拷贝逐字段一致 | — | ¥0 |
-| ③ 离线 cortex 检索（CortexJournal + BM25，69 条情景 bank，134 局 opening） | 待 ① 工件落地 | 1 天 | ¥0 |
+| ③ 离线 cortex 检索（CortexJournal + BM25，69 条情景 bank，134 局 opening） | 夹具已就绪，可开工 | 1 天 | ¥0 |
 | ④ 驱动的 `packs` 臂（逐局固定 pack，policy-agnostic） | 待设计 | 1 天 | ¥0 |
 | ⑤ 付费三臂 sweep（none / retrieved / cortex） | 需重新预注册与 ceiling | 0.5 天 | 预计 ¥3–6（ceiling ≤ ¥10） |
 | P1 主线 2（nl2charts 新臂） | 未动 | — | ¥10–40 |
