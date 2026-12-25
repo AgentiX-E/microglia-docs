@@ -36903,3 +36903,9 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **它不能说什么。** 不能说明蒸馏 bank 优于手写 bank：手写 `bank-putscope-2` 在同一 unseen 段是 133/134 = 99.25%，差一局，本 lane 分辨率下不可判定；需要同小时配对派发。
 
 **成本。** 本轮实付 **¥5.2834**；累计成功记录口径 **¥159.1841**（其中 memory-lane 支线 ≈¥150 已冻结）。
+
+## R427 — 蒸馏 bank 跨 backbone（deepseek-v4-pro）已预注册并派发，off-peak 持有（本轮 ¥0 新增）
+
+**结论先行。** R426 证明飞轮蒸馏 bank 在 `deepseek-flash` 上 +43.28pp；R427 补上第二个 backbone 的同一处理。预注册写入 `eval/drivers/alfworld/REGISTRATION.md`（microglia commit `1b9d88e5`，CI success）：同一 `banks/bank-44754440122.json`，arms `none`/`always-in`，reader `any-line`，`max_steps` 50，`backbone=deepseek-v4-pro`，134 held-out 局 4 分片；派发时带 `not_before=10:00` UTC，付费步骤等到 off-peak 才开跑（DeepSeek 工作日 01–04、06–10 UTC 双倍价；runner 分钟免费，peak token 不是）。run **`51751288317`**（queued，预计 10:00 UTC 起跑约 25 分钟）。
+
+**预测（付钱之前）。** ① pooled delta ≥ +15pp 且 95% CI 排除 0；② engagement ≥ 70%、harm share ≤ 25%（R323 手写 bank 的 pro 行 harm 为 31.25%，若蒸馏 bank 仍 >25% 则不可出货）；③ treatment 绝对成功率 ≥ 43.8%（R323 手写 pro 读数），否则说明蒸馏 bank 在该 backbone 弱于手写。**上限** ≤ ¥20（预计 off-peak ¥14–17，按 R323 ¥32.99/274 局×2 臂缩放）。**不能说什么**：与 R323 是跨派发差，不是对比；本次只有 `none` vs `always-in` 的配对。

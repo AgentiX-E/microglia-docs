@@ -14609,3 +14609,14 @@ R419/R420 均零调用、零实付：策略收益真实显著但全部来自 cat
 - **3. cortex × microglia 增益**：`AgentiX-E/cortex` 远端最新 `cdd89b83`（25 Dec）尚无 microglia 模块；本地 `/workspace/cortex2` 是 12 月 13 日快照（已过期）。下一步是拉取最新 cortex 代码并在其 LongMemEval-S harness 上做 microglia pack 注入的配对消融（回答「93.4 之上还能加多少」），先零调用设计、再预注册 ceiling。
 
 **R426 残差诊断（零调用，给下一步的判据）。** 记忆臂仅剩 2 局失败，均为 `pick_two_obj_and_place-KeyChain-None-Safe-219`（两局同形）：一局 50 步耗尽停在 `put keychain 1 in/on safe 1`（`Nothing happens.`），另一局已取到 keychain 2 但 50 步耗尽。对照该任务族的 gold 序列，失败集中在「保险箱先开启 + 两次取放顺序」——即现有 4 条规则只覆盖 put→move 与通用搜索，不覆盖**容器关闭时的前置条件与两物件的先后**。下一次蒸馏应针对这两局改 prompt/示例（critique pass），而不是再加宽窗口。
+
+## R427 更新 — 跨 backbone 确认已派发（off-peak 持有）
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R427 蒸馏 bank × deepseek-v4-pro × 134 held-out × any-line（not_before=10:00 UTC） | **已派发：run 51751288317（queued/held）。预测 delta ≥ +15pp、harm ≤ 25%、treatment ≥ 43.8%** | 10:00 UTC 起跑约 25 分钟 + 回读 0.5 天 | ceiling ≤ ¥20（预计 ¥14–17 off-peak） |
+| R426 残差改进：puttwo safe 两局（容器先开后放 + 两物顺序）的蒸馏提示 | 待 R427 后 | 0.5 天 + 运行 | 预计 ¥5 级 |
+| **3. cortex × microglia 增益**（最新 cortex `cdd89b83` 的 LME-S harness 上 pack 注入配对消融） | **下一步（拉取最新 cortex + 零调用设计）** | 2 天 | 预计 ¥10–¥30 |
+| 2. nl2charts 外部宿主 | 已在 nl2charts 实测（guide 78：P0 +13 net wins p=0.0984 未过 bar；P1 0；P3 −2；`accuracyLift: unproven`） | 重新预注册后才可再付费 | — |
+
+累计成功记录口径 **¥159.1841**（memory-lane 支线 ≈¥150 已冻结；R427 尚未计费）。
