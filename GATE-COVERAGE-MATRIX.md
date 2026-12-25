@@ -1712,6 +1712,16 @@ held writes, memory restores, guard asserts one digest.
 | coupling ledger | `eval:coupling-check` | 454 模块 / 180,662 行 / eval 308 / 139,573 / core 88 / 24,200 | matches | verified |
 | README layer table | `readme-layers.test.ts` | core 88 / 24,200、eval 308 / 139,573 | matches | verified |
 
+## R414 — 付费全量 staged 回放与探针 thinking 修复
+
+| 门 / 测试 | 位置 | 断言 | 结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| R414 全量记录 | `eval/results/poc-memory-lane-full-locomo-staged-r414.json` | 1,986 行、2,653 调用、¥3.6122、667 check 全 unparsed、0 rescue | 本地 `--check --fixture full` 逐字节 replay ok | verified |
+| 单次调用 thinking 覆盖 | `eval/model-client.ts` | `chat(..., thinking?)` 覆盖客户端默认；仅该次请求生效 | 58 tests pass；四维 100/100/100/100 | verified |
+| 探针 thinking off | `eval/memory-lane-dispatch.ts` | check/rescue 传 `'off'`，答案/judge 维持默认；loopback 断言请求体 | 13 tests pass + 69 既有；四维 100/100/100/100 | verified |
+| R418 重派 | memory-lanes run `51696881768` | 修复提交 `afe9112d` 上重跑全量 staged 回放 | dispatched | pending |
+| coupling ledger | `eval:coupling-check` | 457 模块 / 182,159 行 / eval 311 / 141,070 / core 88 / 24,200 | matches | verified |
+
 ## R415 — raw-evidence / 治理标记对照
 
 | 门 / 测试 | 位置 | 断言 | 结果 | 状态 |

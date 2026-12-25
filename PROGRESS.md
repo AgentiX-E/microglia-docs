@@ -36663,6 +36663,25 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **成本。** 本轮实付 **¥0**（零模型、零嵌入调用；两段式成本为已记录分层口径算术和）；累计成功记录口径 **¥143.3117**。
 - **下一步。** P2 读侧答案/记忆选择与排序器/预算消融（先零调用）；P3 raw-evidence/治理标记对照（1 天，¥0–¥5）；P4 条件触发图记忆/嵌入（3–5 天，>¥30）；npm 0.3.0 与官方协议全量复现按用户指令永久排除。
 
+## R414 — 付费全量两段式回放：667 条检查全空导致策略未执行，实付 ¥3.6122（修复后 R418 重派）
+
+**结论先行。** R414 以 `readPolicy: premise-rescue` 实付跑完整 1,986 题（`memory-lanes.yml`，ceiling 3,400 calls / ¥26，concurrency 1，`stop: completed`），记录逐字节重放通过。但 667 条 flagged 行的检查回包全部为空（`checkUnparsed=667`，每次 `completionTokens=16`、reply `""`），未发出任何 rescue 调用，`released=abstained=0`，staged 最终等于基线 **1,033/1,986 = 0.5201**。根因：R401/R404 探针 CLI 构造 `LlmClient` 时显式传 `thinking: 'off'`，而 dispatch 客户端沿用 provider 默认（当前默认思考），16 token 预算在产生正文前被思考耗尽。
+
+| 读数 | R392（window 臂） | R414（staged 回放） |
+| --- | ---: | ---: |
+| 作答 / 解析失败 | 1,979 / 7 | 1,977 / 9 |
+| 正确 / 准确率 | 1,047 / 0.5272 | 1,033 / 0.5201 |
+| 调用 | 1,987 | 2,653 |
+| prompt / cached tokens | 9,098,840 / 2,196,201 | 9,254,294 / 8,555,408 |
+| completion tokens | 551,796 | 618,637 |
+| 实付（USD / CNY） | 1.3731 / 9.8863 | 0.5017 / **3.6122** |
+
+- **判定。** 策略未执行（check 全 unparsed）；答案样本亦非逐位稳定（−14 正确 / +2 解析失败），不能把 0.5201 当作策略结果。缓存命中率 92.5% 使总支出较 R392 降 63%。
+- **修复。** `LlmClient.chat(prompt, maxTokens, temperature, thinking?)` 新增单次调用 thinking 覆盖，`budgetedChat` 透传；仅在 check/rescue 探针传 `'off'`，答案与 judge 保持客户端默认以维持与 R392 的可比性。loopback 读策略测试断言 stage 请求体带 `thinking:{type:'disabled'}`、答案请求不带；`model-client.ts` 与 `memory-lane-dispatch.ts` 四维 **100/100/100/100**。
+- **记录。** `eval/results/poc-memory-lane-full-locomo-staged-r414.json`（32,487,947 B）已入仓；本地 `pnpm eval:memory-lane-dispatch -- --check --record poc-memory-lane-full-locomo-staged-r414 --fixture full --fixture-dir /tmp/full-fixtures` 输出 `byte-for-byte replay: ok`。
+- **成本。** 本轮实付 **¥3.6122**；累计成功记录口径 **¥146.9239**。
+- **下一步。** R418 已按修复提交 `afe9112d` 重派同样的全量 staged 回放（ceiling 3,400 / ¥26，record `poc-memory-lane-full-locomo-staged-r418`）。
+
 ## R415 — raw-evidence / 治理标记对照门：pack 可用 0.9134 领先，残差 75.2% 已有证据（本轮实付 ¥0）
 
 **结论先行。** R413 留下 778 错，R415 零调用回答「是检索覆盖还是读侧问题」：对官方全量 1,986 题的可答行做词干级 gold 可用性（0.5 阈值），对比三类底物——受治理渲染 pack、官方 evidence turns、原始 transcript，并切出 717 条相对时间题做治理标记对照。门 `eval/memory-locomo-raw-evidence-gate.ts`（schema `microglia.memory-locomo-raw-evidence-gate/1`，metric `memory-raw-evidence@governance-contrast/1`）联结 R392 全量记录与 R413 夹具/记录，12 项 verdict 全 true。
@@ -36688,7 +36707,7 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **文件。** `packages/microglia/src/eval/memory-locomo-raw-evidence-gate.ts`、`bin/memory-locomo-raw-evidence-gate.ts`；夹具 `eval/fixtures/memory-locomo-raw-evidence-gate.json`（484,057 B，sha `2a6bebd7…`）、记录 `eval/results/poc-memory-locomo-raw-evidence-gate-r415.json`（714,751 B，sha `7280545d…`）；`--check` 逐字节复算 ok。
 - **测试。** 模块 `memory-locomo-raw-evidence-gate.test.ts` 4 项 + 记录绑定 3 项全过；四维 **100/100/100/100**。
 - **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-raw-evidence-gate` 并接入 `check` 链；`ci.yml`/`host-arms.yml` 各增 check 行；耦合台账 **455 模块 / 181,186 行 / eval 309 / 140,097 / core 88 / 24,200 / coupledShare 0.255**，README 层表同步；工作流校验通过。
-- **成本。** 本轮实付 **¥0**（零模型、零嵌入调用）；累计成功记录口径 **¥143.3117**（R414 待入账）。
+- **成本。** 本轮实付 **¥0**（零模型、零嵌入调用）；累计成功记录口径 **¥146.9239**（含 R414 ¥3.6122）。
 
 ## R416 — 读侧残差错误分类门：86 政策误伤 + 89 答案修整候选 + 239 无词干命中（本轮实付 ¥0）
 
@@ -36714,7 +36733,7 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **文件。** `packages/microglia/src/eval/memory-locomo-read-residual-gate.ts`、`bin/memory-locomo-read-residual-gate.ts`；夹具 `eval/fixtures/memory-locomo-read-residual-gate.json`（570,233 B，sha `51b5d932…`）、记录 `eval/results/poc-memory-locomo-read-residual-gate-r416.json`（833,402 B，sha `d94eecdc…`）；`--check` 逐字节复算 ok。
 - **测试。** 模块 `memory-locomo-read-residual-gate.test.ts` 5 项 + 记录绑定 3 项全过；四维 **100/100/100/100**。
 - **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-read-residual-gate` 并接入 `check` 链；`ci.yml`/`host-arms.yml` 各增 check 行；耦合台账 **457 模块 / 182,153 行 / eval 311 / 141,064 / core 88 / 24,200 / coupledShare 0.254**，README 层表同步；工作流校验通过。
-- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**（R414 待入账）。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥146.9239**（含 R414 ¥3.6122）。
 
 ## R417 — 答案整形后处理消融：month-year 抽取 +13 行（1,221/1,986 = 0.6148，实付 ¥0）
 
@@ -36731,4 +36750,4 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 - **文件。** `packages/microglia/src/eval/memory-locomo-answer-shaping-gate.ts`、`bin/memory-locomo-answer-shaping-gate.ts`；夹具 `eval/fixtures/memory-locomo-answer-shaping-gate.json`（412,815 B，sha `c307c384…`）、记录 `eval/results/poc-memory-locomo-answer-shaping-gate-r417.json`（594,443 B，sha `0fe1f5dd…`）；`--check` 逐字节复算 ok。
 - **测试。** 模块 `memory-locomo-answer-shaping-gate.test.ts` 4 项 + 记录绑定 3 项全过；四维 **100/100/100/100**。
 - **接线。** `eval/index.ts` 导出；`package.json` 增 `eval:memory-locomo-answer-shaping-gate` 并接入 `check` 链；`ci.yml`/`host-arms.yml` 各增 check 行；工作流校验通过。
-- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**（R414 待入账）。
+- **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥146.9239**（含 R414 ¥3.6122）。

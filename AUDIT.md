@@ -22209,6 +22209,16 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥143.3117**。
 
+## R414 — 审计：付费全量回放失败根因、探针 thinking 覆盖与记录入账
+
+**变更核验。** 新增 `eval/results/poc-memory-lane-full-locomo-staged-r414.json`（32,487,947 B，sha `ee7c9438…`）；`eval/model-client.ts` `chat` 增加第 4 参 `thinking?: 'off'|'on'`（仅覆盖当次请求，客户端默认不变）；`eval/memory-lane-dispatch.ts` `budgetedChat` 透传并在 check/rescue 传 `'off'`；`model-client.test.ts` 增 per-call 覆盖用例（共 58）；`memory-lane-dispatch-read-policy.test.ts` loopback 断言 stage 请求带 `{"type":"disabled"}`、答案请求不带（13 项）；README/eval 接线与耦合台账 457 / 182,159 / eval 311 / 141,070 同步。
+
+**读数核验。** R414：answered 1,977、parse failures 9、correct 1,033（0.5201）、calls 2,653、prompt 9,254,294、cached 8,555,408、completion 618,637、USD 0.5017 / CNY 3.6122；readPolicy flagged 667 / checkUnparsed 667 / rescue 0 / released 0 / abstained 0；本地 `--check --fixture full` replay ok。
+
+**缺陷与边界。** ① 667 条 check 全空，策略未执行，0.5201 不是策略结果；② 答案样本相对 R392 −14 正确 / +2 解析失败，跨日服务非逐位稳定；③ `readPolicyComplete` 语义仅衡量无 incomplete 行，不衡量探针是否解析，本轮沿用不破坏 R414 记录重放；④ 修复仅对探针关闭 thinking，答案协议保持默认以保证与 R392 可比；⑤ 无跳测、无 `as any`、无密钥入库，两模块四维 100/100/100/100。
+
+**成本。** 本轮实付 **¥3.6122**；累计 **¥146.9239**。
+
 ## R415 — 审计：raw-evidence 对照门、治理标记与零调用边界
 
 **变更核验。** 新门 `eval/memory-locomo-raw-evidence-gate.ts` + CLI `bin/memory-locomo-raw-evidence-gate.ts`；夹具 `eval/fixtures/memory-locomo-raw-evidence-gate.json`（484,057 B，sha `2a6bebd7…`）、记录 `eval/results/poc-memory-locomo-raw-evidence-gate-r415.json`（714,751 B，sha `7280545d…`）；接入 `eval/index.ts`、`package.json` script + `check` 链、`ci.yml`/`host-arms.yml`；耦合台账 455 模块 / 181,186 行 / eval 309 / 140,097 / core 88 / 24,200，README 层表同步。
@@ -22217,7 +22227,7 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **缺陷与边界。** ① 可用性是词干词法下限而非读者准确率；② oracle 是上限头寸而非可达成臂；③ 官方 evidence turns 不新增任何行，raw transcript 新增 45 行但治理切片落后；④ 官方 SOTA 0.9470 仅登记参考未重测；⑤ 无新依赖、无密钥入库、无跳测、无模型/嵌入调用。
 
-**成本。** 本轮实付 **¥0**；累计 **¥143.3117**（R414 待入账）。
+**成本。** 本轮实付 **¥0**；累计 **¥146.9239**（含 R414 ¥3.6122）。
 
 ## R416 — 审计：读侧残差 10 桶分类与恒等式
 
@@ -22227,7 +22237,7 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **缺陷与边界。** ① 分桶规则为词法与阈值式，只排序已记录错误、不提改写方案；② exact_gold_substring 仍可能因过度精确失分，是候选而非保证修复；③ 对抗残差按 staged outcome 而非 reply 质量分类；④ packAvailable 为 R415 上限指示；⑤ 无 `as any`、无死分支、无跳测；模块与记录测试四维 100/100/100/100。
 
-**成本。** 本轮实付 **¥0**；累计 **¥143.3117**。
+**成本。** 本轮实付 **¥0**；累计 **¥146.9239**。
 
 ## R417 — 审计：答案整形消融、得失对称报告与类别集中度
 
@@ -22237,4 +22247,4 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **缺陷与边界。** ① 三规则并列读取，monthYear 收益全部集中在 cat2，未跨数据集验证；② 官方指标为阈值化 token F1，缩短短语可能以精度换细节，故同时报告 4 条损失；③ 仅重评已记录 reply，不是新模型运行或检索改动；④ 无新依赖、无密钥入库、无跳测；模块与记录测试四维 100/100/100/100。
 
-**成本。** 本轮实付 **¥0**；累计 **¥143.3117**。
+**成本。** 本轮实付 **¥0**；累计 **¥146.9239**。
