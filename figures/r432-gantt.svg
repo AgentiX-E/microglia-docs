@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="320" viewBox="0 0 980 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="980" height="320" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R432/R433 Gantt: cortex retriever fixture, packs arm, R434 dispatch (zero model calls)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8), 26 Dec 02:12-02:45. Pushes e8705886 and 3d1956b6.</text>
+<line x1="220.0" y1="66" x2="220.0" y2="285" stroke="#eef2f7"/>
+<text x="220.0" y="302" font-size="10" fill="#6b7280" text-anchor="middle">02:12</text>
+<line x1="330.6" y1="66" x2="330.6" y2="285" stroke="#eef2f7"/>
+<text x="330.6" y="302" font-size="10" fill="#6b7280" text-anchor="middle">02:17</text>
+<line x1="441.2" y1="66" x2="441.2" y2="285" stroke="#eef2f7"/>
+<text x="441.2" y="302" font-size="10" fill="#6b7280" text-anchor="middle">02:22</text>
+<line x1="551.8" y1="66" x2="551.8" y2="285" stroke="#eef2f7"/>
+<text x="551.8" y="302" font-size="10" fill="#6b7280" text-anchor="middle">02:27</text>
+<line x1="662.4" y1="66" x2="662.4" y2="285" stroke="#eef2f7"/>
+<text x="662.4" y="302" font-size="10" fill="#6b7280" text-anchor="middle">02:32</text>
+<line x1="773.0" y1="66" x2="773.0" y2="285" stroke="#eef2f7"/>
+<text x="773.0" y="302" font-size="10" fill="#6b7280" text-anchor="middle">02:37</text>
+<line x1="883.6" y1="66" x2="883.6" y2="285" stroke="#eef2f7"/>
+<text x="883.6" y="302" font-size="10" fill="#6b7280" text-anchor="middle">02:42</text>
+<text x="24" y="92" font-size="11.5" fill="#1f2937">R432 TDD: module + 17 tests (100%)</text>
+<rect x="242.1" y="76" width="88.5" height="24" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="336.6" y="92" font-size="10" fill="#374151">done: 100%</text>
+<text x="24" y="132" font-size="11.5" fill="#1f2937">R432 fixture (134/134) + bin + check</text>
+<rect x="330.6" y="116" width="44.2" height="24" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="380.8" y="132" font-size="10" fill="#374151">done: 30 KB</text>
+<text x="24" y="172" font-size="11.5" fill="#1f2937">R433 packs arm: agent/aggregate/dispatch</text>
+<rect x="374.8" y="156" width="66.4" height="24" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="447.2" y="172" font-size="10" fill="#374151">done: 320+ py tests</text>
+<text x="24" y="209" font-size="11.5" fill="#1f2937">push e8705886 (fixture) + 3d1956b6 (arm)</text>
+<rect x="441.2" y="196" width="22.1" height="18" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="469.3" y="209" font-size="10" fill="#374151">pushed</text>
+<text x="24" y="239" font-size="11.5" fill="#1f2937">CI: ci + alfworld (push)</text>
+<rect x="463.3" y="226" width="331.8" height="18" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="801.2" y="239" font-size="10" fill="#374151">watch</text>
+<text x="24" y="269" font-size="11.5" fill="#1f2937">R434 sweep dispatch (after CI green)</text>
+<rect x="795.2" y="256" width="154.8" height="18" rx="3" fill="#dc2626" opacity="0.9"/>
+<text x="956.0" y="269" font-size="10" fill="#374151">next</text>
+</svg>

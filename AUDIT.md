@@ -22391,3 +22391,6 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **成本。** 本轮实付 **¥0**；累计 **¥206.9404**。
 
 **CI 记录。** 推 `73679df2` 的 ci run `51819675460` 失败：`test_cli.py::test_every_suite_here_is_a_suite_the_ci_runs` 发现新增的 `test_openings` 未在 `ci.yml` 的 `for suite in` 清单里（CI 跑 `ci.yml` 时该断言会检查声明集合与磁盘集合相等）。修复：`ci.yml` 清单加入 `test_openings`、`alfworld.yml` 的 unit 步加入 `test_openings.py`，推 `946bb92e`；ci run `51821215794` success，`73679df2` 的 alfworld push run `51819675476` success。
+
+**R432/R433 CI 记录。** 推 `e8705886` 的 ci `51828524028` 被 `3d1956b6` 的推送取消（同分支并发取消，非失败）；`3d1956b6` 触发 ci `51828570172` 与 alfworld `51828570239`。本地门禁：`pnpm typecheck` / `typecheck:tests` 绿；`pnpm eval:alfworld-cortex-packs -- --check` 重算通过；vitest `alfworld-cortex-packs.test.ts` 17/17、模块 100% 行/分支；Python `unittest discover` 全绿、`check-python-coverage.py` 全模块 ≥95%（agent.py 99.5%、aggregate.py 99.0%）；`check-python-floor.py` PASS；`check-workflows.py` PASS（25 输入上限）。`state_admissible` 退出派发菜单的说明与 `--packs` 预检均有测试覆盖（`test_alf_dispatch.py` 98 测试）。
+

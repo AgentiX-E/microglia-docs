@@ -1907,3 +1907,9 @@ held writes, memory restores, guard asserts one digest.
 | R431 cortex conformance | run `51815342694` | 最新 cortex `26bc4890`；`cortex-conformance.mjs` 逐字段一致；success | verified |
 | R431 floor artifact | run `51815599059` 的 `alfworld-floor/floor.json` | 134/134 `opening`，358–526 字符；无模型调用 | verified |
 | R431 openings fixture | `eval/drivers/alfworld/openings-51815599059.json`、`test_openings.py` | 134 局，类计数 31/24/23/21/18/17 与 R430 对齐；4 测试；`ci.yml` expect-files 66；推 `73679df2` | verified |
+
+| R432 cortex packs fixture | `alfworld-cortex-packs.ts` / `bin/alfworld-cortex-packs.ts` / `packs-cortex-51815599059.json` | 134/134 pick、0 空、by_kind 31/21/18/23/24/17；vitest 17 测试、模块 100%；`--check` 入 `pnpm check`；推 `e8705886` | verified |
+| R432 fixture/py boundary | `test_openings.py` `PacksFixtureTest` | 每局 `task_kind` == 驱动 `task_kind_of`；bank/openings sha256 对齐；entry 在 bank 范围内且 kind 匹配 | verified |
+| R433 packs arm | `agent.py` `packs` / `load_packs`；`aggregate.py` pack 族 + one-fixture guard | test_agent 26 新测试、test_aggregate 4、test_alf_dispatch 9；agent 99.5% / aggregate 99.0%；推 `3d1956b6` | verified |
+| R433 workflow slot | `alfworld.yml` `packs` 输入；`state_admissible` → `vars.ALFWORLD_STATE_ADMISSIBLE` | `check-workflows.py` 25 输入上限 PASS；dispatch 拒绝并指向变量 | verified |
+

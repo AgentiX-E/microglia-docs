@@ -36977,3 +36977,6 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/drivers/alfworld/floor.py`、`test_floor.py`（+2 测试）、`REGISTRATION.md` R431 登记；microglia `85a830d1`；cortex 一致性 run `51815342694`。
 
 **成本。** 本轮实付 **¥0**；累计 **¥206.9404**。
+
+**R432 + R433（26 Dec 02:15–02:23 GMT+8，¥0）。** 离线 cortex 检索夹具 `packs-cortex-51815599059.json`（134/134 有 pick，selector `cortex-bm25`，模块 `alfworld-cortex-packs.ts` + bin `eval:alfworld-cortex-packs -- --check`，vitest 17 测试 / 100% 行分支）推 `e8705886`；驱动的 `packs` 臂（`load_packs`、fixture 预检、标签 `packs@<selector>`、summary `packs_selector`/`packs_digest`、aggregate 一标签一 fixture 守卫、dispatch `--packs` 预检、`alfworld.yml` 第 25 槽：`state_admissible` → `vars.ALFWORLD_STATE_ADMISSIBLE`）推 `3d1956b6`；Python 测试 320+（test_agent 新增 26、test_aggregate 4、test_openings 3、test_alf_dispatch 9）全绿，agent.py 99.5% / aggregate.py 99.0%。**离线重合**：cortex BM25 与 R430 anchor 选同一条 transcript 的局 78/134 = 58.21%，R431 的 ≥70% 预测证伪。**R434 已预注册**（三臂、4 条预测、ceiling ≤ ¥10），待 CI 绿后派发。
+

@@ -14762,3 +14762,27 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P1 主线 2（nl2charts 新臂） | 未动 | — | ¥10–40 |
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径仍为 **¥206.9404**（memory-lane 支线 ≈¥150 已冻结）。
+
+## R432 + R433 — cortex 检索器的离线夹具与驱动的 `packs` 臂（26 Dec 02:15–02:23 GMT+8，零模型调用）
+
+**结论先行。** 主线 3 的三臂配对到此只剩"付费"一步：cortex 自己的存储 + BM25 选包已离线算出并入库（`packs-cortex-51815599059.json`，134/134 有 pick，0 空，零调用），`packs` 臂已把"逐局固定 pick"接进驱动，全部测试与 CI 在跑。**R431 的预测 ② 被离线证伪**：cortex 的 BM25 与 microglia 的词法锚点在 **78/134 = 58.21%** 的局里选中同一条 transcript（登记阈值 ≥70%；按类 clean 16/31、cool 13/21、examine 7/18、heat 16/23、put 15/24、puttwo 11/17），二者在 42% 的局里选择不同——所以 R434 的付费配对测的是**两种检索选择**，而不只是"复现"。
+
+**R432 离线检索。** `packages/microglia/src/eval/alfworld-cortex-packs.ts`：把 69 条情景 bank 逐条写成 `CortexJournal`（`InMemoryCortexStorage`）里的 `exemplar` 知识项，namespace = 任务类（与 `retrieved@k1+kind` 的 kind 池一致），trust 0.95 / weight 0.9 / fixed clock 与 lane 臂同形；每局用 opening 原文作查询要 top-1。fixture 记录 bank/openings 的 sha256、selector `cortex-bm25`、retrieval 块与每局 `{task_kind, entry, score}`；`pnpm eval:alfworld-cortex-packs -- --check` 从两份输入字节重算并比对。拒绝路径：schema、空/未打标 entry、未知 kind、坏 JSON、空 openings、重复局、缺 task line 的 opening、无 kind 的路径、非 label token 的 selector。`alfworld-cortex-packs.test.ts` 17 测试、模块 100% 行/分支；`test_openings.py` 7 测试把 fixture 每局 `task_kind` 与驱动的 `task_kind_of` 交叉钉住（两张前缀表的漂移在边界检出）。
+
+**R433 `packs` 臂。** `agent.py`：开局查 fixture（`--packs`），取 bank 的该 entry（或空），用与 `retrieved` 相同的 `render_pack` 渲染；不读观测、忽略 `top_k`/`gate_share`；缺局、越界 index、无 fixture 在首次调用前报错。`load_packs` 在 `main` 里对比 bank 字节的 sha256、split、split 公布大小（134）、selector 语法。标签 `packs@cortex-bm25+anyline`（selector 是检索器身份）；summary 记 `packs_selector`/`packs_digest`，`top_k`/`gate_kind` 记 null。`aggregate.py`：`packs` 进 pack 臂一族（空包拒绝），并新增"一标签不得跨两 fixture"守卫（与跨两 bank 同规则）。
+
+**派发菜单的第 26 个输入。** `alfworld.yml` 已满 GitHub 的 25 输入上限（第 26 个会让文件不可解析，`check-workflows.py` 守此上限）。`state_admissible`（R194/R195，已关闭的渲染器线）移到仓库变量 `ALFWORLD_STATE_ADMISSIBLE`（与 R323 给 `trace` 的安排相同），腾出的槽给 `packs`；`alf_dispatch.py` 对 `--state-admissible` 给出该说明并拒绝，对新 `--packs` 做 schema/selector/split/大小/bank sha 预检。
+
+**R434 预注册（已登记，待派发）。** 同一 134 局 held-out、`deepseek-flash`、`any-line`、off-peak、`arms=["none","retrieved","packs"]`、`top_k=1`、`gate_kind=true`，三臂同一 bank、同一渲染器。预测：① `packs` ≥ 80%；② `packs` vs `retrieved` 的配对 Δ 落在 ±16.73pp（R430 MDE）内；③ 对 `none` 的 engagement ≥ 70% 且 harm ≤ 25%；④ ceiling ≤ ¥10（预期 $0.5–0.7 ≈ ¥3.6–5.0）。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| ① R432 模块 + 17 测试 + bin + fixture（134/134） | **完成**，推 `e8705886` | — | ¥0 |
+| ② R432 离线重合（与 R430 anchor：78/134 = 58.21%） | **完成**（R431 预测 ② 证伪） | — | ¥0 |
+| ③ R433 `packs` 臂（agent/aggregate/dispatch/workflow + 35 测试） | **完成**，推 `3d1956b6`，CI 在跑 | — | ¥0 |
+| ④ R434 三臂 sweep（none / retrieved / packs） | 预注册完成，待 CI 绿后派发 | 0.5 天 | 预计 ¥3–5（ceiling ≤¥10） |
+| ⑤ R434 回读 + 公开矩阵 + 双仓文档 | 待 ④ | 0.5 天 | ¥0 |
+| P1 主线 2（nl2charts 新臂） | 未动 | — | ¥10–40 |
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径仍为 **¥206.9404**（memory-lane 支线 ≈¥150 已冻结）。
+
