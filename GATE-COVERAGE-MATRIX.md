@@ -1923,3 +1923,13 @@ held writes, memory restores, guard asserts one digest.
 | R434 失败派发记录 | run `51834119653` | 4 retrieved 分片首调前拒；none 69/134、packs 117/134，$0.3928 = ¥2.8281 不入账 | verified |
 | 既有矩阵复算 | `poc-public-matrix-r319/r324/r381/r426/r427/r429/r430` | 保持可复算 | verified |
 | 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r434-frontier.svg` / `r434-gantt.svg` | 英文 / 中文 | verified |
+
+| R435 harm audit | `eval/results/history/alfworld-audit-r434.json` | 3 cells × 134 行，`microglia.alfworld-harm-audit/1`，12 分片 sha256；伤害/上限/动词字段 | verified |
+| R435 harm census | `eval/results/poc-alfworld-harm-census-r435.json` | 六条 findings 全 holds；packs 120/134 h=8 cap 14/14；retrieved 122/134 h=7 cap 12/12；overlap 4 jaccard 0.363636；Fisher 0.00306 | verified |
+| R435 module tests | `packages/microglia/src/eval/__tests__/alfworld-harm-census.test.ts` | 20 测试；模块四维覆盖率 100% | verified |
+| R435 bin tests | `packages/microglia/src/eval/__tests__/alfworld-harm-census-bin.test.ts` | 7 测试；write/check 往返与全部拒绝路径 | verified |
+| R435 check 链 | `package.json`、`host-arms.yml` | `eval:alfworld-harm-census -- --check` + 2 条 grep 断言；`check-chain.test.ts` 2/2 | wired |
+| R435 README 层表 | `README.md` | `eval` 319 模块 / 147,188 行；`readme-layers.test.ts` 7/7 | verified |
+| R435 耦合台账 | `eval/results/poc-coupling.json` | 465 模块（464→465），12 检查通过，core coupled=0 | verified |
+| R435 CI 记录 | `2ab265b2` → ci `51870999507` | 本地：workflows PASS、typecheck 绿、audit:repo ok、vocabulary 0 hits | wired |
+| R435 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r435-harm-census.svg` / `r435-gantt.svg` | 英文 / 中文 | verified |

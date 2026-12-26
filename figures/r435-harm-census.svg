@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="980" height="470" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R435: negative memory is a form effect — the distilled bank harms none, episodic transcript packs harm 6.4%</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Zero-call census over the R434 audit (3 arms x 134 games) and the R426/R434 readings. Post hoc, descriptive.</text>
+<text x="70" y="76" font-size="12.5" font-weight="600" fill="#1f2937">Harm share among diverged games (Wilson 95% CI)</text>
+<line x1="70" y1="390.0" x2="490" y2="390.0" stroke="#eef2f7"/>
+<text x="62" y="394.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<line x1="70" y1="330.0" x2="490" y2="330.0" stroke="#eef2f7"/>
+<text x="62" y="334.0" font-size="10" fill="#6b7280" text-anchor="end">2%</text>
+<line x1="70" y1="270.0" x2="490" y2="270.0" stroke="#eef2f7"/>
+<text x="62" y="274.0" font-size="10" fill="#6b7280" text-anchor="end">4%</text>
+<line x1="70" y1="210.0" x2="490" y2="210.0" stroke="#eef2f7"/>
+<text x="62" y="214.0" font-size="10" fill="#6b7280" text-anchor="end">6%</text>
+<line x1="70" y1="150.0" x2="490" y2="150.0" stroke="#eef2f7"/>
+<text x="62" y="154.0" font-size="10" fill="#6b7280" text-anchor="end">8%</text>
+<line x1="70" y1="90.0" x2="490" y2="90.0" stroke="#eef2f7"/>
+<text x="62" y="94.0" font-size="10" fill="#6b7280" text-anchor="end">10%</text>
+<rect x="75.0" y="390.0" width="70" height="0.0" rx="3" fill="#0f766e" opacity="0.92"/>
+<line x1="110" y1="317.7" x2="110" y2="390.0" stroke="#111827" stroke-width="1.2"/>
+<line x1="100" y1="317.7" x2="120" y2="317.7" stroke="#111827" stroke-width="1.2"/>
+<line x1="100" y1="390.0" x2="120" y2="390.0" stroke="#111827" stroke-width="1.2"/>
+<text x="110" y="309.7" font-size="11.5" font-weight="600" fill="#111827" text-anchor="middle">0.00%</text>
+<text x="110" y="408" font-size="10.5" fill="#374151" text-anchor="middle">distilled 4 rules</text>
+<text x="110" y="421" font-size="10.5" fill="#374151" text-anchor="middle">R426</text>
+<text x="110" y="438" font-size="9.5" fill="#6b7280" text-anchor="middle">0/129</text>
+<rect x="200.0" y="230.0" width="70" height="160.0" rx="3" fill="#b45309" opacity="0.92"/>
+<line x1="235" y1="87.0" x2="235" y2="308.0" stroke="#111827" stroke-width="1.2"/>
+<line x1="225" y1="87.0" x2="245" y2="87.0" stroke="#111827" stroke-width="1.2"/>
+<line x1="225" y1="308.0" x2="245" y2="308.0" stroke="#111827" stroke-width="1.2"/>
+<text x="235" y="79.0" font-size="11.5" font-weight="600" fill="#111827" text-anchor="middle">6.40%</text>
+<text x="235" y="408" font-size="10.5" fill="#374151" text-anchor="middle">episodic packs</text>
+<text x="235" y="421" font-size="10.5" fill="#374151" text-anchor="middle">R434</text>
+<text x="235" y="438" font-size="9.5" fill="#6b7280" text-anchor="middle">8/125</text>
+<rect x="325.0" y="250.0" width="70" height="140.0" rx="3" fill="#7c3aed" opacity="0.92"/>
+<line x1="360" y1="112.3" x2="360" y2="321.5" stroke="#111827" stroke-width="1.2"/>
+<line x1="350" y1="112.3" x2="370" y2="112.3" stroke="#111827" stroke-width="1.2"/>
+<line x1="350" y1="321.5" x2="370" y2="321.5" stroke="#111827" stroke-width="1.2"/>
+<text x="360" y="104.3" font-size="11.5" font-weight="600" fill="#111827" text-anchor="middle">5.60%</text>
+<text x="360" y="408" font-size="10.5" fill="#374151" text-anchor="middle">episodic retrieved</text>
+<text x="360" y="421" font-size="10.5" fill="#374151" text-anchor="middle">R434</text>
+<text x="360" y="438" font-size="9.5" fill="#6b7280" text-anchor="middle">7/125</text>
+<text x="70" y="462" font-size="10" fill="#6b7280">Fisher: distilled vs packs p=0.00306; vs retrieved p=0.006405; packs vs retrieved p=1.0.</text>
+<text x="560" y="76" font-size="12.5" font-weight="600" fill="#1f2937">Harm by control-call quartile (74 control-won games)</text>
+<line x1="560" y1="390" x2="920" y2="390" stroke="#cbd5e1"/>
+<line x1="560" y1="90" x2="560" y2="390" stroke="#cbd5e1"/>
+<line x1="560" y1="315.0" x2="920" y2="315.0" stroke="#eef2f7"/>
+<text x="554" y="319.0" font-size="10" fill="#6b7280" text-anchor="end">10%</text>
+<line x1="560" y1="240.0" x2="920" y2="240.0" stroke="#eef2f7"/>
+<text x="554" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="560" y1="165.0" x2="920" y2="165.0" stroke="#eef2f7"/>
+<text x="554" y="169.0" font-size="10" fill="#6b7280" text-anchor="end">30%</text>
+<rect x="590" y="390.0" width="30" height="1.0" rx="2" fill="#b45309"/>
+<rect x="624" y="348.3" width="30" height="41.7" rx="2" fill="#7c3aed"/>
+<text x="622" y="406" font-size="10.5" fill="#374151" text-anchor="middle">Q1</text>
+<text x="622" y="420" font-size="9" fill="#6b7280" text-anchor="middle">0 / 1</text>
+<rect x="675" y="348.3" width="30" height="41.7" rx="2" fill="#b45309"/>
+<rect x="709" y="390.0" width="30" height="1.0" rx="2" fill="#7c3aed"/>
+<text x="707" y="406" font-size="10.5" fill="#374151" text-anchor="middle">Q2</text>
+<text x="707" y="420" font-size="9" fill="#6b7280" text-anchor="middle">1 / 0</text>
+<rect x="760" y="348.3" width="30" height="41.7" rx="2" fill="#b45309"/>
+<rect x="794" y="306.7" width="30" height="83.3" rx="2" fill="#7c3aed"/>
+<text x="792" y="406" font-size="10.5" fill="#374151" text-anchor="middle">Q3</text>
+<text x="792" y="420" font-size="9" fill="#6b7280" text-anchor="middle">1 / 2</text>
+<rect x="845" y="140.0" width="30" height="250.0" rx="2" fill="#b45309"/>
+<rect x="879" y="223.3" width="30" height="166.7" rx="2" fill="#7c3aed"/>
+<text x="877" y="406" font-size="10.5" fill="#374151" text-anchor="middle">Q4</text>
+<text x="877" y="420" font-size="9" fill="#6b7280" text-anchor="middle">6 / 4</text>
+<rect x="580" y="432" width="10" height="10" fill="#b45309"/><text x="596" y="441" font-size="10" fill="#374151">packs</text>
+<rect x="655" y="432" width="10" height="10" fill="#7c3aed"/><text x="671" y="441" font-size="10" fill="#374151">retrieved</text>
+<text x="560" y="462" font-size="10" fill="#6b7280">Every memory-arm loss ended at the 50-step cap (packs 14/14, retrieved 12/12).</text>
+<text x="24" y="452" font-size="10" fill="#6b7280">Mechanism: on the 8 games packs harmed, the control issued `move &lt;object&gt; to &lt;receptacle&gt;` on 7 and packs on 1; across the arm, move-episodes won 100/103 (97.09%) vs 20/31 (64.52%) without it.</text>
+</svg>

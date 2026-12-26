@@ -14420,3 +14420,18 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① 两种检索器在 58.21%（离线）与 50.75%（结果分歧）的局上选了不同 transcript，却只改变 12 局结局——**检索器选择在 n=134 下不是可分辨的增益来源**；同一 bank 的收益（+34~36pp）主要来自「有一条同 kind 的获胜示例」本身。② microglia 自带的词法锚（`retrieved@k1+kind@anyline`）不弱于 cortex 的 BM25（同 dispatch 内差 −1.49pp，CI 覆盖 0），且零 embed 成本；这为「任务成功率主线不需要把 cortex 当检索器替换」提供了直接证据。③ 记忆增益的记分牌最大可复核 Δ 仍是 R426 的 +43.28pp；R434 不宣称任何榜位或 SOTA 排名。④ 下一步：P1 主线 2（nl2charts 外部宿主新臂，重新预注册，¥10–40）；若继续任务成功率线，可考虑把 packs vs retrieved 的 n 不做扩大（当前无可分辨效应），把预算给更强设计（例如新 kind 或跨 backbone）。
 
 图：`figures/r434-frontier.svg`、`figures/r434-gantt.svg`；数据：`eval/results/history/alfworld-r434-reading.json`、`eval/drivers/alfworld/packs-cortex-51815599059.json`、`poc-public-matrix-r434.json`。
+
+
+## R435 — 记忆形式 × 伤害率：蒸馏规则（零伤害） vs 整段工作示例（6.40% / 5.60%）
+
+|系统 / 记忆形式（ALFWorld flash held-out 134 局）|胜局|伤害率（分歧局）|Fisher vs 蒸馏|构建调用|片段规模|备注|
+|---|---:|---:|---:|---:|---|---|
+|**R426 蒸馏 4 条规则（`always-in@anyline`）**|**132/134（98.51%）**|**0/129（0.00%，CI [0, 2.89%]）**|—|10 次蒸馏|4 entries / 1,312 字符|共享 74 个控制组胜局（跨 dispatch）|
+|**R434 情景整段转录 · cortex BM25（`packs`）**|120/134（89.55%）|8/125（6.40%，CI [3.28%, 12.12%]）|p = 0.00306|0（离线夹具）|1 entry / 均值 3,591 字符|heat 4/19 被伤害|
+|**R434 情景整段转录 · microglia 词法锚（`retrieved`）**|122/134（91.04%）|7/125（5.60%，CI [2.74%, 11.11%]）|p = 0.006405|0|1 entry / 均值 3,646 字符|同 4 局 heat|
+|ExpeL（参考，规则式经验蒸馏）|—|—|—|—|少量规则|`always-in` 蒸馏提示来自 `LeapLabTHU/ExpeL`|
+|Reflexion / Generative Agents（参考，情景文本注入）|—|—|—|—|整段轨迹/会话|与「整段转录」同族形式|
+
+**位置判断。** ① microglia 的记分牌最大可复核任务成功率增量仍是 R426 的 **+43.28pp（55.22% → 98.51%）**，且该形式在 R435 普查里 **零伤害**；② R434 两个情景臂（cortex BM25 与 microglia 词法锚）无分辨差异（−1.49pp，p = 0.6564），而形式对照（蒸馏 vs 整段）p = 0.00306——下一轮应测紧凑规则 / `move` 兜底形式，而非再换检索器；③ 对齐用户第 8 条：负效应根因是**存储形式与使用方式**（1,957 字符转录在放置前结束）叠加慢局 50 步上限尾部，而非「记忆」不可用；④ R435 为事后描述，不宣称因果、不宣称榜位或 SOTA 排名。
+
+图：`figures/r435-harm-census.svg`、`figures/r435-gantt.svg`；数据：`eval/results/history/alfworld-audit-r434.json`、`eval/results/poc-alfworld-harm-census-r435.json`。

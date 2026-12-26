@@ -36991,3 +36991,12 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r434-reading.json`、`measured-effects.json` R434 两行、`poc-public-matrix-r434.json`（9 arms / 18 contrasts / QCRI 27/27 / noise 6/6/6 / 60/63 维 / gaps 0 / $16.2164 = ¥116.7584 / 131,810 calls）、`public-matrix-bin.test.ts` 24/24、`package.json` + `host-arms.yml` r434 检查与断言、`REGISTRATION.md` R434 回读、microglia 四文档 + microglia-docs 六文档 + `figures/r434-frontier.svg` / `r434-gantt.svg`。
 
 **成本。** 本轮实付 **¥6.5714**；累计成功记录口径 **¥210.6837**；含失败派发现金 **¥213.5118**。
+
+
+## R435 更新（26 Dec）— 零调用伤害普查：负效应是步数上限尾部，蒸馏 4 条规则零伤害（0/129），整段转录伤害 6.40% / 5.60%
+
+**结论先行。** R435 对 R434 三个臂（none 74/134、retrieved 122/134、packs 120/134）做零模型调用的事后普查，六条发现全部成立：所有记忆臂败局停在 50 步上限（packs 14/14、retrieved 12/12）；伤害随控制组步数四等分上升（packs Q1→Q4 伤害 0→6，retrieved 1→4）；两臂共享 4/11 被伤害局（jaccard 0.3636）；**形式差异**：R426 蒸馏 4 条规则 0/129 伤害（CI [0, 2.89%]）对 packs 8/125 = 6.40%（Fisher p = 0.00306）、retrieved 7/125 = 5.60%（p = 0.006405），两情景臂 p = 1.0；`move` 动词共现（packs 伤害 8 局中控制组 7 局用过、packs 1 局；全臂用过 move 局 100/103 = 97.09% 胜 vs 20/31 = 64.52%）；heat 占四局伤害且共用一段 1,957 字符转录。**边界**：事后、非预注册、非因果、跨 dispatch 对照。
+
+**实现与校验。** `alfworld-harm-census.ts` + bin：压实 12 分片为 `alfworld-audit-r434.json`（3×134，含分片 sha256），由 audit + 两份 reading 产出 `poc-alfworld-harm-census-r435.json`，交叉校验 games/wins/harmed；`--check` 字节级重算；六条 finding 带 `holds` 布尔。模块测试 20、bin 测试 7，模块四维覆盖率 100%；`package.json` check 链 + `host-arms.yml` 检查与 2 条 grep 断言；耦合台账重走 464→465 模块；推 `2ab265b2`，ci `51870999507`。
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥210.6837**；含失败派发现金 **¥213.5118**。

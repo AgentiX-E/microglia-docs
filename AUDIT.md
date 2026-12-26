@@ -22410,3 +22410,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **成本。** 本轮实付 **¥6.5714**（sweep ¥3.7433 + 失败派发 ¥2.8281）；累计成功记录口径 **¥210.6837**；含失败派发现金 **¥213.5118**。
 
 **R434 最终 CI 记录。** 推 `21d1587f`（R434 回读 + 矩阵 r434 + 检查链）→ microglia ci `51843113563` **success**；docs 推 `f24c9b2c` → docs `51843159664` **success**。本地复核：`eval:public-matrix -- --check --record poc-public-matrix-r434` 重算通过；`public-matrix-bin.test.ts` 24/24；`test_cli.py` 13/13；`check-chain.test.ts` 2/2；`readme-layers.test.ts` 7/7；`check-workflows.py` PASS；`pnpm typecheck` 绿。
+
+## R435 — 审计：零调用伤害普查、审计压实、findings 重算与交叉校验
+
+**变更核验。** `packages/microglia/src/eval/alfworld-harm-census.ts`（模块，导出 `parseAudit`、`buildHarmAudit`、`buildHarmCensus`、`fisherTwoSided`、`harmCensusLine` 与常量/类型）与 `bin/alfworld-harm-census.ts`（`--write --slices` 压实审计并写记录，`--check` 字节级重算）；`eval/results/history/alfworld-audit-r434.json`（`microglia.alfworld-harm-audit/1`：3 cells × 134 行 + 12 个分片 sha256，175,099 B）；`eval/results/poc-alfworld-harm-census-r435.json`（`microglia.alfworld-harm-census/1`，15,694 B，六条 findings 全带 `holds`）；`package.json` 新增 `eval:alfworld-harm-census` 并接入 `check` 链；`host-arms.yml` 加检查与 2 条 grep 断言；`README.md` 层表 `eval` 319 模块 / 147,188 行；`poc-coupling.json` 重走 465 模块（`check-coupling-ledger.mjs` 12 检查通过、core coupled=0）；`REGISTRATION.md` R435 节；microglia 四文档（README/BENCHMARKS/ARCHITECTURE/GLOSSARY）与 microglia-docs 六文档 + `figures/r435-harm-census.svg` / `r435-gantt.svg`。
+
+**读数核验。** 独立重算 12 分片：packs 120/134 胜、14 败全部 steps=50（budget_exhausted 12）、8 伤害；retrieved 122/134、12 败全部 steps=50（budget_exhausted 12）、7 伤害；overlap shared=4 / union=11 / jaccard=0.363636；quartile 伤害 packs [0,1,1,6]、retrieved [1,0,2,4]；form 行 R426 4 entries / 1,312 chars / 132 胜 / 0 伤害 / 129 分歧（CI [0, 0.028918]）、packs 1 entry / 3591.18 chars / 8 伤害 / 125 分歧（CI [0.032784, 0.121215]）、retrieved 7/125（CI [0.027388, 0.111088]）；Fisher 0.00306 / 0.006405 / 1；verb packs 伤害 8 局 control 7 / treatment 1，全臂 use_move 100/103 vs no_move 20/31；交叉校验 games/wins/harmed 三边一致。六条 findings 全部 `holds=true`；`--check` 重算通过。
+
+**测试与覆盖。** 模块测试 20（fixture 下逐个断言 arms/overlap/form/findings；全部拒绝路径：schema、source、cells、episode 字段、重复局、跨臂游戏集、max_steps、shard JSON/summary/commands/重复/跨模型、reading 结构、carried 结构、games/wins/harmed 不一致、零控制胜局、零分歧、Fisher 空表）；bin 测试 7（write/check 往返、--audit/--out/--r426 覆盖、漂移拒绝、缺记录/缺审计拒绝、无模式/双模式/缺 shards、坏分片/坏读数、读数不一致）。模块覆盖率 **100% 行/分支/函数/语句**（vitest v8 单模块度量）。
+
+**诚实边界。** ① 事后描述性普查，未预注册；② 温度 0 非位确定、未做反事实重放，共现不等于因果；③ R426 行是跨 dispatch 对照（两行控制组同为 74 胜）；④ 伤害率分母为各臂分歧局；⑤ 动词差异是轨迹描述而非对任何臂的修复。
+
+**最终 CI 记录。** 推 `2ab265b2` → microglia ci `51870999507` **success**；本地复核 `check-workflows.py` PASS、`eval:alfworld-harm-census -- --check` 重算通过、`readme-layers.test.ts` 7/7、`check-chain.test.ts` 2/2、`pnpm typecheck` 绿、`audit:repo` ok、`audit:vocabulary` 0 hits。
