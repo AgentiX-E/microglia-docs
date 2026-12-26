@@ -22521,3 +22521,21 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 与 R441/R437 的 132/134 比较为跨 dispatch，不可配对；预测 3/4 与 harm 为同 dispatch；② 单切点 top-6，不证明对 k 单调；③ 票数继承父 bank、不重计；④ prompt 为 R441 前缀子集；⑤ 温度 0 非位精确；⑥ 无 key/PAT 入库、无跳过测试。
 
 **最终 CI 记录。** 预注册+裁剪 bank 推 `130f3a18` → ci `51926937941` **success**；回读+矩阵+文档推 `e60ba63a` → ci `51932952760` **success**（10:29:57 UTC）；docs `18fc79ab` → ci `51935006758` **success**。
+
+
+
+## R443 — 任务阶段恢复消融回读审计（runs 51937419762 / 51937449514 / 51937480490，commit 81ca4aa9，26 Dec）
+
+**读数核验。** 三路并行独立重算 8 分片（2 臂 × 4 → 134 局）：
+- take（`bank-51920731165-restore-take.json`，11 条 / 3,019 渲染字符）：`always-in@anyline` 129/134 vs `none@anyline` 81/134；Δ +35.82pp，bootstrap CI [26.87, 44.78]，discordant 51/3（54），p = 0.0，MDE 15.37pp，engagement 127/134，harm 3/127 = 2.36%，helped 51/127；账单 $0.3569 / 7,139 calls（cache 92.17%）。
+- place（12 条 / 3,467 字符）：131/134 vs 75/134；Δ +41.79pp [32.84, 50.75]，discordant 58/2（60），MDE 16.20pp，harm 2/127 = 1.57%；账单 $0.3486 / 6,940 calls（cache 92.22%）。
+- navigate（7 条 / 1,962 字符）：133/134 vs 72/134；Δ +45.52pp [37.31, 54.48]，discordant 61/0（61），MDE 16.33pp，engagement 129/134 = 96.27%，harm 0/129 = 0.00%，helped 61/129；账单 $0.3502 / 7,115 calls（cache 92.07%）。
+三轮合计 $1.0557 = **¥7.6010**、21,194 calls；无训练、无蒸馏。各处理臂 `pack_chars`/`pack_entries` 1,962/7、3,467/12、3,019/11 与三个 bank 重算一致。
+
+**产物与一致性。** `eval/drivers/alfworld/banks/bank-51920731165-restore-{take,place,navigate}.json`（sha256 `b17fd82fcf9eb6219db77d1f4a47f23c6d63067a359a31dd9fbaf44246f960e9`、`e6b9d019895a590d9304634f90f6ee6b6f6d06d313d5a801ac20c154a452980d`、`2667c64895bb47ac64675938e55720ea557c5b3b397fca765d1b723a00148915`；pack digest `329d45e807e18a2b`、`241ded2b1d6a1f46`、`4c6e75936db80934`；bank digest `8bf7a2f2`、`4a427c8f`、`aad3f57b`）、`eval/results/history/alfworld-r443-{take,place,navigate}-reading.json`、`poc-public-matrix-r443.json`（9 arms / 28 contrasts / QCRI 37/37 / noise 15/7/6 / 60/63 维 / gaps 0 / $19.8814 = ¥143.1464 / 204,687 calls；`--check` 字节级重算通过）、`measured-effects.json` 新增 3 行（delta_pp 35.82 / 41.79 / 45.52，rendered_chars 3019 / 3467 / 1962，games 134，p 0.0；共 20 banks）。
+
+**测试与覆盖。** TDD：`test_banks.py` 新增 `RestoreAblationTest` 6 测试（先红 5 ERROR 文件缺失 → 生成三 bank 后 83/83 通过）；`public-matrix-bin.test.ts` 新增 R443 2 测试（三行 id / 卡片 / 命令 / `--check` 重算 + 篡改拒绝；38/38 通过）；`check-workflows.py` 20 files / 25 inputs 通过；`test_score_bank.py` 通过。零 mock、零跳过。
+
+**诚实边界。** ① 三路并行 sweep，各 Δ 在同 dispatch 内配对；bank 之间与 R442/R441 的比较跨 dispatch、不可配对；② 只分了一次阶段切片，未做 place 内部逐条 leave-one-out；③ navigate 133/134 为单一 134 局样本（95% CI 约 95.5–99.9%），未买复现；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录。** 预注册+三 bank 推 `81ca4aa9` → ci `51935659130` **success**；回读+矩阵+文档推 `66d12714` → ci `51942811106` **success**（12:01:31 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。

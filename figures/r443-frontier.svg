@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R443: restoring the dropped native rules by task phase — top six plus the single navigation-loop rule reads 133/134 = 99.25% with harm 0.00%</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, three parallel sweeps, any-line, off-peak. Each bank is R442's top-six cull plus one verbatim slice of the 12 dropped rules.</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104" y="198.8" width="104" height="161.2" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="156.0" y="188.8" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">53.73%</text>
+<text x="156.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none</text>
+<text x="156.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">72/134 · navigate control</text>
+<rect x="264" y="73.4" width="104" height="286.6" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="316.0" y="63.4" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">95.52%</text>
+<text x="316.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R442 top-6</text>
+<text x="316.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">6 rules · 128/134 · R442</text>
+<rect x="424" y="71.2" width="104" height="288.8" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="476.0" y="61.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">96.27%</text>
+<text x="476.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R443 take</text>
+<text x="476.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">11 rules · 129/134</text>
+<rect x="584" y="66.7" width="104" height="293.3" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="636.0" y="56.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="636.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R443 place</text>
+<text x="636.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">12 rules · 131/134</text>
+<rect x="744" y="62.2" width="104" height="297.8" rx="3" fill="#be123c" opacity="0.92"/>
+<text x="796.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="796.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R443 navigate</text>
+<text x="796.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">7 rules · 133/134 · harm 0</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">navigate (+entry 16, votes 2) vs none: +45.52pp [37.31, 54.48] p=0.0 MDE 16.33 (BENEFIT); harm 0.00% (0/129); discordant 61/0; 7 rules / 1,962 rendered chars.</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">Sweeps $1.0557 = CNY 7.6010 (3 parallel, no distill); take +35.82pp harm 3/127; place +41.79pp harm 2/127; R441 18 rules / 5,054 chars read 132/134.</text>
+</svg>

@@ -2009,3 +2009,16 @@ held writes, memory restores, guard asserts one digest.
 | R442 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r442-frontier.svg` / `r442-gantt.svg` | 英文 / 中文 | verified |
 
 | R441 种子映射勘误 | `ROADMAP.md`、`AUDIT.md`、`GATE-COVERAGE-MATRIX.md` | 4/6 逐字保留实为输出条目 1/4/5/13（seed 4/1/3/5，票数 22/12/11/2），条目 2 为 seed 2 超集，seed 6 重写为条目 8/10；数值未变（docs `f4a5416c` → ci `51926992050` **success**） | verified |
+
+
+
+| R443 take reading | `eval/results/history/alfworld-r443-take-reading.json` | 11 条 / 3,019 字符；129/134 vs 81/134；+35.82pp [26.87, 44.78] p=0.0 MDE 15.37；harm 3/127=2.36%；$0.3569；无蒸馏 | verified |
+| R443 place reading | `eval/results/history/alfworld-r443-place-reading.json` | 12 条 / 3,467 字符；131/134 vs 75/134；+41.79pp [32.84, 50.75] p=0.0 MDE 16.20；harm 2/127=1.57%；$0.3486；无蒸馏 | verified |
+| R443 navigate reading | `eval/results/history/alfworld-r443-navigate-reading.json` | 7 条 / 1,962 字符；**133/134 = 99.25%** vs 72/134；+45.52pp [37.31, 54.48] p=0.0 MDE 16.33；discordant 61/0；**harm 0/129=0.00%**；$0.3502；无蒸馏 | verified |
+| R443 restore banks | `eval/drivers/alfworld/banks/bank-51920731165-restore-{take,place,navigate}.json` | 11/12/7 条，3,019/3,467/1,962 渲染字符，sha `b17fd82f…`/`e6b9d019…`/`2667c648…`，pack digest `329d45e8…`/`241ded2b…`/`4c6e7593…`；12 条被裁规则按阶段分区恰好覆盖一次（6+12=18） | verified |
+| R443 measured-effects | `eval/drivers/alfworld/measured-effects.json` | 新增 3 行：delta_pp 35.82/41.79/45.52，rendered_chars 3019/3467/1962，games 134，p 0.0（共 20 行） | verified |
+| R443 public matrix | `eval/results/poc-public-matrix-r443.json` | 9 arms / 28 contrasts / QCRI 37/37 / noise 15/7/6 / 60/63 维 / gaps 0 / 三卡片键 `deepseek-flash\|134\|restore-{take,place,navigate}` / 三行 id `@deepseek-flash-restore-*` / cost $19.8814 = ¥143.1464 / 204,687 calls | verified |
+| R443 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | RestoreAblationTest 6 测试（先红 5 ERROR 后 83/83）；矩阵新增 2 测试（38/38）；`check-workflows.py` 20 files / 25 inputs | verified |
+| R443 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r443` + `microglia eval --record poc-public-matrix-r443` + 4 条 grep 断言（summary + 3 条 restore 行） | wired |
+| R443 CI 记录 | 推 `81ca4aa9` → ci `51935659130` **success**；推 `66d12714` → ci `51942811106` **success**（12:01:31 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R443 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r443-frontier.svg` / `r443-gantt.svg` | 英文 / 中文 | verified |

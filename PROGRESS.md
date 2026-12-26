@@ -37065,3 +37065,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r442-reading.json`（sha256 `099f9d9a…5d1fb115`）、`eval/drivers/alfworld/banks/bank-51920731165-top6.json`（sha256 `0139cb21…05c67d3`）、`poc-public-matrix-r442.json`（9 arms / 25 contrasts / QCRI 34/34 / noise 12/7/6 / 60/63 维 / gaps 0 / $18.8257 = ¥135.5454 / 183,493 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-top6`（BENEFIT）、`public-matrix-bin.test.ts` 36 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R442 行（共 17 banks）、`test_banks.py` 新增 `TopVoteCullTest` 4 测试（77/77）；推 `130f3a18` → ci `51926937941` **success**，推 `e60ba63a` → ci `51932952760`（**success**，10:29:57 UTC）。
 
 **成本。** 本轮实付 **¥2.5589**；累计成功记录口径 **¥231.9819**；含失败派发现金 **¥234.8100**。
+
+
+
+## R443 更新（26 Dec）— 任务阶段恢复消融：top-6 + 单条导航循环规则（1,962 字符）133/134 = 99.25%、harm 0.00%，全线最优
+
+**结论先行。** 三个并行独立 sweep（run `51937419762`/`51937449514`/`51937480490`，commit `81ca4aa9`，无训练无蒸馏，合计 $1.0557 = ¥7.6010、21,194 calls）将 R442 裁掉的 12 条种子规则按任务阶段分 take（8/10/12/13/15）→ 129/134 = 96.27%（+35.82pp [26.87, 44.78]，harm 3/127）、place（7/9/11/14/17/18）→ 131/134 = 97.76%（+41.79pp [32.84, 50.75]，harm 2/127）、navigate（仅条目 16，票数 2）→ **133/134 = 99.25%**（+45.52pp [37.31, 54.48]，p=0.0，MDE 16.33pp，discordant 61/0，**harm 0/129 = 0.00%**，1,962 渲染字符），逐字恢复在 R442 top-6 前缀之上，各自配同 dispatch `none` 对照（72 / 75 / 81 of 134）。4/6 预测确认（1、4、5、6），2、3 证伪：place 不是最大（navigate 更大），且 navigate 133 反超 18 条全量 bank 的 132。唯一败局是 `puttwo` 局 `pick_two_obj_and_place-KeyChain-None-Safe-219`（50 步上限）。票数秩在本道与价值反相关：最低票规则带走全部收益（条目 16）。
+
+**产物与校验。** `eval/drivers/alfworld/banks/bank-51920731165-restore-{take,place,navigate}.json`（sha256 `b17fd82f…`/`e6b9d019…`/`2667c648…`；11/12/7 条，3,019/3,467/1,962 渲染字符）、`eval/results/history/alfworld-r443-{take,place,navigate}-reading.json`、`poc-public-matrix-r443.json`（9 arms / 28 contrasts / QCRI 37/37 / noise 15/7/6 / 60/63 维 / gaps 0 / $19.8814 = ¥143.1464 / 204,687 calls）、三条新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-restore-{take,place,navigate}`（BENEFIT）、`public-matrix-bin.test.ts` 38 测试、`test_banks.py` `RestoreAblationTest` 6 测试（83/83）、`measured-effects.json`（20 banks）、`host-arms.yml` 断言、`package.json` check 链；推 `81ca4aa9` → ci `51935659130` **success**，推 `66d12714` → ci `51942811106`（**success**，12:01:31 UTC）。
+
+**成本。** 本轮实付 **¥7.6010**；累计成功记录口径 **¥239.5829**；含失败派发现金 **¥242.4110**。

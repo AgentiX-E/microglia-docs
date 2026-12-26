@@ -14992,3 +14992,38 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥2.5589**；累计成功记录口径 **¥231.9819**；含失败派发现金 **¥234.8100**。
+
+
+
+## R443 回读（26 Dec 19:36 GMT+8）— 任务阶段恢复消融：top-6 加上单条导航循环规则（1,962 字符）读到 133/134 = 99.25%、harm 0.00%，全道最优；4/6 预测确认、2 条证伪
+
+**结论先行。** 三个并行独立 sweep（run `51937419762` take / `51937449514` place / `51937480490` navigate；commit `81ca4aa9`，CI `51935659130` success 10:53:23 UTC；分别 10:53:36→11:14:15、10:53:54→11:23:00、10:54:12→11:36:47 UTC，全作业 success；无训练、无蒸馏；合计 $1.0557 = **¥7.6010**、21,194 calls）把 R442 裁掉的 12 条种子规则按任务阶段（take 8/10/12/13/15、place 7/9/11/14/17/18、navigate 16）分成三份，各自逐字恢复在 R442 的 top-6 前缀（1,699 渲染字符，digest `8f3bfe33`）之上，均与自带 `none` 对照在 134 局 held-out（deepseek-flash、any-line、cap 50、off-peak）配对：
+
+| 恢复 bank（条目 / 渲染字符 / 新增票数） | 胜局 | 配对 Δ | harm（分歧局） | 账单 |
+| --- | ---: | ---: | ---: | ---: |
+| **navigate（7 / 1,962 / 2）** | **133/134 = 99.25%** | **+45.52pp [37.31, 54.48]** | **0/129 = 0.00%** | $0.3502 / 7,115 calls |
+| place（12 / 3,467 / 5,4,3,2,2,2） | 131/134 = 97.76% | +41.79pp [32.84, 50.75] | 2/127 = 1.57% | $0.3486 / 6,940 calls |
+| take（11 / 3,019 / 4,4,3,2,2） | 129/134 = 96.27% | +35.82pp [26.87, 44.78] | 3/127 = 2.36% | $0.3569 / 7,139 calls |
+
+对照臂（同 dispatch `none`）：navigate 72/134 = 53.73%、place 75/134 = 55.97%、take 81/134 = 60.45%。navigate 精确读数：p = 0.0，MDE 16.33pp，discordant **61/0**（61），identical 5/134（3.73%），engagement 129/134 = 96.27%，helped 47.29%（61/129），**harm 0.00%（0/129）**；按类 clean 31/31 vs 13/31、cool 21/21 vs 10/21、examine 18/18 vs 18/18、heat 23/23 vs 20/23、put 24/24 vs 4/24、puttwo 16/17 vs 7/17；按层 hard 61/62 vs 0/62、easy 72/72 vs 72/72；invalid/call 0.1286 vs 0.2242；rumination 3.60 vs 11.76；recovered 52 vs 220。take：+35.82pp，MDE 15.37pp，discordant 51/3（54），harm 3/127，helped 51/127，identical 7，engagement 94.78%，invalid/call 0.1634 vs 0.2410，rumination 4.39 vs 11.02。place：+41.79pp，MDE 16.20pp，discordant 58/2（60），harm 2/127，helped 58/127，identical 7，engagement 94.78%，invalid/call 0.1359 vs 0.2390，rumination 3.72 vs 10.92。三个处理臂全部败局（5/3/1 局）均打到 50 步上限；navigate 唯一败局是 `puttwo` 局 `pick_two_obj_and_place-KeyChain-None-Safe-219`。
+
+**预注册评分（4/6 确认，2 条证伪）。** ① 至少一个恢复 bank ≥129/134：**确认**（129 / 131 / 133）；② place 是最大贡献者（place ≥129 且 ≥ take 与 navigate）：**证伪**（place 131 ≥ take 129 但 < navigate 133）；③ 三个恢复 bank 都不超过 18 条全量（全 ≤131）：**证伪**（navigate 133 ≥ 132，反超全量 bank）；④ 每个恢复 bank 配对 Δ ≥ +30pp 且 95% CI 排除 0：**确认**（+35.82 / +41.79 / +45.52，下界均 > 0）；⑤ 至少一个 restore bank 的 harm ≤ 2.5%：**确认**（2.36% / 1.57% / 0.00%）；⑥ 整轮三 sweep ≤ ¥10：**确认**（$1.0557 = **¥7.6010**，落在预测 ¥7.5–8.0；21,194 calls）。
+
+**事后描述（同分片、零调用）。** ① 相对 R442 的 top-6（128/134，跨 dispatch）三个恢复分别 +1 / +3 / +5 胜；相对 R441 全量 18 条（132/134，跨 dispatch）navigate +1、place −1、take −3。② navigate 恰好补回 R442 丢掉的 4 胜（put 23→24、cool 20→21、examine 17→18、puttwo 15→16）并把 harm 从 4/126 清到 0/129（discordant 61/0），而它只多 263 字符（1,699→1,962），比未裁 5,054 短。③ 赢的是被裁 12 条里票数最低的一条：条目 16（2 票，263 渲染字符，「`go to` 这类导航命令无响应时不要盲重试；用 `look` 确认当前位置和朝向，再选择可达目标或改述移动」）——critique 把它投到 2 票，却独自承载整条恢复路径；票数秩在本道不只是不充分（R442），而是反相关：最低票规则带走全部收益。④ navigate bank 是全线目前最优读数：**133/134 = 99.25%**，距满分只差 1 个 `puttwo` 局，7 条规则 / 1,962 渲染字符，三个并行 sweep 折合每臂局 ¥0.0095（¥7.6010 / 804 臂局）。⑤ 与文献一致：编辑频次/成败计数器不能代表下游价值（MemRefine arXiv:2606.13177、CURATOR arXiv:2606.25115、arXiv:2605.12978、arXiv:2610.17544），稀有失败模式的规则会被投票埋没。
+
+**诚实边界。** ① 三个 sweep 并行；各 Δ 在同 dispatch 内配对，三个 bank 之间及与 R442/R441 的比较是跨 dispatch、不可配对；② 12 条规则按规则文本读出的任务阶段只分了一次（派发前定好）；失利的切片可能藏着好条目，得胜的切片也可能藏着有害条目，未做 place 内部逐条 leave-one-out；③ navigate bank 是 top-6 前缀加 1 条，133/134 是 134 局一个样本（95% CI 约 95.5–99.9%），未买复现；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**公开矩阵 r443。** 9 arms / 28 contrasts / QCRI 37/37 / noise 15/7/6 / 60/63 维 / gaps 0 / $19.8814 = ¥143.1464 / 204,687 calls；新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-restore-{take,place,navigate}`（均 BENEFIT/significant），卡片键 `deepseek-flash|134|restore-{take,place,navigate}`，命令含 `sweep=true`、对应 bank 路径、`split=eval_out_of_distribution`、`split_games=134`。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R443 实现 3 个恢复 bank + `RestoreAblationTest` 6 测试 + 预注册 + 推 `81ca4aa9` → ci `51935659130` **success** | **完成** | — | ¥0 |
+| R443 三个并行 sweep（run `51937419762` / `51937449514` / `51937480490`：各 2 臂 × 134 局，无训练/蒸馏） | **完成**，均 run success（11:14:15 / 11:23:00 / 11:36:47 UTC） | — | **¥7.6010**（$1.0557） |
+| R443 回读 + reading 入库 + 矩阵 r443 + 38 测试 + host-arms/check 链 | **完成**，推 `66d12714` → ci `51942811106`（**success**，12:01:31 UTC） | — | ¥0 |
+| R443 双仓文档 + 图（`r443-frontier.svg` / `r443-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| R444 候选：① 复现 133/134 的 navigate bank（同 bank 再跑一侧样本，¥2.6 级）验证稳定性 | 待设计 | 0.5 天 | ¥2.6 |
+| R444 候选：② 攻下唯一残余 `puttwo` 局 `KeyChain-None-Safe-219`（以 navigate bank 为 seed 做失败对照 critique，或手写单条规则） | 待设计 | 0.5–1 天 | ¥3–6 |
+| P2 nl2charts 外部宿主新臂 | 已实测未过 bar，新臂需重新预注册 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥7.6010**；累计成功记录口径 **¥239.5829**；含失败派发现金 **¥242.4110**。

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="542" viewBox="0 0 990 542" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="542" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R443 Gantt: task-phase restore — navigate (top-6 + entry 16) reads 133/134 (99.25%) with zero harm; three sweeps dispatched in parallel</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 7.6010; cumulative success-record spend CNY 239.5829 (cash incl. R434 failed dispatch CNY 242.4110).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="504" stroke="#eef2f7"/>
+<text x="264.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">18:30</text>
+<line x1="325.5" y1="64" x2="325.5" y2="504" stroke="#eef2f7"/>
+<text x="325.5" y="522" font-size="10" fill="#6b7280" text-anchor="middle">18:40</text>
+<line x1="386.9" y1="64" x2="386.9" y2="504" stroke="#eef2f7"/>
+<text x="386.9" y="522" font-size="10" fill="#6b7280" text-anchor="middle">18:50</text>
+<line x1="448.4" y1="64" x2="448.4" y2="504" stroke="#eef2f7"/>
+<text x="448.4" y="522" font-size="10" fill="#6b7280" text-anchor="middle">19:00</text>
+<line x1="509.8" y1="64" x2="509.8" y2="504" stroke="#eef2f7"/>
+<text x="509.8" y="522" font-size="10" fill="#6b7280" text-anchor="middle">19:10</text>
+<line x1="571.3" y1="64" x2="571.3" y2="504" stroke="#eef2f7"/>
+<text x="571.3" y="522" font-size="10" fill="#6b7280" text-anchor="middle">19:20</text>
+<line x1="632.7" y1="64" x2="632.7" y2="504" stroke="#eef2f7"/>
+<text x="632.7" y="522" font-size="10" fill="#6b7280" text-anchor="middle">19:30</text>
+<line x1="694.2" y1="64" x2="694.2" y2="504" stroke="#eef2f7"/>
+<text x="694.2" y="522" font-size="10" fill="#6b7280" text-anchor="middle">19:40</text>
+<line x1="755.6" y1="64" x2="755.6" y2="504" stroke="#eef2f7"/>
+<text x="755.6" y="522" font-size="10" fill="#6b7280" text-anchor="middle">19:50</text>
+<line x1="817.1" y1="64" x2="817.1" y2="504" stroke="#eef2f7"/>
+<text x="817.1" y="522" font-size="10" fill="#6b7280" text-anchor="middle">20:00</text>
+<line x1="878.5" y1="64" x2="878.5" y2="504" stroke="#eef2f7"/>
+<text x="878.5" y="522" font-size="10" fill="#6b7280" text-anchor="middle">20:10</text>
+<line x1="940.0" y1="64" x2="940.0" y2="504" stroke="#eef2f7"/>
+<text x="940.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">20:20</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">pre-register 3 banks + tests, push 81ca4aa9</text>
+<rect x="302.9" y="74" width="3.8" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="312.7" y="89" font-size="10" fill="#374151">RestoreAblationTest 6 tests</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">CI 51935659130 on 81ca4aa9 (green)</text>
+<rect x="306.7" y="104" width="101.0" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="413.7" y="119" font-size="10" fill="#374151">success</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">dispatch 3 sweeps in parallel</text>
+<rect x="409.0" y="134" width="3.7" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="418.7" y="149" font-size="10" fill="#374151">take / place / navigate</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">take sweep run 51937419762</text>
+<rect x="409.0" y="164" width="126.9" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="541.9" y="179" font-size="10" fill="#374151">129/134 · $0.3569</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">place sweep run 51937449514</text>
+<rect x="410.9" y="194" width="178.8" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="595.7" y="209" font-size="10" fill="#374151">131/134 · $0.3486</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">navigate sweep run 51937480490</text>
+<rect x="412.7" y="224" width="261.7" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="680.4" y="239" font-size="10" fill="#374151">133/134 · harm 0 · $0.3502</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">readback, matrix r443, 38 tests, docs</text>
+<rect x="674.4" y="254" width="40.8" height="22" rx="3" fill="#be123c" opacity="0.9"/>
+<text x="721.2" y="269" font-size="10" fill="#374151">push 66d12714</text>
+<text x="24" y="299" font-size="10.5" fill="#1f2937">CI 51942811106 on 66d12714 (green)</text>
+<rect x="715.2" y="284" width="111.2" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="832.4" y="299" font-size="10" fill="#374151">success</text>
+</svg>
