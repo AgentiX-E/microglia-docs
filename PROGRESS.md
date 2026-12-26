@@ -37027,3 +37027,12 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r438-reading.json`、`eval/drivers/alfworld/banks/bank-51885712602-no-move.json`、`poc-public-matrix-r438.json`（9 arms / 21 contrasts / QCRI 30/30 / noise 8/7/6 / 60/63 维 / gaps 0 / $17.4366 = ¥125.5438 / 155,953 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-no-move`（UNRESOLVED）、`public-matrix-bin.test.ts` 28 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R438 行、microglia 四文档 + microglia-docs 六文档 + 两图；推 `beea0035` → ci `51898794653`。
 
 **成本。** 本轮实付 **¥3.6569**；累计成功记录口径 **¥221.6131**；含失败派发现金 **¥224.4412**。
+
+
+## R439 更新（26 Dec）— 单规则确认：仅 `move <object> to <location>` 兜底一条规则 130/134 = 97.01%，四条预测全确认
+
+**结论先行。** R437 六规则并集 bank 的第 4 条（`move <object> to <location>` 兜底）单独成 bank（1 条 / 361 渲染字符，pack digest `b2cb0d0fef0a2fc`），独立 sweep（run `51903069065`，commit `e0f7a41d`，05:28:51→06:01:06 UTC，全作业 success）在 134 局 held-out 配对：`none@anyline` 71/134 = 52.99% 对 `always-in@anyline` **130/134 = 97.01%**，配对 **+44.03pp [+35.07, +52.99]**，p = 0.0，MDE 16.60pp，discordant 61/2，harm **1.60%（2/125）**，engagement 93.28%。处理臂 `move` 使用 113/134 局（111 胜）对控制 56/134（54 胜）；2 个受害局均为 `examine`、未用 `move`、到步数上限。**1 条 361 字符规则追平 R437 六规则 132/134**（跨 dispatch），而其余五条无它仅 65/134（R438）：并集 bank 的增益就是这一条。4/4 预测确认（Δ ≥ +30pp CI 排除 0、≥126/134、harm ≤3.5%、≤¥6）；账单 $0.3510 = **¥2.5272**（预测 ¥2.3–3.2）。
+
+**产物与校验。** `eval/results/history/alfworld-r439-reading.json`（sha256 `66bcaf09…7cf04146`）、`eval/drivers/alfworld/banks/bank-51885712602-move-only.json`、`poc-public-matrix-r439.json`（9 arms / 22 contrasts / QCRI 31/31 / noise 9/7/6 / 60/63 维 / gaps 0 / $17.7876 = ¥128.071 / 163,102 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-move-only`（BENEFIT）、`public-matrix-bin.test.ts` 30 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R439 行、microglia 四文档 + microglia-docs 六文档 + 两图；推 `722a40f5` → ci `51907087971`。
+
+**成本。** 本轮实付 **¥2.5272**；累计成功记录口径 **¥224.1403**；含失败派发现金 **¥226.9684**。

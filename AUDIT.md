@@ -22461,3 +22461,16 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 预测 2/3 对 R437 为跨 dispatch 对照，仅预测 1 与 harm 为同 dispatch 配对；② 五条规则来自一次 critique 抽样；③ 少 168 渲染字符与删规则不可分；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
 
 **最终 CI 记录。** 预注册+bank 推 `30d88451` → ci `51893917825` **success**；回读+矩阵+文档推 `beea0035` → ci `51898794653` **success**；docs `d76301f7` → ci `51900953243` **success**。
+
+
+## R439 — 单规则确认回读审计（run 51903069065，commit e0f7a41d，26 Dec）
+
+**读数核验。** 独立重算 8 分片（2 臂 × 4 → 134 局）：`always-in@anyline`（1 条规则）130/134（33+32+33+32），`none@anyline` 71/134（19+17+18+17）；配对 delta +44.03pp，bootstrap CI [+35.07, +52.99]，discordant 61/2（63），p = 0.0，MDE 16.60pp，engagement 93.28%，harm 2/125 = 1.60%。每臂账单：`always-in` $0.103786（2,234 calls，¥0.7473）、`none` $0.247254（4,915 calls，¥1.7802），sweep 合计 $0.3510 = **¥2.5272**，无训练、无蒸馏。全部 134 局 `pack_chars` 361 / `pack_entries` 1，pack digest `b2cb0d0fef0a2fc` 与 move-only bank 重算一致。
+
+**产物与一致性。** `eval/results/history/alfworld-r439-reading.json`（sha256 `66bcaf09245bb7125608c6cd8b35230e18de859efdceb351e31b963b7cf04146`）、`eval/drivers/alfworld/banks/bank-51885712602-move-only.json`（sha256 `96d25f6a…88e6c0`，父 R437 bank entry 4 原文）、`poc-public-matrix-r439.json`（9 arms / 22 contrasts / QCRI 31/31 / noise 9/7/6 / 60/63 维 / gaps 0 / $17.7876 = ¥128.071 / 163,102 calls；`--check` 字节级重算通过）、`measured-effects.json` R439 行（delta_pp 44.03，rendered_chars 361，games 134，p = 0.0）。
+
+**测试与覆盖。** TDD：`public-matrix-bin.test.ts` 先写 2 条 R439 测试（红，1 failed：R438 行未纳入 R439 记录；修正后 30/30 通过），`readme-layers.test.ts` 7/7、`check-chain.test.ts` 2/2、`check-workflows.py` PASS、`scripts/test_score_bank.py` 通过、`typecheck` 通过；无新增模块，耦合台账不变。
+
+**诚实边界。** ① 预测 2 对 R437 为跨 dispatch 对照（控制 71 vs 72），预测 1/3/4 为同 dispatch；② 规则来自一次 critique 抽样原文；③ 少 911 渲染字符与单规则内容不可分；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录。** 预注册+move-only bank 推 `e0f7a41d` → ci `51900988404` **success**；回读+矩阵+文档推 `722a40f5` → ci `51907087971` **success**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。

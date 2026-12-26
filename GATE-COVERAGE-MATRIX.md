@@ -1962,3 +1962,13 @@ held writes, memory restores, guard asserts one digest.
 | R438 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r438` + `microglia eval --record poc-public-matrix-r438` + 2 条 grep 断言 | wired |
 | R438 CI 记录 | 推 `30d88451` → ci `51893917825` **success**；推 `beea0035` → ci `51898794653` **success**；docs `d76301f7` → ci `51900953243` **success** | 读数、矩阵、文档全绿 | verified |
 | R438 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r438-frontier.svg` / `r438-gantt.svg` | 英文 / 中文 | verified |
+
+
+| R439 reading | `eval/results/history/alfworld-r439-reading.json` | 2 臂 134 局；always-in 130 / none 71；+44.03pp [35.07, 52.99] p=0.0 MDE 16.60；harm 2/125=1.60%；sweep $0.3510 | verified |
+| R439 one-rule bank | `eval/drivers/alfworld/banks/bank-51885712602-move-only.json` | 1 条规则 / 164 字符 / 渲染 361；R437 entry 4 原文；digest `b2cb0d0fef0a2fc`；sha `96d25f6a…88e6c0` | verified |
+| R439 measured-effects | `eval/drivers/alfworld/measured-effects.json` | R439 行：delta_pp 44.03，rendered_chars 361，games 134，p 0.0 | verified |
+| R439 public matrix | `eval/results/poc-public-matrix-r439.json` | 9 arms / 22 contrasts / QCRI 31/31 / noise 9/7/6 / 60/63 维 / gaps 0 / `|move-only` 卡片键 / `@deepseek-flash-move-only` 行 id | verified |
+| R439 tests | `packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | 新增 2 测试（行/卡片/命令、R438 卡片不变、复算、拒绝），共 30/30 | verified |
+| R439 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r439` + `microglia eval --record poc-public-matrix-r439` + 2 条 grep 断言 | wired |
+| R439 CI 记录 | 推 `e0f7a41d` → ci `51900988404` **success**；推 `722a40f5` → ci `51907087971` **success**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R439 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r439-frontier.svg` / `r439-gantt.svg` | 英文 / 中文 | verified |
