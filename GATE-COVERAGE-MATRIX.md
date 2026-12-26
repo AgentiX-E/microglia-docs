@@ -2020,5 +2020,5 @@ held writes, memory restores, guard asserts one digest.
 | R443 public matrix | `eval/results/poc-public-matrix-r443.json` | 9 arms / 28 contrasts / QCRI 37/37 / noise 15/7/6 / 60/63 维 / gaps 0 / 三卡片键 `deepseek-flash\|134\|restore-{take,place,navigate}` / 三行 id `@deepseek-flash-restore-*` / cost $19.8814 = ¥143.1464 / 204,687 calls | verified |
 | R443 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | RestoreAblationTest 6 测试（先红 5 ERROR 后 83/83）；矩阵新增 2 测试（38/38）；`check-workflows.py` 20 files / 25 inputs | verified |
 | R443 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r443` + `microglia eval --record poc-public-matrix-r443` + 4 条 grep 断言（summary + 3 条 restore 行） | wired |
-| R443 CI 记录 | 推 `81ca4aa9` → ci `51935659130` **success**；推 `66d12714` → ci `51942811106` **success**（12:01:31 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R443 CI 记录 | 推 `81ca4aa9` → ci `51935659130` **success**；推 `66d12714` → ci `51942811106` **success**（12:01:31 UTC）；docs `ea479241` → ci `51944834698` **success** | 读数、矩阵、文档全绿 | verified |
 | R443 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r443-frontier.svg` / `r443-gantt.svg` | 英文 / 中文 | verified |
