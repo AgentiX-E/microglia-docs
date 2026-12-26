@@ -14570,3 +14570,20 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 自有同 harness 可复核最优更新为 **133/134 = 99.25%（R443 navigate 恢复，7 条 / 1,962 渲染字符，harm 0.00%）**，超过此前的 132/134 并列（R426/R437/R441）。② 成本效率：三路并行 sweep 合计 ¥7.6010 折 804 臂局 × ¥0.0095；navigate bank 的记忆规模比 R441 小 61%（1,962 vs 5,054 字符）却多 1 胜且零伤害。③ 对竞品借鉴：CURATOR 的「净价值/字节」与 MemRefine 的事实裁判都强调价值信号必须挂钩结果——R443 给出反例方向的强证据：票数（编辑频次）与价值在本道是反相关的，稀有失败模式的规则（导航循环破除）票数最低却最有价值；任何按出现频次/编辑次数裁剪的策展都会把它删掉。④ 下一步：R444 复现 133/134 的稳定性，或以 navigate bank 为 seed 攻唯一残余 `puttwo` 局。
 
 图：`figures/r443-frontier.svg`、`figures/r443-gantt.svg`；数据：`eval/results/history/alfworld-r443-{take,place,navigate}-reading.json`、`eval/drivers/alfworld/banks/bank-51920731165-restore-{take,place,navigate}.json`、`poc-public-matrix-r443.json`。
+
+
+
+## R444 — navigate bank 复现 133/134（零伤害）与 puttwo 种子精炼 133/134（换近 cap 败局）
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本（本轮折合） | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R443/R444a navigate bank（7 条，已复现两次）** | **133/134（99.25%）** | **0/128 与 0/129（0.00%）** | ¥0.0092（2 路折合） | 0 | 7 entries / 1,962 字符 | 同 dispatch 对照 72/134；+45.52pp [37.31, 53.73] p=0.0 MDE 16.33 BENEFIT；同一败局 `...423115` |
+| R444b puttwo 精炼 bank（11 条） | 133/134（99.25%） | 0/127（0.00%） | ¥0.0090（2 路折合）+ 蒸馏 ¥0.0316 | 14 次 critique（种子 navigate） | 11 entries / 3,147 字符 | 同 dispatch 对照 70/134；+47.01pp [38.06, 55.22]；败局换成 `...782483` |
+| R443 place / take 恢复 | 131/134 / 129/134 | 2/127 / 3/127 | ¥0.0095 | 0 | 12 / 11 entries | 跨 dispatch |
+| R441 种子精炼 18 条 | 132/134（98.51%） | 2/125（1.60%） | ¥0.0061 | 14 次 critique | 18 entries / 5,054 字符 | 跨 dispatch |
+| R437 并集 6 条 / R439 单规则 | 132/134 / 130/134 | 0/125 / 2/125 | ¥0.0057 / ¥0.0056 | 11 次 / 0 | 6 / 1 entries | 跨 dispatch |
+| CURATOR / MemRefine / When-to-Forget MW / Closing-the-Loop（参考） | — | — | — | 预算裁剪、事实裁判、结果双计数器治理、证据-规则-技能三层 | 受预算约束 | arXiv:2606.25115、2606.13177、2604.12007（Memory Worth 双计数器收敛到 p⁺，但关联非因果、难度混杂下 ρ≈-0.33）、2606.17591（无评估/证据/生命周期的规则使准确率 -4.9pp） |
+
+**位置判断。** ① microglia 自有同 harness 可复核最优仍为 **133/134 = 99.25%**（R443 navigate，R444a 复现同一 133/134、同败局、零伤害），稳定可复现。② 精炼 bank 同样 133/134：多 1,185 字符与 14 次调用换来「换一个近 cap 败局」，提示已接近上限时「再加规则」不是提分路径；候选是「步数预算内的搜索顺序/每步决策」类单规则，或按任务类消融。③ 文献支持：「When to Forget」（2604.12007）证明结果共现双计数器在难度混杂下全局负相关（ρ≈-0.33），需按难度/类条件化；「Closing the Feedback Loop」（2606.17591）指出无证据与生命周期的规则注入会低于零样本 -4.9pp——本道 R442/R444 的血证同向：统一注入规则、无约束扩写会抵消收益。④ 下一步：R445 攻最后两个近 cap 试验（步数预算/搜索顺序），并考虑按任务类（`puttwo`）条件化规则注入（条件检索而非全量注入）作为下一消融。
+
+图：`figures/r444-frontier.svg`、`figures/r444-gantt.svg`；数据：`eval/results/history/alfworld-r444-{repro,refine}-reading.json`、`eval/drivers/alfworld/banks/bank-51952004169.json`、`poc-public-matrix-r444.json`。

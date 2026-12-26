@@ -2022,3 +2022,15 @@ held writes, memory restores, guard asserts one digest.
 | R443 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r443` + `microglia eval --record poc-public-matrix-r443` + 4 条 grep 断言（summary + 3 条 restore 行） | wired |
 | R443 CI 记录 | 推 `81ca4aa9` → ci `51935659130` **success**；推 `66d12714` → ci `51942811106` **success**（12:01:31 UTC）；docs `ea479241` → ci `51944834698` **success** | 读数、矩阵、文档全绿 | verified |
 | R443 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r443-frontier.svg` / `r443-gantt.svg` | 英文 / 中文 | verified |
+
+
+
+| R444 repro reading | `eval/results/history/alfworld-r444-repro-reading.json` | 7 条 / 1,962 字符；133/134 vs 72/134；+45.52pp [37.31, 53.73] p=0.0 MDE 16.33；discordant 61/0；harm 0/128=0.00%；$0.3431；无蒸馏 | verified |
+| R444 refine reading | `eval/results/history/alfworld-r444-refine-reading.json` | 11 条 / 3,147 字符；133/134 vs 70/134；+47.01pp [38.06, 55.22] p=0.0 MDE 16.60；discordant 63/0；harm 0/127=0.00%；$0.3542；蒸馏 14 calls $0.004395 | verified |
+| R444 refined bank | `eval/drivers/alfworld/banks/bank-51952004169.json` | 11 条 / 3,147 渲染字符，sha256 `19da9fcb…`，pack digest `9615a88f60541599`；6 种子逐字 + 种子 6 改一词 + 4 新增；票数 32/24/20/15/12/11/6/4/3/2/2；source seed navigate（7 条，sha `2667c648…`，text_chars 1741）；stats ADD 4 / AGREE 40 / EDIT 1 / REMOVE 0，culled 0，peak 11 | verified |
+| R444 measured-effects | `eval/drivers/alfworld/measured-effects.json` | 新增 2 行：delta_pp 45.52 / 47.01，rendered_chars 1962 / 3147，games 134，p 0.0（共 22 行） | verified |
+| R444 public matrix | `eval/results/poc-public-matrix-r444.json` | 9 arms / 30 contrasts / QCRI 39/39 / noise 17/7/6 / 60/63 维 / gaps 0 / 两卡片键 `deepseek-flash\|134\|repro`、`\|refine` / 两行 id `@deepseek-flash-repro`、`@deepseek-flash-refine` / cost $20.5787 = ¥148.1669 / 218,703 calls | verified |
+| R444 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | NavigateSeedTest 2 + RefinedBankTest 4（89/89，先红 4 ERROR）；矩阵新增 2 测试（40/40，先红 2 failed / 38 passed）；`check-workflows.py` 20 files / 25 inputs | verified |
+| R444 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r444` + `microglia eval --record poc-public-matrix-r444` + 3 条 grep 断言（summary + repro/refine 两行） | wired |
+| R444 CI 记录 | 推 `515f769d` → ci `51950174183` success（12:50:23→13:06:22 UTC）；推 `9e93c129` → ci `51956552737` **success**（14:07:21 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 两路 run `51951969560` / `51952004169` 全 success | verified |
+| R444 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r444-frontier.svg` / `r444-gantt.svg` | 英文 / 中文 | verified |

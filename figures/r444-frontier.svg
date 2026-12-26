@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R444: the navigate bank reproduces 133/134, and the puttwo-seeded refinement reads 133/134 by a different single loss</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, any-line, off-peak, harm 0.00% on both treatment arms. The split holds two KeyChain-Safe-219 trials; each bank loses one at the 50-step cap.</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104" y="198.8" width="104" height="161.2" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="156.0" y="188.8" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">53.73%</text>
+<text x="156.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none</text>
+<text x="156.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">72/134 · R444a control</text>
+<rect x="264" y="73.4" width="104" height="286.6" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="316.0" y="63.4" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">95.52%</text>
+<text x="316.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R442 top-6</text>
+<text x="316.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">6 rules · 128/134 · R442</text>
+<rect x="424" y="62.2" width="104" height="297.8" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="476.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="476.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R443 navigate</text>
+<text x="476.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">7 rules · 133/134 · R443</text>
+<rect x="584" y="62.2" width="104" height="297.8" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="636.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="636.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R444a repro</text>
+<text x="636.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">7 / 1,962 · 133/134</text>
+<rect x="744" y="62.2" width="104" height="297.8" rx="3" fill="#be123c" opacity="0.92"/>
+<text x="796.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="796.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R444b refine</text>
+<text x="796.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">11 / 3,147 · 133/134</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">repro: +45.52pp [37.31, 53.73] p=0.0 MDE 16.33 (BENEFIT); harm 0.00% (0/128); discordant 61/0; same single loss trial ...423115.</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">refine: +47.01pp [38.06, 55.22] p=0.0 MDE 16.60 (BENEFIT); harm 0.00% (0/127); discordant 63/0; loss moved to sibling trial ...782483.</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">Round $0.701695 = CNY 5.0522 (two sweeps + 14 critique calls, no training); R443's 7-rule bank read 133/134 once already.</text>
+</svg>

@@ -37075,3 +37075,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/drivers/alfworld/banks/bank-51920731165-restore-{take,place,navigate}.json`（sha256 `b17fd82f…`/`e6b9d019…`/`2667c648…`；11/12/7 条，3,019/3,467/1,962 渲染字符）、`eval/results/history/alfworld-r443-{take,place,navigate}-reading.json`、`poc-public-matrix-r443.json`（9 arms / 28 contrasts / QCRI 37/37 / noise 15/7/6 / 60/63 维 / gaps 0 / $19.8814 = ¥143.1464 / 204,687 calls）、三条新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-restore-{take,place,navigate}`（BENEFIT）、`public-matrix-bin.test.ts` 38 测试、`test_banks.py` `RestoreAblationTest` 6 测试（83/83）、`measured-effects.json`（20 banks）、`host-arms.yml` 断言、`package.json` check 链；推 `81ca4aa9` → ci `51935659130` **success**，推 `66d12714` → ci `51942811106`（**success**，12:01:31 UTC）。
 
 **成本。** 本轮实付 **¥7.6010**；累计成功记录口径 **¥239.5829**；含失败派发现金 **¥242.4110**。
+
+
+
+## R444 更新（26 Dec）— navigate 复现 133/134、puttwo 种子精炼亦 133/134（换一个近 cap 败局），5/7 预测确认
+
+**结论先行。** 两路并行（commit `515f769d`，ci `51950174183` success；无训练）：R444a（run `51951969560`）原样复现 7 条 navigate bank → **133/134 = 99.25%** vs 72/134（53.73%），+45.52pp [37.31, 53.73]，p=0.0，MDE 16.33pp，discordant 61/0，**harm 0.00%（0/128）**；R444b（run `51952004169`）以该 bank 为 EXISTING RULES 做 14 对 `puttwo` 失败对照 critique（14 calls，ADD 4/AGREE 40/EDIT 1/REMOVE 0，峰值 11 条），写 `bank-51952004169.json`（11 条 / 3,147 字符）→ 同样 **133/134 = 99.25%** vs 70/134（52.24%），+47.01pp [38.06, 55.22]，harm 0.00%（0/127），discordant 63/0。split 含两个 `KeyChain-None-Safe-219` 试验：navigate 赢 `...782483` 输 `...423115`（50 步上限），精炼 bank 相反。5/7 预测确认（1、2、3、5、7），2 证伪（4：3,147>3,000 字符；6：无 134/134）。
+
+**产物与校验。** `eval/drivers/alfworld/banks/bank-51952004169.json`（sha256 `19da9fcb…`，pack digest `9615a88f60541599`，票数 32/24/20/15/12/11/6/4/3/2/2）；`eval/results/history/alfworld-r444-{repro,refine}-reading.json`（sha256 `6506569c…` / `823a16cc…`）；`poc-public-matrix-r444.json`（9 arms / 30 contrasts / QCRI 39/39 / noise 17/7/6 / 60/63 维 / gaps 0 / $20.5787 = ¥148.1669 / 218,703 calls）；`measured-effects.json` 新增 2 行（共 22）；`test_banks.py` `NavigateSeedTest` 2 + `RefinedBankTest` 4（89/89）；`public-matrix-bin.test.ts` 40/40；`host-arms.yml` + `package.json` check 链；推 `9e93c129` → ci `51956552737`（**success**，14:07:21 UTC）。
+
+**成本。** 本轮实付 **¥5.0522**；累计成功记录口径 **¥244.6351**；含失败派发现金 **¥247.4632**。

@@ -22539,3 +22539,21 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 三路并行 sweep，各 Δ 在同 dispatch 内配对；bank 之间与 R442/R441 的比较跨 dispatch、不可配对；② 只分了一次阶段切片，未做 place 内部逐条 leave-one-out；③ navigate 133/134 为单一 134 局样本（95% CI 约 95.5–99.9%），未买复现；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
 
 **最终 CI 记录。** 预注册+三 bank 推 `81ca4aa9` → ci `51935659130` **success**；回读+矩阵+文档推 `66d12714` → ci `51942811106` **success**（12:01:31 UTC）；docs `ea479241` → ci `51944834698` **success**。
+
+
+
+## R444 — navigate 复现与 puttwo 精炼回读审计（runs 51951969560 / 51952004169，commit 515f769d，26 Dec）
+
+**读数核验。** 两路并行独立重算 8 分片（2 臂 × 4 → 134 局）：
+- R444a 复现（navigate 7 条 / 1,962 渲染字符）：`always-in@anyline` 133/134 vs `none@anyline` 72/134；Δ +45.52pp，bootstrap CI [37.31, 53.73]，discordant 61/0（61），p = 0.0，MDE 16.33pp，engagement 128/134 = 95.52%，harm 0/128 = 0.00%，helped 61/128 = 47.66%，identical 6；账单 $0.3431 / 7,026 calls（cache 92.18%）；败局 `pick_two_obj_and_place-KeyChain-None-Safe-219` trial `...011803_423115`，50 步上限。
+- R444b 精炼（`bank-51952004169.json`，11 条 / 3,147 渲染字符）：133/134 vs 70/134；Δ +47.01pp [38.06, 55.22]，discordant 63/0（63），p = 0.0，MDE 16.60pp，engagement 127/134 = 94.78%，harm 0/127 = 0.00%，helped 63/127 = 49.61%，identical 7；账单 $0.3542 / 6,990 calls（cache 92.03%）；败局 trial `...012027_782483`，50 步上限。
+- 蒸馏（run `51952004169` 内 `distill-bank` job，21.9 秒）：14 calls、$0.004395（¥0.0316，other band $0.00879）；45 个操作，ADD 4 / AGREE 40 / EDIT 1 / REMOVE 0，峰值 11，0 裁掉，0 重试；source seed = navigate bank（7 条，sha256 `2667c648…a00148915`，text_chars 1741）。
+本轮合计 $0.701695 = **¥5.0522**、14,016 calls；无训练。各处理臂 `pack_chars`/`pack_entries` 1,962/7 与 3,147/11 与 bank 重算一致。
+
+**产物与一致性。** `eval/drivers/alfworld/banks/bank-51952004169.json`（sha256 `19da9fcb9305ca03fe3fcf706ee635de49129ce512ec9e2def686b7bc24d5fff`，pack digest `9615a88f60541599`，票数 32/24/20/15/12/11/6/4/3/2/2）；`eval/results/history/alfworld-r444-repro-reading.json`（sha256 `6506569cea70f84297d66a1b6908c22ae049768072fb79edaecd5c4ad08fde46`）、`alfworld-r444-refine-reading.json`（sha256 `823a16ccc42a542536c154a476f0ff38d67fcd1645ca7af70235ddcab5bea172`）；`poc-public-matrix-r444.json`（9 arms / 30 contrasts / QCRI 39/39 / noise 17/7/6 / 60/63 维 / gaps 0 / $20.5787 = ¥148.1669 / 218,703 calls；`--check` 字节级重算通过）；`measured-effects.json` 新增 2 行（delta_pp 45.52 / 47.01，rendered_chars 1962 / 3147，games 134，p 0.0；共 22 banks）。
+
+**测试与覆盖。** TDD：`test_banks.py` 新增 `NavigateSeedTest` 2（seed 合同：7 条、票数、sha、validate）+ `RefinedBankTest` 4（11 条 / 3,147 字符、provenance、6 逐字 + 1 改一词、票数与 4 新增；先红 4 ERROR 文件缺失 → 放入 bank 后 89/89）；`public-matrix-bin.test.ts` 新增 R444 2 测试（repro/refine 两行、卡片与命令差异、`--check` 重算 + 篡改拒绝；先红 2 failed / 38 passed → 40/40）；`check-workflows.py` 20 files / 25 inputs 通过；`test_score_bank.py` 通过；`test_distill.py` 通过。零 mock、零跳过。
+
+**诚实边界。** ① split 含两个 `KeyChain-None-Safe-219` 试验（`...423115` / `...782483`），两 bank 各赢一个，未达 134/134；② 两 sweep 并行，各 Δ 在本 dispatch 内配对；③ R444a 是同 bank 同 split 的第二个样本；④ 精炼只用一次 critique 一次种子，未按结果回炉；⑤ 温度 0 非位精确；⑥ 无 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录。** 预注册+测试推 `515f769d` → ci `51950174183` success（12:50:23→13:06:22 UTC）；回读+矩阵+四文档推 `9e93c129` → ci `51956552737` **success**（14:07:21 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。

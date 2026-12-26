@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="542" viewBox="0 0 990 542" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="542" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R444 Gantt: navigate reproduction and puttwo-seeded refinement dispatched in parallel — both read 133/134 = 99.25% with harm 0.00%</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 5.0522; cumulative success-record spend CNY 244.6351 (cash incl. R434 failed dispatch CNY 247.4632).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="504" stroke="#eef2f7"/>
+<text x="264.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">20:45</text>
+<line x1="348.5" y1="64" x2="348.5" y2="504" stroke="#eef2f7"/>
+<text x="348.5" y="522" font-size="10" fill="#6b7280" text-anchor="middle">20:55</text>
+<line x1="433.0" y1="64" x2="433.0" y2="504" stroke="#eef2f7"/>
+<text x="433.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">21:05</text>
+<line x1="517.5" y1="64" x2="517.5" y2="504" stroke="#eef2f7"/>
+<text x="517.5" y="522" font-size="10" fill="#6b7280" text-anchor="middle">21:15</text>
+<line x1="602.0" y1="64" x2="602.0" y2="504" stroke="#eef2f7"/>
+<text x="602.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">21:25</text>
+<line x1="686.5" y1="64" x2="686.5" y2="504" stroke="#eef2f7"/>
+<text x="686.5" y="522" font-size="10" fill="#6b7280" text-anchor="middle">21:35</text>
+<line x1="771.0" y1="64" x2="771.0" y2="504" stroke="#eef2f7"/>
+<text x="771.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">21:45</text>
+<line x1="855.5" y1="64" x2="855.5" y2="504" stroke="#eef2f7"/>
+<text x="855.5" y="522" font-size="10" fill="#6b7280" text-anchor="middle">21:55</text>
+<line x1="940.0" y1="64" x2="940.0" y2="504" stroke="#eef2f7"/>
+<text x="940.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">22:05</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">pre-register + tests, push 515f769d</text>
+<rect x="308.6" y="74" width="3.0" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="317.6" y="89" font-size="10" fill="#374151">NavigateSeedTest 2 + RefinedBankTest 4</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">CI 51950174183 on 515f769d (green)</text>
+<rect x="309.5" y="104" width="135.1" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="450.5" y="119" font-size="10" fill="#374151">success</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">dispatch R444a (21:06:37) + R444b (21:06:56)</text>
+<rect x="446.7" y="134" width="3.0" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="455.7" y="149" font-size="10" fill="#374151">two dispatches</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">R444a repro sweep run 51951969560</text>
+<rect x="446.7" y="164" width="271.1" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="723.8" y="179" font-size="10" fill="#374151">133/134 · harm 0 · $0.3431</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">R444b distill job (14 critique calls)</text>
+<rect x="450.7" y="194" width="6.3" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="463.1" y="209" font-size="10" fill="#374151">11 rules · $0.004395</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">R444b refine sweep run 51952004169</text>
+<rect x="457.9" y="224" width="204.2" height="22" rx="3" fill="#be123c" opacity="0.9"/>
+<text x="668.1" y="239" font-size="10" fill="#374151">133/134 · harm 0 · $0.3542</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">readback, matrix r444, 40 tests, docs</text>
+<rect x="717.8" y="254" width="72.7" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="796.4" y="269" font-size="10" fill="#374151">push 9e93c129</text>
+<text x="24" y="299" font-size="10.5" fill="#1f2937">CI 51956552737 on 9e93c129 (green)</text>
+<rect x="792.3" y="284" width="167.6" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="786.3" y="299" font-size="10" fill="#374151" text-anchor="end">success</text>
+</svg>
