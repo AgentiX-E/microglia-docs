@@ -1970,5 +1970,5 @@ held writes, memory restores, guard asserts one digest.
 | R439 public matrix | `eval/results/poc-public-matrix-r439.json` | 9 arms / 22 contrasts / QCRI 31/31 / noise 9/7/6 / 60/63 维 / gaps 0 / `|move-only` 卡片键 / `@deepseek-flash-move-only` 行 id | verified |
 | R439 tests | `packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | 新增 2 测试（行/卡片/命令、R438 卡片不变、复算、拒绝），共 30/30 | verified |
 | R439 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r439` + `microglia eval --record poc-public-matrix-r439` + 2 条 grep 断言 | wired |
-| R439 CI 记录 | 推 `e0f7a41d` → ci `51900988404` **success**；推 `722a40f5` → ci `51907087971` **success**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R439 CI 记录 | 推 `e0f7a41d` → ci `51900988404` **success**；推 `722a40f5` → ci `51907087971` **success**；docs `b28accd4` → ci `51908865214` **success** | 读数、矩阵、文档全绿 | verified |
 | R439 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r439-frontier.svg` / `r439-gantt.svg` | 英文 / 中文 | verified |

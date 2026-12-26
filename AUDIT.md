@@ -22473,4 +22473,4 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **诚实边界。** ① 预测 2 对 R437 为跨 dispatch 对照（控制 71 vs 72），预测 1/3/4 为同 dispatch；② 规则来自一次 critique 抽样原文；③ 少 911 渲染字符与单规则内容不可分；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
 
-**最终 CI 记录。** 预注册+move-only bank 推 `e0f7a41d` → ci `51900988404` **success**；回读+矩阵+文档推 `722a40f5` → ci `51907087971` **success**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。
+**最终 CI 记录。** 预注册+move-only bank 推 `e0f7a41d` → ci `51900988404` **success**；回读+矩阵+文档推 `722a40f5` → ci `51907087971` **success**；docs `b28accd4` → ci `51908865214` **success**。
