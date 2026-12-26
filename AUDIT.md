@@ -22435,3 +22435,16 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 形式预测（2/3）与 R434 情景臂为跨 dispatch 对照（控制组 73 vs 74），仅预测 1 为同 dispatch 配对；② critique 非位确定，6 条/peak 6 为新抽样（R426 为 4 条/peak 4）；③ 无失败对照路径；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
 
 **最终 CI 记录。** 预注册推 `756e3012` → microglia ci `51876459996` **success**；回读推 `0595add9` → microglia ci `51881082948` **success**；docs 推 `6380d5a5` → docs ci `51881289032` **success**。README 层表仍为 `eval` 319 模块 / 147,188 行（无新增模块）；本地 `check-workflows.py` PASS、`check-coupling-ledger.mjs` 465 模块、`typecheck` / `audit:repo` ok。
+
+
+## R437 — 两轮 flash 并集蒸馏回读审计（run 51885712602，commit 85be87f3，26 Dec）
+
+**读数核验。** 独立重算 8 分片（2 臂 × 4）：`always-in@anyline` 132/134 胜（分片 33+34+31+34）、`none@anyline` 72/134；配对 delta +44.78pp，bootstrap CI [36.57, 52.99]，discordant 60/0，MDE 16.20pp，engagement 93.28%，harm 0/125 = 0.0%。每臂账单：`always-in` $0.106346（2,199 calls，¥0.7657）、`none` $0.248368（4,886 calls，¥1.7882），sweep 合计 $0.3547 = ¥2.5538；训练 pass $0.281451 = ¥2.0264（140 局 63 胜，5,455 calls）；蒸馏 $0.013887 = ¥0.1000（11 critiques，84 胜局，44 operations 全应用：ADD 6 / AGREE 36 / EDIT 2，peak 6）；本轮合计 $0.650038 = **¥4.6803**（预测 ¥4–5.5 内）。并集计算：69 + 63 − 84 = 48 局重叠。
+
+**产物与一致性。** `eval/results/history/alfworld-r437-reading.json`（sha `afd743d4…df0b5991`）、`eval/drivers/alfworld/banks/bank-51885712602.json`（sha `9a397257…147681`，与 run 产物一致）、`poc-public-matrix-r437.json`（9 arms / 20 contrasts / QCRI 29/29 / noise 8/6/6 / 60/63 维 / gaps 0 / $16.9287 = ¥121.8869 / 146,054 calls；`--check` 字节级重算通过）、`measured-effects.json` R437 行（delta_pp 44.78，rendered_chars 1272，games 134，p 0.0）。
+
+**测试与覆盖。** TDD：`public-matrix-bin.test.ts` 先写 2 条 R437 测试（红），实现后 26/26 通过；`test_cli.py` 新增多 run 分片名测试（修前 4 != 8 红，修后 14 passed / 44 subtests）；`check-chain.test.ts` 与 `readme-layers.test.ts` 7/7 通过；`check-workflows.py` PASS；`check-coupling-ledger.mjs` 465 模块 core coupled=0（无新增模块）；本地 `typecheck` / `audit:repo` / `score_bank` 测试通过。工作流修复前风险：`train_run_ids` 多 run 复制同一目录时 `train-0..3.json` 覆盖，静默丢前一个 pass。
+
+**诚实边界。** ① 预测 2 对 R436 为跨 dispatch 比较，仅预测 1 配对；② critique 非位确定；③ 两 pass 各每题一次尝试，双胜局按排序文件后出现的 `51799345180` 轨迹表示一次；④ 温度 0 非位精确；⑤ 未做单规则消融（`move` 规则贡献未隔离）；⑥ 失败对照路径仍缺；⑦ 零 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录。** 预注册+修 workflow 推 `85be87f3` → ci `51883743349` **success**；回读推 `234a8655` → ci `51891433648` **success**；docs 本轮推送 → ci 待回填 **success**。README 层表不变（无新增模块）。

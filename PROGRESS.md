@@ -37009,3 +37009,12 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r436-reading.json`、`eval/drivers/alfworld/banks/bank-51878004782.json`、`poc-public-matrix-r436.json`（9 arms / 19 contrasts / QCRI 28/28 / noise 7/6/6 / 60/63 维 / gaps 0 / $16.574 = ¥119.3331 / 138,969 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-samepool`（BENEFIT/significant）、`public-matrix-bin.test.ts` 24/24、`package.json` check 链 + `host-arms.yml` 检查与 2 条 grep 断言、`REGISTRATION.md` R436 回读、`measured-effects.json` R436 行、microglia 四文档 + microglia-docs 六文档 + `figures/r436-frontier.svg` / `r436-gantt.svg`；推 `0595add9`。
 
 **成本。** 本轮实付 **¥2.5922**；累计成功记录口径 **¥213.2759**；含失败派发现金 **¥216.1040**。
+
+
+## R437 更新（26 Dec）— 两轮 flash 并集蒸馏：132/134 = 98.51%，+44.78pp，伤害 0.0%，四条预测全确认
+
+**结论先行。** 第二轮 flash 训练 pass（140 局，63 胜，¥2.0264）与 `51799345180` 分片并集（84 个不同胜局，重叠 48），11 次 critique 蒸出 6 条规则（1,272 渲染字符/局，¥0.1000），134 局 held-out 配对：**132/134 = 98.51% 对 72/134 = 53.73%**，**+44.78pp [36.57, 52.99]**，p = 0.0，MDE 16.20pp，harm **0.0%（0/125）**，每局 ¥0.0057 对 ¥0.0133（−57%）。4/4 预测确认；总账单 **¥4.6803**（预测 ¥4–5.5，ceiling ¥10）。修 `alfworld.yml` 多 run 分片覆盖 bug（`train-<run>-<shard>.json`）并以 `test_cli.py` 实跑 step shell 验证（14 测试）。
+
+**产物与校验。** `eval/results/history/alfworld-r437-reading.json`、`eval/drivers/alfworld/banks/bank-51885712602.json`、`poc-public-matrix-r437.json`（9 arms / 20 contrasts / QCRI 29/29 / noise 8/6/6 / 60/63 维 / $16.9287 = ¥121.8869 / 146,054 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-union`、`public-matrix-bin.test.ts` 26 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R437 行、microglia 四文档 + microglia-docs 六文档 + 两图；推 `234a8655` → ci `51891433648`。
+
+**成本。** 本轮实付 **¥4.6803**；累计成功记录口径 **¥217.9562**；含失败派发现金 **¥220.7843**。

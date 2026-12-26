@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="410" viewBox="0 0 920 410" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="410" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R437: the union bank of two flash passes vs its control on ALFWorld deepseek-flash</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, one dispatch, any-line, off-peak. Union = 84 distinct wins from two passes on the same 140 training games.</text>
+<line x1="110" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="102" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="110" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="102" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="110" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="102" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="110" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="102" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="110" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="102" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="110" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="102" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="120" y="198.8" width="120" height="161.2" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="180" y="188.8" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">53.73%</text>
+<text x="180" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none@anyline</text>
+<text x="180" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">72/134 · R437</text>
+<rect x="390" y="64.5" width="120" height="295.5" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="450" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="450" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="450" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">132/134 · R437</text>
+<rect x="660" y="71.2" width="120" height="288.8" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="720" y="61.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">96.27%</text>
+<text x="720" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="720" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">129/134 · R436</text>
+<text x="24" y="402" font-size="10" fill="#6b7280">always-in vs none: +44.78pp [36.57, 52.99] p=0.0 MDE 16.20 (BENEFIT); harm 0.0% (0/125); sweep $0.3547 + train $0.281451 + distill $0.013887 = CNY 4.6803; pack 6 entries / 1,272 chars.</text>
+</svg>

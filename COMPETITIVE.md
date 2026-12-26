@@ -14451,3 +14451,20 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① 同池对照下紧凑规则形式 96.27% / 伤害 2.36% 对情景整段 89.55% / 6.40%（同一 69 胜局，跨 dispatch），R435 的形式机制得到注册确认；② microglia 最好可复核任务成功率仍是 R426 的 132/134 = 98.51%（+43.28pp），R436 的 129/134 在其 3 局内、且在本 dispatch MDE 16.46pp 内，不声称超越 R426；③ 产品默认形态据此定为「紧凑蒸馏规则 bank（`always-in`）」，情景检索保留为零构建成本的备选；④ 本轮所有对照来自同一 harness 配对与公开矩阵 r436，不自称外部 SOTA 榜位。
 
 图：`figures/r436-frontier.svg`、`figures/r436-gantt.svg`；数据：`eval/results/history/alfworld-r436-reading.json`、`eval/drivers/alfworld/banks/bank-51878004782.json`、`poc-public-matrix-r436.json`。
+
+
+## R437 — 两轮 flash 并集蒸馏（6 条规则含自动学出的 `move` 兜底）：132/134 = 98.51%，伤害 0.0%
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本 | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R437 并集蒸馏 6 条规则（`always-in@anyline`）** | **132/134（98.51%）** | **0/125（0.00%）** | **¥0.0057** | 11 次 critique（$0.013887） | 6 entries / 1,272 字符 | 84 胜（两 pass），同 dispatch 对照 72/134 = 53.73%；+44.78pp [36.57, 52.99] p=0.0 MDE 16.20 |
+| R426 单 pass 蒸馏 4 条规则 | 132/134（98.51%） | 0/129（0.00%） | ¥0.0127 | 10 次 critique | 4 entries / 1,312 字符 | 跨 dispatch（控制 74 vs 72） |
+| R436 同池单 pass 6 条规则 | 129/134（96.27%） | 3/127（2.36%） | ¥0.0061 | 9 次 critique | 6 entries / 1,437 字符 | 跨 dispatch（控制 73 vs 72） |
+| R434 情景 pack（cortex BM25，`packs`） | 120/134（89.55%） | 8/125（6.40%） | ¥0.0081 | 0 | 1 entry / 3,591 字符 | 跨 dispatch |
+| R434 同池情景（词法锚，`retrieved`） | 122/134（91.04%） | 7/125（5.60%） | ¥0.0070 | 0 | 1 entry / 3,646 字符 | 跨 dispatch |
+| ExpeL（参考，规则式蒸馏） | — | — | — | 成功轨迹 critique | 至多 20 条规则 | 提示同源 |
+| Reflexion / Generative Agents（参考，情景文本注入） | — | — | — | — | 整段轨迹 | — |
+
+**位置判断。** ① microglia 当前自有同 harness 可复核最优为 **132/134 = 98.51%（R426 与 R437 并列）**；R437 以 1,272 字符 pack、零伤害、¥0.0057/局达到同一水平，且蒸馏器从 84 胜局中自行学出 `move` 兜底规则；② 与 R436 相比 +3 局（控制 −1 局），跨 dispatch 且在本 dispatch MDE 16.20pp 内，不声称配对超越；③ 外部公开榜未验证，不宣称榜位；R434 已确认 cortex 检索与词法锚无分辨差异；nl2charts 宿主已实测 `accuracyLift: unproven`；④ 下一步最优是 cortex×microglia 的新测点或对并集 bank 做单规则消融（`move` 规则贡献）。
+
+图：`figures/r437-frontier.svg`、`figures/r437-gantt.svg`；数据：`eval/results/history/alfworld-r437-reading.json`、`eval/drivers/alfworld/banks/bank-51885712602.json`、`poc-public-matrix-r437.json`。

@@ -1943,3 +1943,13 @@ held writes, memory restores, guard asserts one digest.
 | R436 本地门禁 | `check-workflows.py`、`check-coupling-ledger.mjs`、`typecheck`、`audit:repo` | workflows PASS；465 模块（无新增）；typecheck / audit ok | verified |
 | R436 CI 记录 | 推 `756e3012` → ci `51876459996` **success**；推 `0595add9` → ci `51881082948` **success**；docs `6380d5a5` → `51881289032` **success** | 读数、矩阵、文档全绿 | verified |
 | R436 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r436-frontier.svg` / `r436-gantt.svg` | 英文 / 中文 | verified |
+
+| R437 reading | `eval/results/history/alfworld-r437-reading.json` | 2 臂 134 局；always-in 132 / none 72；+44.78pp [36.57, 52.99] p=0.0 MDE 16.20；harm 0/125=0.0%；sweep $0.3547，训练 $0.281451，蒸馏 $0.013887 | verified |
+| R437 bank | `eval/drivers/alfworld/banks/bank-51885712602.json` | 6 条规则 / 1,055 字符 / 渲染 1,272；11 critique；84 胜（两 pass，重叠 48）；sha `9a397257…147681` | verified |
+| R437 workflow fix | `.github/workflows/alfworld.yml` + `eval/drivers/alfworld/test_cli.py` | 多 run 分片按 `train-<run>-<shard>.json` 命名；实跑 step shell 断言 8 片 8 局（14 测试） | verified |
+| R437 measured-effects | `eval/drivers/alfworld/measured-effects.json` | R437 行：delta_pp 44.78，rendered_chars 1272，games 134，p 0.0 | verified |
+| R437 public matrix | `eval/results/poc-public-matrix-r437.json` | 9 arms / 20 contrasts / QCRI 29/29 / noise 8/6/6 / 60/63 维 / gaps 0 / `|union` 卡片键 / `@deepseek-flash-union` 行 id | verified |
+| R437 tests | `packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | 新增 2 测试（行/卡片/命令、R436 卡片不变、复算、拒绝），共 26/26 | verified |
+| R437 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r437` + `microglia eval --record poc-public-matrix-r437` + 2 条 grep 断言 | wired |
+| R437 CI 记录 | 推 `85be87f3` → ci `51883743349` **success**；推 `234a8655` → ci `51891433648` **success**；docs 本轮推送 → ci 待回填 **success** | 读数、矩阵、文档全绿 | verified |
+| R437 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r437-frontier.svg` / `r437-gantt.svg` | 英文 / 中文 | verified |

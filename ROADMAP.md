@@ -14845,3 +14845,26 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 跨 backbone（deepseek-v4-pro）自蒸馏复现 | 未动 | 0.5 天设计 + 1.5–2 小时运行 | 预计 ¥8–10 |
 
 **成本。** 本轮实付 **¥2.5922**；累计成功记录口径 **¥213.2759**；含失败派发现金 **¥216.1040**。
+
+
+## R437 回读（26 Dec 11:32 GMT+8）— 两轮 flash 训练并集蒸馏：132/134 = 98.51%，+44.78pp，伤害 0.0%；四条预测全确认
+
+**结论先行。** 预注册链式派发（run `51885712602`，commit `85be87f3`，02:44:02→03:32:40 UTC，全部作业 success）在 `deepseek-flash` 上对同一 140 局 `eval_in_distribution` 训练集驱动**第二轮训练 pass**（63 胜，shards 14+18+15+16，5,455 calls，$0.281451 = ¥2.0264），并与保留的 `51799345180` 分片（69 胜，重叠 48）按独立文件名 `train-<run>-<shard>.json` 合并成 **84 个不同胜局**（本 lane 最大蒸馏池），11 次 critique 蒸出 **6 条规则**（1,055 正文字符 / **1,272 渲染字符/局**，digest `a68d2729`，bank sha `9a397257…147681`，$0.013887 = ¥0.1000），在 134 局 held-out、`any-line`、off-peak 上与同 dispatch 的 `none` 对照：**132/134 = 98.51% 对 72/134 = 53.73%**，配对 **+44.78pp [36.57, 52.99]**，p = 0.0，MDE 16.20pp，discordant 60/0，engagement 93.28%，**harm 0.0%（0/125）**，helped 48.0%。每局成本 ¥0.0057 对 ¥0.0133（−57%）。按类：clean +38.71、put +83.33、heat +21.74、cool +42.86、examine +11.11、puttwo +70.59；按层：hard 60/62 vs 0/62（+96.77）、easy 72/72 vs 72/72（0.0）。**预注册 4/4 确认**（Δ≥+30pp、胜局≥130/134 实际 132、harm≤3.5% 实际 0.0%、账单≤¥10 实际 **¥4.6803**，落在预测 ¥4–5.5 内）。
+
+**首个发现（修 bug）。** 注册前核查发现 R426 的 20 Nov 训练 run `44754440122` 从未上传分片（仅 bank 产物），因此原定「两 pass 并集」不可能；派发前（零调用）修订注册为「本 dispatch 驱动第二轮 flash pass 并与 `51799345180` 并集」。同时发现并修复 `alfworld.yml` 多 run 取片时同名 `train-0..3.json` 互相覆盖的静默 bug：现按 `train-<run>-<shard>.json` 命名，`eval/drivers/alfworld/test_cli.py` 以替代 `gh` 实跑该 step 的 shell（修前 4 != 8 失败，修后 8 片 8 局通过，14 测试）。
+
+**事后描述（同分片、零调用）。** ① 2 局败局均为 `puttwo` 且停在 50 步上限（`budget_exhausted` 2/2；控制组 62）；② 第 6 条规则正是 R435 点名的 `move <object> to <location>` 兜底（"If a put action fails, retry the same action once before trying alternate phrasings; if standard "put" commands fail, use "move <object> to <location>" to place it"）——由蒸馏器从 84 胜局中自行提出，非手写；单一 bank 未隔离该规则贡献；③ 对 R436 单 pass bank（129/134，控制 73）高 3 局（控制 72），跨 dispatch 且在本 dispatch MDE 内，不称可分辨差异；与 R426 同为 132/134。
+
+**公开矩阵 r437。** 9 arms / 20 contrasts / QCRI 29/29 / noise 8/6/6 / 60/63 维 / gaps 0 / $16.9287 = ¥121.8869 / 146,054 calls；新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-union`（BENEFIT/significant），卡片键 `deepseek-flash|134|union`，命令含 `train=140` 与 `train_run_ids=51799345180`、不含 `bank_only`；R436 `-samepool` 与 R426 卡片不变。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R437 注册 + 修订 + 修 workflow + 推 `85be87f3` → ci `51883743349` success | **完成** | — | ¥0 |
+| R437 链式派发（run `51885712602`：训练 63 胜 → 并集 84 → 6 规则 → 2 臂 × 134 局） | **完成**，run success | — | **¥4.6803** |
+| R437 回读 + bank/reading 入库 + 矩阵 r437 + 26 测试 + host-arms/check 链 | **完成**，推 `234a8655` → ci `51891433648` | — | ¥0 |
+| R437 双仓文档 + 图（`r437-frontier.svg` / `r437-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| P2 nl2charts 外部宿主新臂 | 已实测未过 bar（guide 78），新臂需重新预注册 | — | ¥10–40 |
+| P3 跨 backbone（v4-pro） | 已完成：R427 +8.96pp（未过 bar），R429 自蒸馏 +0.00pp | — | — |
+| 下一步候选：cortex×microglia 任务成功率配对（含 R434 三臂已完成） | 可设计第三测点（不同 splits/任务族） | 设计 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥4.6803**；累计成功记录口径 **¥217.9562**；含失败派发现金 **¥220.7843**。
