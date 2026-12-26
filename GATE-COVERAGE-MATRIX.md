@@ -1983,3 +1983,16 @@ held writes, memory restores, guard asserts one digest.
 | R440 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r440` + `microglia eval --record poc-public-matrix-r440` + 2 条 grep 断言 | wired |
 | R440 CI 记录 | 推 `cc2205ff` → ci `51910897227` **success**；推 `b4d8d3ed` → ci `51915702545` **success**；docs `e7d14751` → ci `51917256174` **success** | 读数、矩阵、文档全绿 | verified |
 | R440 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r440-frontier.svg` / `r440-gantt.svg` | 英文 / 中文 | verified |
+
+
+
+| R441 reading | `eval/results/history/alfworld-r441-reading.json` | 2 臂 134 局；always-in 132 / none 84；+35.82pp [26.87, 44.03] p=0.0 MDE 15.08；harm 2/125=1.60%；sweep $0.3454；distill $0.004672 | verified |
+| R441 seeded bank | `eval/drivers/alfworld/banks/bank-51920731165.json` | 18 条规则 / 4,780 正文 / 5,054 渲染字符；种子=bank-51885712602.json（6 条 / 1,055 字符，票数 12,12,11,11,2,2）；ADD 12 / AGREE 33 / EDIT 8 / REMOVE 0；digest `591ae979`；sha `d16f6fd8…afcd5cd` | verified |
+| R441 seed audit | `ROADMAP.md`、`AUDIT.md` | 4/6 种子逐字保留（条目 1/3/4/5），seed 2 编辑为超集，seed 6 重写为条目 8/10；预测 2 证伪（18 条 / 5,054 字符 > 6–12 条 / 2,500） | verified |
+| R441 measured-effects | `eval/drivers/alfworld/measured-effects.json` | R441 行：delta_pp 35.82，rendered_chars 5054，games 134，p 0.0（共 16 行） | verified |
+| R441 public matrix | `eval/results/poc-public-matrix-r441.json` | 9 arms / 24 contrasts / QCRI 33/33 / noise 11/7/6 / 60/63 维 / gaps 0 / `|seeded` 卡片键 / `@deepseek-flash-seeded` 行 id / cost $18.4703 = ¥132.9865 / 176,319 calls | verified |
+| R441 distill seed | `eval/drivers/alfworld/distill.py`、`scripts/alf_dispatch.py`、`.github/workflows/alfworld.yml` | `--seed-bank` + `compare_existing_rules` 种子化；`distill_mode` 第三开关 `seed=<path>`（`+` 分隔）；`--distill-seed` 校验（需 `--train`/`--bank-only`、需 `--distill-contrast`、路径不含 `+`、须存在） | verified |
+| R441 tests | `eval/drivers/alfworld/test_distill.py`、`scripts/test_alf_dispatch.py`、`public-matrix-bin.test.ts`、`test_cli.py` | distill 80/80（覆盖 99%）；dispatch 107/107；矩阵 34/34；cli 14/14 | verified |
+| R441 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r441` + `microglia eval --record poc-public-matrix-r441` + 2 条 grep 断言（`[matrix] poc-public-matrix-r441 arms=9 contrasts=24 qcri=33/33 noise=11/7/6 dimensions=60/63 gaps=0 cost=$18.4703 (CNY 132.9865) calls=176319` 与 `alfworld/anyline-vs-none-anyline@deepseek-flash-seeded` 行） | wired |
+| R441 CI 记录 | 推 `94f5652b` → ci `51918753905` **success**；推 `70eea83f` → ci `51924038124` **success**（09:05:31 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R441 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r441-frontier.svg` / `r441-gantt.svg` | 英文 / 中文 | verified |

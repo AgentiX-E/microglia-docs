@@ -37045,3 +37045,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r440-reading.json`（sha256 `18696f15…30b75c2a`）、`eval/drivers/alfworld/banks/bank-51912525969.json`、`poc-public-matrix-r440.json`（9 arms / 23 contrasts / QCRI 32/32 / noise 10/7/6 / 60/63 维 / gaps 0 / $18.1249 = ¥130.4996 / 169,611 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-contrast`（BENEFIT）、`public-matrix-bin.test.ts` 32 测试、`host-arms.yml` 断言、`package.json` check 链、`distill.py --contrast` + `distill_mode` 单输入（25 输入上限）、`test_distill.py` 68/68、`test_alf_dispatch.py`、`test_cli.py`、`check-workflows.py`、`distill.py` 覆盖 99%、`typecheck`。
 
 **成本。** 本轮实付 **¥2.7622**；累计成功记录口径 **¥226.9025**；含失败派发现金 **¥229.7306**。
+
+
+
+## R441 更新（26 Dec）— 种子精炼：以 R437 六规则并集为种子做 `puttwo` 对照 critique，增至 18 条 / 5,054 字符，132/134 = 98.51%（与并集打平）
+
+**结论先行。** 把 R437 并集 bank（6 条 / 1,055 正文 text 字符）作为种子（票数 12,12,11,11,2,2），在 14 个 `puttwo` 失败局与同类胜局配对（10 条胜局循环配对）上原文运行 ExpeL `compare_existing_rules`（14 calls，cap 20，substring，`distill_mode=contrast+kinds=puttwo+seed=…bank-51885712602.json`），产出 18 条规则 / 5,054 渲染字符的 bank（`bank-51920731165.json`，digest `591ae979`，ADD 12 / AGREE 33 / EDIT 8 / REMOVE 0，peak 18；蒸馏 $0.004672 = ¥0.0336）。与 `none` 对照 134 局 held-out 配对：**132/134 = 98.51% vs 84/134 = 62.69%**，**+35.82pp [26.87, 44.03]**，p = 0.0，MDE 15.08pp，discordant 50/2，**harm 1.60%（2/125）**，engagement 93.28%，helped 40.00%。5/6 预测确认，预测 2（6–12 条 / ≤2,500 字符）证伪；整轮 **¥2.5205**。与 R437 打平（132/134）但 prompt 4×（5,054 vs 1,272 字符），相对 R437 仅交换 1 局（`puttwo` 15→16、`heat` 23→22），仍不如 R439 单条 361 字符 `move` 规则的性价比（130/134，¥0.0056/局）；种子 4（`move` 兜底）逐字保留、票数 11→22，处理臂 111/134 用 `move` 全胜。
+
+**产物与校验。** `eval/results/history/alfworld-r441-reading.json`（sha256 `6664fffa…9b247a5`）、`eval/drivers/alfworld/banks/bank-51920731165.json`（sha256 `d16f6fd8…afcd5cd`）、`poc-public-matrix-r441.json`（9 arms / 24 contrasts / QCRI 33/33 / noise 11/7/6 / 60/63 维 / gaps 0 / $18.4703 = ¥132.9865 / 176,319 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-seeded`（BENEFIT）、`public-matrix-bin.test.ts` 34 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R441 行（共 16 banks）、`distill.py --seed-bank` + `distill_mode` seed 开关、`alf_dispatch.py --distill-seed`；推 `94f5652b` → ci `51918753905` **success**，推 `70eea83f` → ci `51924038124`（**success**，09:05:31 UTC）。
+
+**成本。** 本轮实付 **¥2.5205**；累计成功记录口径 **¥229.4230**；含失败派发现金 **¥232.2511**。

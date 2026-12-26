@@ -14517,3 +14517,20 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 自有同 harness 可复核最优仍为 **132/134 = 98.51%（R426 与 R437 并列）**；R440 失败对照 130/134 与 R439 单规则同级，证明失败轨迹蒸馏出的 14 条规则没有超过一条可执行 `move` 规则，且 prompt 更长（5,015 vs 361 字符）、受害局多 1。② 与 2026 文献一致：记忆负效果约 52% 来自跟随错误/失配记忆项（WikiTrace arXiv:2611.14320）；持续 consolidation 会让有用记忆退化（arXiv:2605.12978）；记忆虚构（Reflexion/ExpeL 失败反思固化）在 ALFWorld 冻结环境 32%。本 harness 实证：失败对照产出的规则集中在「破循环/搜索顺序」，可执行命令句式仍是有效成分。③ 对竞品的借鉴：证据链接（evidence-linked，可回溯原文）与反持久化（abstraction 用完即弃）是下一批候选方向。
 
 图：`figures/r440-frontier.svg`、`figures/r440-gantt.svg`；数据：`eval/results/history/alfworld-r440-reading.json`、`eval/drivers/alfworld/banks/bank-51912525969.json`、`poc-public-matrix-r440.json`。
+
+
+
+## R441 — 种子精炼：18 条 / 5,054 字符与 6 条 / 1,272 字符并集打平（132/134 = 98.51%），未超单条 `move` 规则的性价比
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本 | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R441 种子精炼 18 条（ExpeL `compare_existing_rules`，`always-in@anyline`）** | **132/134（98.51%）** | **2/125（1.60%）** | ¥0.0061 | 14 次 critique（¥0.0336） | 18 entries / 5,054 字符 | 同 dispatch 对照 84/134 = 62.69%；+35.82pp [26.87, 44.03] p=0.0 MDE 15.08 BENEFIT；种子 6 条（1,055 字符）进入 |
+| R437 并集蒸馏 6 条规则（含 `move` 兜底） | 132/134（98.51%） | 0/125（0.00%） | ¥0.0057 | 11 次 critique | 6 entries / 1,272 字符 | 跨 dispatch 控制 72；同分、prompt 1/4 |
+| R439 单规则确认（仅 `move` 兜底） | 130/134（97.01%） | 2/125（1.60%） | ¥0.0056 | 0 | 1 entry / 361 字符 | 跨 dispatch 控制 71；性价比最高 |
+| R440 失败对照 14 条规则 | 130/134（97.01%） | 3/124（2.42%） | ¥0.0054 | 56 次 critique | 14 entries / 5,015 字符 | 同 dispatch 控制 77 |
+| R438 并集去 `move` 兜底（5 条） | 65/134（48.51%） | 20/121（16.53%） | ¥0.0142 | 0 | 5 entries / 1,104 字符 | 与 `none` 不可分辨 |
+| ExpeL 论文（ALFWorld，参考） | 76%± | — | — | 成功/失败对照 critique | ≤20 条规则 | 本仓种子化变体：保留已有规则（票数续增）+ 同类失败对补充 |
+
+**位置判断。** ① microglia 自有同 harness 可复核最优仍为 **132/134 = 98.51%（R426 手写、R437 并集、R441 种子精炼并列）**；R441 达到了上限但没有超过：种子精炼把 R437 的 6 条扩到 18 条、字符 4×，只换来 1 局互换（`puttwo` +1、`heat` −1）。② 成本效率：R441 每局 ¥0.0061（2,075 calls）对比控制 ¥0.0125（4,633 calls），但仍贵于 R439 单条 `move` 规则的 ¥0.0056 且胜局少 2（跨 dispatch）。③ 对竞品的借鉴：ExpeL 的「经验池 + 新经验对照」在长程上会膨胀规则（本 harness 14 次 critique 增 12 条、裁 0 条），预测 2 证伪说明**需要显式的规则数/字符上限与淘汰门**；种子保留（4/6 逐字、2/6 编辑超集、0 删除）验证了「已有好规则不被覆盖」的机制。④ 下一步：R442 定向手写单条 `go to` 规则消融（针对残余 2 局均未用 `move`、到步数上限），或证据链接/反持久化形态对比。
+
+图：`figures/r441-frontier.svg`、`figures/r441-gantt.svg`；数据：`eval/results/history/alfworld-r441-reading.json`、`eval/drivers/alfworld/banks/bank-51920731165.json`、`poc-public-matrix-r441.json`。

@@ -14942,3 +14942,28 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块（本地已有 `@agentix-e/cortex-*`） | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥2.7622**；累计成功记录口径 **¥226.9025**；含失败派发现金 **¥229.7306**。
+
+
+## R441 回读（26 Dec 16:41 GMT+8）— 种子精炼：ExpeL compare critique 以 R437 六规则并集为种子，在 14 个 `puttwo` 失败对上增至 18 条 / 5,054 字符，132/134 = 98.51%（+35.82pp，p = 0.0，harm 1.60%）；五条确认、预测 2 被证伪
+
+**结论先行。** 链式派发（run `51920731165`，commit `94f5652b`，08:17:55→08:41:09 UTC，全作业 success；蒸馏作业 08:18:12→08:19:06 UTC）不训练，只把 R437 六规则并集 bank（`bank-51885712602.json`，6 条 / 1,055 正文 text 字符）作为种子带票数（12,12,11,11,2,2）输入，`distill_mode=contrast+kinds=puttwo+seed=eval/drivers/alfworld/banks/bank-51885712602.json`：从 10 条 `puttwo` 胜局中循环配对 14 个同类失败局，14 次 ExpeL `compare_existing_rules` critique（cap 20，substring）。产出 bank（`eval/drivers/alfworld/banks/bank-51920731165.json`，sha256 `d16f6fd8…afcd5cd`；**18 条规则、4,780 正文 / 5,054 渲染字符**，pack digest `591ae979`、运行期 digest `5a5ec48f`；53 次操作：ADD 12 / AGREE 33 / EDIT 8 / REMOVE 0，peak 18，0 剔除/拒绝/空回复/重试；蒸馏 14 calls，$0.004672 = **¥0.0336**）。与自带 `none` 对照在 134 局 held-out（deepseek-flash、any-line、cap 50、off-peak）读出：`none@anyline` 84/134 = 62.69%（4,633 calls，$0.231848，¥0.0125/局）对 `always-in@anyline` **132/134 = 98.51%**（2,075 calls，$0.113555，¥0.0061/局）。配对 **+35.82pp [+26.87, +44.03]**，p = 0.0，MDE 15.08pp，discordant 50/2（52），identical 9/134（6.72%），engagement 93.28%，**harm 1.60%（2/125）**，helped 40.00%（50/125）。按类：clean 31/31 vs 15/31（+51.61）、put 24/24 vs 7/24（+70.83）、heat 22/23 vs 20/23（+8.70）、cool 21/21 vs 16/21（+23.81）、examine 18/18 vs 18/18（0）、puttwo 16/17 vs 8/17（+47.06）；按层：hard 50/50 vs 0/50（+100）、easy 82/84 vs 84/84（−2.38）。`budget_exhausted` 2 vs 50；refusals/调用 0.1094 vs 0.2199；rumination 3.81 vs 10.78（heavy 2 vs 7）；invalid actions 227 vs 1,019；步均 15.49 vs 34.57；处理臂 111/134 局用过 `move`（111 胜）对控制 69/134（64 胜）；命令量 put 133 / move 128 对控制 730 / 77。
+
+**预注册评分（5/6 确认，预测 2 证伪）。** ① 种子保留且操作落到种子：**确认（带 nuance）**——6 条种子无 REMOVE、全部可溯源：4/6 逐字保留（原条目 1/3/4/5，条目 1 票数 11→22），seed 2 被 EDIT 成超集（追加「若位置为空或无用则及时离开，不要反复重访」），seed 6 被重写为条目 8/10（「发现同一物体全部实例时立即一次取走、再逐件放置；若分散则记住位置返回」）。② 写出 bank 6–12 条、≤2,500 渲染字符：**证伪**（18 条 / 5,054 渲染字符：14 次 critique 只增不裁，REMOVE 0、culled 0）。③ Δ ≥ +30pp 且 CI 排除 0：**确认**（+35.82pp，CI [+26.87, +44.03]）。④ ≥132/134：**确认**（132，与 R437 并集同分）。⑤ harm ≤ 2.5%：**确认**（1.60%，2/125）。⑥ 整轮 ≤ ¥6：**确认**（蒸馏 ¥0.0336 + sweep $0.3454 = ¥2.4869 → **¥2.5205**，落入预测 ¥2.5–3.5；6,708 calls，cache hit 92.15%；另一波段 $0.6908 = ¥4.9738）。
+
+**事后描述（同分片、零调用）。** ① 精炼与 R437 六规则并集同为 132/134 = 98.51%，代价是 18 条 5,054 渲染字符（R437 为 6 条 1,272 字符，4× prompt；每局 prompt 均 11,190 vs 8,658 字符），相对 R437 只是交换 1 局（`puttwo` 15→16，`heat` 23→22），相对 R439 单条 361 字符 `move` 规则（130/134）多 2 局。② 种子 4（`move` 兜底，164 字符）逐字保留且票数 11→22，处理臂 111/134 局用过 `move` 全胜；但 2 个受害局（heat 1、puttwo 1）均未用 `move`、均跑到 50 步上限。③ 受害局细节：heat 受害局尾段 `open fridge 1 / open microwave 1 / put apple 1 in fridge 1 / look`（50 步）；puttwo 受害局连续 `put soapbar 1 in garbagecan 1`（50 步）。④ 处理臂 `put` 命令 133 对控制 730（−82%），recovered actions 40 对 249，`put` 类从 7/24 升至 24/24；`puttwo` 由 8/17 升至 16/17。⑤ 精炼新增的 12 条规则集中在「失败重试/换介词/查容器/一步到位取多件」的搜索建议，没有超过种子本身的可执行内容（与 R440 结论一致）。
+
+**诚实边界。** ① 精炼对照 R437 属跨 dispatch（本轮控制 84/134，R437 控制 72/134）；预测 3–6 为同 dispatch；② 14 对为同类跨实例配对（10 条 `puttwo` 胜局循环配对 14 个失败局），非同任务两次尝试；③ 每对一次 critique、cap 20、substring；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**公开矩阵 r441。** 9 arms / 24 contrasts / QCRI 33/33 / noise 11/7/6 / 60/63 维 / gaps 0 / $18.4703 = ¥132.9865 / 176,319 calls；新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-seeded`（BENEFIT/significant），卡片键 `deepseek-flash|134|seeded`，命令含 `train=140`、`bank_only=true`、`train_run_ids=51799345180,51885712602`、`chain=true`、`distill_mode=contrast+kinds=puttwo+seed=eval/drivers/alfworld/banks/bank-51885712602.json`；R440 `-contrast`（无 `seed=`）、R439 `-move-only`、R438 `-no-move` 卡片不变。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R441 实现 `--seed-bank` + `--distill-seed` + `distill_mode` 三开关 + 80 测试 + 预注册 + 推 `94f5652b` → ci `51918753905` **success** | **完成** | — | ¥0 |
+| R441 链式派发（run `51920731165`：无训练，14 次种子对照 critique + 2 臂 × 134 局） | **完成**，run success（08:41:09 UTC） | — | **¥2.5205**（蒸馏 ¥0.0336 + sweep ¥2.4869） |
+| R441 回读 + bank/reading 入库 + 矩阵 r441 + 34 测试 + host-arms/check 链 | **完成**，推 `70eea83f` → ci `51924038124`（**success**，09:05:31 UTC） | — | ¥0 |
+| R441 双仓文档 + 图（`r441-frontier.svg` / `r441-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| R442 候选：可执行句式定向规则（手写单条 `go to` 规则）消融 / 证据链接式规则 / 反持久化式规则 | 待设计（R441 诊断：残余 2 局均未用 `move`、均到步数上限） | 0.5–1 天 | ¥3–6 |
+| P2 nl2charts 外部宿主新臂 | 已实测未过 bar，新臂需重新预注册 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥2.5205**；累计成功记录口径 **¥229.4230**；含失败派发现金 **¥232.2511**。

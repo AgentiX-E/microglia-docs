@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R441: seeded refinement — 18 rules (5,054 chars) tie the 6-rule union at 98.51% (132/134)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, one dispatch, any-line, off-peak. ExpeL compare_existing_rules seeded with the R437 union over 14 puttwo failure pairs.</text>
+<line x1="110" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="102" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="110" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="102" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="110" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="102" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="110" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="102" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="110" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="102" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="110" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="102" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="130" y="171.9" width="130" height="188.1" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="195.0" y="161.9" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">62.69%</text>
+<text x="195.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none@anyline</text>
+<text x="195.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">none@anyline · 84/134 · R441</text>
+<rect x="340" y="69.0" width="130" height="291.0" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="405.0" y="59.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">97.01%</text>
+<text x="405.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="405.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">14-rule contrast · 130/134 · R440</text>
+<rect x="550" y="64.5" width="130" height="295.5" rx="3" fill="#6d28d9" opacity="0.92"/>
+<text x="615.0" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="615.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="615.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">6-rule union · 132/134 · R437</text>
+<rect x="760" y="64.5" width="130" height="295.5" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="825.0" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="825.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="825.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">18-rule seeded · 132/134 · R441</text>
+<text x="24" y="402" font-size="10" fill="#6b7280">18-rule seeded vs none: +35.82pp [26.87, 44.03] p=0.0 MDE 15.08 (BENEFIT); harm 1.60% (2/125); puttwo 16/17 vs 8/17, heat 22/23 vs 20/23.</text>
+<text x="24" y="416" font-size="10" fill="#6b7280">Distill $0.004672 = CNY 0.0336 + sweep $0.3454 = CNY 2.4869 = CNY 2.5205; 18 rules / 5,054 rendered chars vs 6 rules / 1,272 chars (R437, same 132/134).</text>
+</svg>
