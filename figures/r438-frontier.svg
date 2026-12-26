@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="410" viewBox="0 0 920 410" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="410" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R438: single-rule ablation — the union bank without its move fallback vs its control</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, one dispatch, any-line, off-peak. Ablated = R437's 6-rule bank minus the move &lt;object&gt; to &lt;location&gt; fallback (5 rules, 1,104 chars).</text>
+<line x1="110" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="102" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="110" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="102" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="110" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="102" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="110" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="102" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="110" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="102" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="110" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="102" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="120" y="203.3" width="120" height="156.7" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="180.0" y="193.3" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">52.24%</text>
+<text x="180.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none@anyline</text>
+<text x="180.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">none@anyline · 70/134 · R438</text>
+<rect x="380" y="214.5" width="120" height="145.5" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="440.0" y="204.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">48.51%</text>
+<text x="440.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="440.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">5-rule ablated · 65/134 · R438</text>
+<rect x="640" y="64.5" width="120" height="295.5" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="700.0" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="700.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="700.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">6-rule union · 132/134 · R437</text>
+<text x="24" y="402" font-size="10" fill="#6b7280">ablated vs none: -3.73pp [-12.69, 4.48] p=0.4336 MDE 12.37 (UNRESOLVED); harm 16.53% (20/121); sweep $0.5079 = CNY 3.6569; put 4/24 vs 4/24; move used in 56/134 vs 113/134 with the rule.</text>
+</svg>

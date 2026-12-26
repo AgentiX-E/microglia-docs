@@ -37018,3 +37018,12 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r437-reading.json`、`eval/drivers/alfworld/banks/bank-51885712602.json`、`poc-public-matrix-r437.json`（9 arms / 20 contrasts / QCRI 29/29 / noise 8/6/6 / 60/63 维 / $16.9287 = ¥121.8869 / 146,054 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-union`、`public-matrix-bin.test.ts` 26 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R437 行、microglia 四文档 + microglia-docs 六文档 + 两图；推 `234a8655` → ci `51891433648`。
 
 **成本。** 本轮实付 **¥4.6803**；累计成功记录口径 **¥217.9562**；含失败派发现金 **¥220.7843**。
+
+
+## R438 更新（26 Dec）— 单规则消融：并集 bank 去掉 `move` 兜底后 65/134 = 48.51%，与无记忆无差，三条预测证伪
+
+**结论先行。** R437 六规则并集 bank 的第 4 条（`move <object> to <location>` 兜底）被单独移除，其余 5 条逐字节保留（1,104 渲染字符，digest `5e32cf107d47d239`），独立 sweep（run `51895652330`，commit `30d88451`，04:17:47→04:40:59 UTC，全作业 success）在 134 局 held-out 配对：`none@anyline` 70/134 = 52.24% 对 `always-in@anyline` **65/134 = 48.51%**，配对 **−3.73pp [−12.69, +4.48]**，p = 0.4336，MDE 12.37pp，discordant 15/20，harm 16.53%（20/121），engagement 90.30%。**并集 bank 的全部增益集中在 `move` 兜底这一条规则**：五规则臂与无记忆臂在胜局（65 vs 70）、到步数上限（69 vs 64）、`put` 类（4/24 vs 4/24）、`move` 使用局数（56 vs 56）上一致，而 R437 六规则臂为 132/134、`move` 113/134、put 24/24。1/4 预测确认（仅成本 $0.5079 = ¥3.6569 ≤ ¥6）。下一步 R439 单规则确认（仅 `move` 一条 vs none）。
+
+**产物与校验。** `eval/results/history/alfworld-r438-reading.json`、`eval/drivers/alfworld/banks/bank-51885712602-no-move.json`、`poc-public-matrix-r438.json`（9 arms / 21 contrasts / QCRI 30/30 / noise 8/7/6 / 60/63 维 / gaps 0 / $17.4366 = ¥125.5438 / 155,953 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-no-move`（UNRESOLVED）、`public-matrix-bin.test.ts` 28 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R438 行、microglia 四文档 + microglia-docs 六文档 + 两图；推 `beea0035` → ci `51898794653`。
+
+**成本。** 本轮实付 **¥3.6569**；累计成功记录口径 **¥221.6131**；含失败派发现金 **¥224.4412**。

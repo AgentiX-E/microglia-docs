@@ -14468,3 +14468,20 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 当前自有同 harness 可复核最优为 **132/134 = 98.51%（R426 与 R437 并列）**；R437 以 1,272 字符 pack、零伤害、¥0.0057/局达到同一水平，且蒸馏器从 84 胜局中自行学出 `move` 兜底规则；② 与 R436 相比 +3 局（控制 −1 局），跨 dispatch 且在本 dispatch MDE 16.20pp 内，不声称配对超越；③ 外部公开榜未验证，不宣称榜位；R434 已确认 cortex 检索与词法锚无分辨差异；nl2charts 宿主已实测 `accuracyLift: unproven`；④ 下一步最优是 cortex×microglia 的新测点或对并集 bank 做单规则消融（`move` 规则贡献）。
 
 图：`figures/r437-frontier.svg`、`figures/r437-gantt.svg`；数据：`eval/results/history/alfworld-r437-reading.json`、`eval/drivers/alfworld/banks/bank-51885712602.json`、`poc-public-matrix-r437.json`。
+
+
+## R438 — 单规则消融：6 条规则中 `move` 兜底一条贡献了并集 bank 的全部增益
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本 | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R438 并集 bank 去 `move` 兜底（5 条，`always-in@anyline`）** | **65/134（48.51%）** | **20/121（16.53%）** | ¥0.0142 | 0（复用 R437 bank 删一条） | 5 entries / 1,104 字符 | 同 dispatch 对照 70/134 = 52.24%；−3.73pp [−12.69, +4.48] p=0.4336 MDE 12.37 UNRESOLVED |
+| R437 并集蒸馏 6 条规则（含 `move` 兜底） | 132/134（98.51%） | 0/125（0.00%） | ¥0.0057 | 11 次 critique | 6 entries / 1,272 字符 | 跨 dispatch（控制 72 vs 70）；+44.78pp |
+| R436 同池单 pass 6 条规则（含 `move` 兜底） | 129/134（96.27%） | 3/127（2.36%） | ¥0.0061 | 9 次 critique | 6 entries / 1,437 字符 | 跨 dispatch（控制 73 vs 72） |
+| R434 情景 pack（cortex BM25，`packs`） | 120/134（89.55%） | 8/125（6.40%） | ¥0.0081 | 0 | 1 entry / 3,591 字符 | 跨 dispatch |
+| R434 同池情景（词法锚，`retrieved`） | 122/134（91.04%） | 7/125（5.60%） | ¥0.0070 | 0 | 1 entry / 3,646 字符 | 跨 dispatch |
+| ExpeL（参考，规则式蒸馏） | — | — | — | 成功/失败对照 critique | 至多 20 条规则 | 提示同源 |
+| Reflexion / Generative Agents（参考，情景文本注入） | — | — | — | — | 整段轨迹 | — |
+
+**位置判断。** ① microglia 当前自有同 harness 可复核最优仍为 **132/134 = 98.51%（R426 与 R437 并列）**；但 R438 首次把并集 bank 的贡献归因到单条规则：删除 `move <object> to <location>` 兜底后，剩余 5 条规则的表现与 `none` 不可分辨（65 vs 70 胜，p = 0.43，harm 16.53%），`put` 类由 24/24 跌回控制水平 4/24，`move` 使用局数 113→56（控制 56）。② 这与 R435 动词普查（用过 move 的局 100/103 = 97.09% 胜 vs 20/31 = 64.52%）一致，说明「记忆负效应 / 正收益」的关键在**可用命令句式**而非检索器或规则数量；其余 5 条「搜索/顺序」规则在本 harness 下单独无效。③ 对竞品的借鉴：ExpeL 论文报告其失败/成功对照 critique 有时反而降低表现（HotpotQA 32%→29%），与「只有可执行的命令级规则有效」相互印证；下一步 R439 用仅含 `move` 一条的 1-rule bank 做正向确认，并随后测失败对照蒸馏。
+
+图：`figures/r438-frontier.svg`、`figures/r438-gantt.svg`；数据：`eval/results/history/alfworld-r438-reading.json`、`eval/drivers/alfworld/banks/bank-51885712602-no-move.json`、`poc-public-matrix-r438.json`。
