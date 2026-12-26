@@ -22474,3 +22474,18 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 预测 2 对 R437 为跨 dispatch 对照（控制 71 vs 72），预测 1/3/4 为同 dispatch；② 规则来自一次 critique 抽样原文；③ 少 911 渲染字符与单规则内容不可分；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
 
 **最终 CI 记录。** 预注册+move-only bank 推 `e0f7a41d` → ci `51900988404` **success**；回读+矩阵+文档推 `722a40f5` → ci `51907087971` **success**；docs `b28accd4` → ci `51908865214` **success**。
+
+**图件勘误（26 Dec 回填）。** R439 发布的 `figures/r439-gantt.svg` 时间轴起点（13:00 GMT+8）晚于全部事件（最早 13:08:59），导致条形 x 坐标为负而不可见；本轮以 13:00–14:30 轴重建，7 行事件（预注册 13:08:59、CI 51900988404 13:09:04→13:28:36、派发 13:28:51、sweep→14:01:06、回读推 722a40f5 14:07:36、CI 14:07:41→14:23:36）坐标全部落在画布内，数值未变；`r440-gantt.svg` 与 `r440-frontier.svg` 同时生成。
+
+
+## R440 — 失败对照蒸馏回读审计（run 51912525969，commit cc2205ff，26 Dec）
+
+**读数核验。** 独立重算 8 分片（2 臂 × 4 → 134 局）：`always-in@anyline`（14 条规则）130/134（33+32+33+32），`none@anyline` 77/134（16+20+21+20）；配对 delta +39.55pp，CI [+30.60, +48.51]，discordant 56/3，p = 0.0，MDE 16.06pp，engagement 92.54%，harm 3/124 = 2.42%。每臂账单：`always-in` $0.100283（1,771 calls，¥0.7220）、`none` $0.237003（4,738 calls，¥1.7064），sweep 合计 $0.3373 = ¥2.4286；蒸馏 $0.046338 = ¥0.3336（56 calls）；本轮合计 $0.383638 = **¥2.7622**。全部 134 局 `pack_chars` 5,015 / `pack_entries` 14，digest `910ed28c` 与 contrast bank 重算一致。
+
+**产物与一致性。** `eval/results/history/alfworld-r440-reading.json`（sha256 `18696f15…30b75c2a`）、`eval/drivers/alfworld/banks/bank-51912525969.json`（sha256 `942f8195…e0b19609`）、`poc-public-matrix-r440.json`（9 arms / 23 contrasts / QCRI 32/32 / noise 10/7/6 / 60/63 维 / gaps 0 / $18.1249 = ¥130.4996 / 169,611 calls；`--check` 重算通过）、`measured-effects.json` R440 行（delta_pp 39.55，rendered_chars 5015，games 134，p 0.0）；`distill.py --contrast`，`distill_mode` 合并输入（25 输入上限）。
+
+**测试与覆盖。** TDD：`test_distill.py` 新增 19 测试（先红 13 ERROR+1 FAIL，后 68/68 通过），`distill.py` 覆盖 99% 行/分支；`test_alf_dispatch.py`、`test_cli.py` 114/114；`public-matrix-bin.test.ts` 新增 R440 2 测试后 32/32；`test_banks.py` 73/73；`check-workflows.py` PASS；`typecheck` 通过。
+
+**诚实边界。** ① 同类跨实例配对（非同任务两次尝试）；② 每双败局取一条失败；③ 每对一次 critique、cap 20；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录。** 预注册+实现推 `cc2205ff` → ci `51910897227` **success**；回读+矩阵+文档推 `b4d8d3ed` → ci `51915702545` **success**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。

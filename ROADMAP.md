@@ -14917,3 +14917,28 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥2.5272**；累计成功记录口径 **¥224.1403**；含失败派发现金 **¥226.9684**。
+
+
+## R440 回读（26 Dec 15:25 GMT+8）— 失败对照蒸馏：ExpeL compare critique 从 56 个同类成败对蒸出 14 条规则，130/134 = 97.01%（+39.55pp，p = 0.0，harm 2.42%）；四条预测全确认
+
+**结论先行。** 链式派发（run `51912525969`，commit `cc2205ff`，06:59:55→07:25:18 UTC，全作业 success；蒸馏作业 07:00:04→07:02:24 UTC）不训练，只重读两轮已付费训练 pass（`51799345180`、`51885712602`，8 分片、140 局、并集 84 胜），取两轮都没解出的 56 局（put 23、puttwo 14、cool 8、heat 6、clean 5），逐局配一个同类胜局，原文运行 ExpeL `compare_existing_rules` critique（56 次调用，cap 20，substring，`distill_mode=contrast`）。产出的 bank（`eval/drivers/alfworld/banks/bank-51912525969.json`，sha256 `942f8195…e0b19609`；14 条规则、5,015 渲染字符、digest `910ed28c`；14 ADD / 131 AGREE / 14 EDIT / 2 REMOVE，3 次空回复，0 重试；蒸馏 $0.046338 = **¥0.3336**）与自带 `none` 对照在 134 局 held-out（deepseek-flash、any-line、cap 50、off-peak）读出：`none@anyline` 77/134 = 57.46%（4,738 calls，$0.237003，¥0.0127/局）对 `always-in@anyline` **130/134 = 97.01%**（1,771 calls，$0.100283，¥0.0054/局）。配对 **+39.55pp [+30.60, +48.51]**，p = 0.0，MDE 16.06pp，discordant 56/3，identical 10/134（7.46%），engagement 92.54%，**harm 2.42%（3/124）**，helped 45.16%（56/124）。按类：clean 30/31 vs 20/31（+32.26）、put 24/24 vs 4/24（+83.33）、heat 23/23 vs 19/23（+17.39）、cool 21/21 vs 12/21（+42.86）、examine 18/18 vs 15/18（+16.67）、puttwo 14/17 vs 7/17（+41.18）；按层：hard 56/57 vs 0/57（+98.25）、easy 74/77 vs 77/77（−3.90）。`budget_exhausted` 4 vs 57；invalid actions 178 vs 1,169；rumination 2.81 vs 10.96；处理臂 112/134 局用过 `move`（109 胜）对控制 63/134（60 胜）；put 命令 140 vs 739。
+
+**预注册评分（4/4 确认）。** ① Δ ≥ +30pp 且 CI 排除 0：**确认**（+39.55pp，CI [+30.60, +48.51]）；② 胜局 ≥ 126/134：**确认**（130）；③ harm ≤ 3.5%：**确认**（2.42%）；④ 整轮 ≤ ¥6：**确认**（蒸馏 $0.046338 + sweep $0.3373 = $0.383638 = **¥2.7622**，低于 ¥6 ceiling，略低于预测 ¥2.8–3.8；6,509 sweep calls，cache hit 92.03%；另一波段 $0.6746 = ¥4.8571）。
+
+**事后描述（同分片、零调用）。** ① 失败对照恢复「一条规则档」而无增量：130/134 等于 R439 单条 `move` 规则（361 字符，130/134），比 R437 六规则并集（132/134）与 R426 手写 bank（132/134）少 2 局；14 条 5,015 字符没有比 1 条 361 字符多赢一局，且每局 prompt 多 4,654 字符。② 14 条规则内容是破循环与搜索建议（`Nothing happens` 处理、换介词、停止重试、预留步数），`move` 兜底写入规则 2 与 4：可执行命令规则仍是有效成分。③ 3 个受害局（2.42%）对 R439 的 2 个（1.60%）：更大 bank 多输 1 局。④ 失败轨迹未提供超出单规则 bank 的可执行内容，与文献警示一致（失败驱动的抽象多增噪声而无新可执行内容）；下一步可做起因消融（去 `move` 表述）或证据链接式规则（evidence-linked rule）。
+
+**诚实边界。** ① ExpeL 对照的是同一任务两次尝试；本 harness 每局一次，故为跨实例同类配对（注册为变体，任务行取自失败局）；② 每个双败局只取一条失败（排序最早的切片）；③ 每对一次 critique、不再蒸馏、cap 20、substring；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**公开矩阵 r440。** 9 arms / 23 contrasts / QCRI 32/32 / noise 10/7/6 / 60/63 维 / gaps 0 / $18.1249 = ¥130.4996 / 169,611 calls；新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-contrast`（BENEFIT/significant），卡片键 `deepseek-flash|134|contrast`，命令含 `train=140`、`bank_only=true`、`train_run_ids=51799345180,51885712602`、`chain=true`、`distill_mode=contrast`；R439 `-move-only`、R438 `-no-move` 卡片不变。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R440 实现 `--contrast` + `distill_mode` 合并输入 + 68 测试 + 预注册 + 推 `cc2205ff` → ci `51910897227` **success** | **完成** | — | ¥0 |
+| R440 链式派发（run `51912525969`：无训练，56 次对照 critique + 2 臂 × 134 局） | **完成**，run success（07:25:18 UTC） | — | **¥2.7622**（蒸馏 ¥0.3336 + sweep ¥2.4286） |
+| R440 回读 + bank/reading 入库 + 矩阵 r440 + 32 测试 + host-arms/check 链 | **完成**，推 `b4d8d3ed` → ci `51915702545` | — | ¥0 |
+| R440 双仓文档 + 图（`r440-frontier.svg` / `r440-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| R441 候选：失败对照 bank 去 `move` 表述消融 / 证据链接式规则（evidence-linked） | 待设计（文献：记忆负效果 52% 源于跟随错项；证据链接可降退化） | 0.5–1 天 | ¥3–6 |
+| P2 nl2charts 外部宿主新臂 | 已实测未过 bar，新臂需重新预注册 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点 | 待 cortex 暴露模块（本地已有 `@agentix-e/cortex-*`） | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥2.7622**；累计成功记录口径 **¥226.9025**；含失败派发现金 **¥229.7306**。

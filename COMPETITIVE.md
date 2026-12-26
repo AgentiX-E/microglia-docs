@@ -14502,3 +14502,18 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 自有同 harness 可复核最优仍为 **132/134 = 98.51%（R426 与 R437 并列）**；R439 用 **1 条 361 字符规则**达到 130/134 = 97.01%（与 R437 差 2 局，跨 dispatch；同 dispatch 对照 71 vs R437 dispatch 72），证明并集 bank 的增益全部来自 `move <object> to <location>` 兜底这一条可执行命令句式规则：R438 删掉它后五规则跌到 65/134，R439 只用它就回到 97.01%。② 成本效率：单规则 bank 每局 ¥0.0056、2,234 calls（控制 4,915 calls 的 45%）；说明「一条可执行命令规则」同时压缩了推理长度与失败重试。③ 对竞品的借鉴：ExpeL 的成功/失败对照 critique 在 HotpotQA 上曾出现加入反思反而降分（32%→29%）；microglia 的实证把边界说清——只有落到可执行命令句式的规则有效，其余五条「搜索/顺序」规则在本 harness 下单独无贡献（harm 16.53%），因此后续蒸馏应筛「可执行动作」而非「规则数量」。④ 下一步：R438b 失败对照蒸馏（复用两轮训练 pass 的败局对照），检验失败驱动规则是否产生不同句式；cortex×microglia 新测点待 cortex 模块暴露。
 
 图：`figures/r439-frontier.svg`、`figures/r439-gantt.svg`；数据：`eval/results/history/alfworld-r439-reading.json`、`eval/drivers/alfworld/banks/bank-51885712602-move-only.json`、`poc-public-matrix-r439.json`。
+
+
+## R440 — 失败对照蒸馏：ExpeL compare critique 恢复单规则档（130/134 = 97.01%），14 条规则无增量
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本 | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R440 失败对照 14 条规则（ExpeL compare，`always-in@anyline`）** | **130/134（97.01%）** | **3/124（2.42%）** | ¥0.0054 | 56 次 critique（¥0.3336） | 14 entries / 5,015 字符 | 同 dispatch 对照 77/134 = 57.46%；+39.55pp [30.60, 48.51] p=0.0 MDE 16.06 BENEFIT |
+| R439 单规则确认（仅 `move` 兜底） | 130/134（97.01%） | 2/125（1.60%） | ¥0.0056 | 0 | 1 entry / 361 字符 | 跨 dispatch 控制 71；+44.03pp |
+| R437 并集蒸馏 6 条规则（含 `move` 兜底） | 132/134（98.51%） | 0/125（0.00%） | ¥0.0057 | 11 次 critique | 6 entries / 1,272 字符 | 跨 dispatch 控制 72；+44.78pp |
+| R438 并集 bank 去 `move` 兜底（5 条） | 65/134（48.51%） | 20/121（16.53%） | ¥0.0142 | 0 | 5 entries / 1,104 字符 | 与 `none` 不可分辨 |
+| ExpeL 论文（ALFWorld，参考） | 76%±（ReAct 基线 29.3%→46.7% Reflexion；ExpeL 弱模型可跌至 7.2%） | — | — | 成功/失败对照 critique | ≤20 条规则 | LLM 驱动、Python；本仓复刻 `compare_existing_rules@e41ec9a2` |
+
+**位置判断。** ① microglia 自有同 harness 可复核最优仍为 **132/134 = 98.51%（R426 与 R437 并列）**；R440 失败对照 130/134 与 R439 单规则同级，证明失败轨迹蒸馏出的 14 条规则没有超过一条可执行 `move` 规则，且 prompt 更长（5,015 vs 361 字符）、受害局多 1。② 与 2026 文献一致：记忆负效果约 52% 来自跟随错误/失配记忆项（WikiTrace arXiv:2611.14320）；持续 consolidation 会让有用记忆退化（arXiv:2605.12978）；记忆虚构（Reflexion/ExpeL 失败反思固化）在 ALFWorld 冻结环境 32%。本 harness 实证：失败对照产出的规则集中在「破循环/搜索顺序」，可执行命令句式仍是有效成分。③ 对竞品的借鉴：证据链接（evidence-linked，可回溯原文）与反持久化（abstraction 用完即弃）是下一批候选方向。
+
+图：`figures/r440-frontier.svg`、`figures/r440-gantt.svg`；数据：`eval/results/history/alfworld-r440-reading.json`、`eval/drivers/alfworld/banks/bank-51912525969.json`、`poc-public-matrix-r440.json`。

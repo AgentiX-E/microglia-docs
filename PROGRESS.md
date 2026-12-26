@@ -37036,3 +37036,12 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r439-reading.json`（sha256 `66bcaf09…7cf04146`）、`eval/drivers/alfworld/banks/bank-51885712602-move-only.json`、`poc-public-matrix-r439.json`（9 arms / 22 contrasts / QCRI 31/31 / noise 9/7/6 / 60/63 维 / gaps 0 / $17.7876 = ¥128.071 / 163,102 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-move-only`（BENEFIT）、`public-matrix-bin.test.ts` 30 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R439 行、microglia 四文档 + microglia-docs 六文档 + 两图；推 `722a40f5` → ci `51907087971`。
 
 **成本。** 本轮实付 **¥2.5272**；累计成功记录口径 **¥224.1403**；含失败派发现金 **¥226.9684**。
+
+
+## R440 更新（26 Dec）— 失败对照蒸馏：ExpeL compare critique 56 对蒸出 14 条规则，130/134 = 97.01%，四条预测全确认
+
+**结论先行。** 用两轮已付费训练 pass 的 56 个双败局与同类胜局配对，原文运行 ExpeL `compare_existing_rules` critique（56 calls，cap 20，`distill_mode=contrast`），产出 14 条规则 / 5,015 渲染字符的 bank（`bank-51912525969.json`，distill $0.046338 = ¥0.3336）。与自带 `none` 对照在 134 局 held-out 配对：**130/134 = 97.01% vs 77/134 = 57.46%**，**+39.55pp [+30.60, +48.51]**，p = 0.0，MDE 16.06pp，discordant 56/3，**harm 2.42%（3/124）**，engagement 92.54%。4/4 预测确认；整轮 **¥2.7622**（蒸馏 ¥0.3336 + sweep $0.3373 = ¥2.4286）。失败对照恢复与单条 `move` 规则相同的档位（130/134），14 条 5,015 字符未超过 1 条 361 字符，且多 1 个受害局；规则内容为破循环/搜索建议并把 `move` 兜底写入两条。
+
+**产物与校验。** `eval/results/history/alfworld-r440-reading.json`（sha256 `18696f15…30b75c2a`）、`eval/drivers/alfworld/banks/bank-51912525969.json`、`poc-public-matrix-r440.json`（9 arms / 23 contrasts / QCRI 32/32 / noise 10/7/6 / 60/63 维 / gaps 0 / $18.1249 = ¥130.4996 / 169,611 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-contrast`（BENEFIT）、`public-matrix-bin.test.ts` 32 测试、`host-arms.yml` 断言、`package.json` check 链、`distill.py --contrast` + `distill_mode` 单输入（25 输入上限）、`test_distill.py` 68/68、`test_alf_dispatch.py`、`test_cli.py`、`check-workflows.py`、`distill.py` 覆盖 99%、`typecheck`。
+
+**成本。** 本轮实付 **¥2.7622**；累计成功记录口径 **¥226.9025**；含失败派发现金 **¥229.7306**。

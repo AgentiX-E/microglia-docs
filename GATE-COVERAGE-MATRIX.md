@@ -1972,3 +1972,14 @@ held writes, memory restores, guard asserts one digest.
 | R439 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r439` + `microglia eval --record poc-public-matrix-r439` + 2 条 grep 断言 | wired |
 | R439 CI 记录 | 推 `e0f7a41d` → ci `51900988404` **success**；推 `722a40f5` → ci `51907087971` **success**；docs `b28accd4` → ci `51908865214` **success** | 读数、矩阵、文档全绿 | verified |
 | R439 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r439-frontier.svg` / `r439-gantt.svg` | 英文 / 中文 | verified |
+
+
+| R440 reading | `eval/results/history/alfworld-r440-reading.json` | 2 臂 134 局；always-in 130 / none 77；+39.55pp [30.60, 48.51] p=0.0 MDE 16.06；harm 3/124=2.42%；sweep $0.3373；distill $0.046338 | verified |
+| R440 contrast bank | `eval/drivers/alfworld/banks/bank-51912525969.json` | 14 条规则 / 5,015 渲染字符；compare_existing_rules@ExpeL e41ec9a2；digest `910ed28c`；sha `942f8195…e0b19609` | verified |
+| R440 measured-effects | `eval/drivers/alfworld/measured-effects.json` | R440 行：delta_pp 39.55，rendered_chars 5015，games 134，p 0.0（共 15 行） | verified |
+| R440 public matrix | `eval/results/poc-public-matrix-r440.json` | 9 arms / 23 contrasts / QCRI 32/32 / noise 10/7/6 / 60/63 维 / gaps 0 / `|contrast` 卡片键 / `@deepseek-flash-contrast` 行 id | verified |
+| R440 distill contrast | `eval/drivers/alfworld/distill.py`、`.github/workflows/alfworld.yml` | `--contrast` + compare 提示原文；`distill_mode` 单输入（25 输入上限）；`distill_kinds` 并入 | verified |
+| R440 tests | `eval/drivers/alfworld/test_distill.py`、`scripts/test_alf_dispatch.py`、`public-matrix-bin.test.ts` | distill 68/68（覆盖 99%）；dispatch+cli 114/114；矩阵 32/32 | verified |
+| R440 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r440` + `microglia eval --record poc-public-matrix-r440` + 2 条 grep 断言 | wired |
+| R440 CI 记录 | 推 `cc2205ff` → ci `51910897227` **success**；推 `b4d8d3ed` → ci `51915702545` **success**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R440 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r440-frontier.svg` / `r440-gantt.svg` | 英文 / 中文 | verified |

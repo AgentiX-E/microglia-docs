@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="542" viewBox="0 0 990 542" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="542" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R440 Gantt: failure-contrast distillation — a 14-rule bank at 130/134 (97.01%) vs 77/134 (57.46%)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 2.7622; cumulative success-record spend CNY 226.9025 (cash incl. R434 failed dispatch CNY 229.7306).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="504" stroke="#eef2f7"/>
+<text x="264.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">14:40</text>
+<line x1="339.1" y1="64" x2="339.1" y2="504" stroke="#eef2f7"/>
+<text x="339.1" y="522" font-size="10" fill="#6b7280" text-anchor="middle">14:50</text>
+<line x1="414.2" y1="64" x2="414.2" y2="504" stroke="#eef2f7"/>
+<text x="414.2" y="522" font-size="10" fill="#6b7280" text-anchor="middle">15:00</text>
+<line x1="489.3" y1="64" x2="489.3" y2="504" stroke="#eef2f7"/>
+<text x="489.3" y="522" font-size="10" fill="#6b7280" text-anchor="middle">15:10</text>
+<line x1="564.4" y1="64" x2="564.4" y2="504" stroke="#eef2f7"/>
+<text x="564.4" y="522" font-size="10" fill="#6b7280" text-anchor="middle">15:20</text>
+<line x1="639.6" y1="64" x2="639.6" y2="504" stroke="#eef2f7"/>
+<text x="639.6" y="522" font-size="10" fill="#6b7280" text-anchor="middle">15:30</text>
+<line x1="714.7" y1="64" x2="714.7" y2="504" stroke="#eef2f7"/>
+<text x="714.7" y="522" font-size="10" fill="#6b7280" text-anchor="middle">15:40</text>
+<line x1="789.8" y1="64" x2="789.8" y2="504" stroke="#eef2f7"/>
+<text x="789.8" y="522" font-size="10" fill="#6b7280" text-anchor="middle">15:50</text>
+<line x1="864.9" y1="64" x2="864.9" y2="504" stroke="#eef2f7"/>
+<text x="864.9" y="522" font-size="10" fill="#6b7280" text-anchor="middle">16:00</text>
+<line x1="940.0" y1="64" x2="940.0" y2="504" stroke="#eef2f7"/>
+<text x="940.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">16:10</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">pre-register R440 + push cc2205ff</text>
+<rect x="292.2" y="74" width="13.1" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="311.3" y="89" font-size="10" fill="#374151">contrast mode + registration</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">CI 51910897227 on cc2205ff (green)</text>
+<rect x="292.7" y="104" width="118.7" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="417.3" y="119" font-size="10" fill="#374151">success</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">dispatch R440 run 51912525969</text>
+<rect x="413.6" y="134" width="8.1" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="427.7" y="149" font-size="10" fill="#374151">train=140 + chain + distill_mode=contrast</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">distill 56 contrasts (14 rules)</text>
+<rect x="418.0" y="164" width="14.3" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="438.2" y="179" font-size="10" fill="#374151">$0.046338</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">sweep 8 shards + split replay</text>
+<rect x="433.1" y="194" width="171.1" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="610.3" y="209" font-size="10" fill="#374151">$0.3373</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">run completes (15:25:18)</text>
+<rect x="604.3" y="224" width="9.0" height="22" rx="3" fill="#6d28d9" opacity="0.9"/>
+<text x="619.3" y="239" font-size="10" fill="#374151">130/134 vs 77/134</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">readback, matrix r440, 32 tests, docs</text>
+<rect x="604.3" y="254" width="32.9" height="22" rx="3" fill="#be123c" opacity="0.9"/>
+<text x="643.2" y="269" font-size="10" fill="#374151">push b4d8d3ed</text>
+<text x="24" y="299" font-size="10.5" fill="#1f2937">CI 51915702545 on b4d8d3ed (green)</text>
+<rect x="637.7" y="284" width="103.5" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="747.2" y="299" font-size="10" fill="#374151">success</text>
+</svg>
