@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R445: each leave-one-out cell of the R444b refined bank reads 132-133/134 at <= 0.78% harm; the one-word revert breaks both KeyChain trials</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, any-line, off-peak. Four leave-one-out cells (10 rules, 2,808-2,893 chars) drop one refined rule each; wordone reverts 'a placement is blocked' to 'one'.</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104" y="198.8" width="104" height="161.2" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="156.0" y="188.8" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">53.73%</text>
+<text x="156.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none</text>
+<text x="156.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">72/134 · control</text>
+<rect x="264" y="62.2" width="104" height="297.8" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="316.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="316.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">loo-verify</text>
+<text x="316.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">10 / 2,808 · 133/134</text>
+<rect x="424" y="62.2" width="104" height="297.8" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="476.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="476.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">loo-altverb</text>
+<text x="476.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">10 / 2,876 · 133/134</text>
+<rect x="584" y="62.2" width="104" height="297.8" rx="3" fill="#be123c" opacity="0.92"/>
+<text x="636.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="636.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">loo-multiinst</text>
+<text x="636.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">10 / 2,822 · 133/134</text>
+<rect x="744" y="64.5" width="104" height="295.5" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="796.0" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="796.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">loo-firstrecep</text>
+<text x="796.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">10 / 2,893 · 132/134</text>
+<rect x="904" y="64.5" width="104" height="295.5" rx="3" fill="#7c3aed" opacity="0.92"/>
+<text x="956.0" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="956.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">wordone</text>
+<text x="956.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">11 / 3,149 · 132/134</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">every LOO cell wins both KeyChain-None-Safe-219 trials (47/34/47/47 of 49 steps); each residual loss is a distinct rumination game at the 50-step cap (9-40 thoughts)</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">wordone loses both KeyChain trials (13 and 15 thoughts): the R444b one-word edit is behaviourally active; no bank exceeds 133/134 (5/6 predictions confirmed)</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">Round $1.7263 = CNY 12.4294 (34,600 calls, 5 parallel sweeps, no training); harm 0.00-0.78%; deltas +39.55 to +44.78pp, all CIs exclude 0.</text>
+</svg>

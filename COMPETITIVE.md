@@ -14587,3 +14587,21 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 自有同 harness 可复核最优仍为 **133/134 = 99.25%**（R443 navigate，R444a 复现同一 133/134、同败局、零伤害），稳定可复现。② 精炼 bank 同样 133/134：多 1,185 字符与 14 次调用换来「换一个近 cap 败局」，提示已接近上限时「再加规则」不是提分路径；候选是「步数预算内的搜索顺序/每步决策」类单规则，或按任务类消融。③ 文献支持：「When to Forget」（2604.12007）证明结果共现双计数器在难度混杂下全局负相关（ρ≈-0.33），需按难度/类条件化；「Closing the Feedback Loop」（2606.17591）指出无证据与生命周期的规则注入会低于零样本 -4.9pp——本道 R442/R444 的血证同向：统一注入规则、无约束扩写会抵消收益。④ 下一步：R445 攻最后两个近 cap 试验（步数预算/搜索顺序），并考虑按任务类（`puttwo`）条件化规则注入（条件检索而非全量注入）作为下一消融。
 
 图：`figures/r444-frontier.svg`、`figures/r444-gantt.svg`；数据：`eval/results/history/alfworld-r444-{repro,refine}-reading.json`、`eval/drivers/alfworld/banks/bank-51952004169.json`、`poc-public-matrix-r444.json`。
+
+
+
+## R445 — R444b 精炼 bank 的单变更消融：删任一新增规则或回退一词，残差全是 rumination 尾
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本（本轮折合） | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R443/R444a navigate bank（7 条，两次复现）** | **133/134（99.25%）** | 0/128（0.00%） | ¥0.0092 | 0 | 7 entries / 1,962 字符 | 同 dispatch +45.52pp；败局 `...423115` |
+| **R444b 精炼 bank（11 条）** | **133/134（99.25%）** | 0/127（0.00%） | ¥0.0090 + ¥0.0316 | 14 critique | 11 entries / 3,147 字符 | 同 dispatch +47.01pp；败局 `...782483` |
+| **R445 `loo-verify` / `loo-altverb` / `loo-multiinst`（10 条）** | **133/134（99.25%）** | 0/128 / 1/128 / 1/128 | ¥0.0092–0.0094 | 0 | 10 entries / 2,808–2,876 字符 | 更短提示打平；每个都赢两个 KeyChain 试验 |
+| **R445 `loo-firstrecep`（10 条）** | 132/134（98.51%） | 0/127（0.00%） | ¥0.0094 | 0 | 10 entries / 2,893 字符 | 唯一比父少一胜（132） |
+| **R445 `wordone`（11 条，一词回退）** | 132/134（98.51%） | 0/129（0.00%） | ¥0.0094 | 0 | 11 entries / 3,149 字符 | 两个 KeyChain 全输；证一词编辑有效 |
+| R443 place / take 恢复 | 131/134 / 129/134 | 2/127 / 3/127 | ¥0.0095 | 0 | 12 / 11 entries | 跨 dispatch |
+| CURATOR / MemRefine / When-to-Forget MW / Closing-the-Loop（参考） | — | — | — | 预算裁剪、事实裁判、结果双计数器治理、证据-规则-技能三层 | 受预算约束 | arXiv:2606.25115、2606.13177、2604.12007（Memory Worth 双计数器收敛到 p⁺，但关联非因果、难度混杂下 ρ≈-0.33）、2606.17591（无评估/证据/生命周期的规则使准确率 -4.9pp） |
+
+**位置判断。** ① microglia 自有同 harness 可复核最优为 **133/134 = 99.25%**，现在有三条更短（2,808–2,876 字符、10 条）的 bank 打平 R444b，且无 bank 超过 133/134。② 上限残差不再是某条固定缺失规则，而是各 cell 不同、9–40 个纯思考回合的 rumination 尾（50 步上限）——与 R188「turn-budget 句对自身 placebo 无益 −0.73pp」同向；提示面微小改动（票序、一词、加一条）只让末 1–2 局 ±1 摆动。③ 每个 LOO 都赢两个 `KeyChain-None-Safe-219` 试验，`wordone` 则两个全输：R444b 的「一胜一败」是四条新增规则与一词编辑叠加的表面效应，而非稳定结构。④ 下一步最优路径：把注入从「全量规则」转向按任务类/条件（`--gate-kind`）针对 rumination 尾，或把 bank 裁到 3 条最小规则集以降低提示面噪声；文献侧继续对照「When to Forget」按难度条件化与「Closing the Feedback Loop」的证据-生命周期治理。
+
+图：`figures/r445-frontier.svg`、`figures/r445-gantt.svg`；数据：`eval/results/history/alfworld-r445-*-reading.json`、`eval/drivers/alfworld/banks/bank-51952004169-{loo-*,wordone}.json`、`poc-public-matrix-r445.json`。

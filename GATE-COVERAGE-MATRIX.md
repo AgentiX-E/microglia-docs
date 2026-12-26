@@ -2034,3 +2034,19 @@ held writes, memory restores, guard asserts one digest.
 | R444 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r444` + `microglia eval --record poc-public-matrix-r444` + 3 条 grep 断言（summary + repro/refine 两行） | wired |
 | R444 CI 记录 | 推 `515f769d` → ci `51950174183` success（12:50:23→13:06:22 UTC）；推 `9e93c129` → ci `51956552737` **success**（14:07:21 UTC）；docs `46cfeff9` → ci `51958883782` **success** | 两路 run `51951969560` / `51952004169` 全 success | verified |
 | R444 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r444-frontier.svg` / `r444-gantt.svg` | 英文 / 中文 | verified |
+
+
+
+| R445 loo-altverb reading | `eval/results/history/alfworld-r445-loo-altverb-reading.json` | 10 条 / 2,876 字符；133/134 vs 74/134；+44.03pp [35.07, 52.99] MDE 16.33；discordant 60/1；harm 0/128=0.78%（`cool Mug-None-CoffeeMachine-10`）；$0.3475；无蒸馏 | verified |
+| R445 loo-verify reading | `eval/results/history/alfworld-r445-loo-verify-reading.json` | 10 / 2,808；133/134 vs 75/134；+43.28pp [35.07, 52.24] MDE 15.92；58/0；harm 0/128=0.00%；败局 `clean Cloth-None-Cabinet-424`；$0.3414 | verified |
+| R445 loo-firstrecep reading | `eval/results/history/alfworld-r445-loo-firstrecep-reading.json` | 10 / 2,893；132/134 vs 72/134；+44.78pp [36.57, 52.99] MDE 16.20；60/0；harm 0/127=0.00%；败局 `clean Bowl-None-Cabinet-10` + `put SaltShaker-None-Drawer-10`；$0.3495 | verified |
+| R445 loo-multiinst reading | `eval/results/history/alfworld-r445-loo-multiinst-reading.json` | 10 / 2,822；133/134 vs 74/134；+44.03pp [35.82, 52.99] MDE 16.33；60/1；harm 1/128=0.78%（`puttwo SoapBar-None-GarbageCan-424`）；$0.3395 | verified |
+| R445 wordone reading | `eval/results/history/alfworld-r445-wordone-reading.json` | 11 / 3,149；132/134 vs 79/134；+39.55pp [31.34, 47.76] MDE 15.22；53/0；harm 0/129=0.00%；两 KeyChain 全输（13/15 thoughts）；$0.3484 | verified |
+| R445 banks (5) | `eval/drivers/alfworld/banks/bank-51952004169-{loo-*,wordone}.json` | 父 `19da9fcb…`（11 条 / 3,147 字符）；LOO 删第 7/9/10/11 条（被删 266/334/249/320 字符、票 6/3/2/2）；wordone 第 3 条 `a`→`one`；source 记 parent/removed_* 或 reverted_*、registration "R445" | verified |
+| R445 measured-effects | `eval/drivers/alfworld/measured-effects.json` | 新增 5 行：delta_pp 44.03 / 43.28 / 44.78 / 44.03 / 39.55，games 134，p 0.0（共 27 行） | verified |
+| R445 public matrix | `eval/results/poc-public-matrix-r445.json` | 9 arms / 35 contrasts / QCRI 44/44 / noise 22/7/6 / 60/63 维 / gaps 0 / 卡片 34 / 5 新行 id `@deepseek-flash-{loo-altverb,loo-verify,loo-firstrecep,loo-multiinst,wordone}` / cost $22.305 = ¥160.5963 / 253,303 calls | verified |
+| R445 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | `RefinementAblationTest` 5（94/94、206 subtests，先红 FileNotFoundError）；矩阵新增 2 测试（42/42，先红 1 failed / 41 passed）；`check-workflows.py` 20 files / 25 inputs | verified |
+| R445 refactor | `packages/microglia/src/eval/bin/public-matrix.ts` | `ALFWORLD_CARD_TOKENS` / `ALFWORLD_COMMANDS` / `ALFWORLD_ID_SUFFIXES` 三张查表取代嵌套三元链；R444 推入块条件传播为 `R444 || R445`；R445 自有推入块 | verified |
+| R445 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r445` + `microglia eval --record poc-public-matrix-r445` + 6 条 grep 断言（summary + 5 行） | wired |
+| R445 CI 记录 | 推 `0ed412c1` → ci `51960520474` success；推 `f4de03d0` → ci `51969740572` **success**（15:57:21 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 五路 run `51962303525` / `51962350955` / `51962399621` / `51962447270` / `51962489375` 全 success | verified |
+| R445 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r445-frontier.svg` / `r445-gantt.svg` | 英文 / 中文 | verified |

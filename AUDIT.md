@@ -22557,3 +22557,25 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① split 含两个 `KeyChain-None-Safe-219` 试验（`...423115` / `...782483`），两 bank 各赢一个，未达 134/134；② 两 sweep 并行，各 Δ 在本 dispatch 内配对；③ R444a 是同 bank 同 split 的第二个样本；④ 精炼只用一次 critique 一次种子，未按结果回炉；⑤ 温度 0 非位精确；⑥ 无 key/PAT 入库、无跳过测试。
 
 **最终 CI 记录。** 预注册+测试推 `515f769d` → ci `51950174183` success（12:50:23→13:06:22 UTC）；回读+矩阵+四文档推 `9e93c129` → ci `51956552737` **success**（14:07:21 UTC）；docs `46cfeff9` → ci `51958883782` **success**。
+
+
+
+## R445 — R444b 精炼 bank 单变更消融回读审计（runs 51962303525 / 51962350955 / 51962399621 / 51962447270 / 51962489375，commit 0ed412c1，26 Dec）
+
+**读数核验。** 五路并行独立重算 10 分片（5 路 × 2 臂 → 各 134 局）：
+- `loo-altverb`（10 条 / 2,876 渲染字符）：133/134 = 99.25% vs 74/134 = 55.22%；Δ +44.03pp，CI [35.07, 52.99]，discordant 60/1（61），p = 0.0，MDE 16.33pp，diverged 128（95.52%），harm 1/128 = 0.78%，helped 60/128 = 46.88%，identical 6；6,917 calls / $0.3475（¥2.5020），cache 92.14%。
+- `loo-verify`（10 / 2,808）：133/134 vs 75/134 = 55.97%；Δ +43.28pp [35.07, 52.24]，58/0（58），MDE 15.92pp，harm 0/128 = 0.00%，helped 58/128 = 45.31%，identical 6；6,841 calls / $0.3414（¥2.4581），cache 92.17%。
+- `loo-firstrecep`（10 / 2,893）：132/134 = 98.51% vs 72/134 = 53.73%；Δ +44.78pp [36.57, 52.99]，60/0（60），MDE 16.20pp，harm 0/127 = 0.00%，helped 60/127 = 47.24%，identical 7；7,039 calls / $0.3495（¥2.5164），cache 92.28%。
+- `loo-multiinst`（10 / 2,822）：133/134 vs 74/134 = 55.22%；Δ +44.03pp [35.82, 52.99]，60/1（61），MDE 16.33pp，harm 1/128 = 0.78%，helped 60/128 = 46.88%，identical 6；6,928 calls / $0.3395（¥2.4444），cache 92.17%。
+- `wordone`（11 / 3,149）：132/134 vs 79/134 = 58.96%；Δ +39.55pp [31.34, 47.76]，53/0（53），MDE 15.22pp，harm 0/129 = 0.00%，helped 53/129 = 41.09%，identical 5；6,875 calls / $0.3484（¥2.5085），cache 92.00%。
+本轮合计 $1.7263 = **¥12.4294**、34,600 calls；无训练无蒸馏；各处理臂 `pack_chars`/`pack_entries` 2,876/10、2,808/10、2,893/10、2,822/10、3,149/11 与 bank 重算一致。每个 LOO cell 均赢两个 `KeyChain-None-Safe-219` 试验（47/49、34/49、47/49、47/49 步）；残差败局为 `cool Mug-None-CoffeeMachine-10`（28 thoughts，altverb，亦 harm）、`clean Cloth-None-Cabinet-424`（18，verify）、`clean Bowl-None-Cabinet-10`（9）+ `put SaltShaker-None-Drawer-10`（29，firstrecep）、`puttwo SoapBar-None-GarbageCan-424`（40，multiinst，亦 harm）；`wordone` 两个 KeyChain 全输（13/15 thoughts）。
+
+**产物与一致性。** 五个新 bank（`bank-51952004169-loo-{altverb,verify,firstrecep,multiinst}.json`、`bank-51952004169-wordone.json`；父 `bank-51952004169.json` sha256 `19da9fcb…`，pack digest `9615a88f60541599`；四个 LOO 删第 7/9/10/11 条，被删文本长 266/334/249/320 字符、票 6/3/2/2，sha 前缀 `b3e36904b92119f5`/`6a6950a150509b19`/`82d87daacbab8b90`/`6bb724a1d59c8500`；`wordone` 第 3 条 `a`→`one`）；五个 reading（sha256 前 16 位 `45b32e586632f3f0` / `a643f8998007fe6f` / `2e1612fe92213ab7` / `956fb76f9041d81f` / `fe13484570b4c8e8`）；`poc-public-matrix-r445.json`（9 arms / 35 contrasts / QCRI 44/44 / noise 22/7/6 / 60/63 维 / gaps 0 / $22.305 = ¥160.5963 / 253,303 calls / 卡片 34；`--check` 字节级重算通过）；`measured-effects.json` 新增 5 行（delta_pp 44.03 / 43.28 / 44.78 / 44.03 / 39.55，games 134，p 0.0；共 27 banks）。
+
+**测试与覆盖。** TDD：`test_banks.py` 新增 `RefinementAblationTest` 5 测试（每个 LOO 是父 bank 删一位置；被删条目恰是精炼新增五项中的四项；四 cell validate_bank、10 条、渲染 2,876/2,808/2,893/2,822、四 digest 互异；wordone 11 条、第 3 条等于 seed 第 6 条且 `replace("one placement is blocked","a placement is blocked")` 还原父第 3 条、渲染 3,149、reverted_position 3、reverted_word "a -> one"；先红 FileNotFoundError → 放入 bank 后 94/94、206 subtests）；`public-matrix-bin.test.ts` 新增 R445 2 测试（五 cell 卡片 + `refine` 仍在 + `--check`；拒绝 wins 与分母不一致的读数；先红 1 failed / 41 passed → 42/42）；`check-workflows.py` 20 files / 25 inputs 通过。零 mock、零跳过。
+
+**重构核验。** `public-matrix.ts` 以 `ALFWORLD_CARD_TOKENS`（21 键 → card token）、`ALFWORLD_COMMANDS`（21 键 → 命令）、`ALFWORLD_ID_SUFFIXES`（19 键 → id 后缀）三张 `Readonly<Record<string,string>>` 查表取代 cardKey / command / id 的嵌套三元链；`name === R444_RECORD` 16 处条件传播为 `name === R444_RECORD || name === R445_RECORD`，R444 推入块共享、R445 自有推入块；重建 `poc-public-matrix-r445` 得 35 contrasts / QCRI 44/44（首次 33 contrasts 因 R444 推入块漏载 repro/refine 两文件，裁定后修正）。
+
+**诚实边界。** ① 五路并发共享 provider 限流，各 Δ 与本 dispatch `none` 配对，cell 间及与 R444b/seed 比较跨 dispatch 未配对；② 四个 LOO 共享父票序与 6 条逐字种子规则，未隔离顺序效应，只隔离一词；③ split 含同一 `KeyChain-None-Safe-219` 任务的双试验；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录。** 预注册+测试推 `0ed412c1` → ci `51960520474` success（14:22:07→14:37 UTC；alfworld push run `51960520469` success）；回读+矩阵+四文档推 `f4de03d0` → ci `51969740572` **success**（15:57:21 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。

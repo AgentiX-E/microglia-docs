@@ -15072,3 +15072,43 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥5.0522**（$0.701695）；累计成功记录口径 **¥244.6351**；含失败派发现金 **¥247.4632**。
+
+
+
+## R445 回读（26 Dec 23:28 GMT+8）— R444b 精炼 bank 的单变更消融：四个 leave-one-out cell 读 132–133/134、伤害 ≤ 0.78%；每个 cell 都赢两个 KeyChain 试验，一词改动翻转两局（5/6 预测确认、1 条证伪）
+
+**结论先行。** 五路并行独立 dispatch（commit `0ed412c1`，CI `51960520474` success；run `51962303525` / `51962350955` / `51962399621` / `51962447270` / `51962489375`，22:37:38→23:28:38 GMT+8；全作业 success；无训练无蒸馏），各自配对同 dispatch `none` 对照，在 134 局 held-out（deepseek-flash、any-line、cap 50、off-peak）上：
+
+| cell（条数 / 渲染字符） | 胜局 vs `none` | 配对 Δ（95% CI） | p / MDE | discordant（t/c） | harm（分歧局） | calls / 账单（¥） |
+|---|---:|---:|---:|---:|---:|---:|
+| `loo-altverb`（10 / 2,876） | **133/134 = 99.25%** vs 74/134 = 55.22% | +44.03pp [35.07, 52.99] | 0.0 / 16.33pp | 60 / 1 | 0.78%（1/128） | 6,917 / $0.3475（¥2.5020） |
+| `loo-verify`（10 / 2,808） | **133/134 = 99.25%** vs 75/134 = 55.97% | +43.28pp [35.07, 52.24] | 0.0 / 15.92pp | 58 / 0 | **0.00%（0/128）** | 6,841 / $0.3414（¥2.4581） |
+| `loo-firstrecep`（10 / 2,893） | **132/134 = 98.51%** vs 72/134 = 53.73% | +44.78pp [36.57, 52.99] | 0.0 / 16.20pp | 60 / 0 | **0.00%（0/127）** | 7,039 / $0.3495（¥2.5164） |
+| `loo-multiinst`（10 / 2,822） | **133/134 = 99.25%** vs 74/134 = 55.22% | +44.03pp [35.82, 52.99] | 0.0 / 16.33pp | 60 / 1 | 0.78%（1/128） | 6,928 / $0.3395（¥2.4444） |
+| `wordone`（11 / 3,149） | **132/134 = 98.51%** vs 79/134 = 58.96% | +39.55pp [31.34, 47.76] | 0.0 / 15.22pp | 53 / 0 | **0.00%（0/129）** | 6,875 / $0.3484（¥2.5085） |
+
+合计 **34,600 calls，$1.7263 = ¥12.4294**（预测区间 ¥10.5–13，ceiling ¥16，落在区间内）。cache 命中 92.00–92.28%；helped 60/128、58/128、60/127、60/128、53/129；identical/diverged 6/128、6/128、7/127、6/128、5/129；thoughts/game（处理 vs none）3.35/11.78、3.36/11.38、3.66/11.16、3.53/10.91、3.42/11.68；invalid/call 0.0961/0.2348、0.0912/0.2424、0.0944/0.2393、0.0871/0.2463、0.0877/0.2352。
+
+**设计（预注册，commit `0ed412c1`）。** 父 = `bank-51952004169.json`（R444b，11 条 / 3,147 字符，sha256 `19da9fcb…`，pack digest `9615a88f60541599`）。四个 leave-one-out cell 各删父 bank 的第 7/9/10/11 条（被删文本长 266/334/249/320 字符，票 6/3/2/2，sha 前缀 `b3e36904b92119f5`/`6a6950a150509b19`/`82d87daacbab8b90`/`6bb724a1d59c8500`），其余逐字按父顺序（`source` 记 `parent`、`parent_entries:11`、`parent_sha256`、`removed_position`、`removed_votes`、`removed_text_sha256`、`registration:"R445"`）。`wordone` 保留父 bank 全部 11 条，仅第 3 条回退为 seed 的 a 版本（`a placement is blocked` → `one placement is blocked`，`reverted_position:3`、`reverted_word:"a -> one"`、`reverted_text_sha256`），渲染 3,149 字符。
+
+**关键发现。** ① 每个 leave-one-out cell 都赢下 `KeyChain-None-Safe-219` 的**两个**试验（altverb 47/49 步、verify 34/49、firstrecep 47/49、multiinst 47/49，均 4 thought）——删掉四条新增规则中的任意一条，都把 R444b「一胜一败」的拆分翻回两胜。② 每个 cell 的残差败局随即变成 50 步上限的 rumination 局，且五个 cell 各不相同：`cool Mug-None-CoffeeMachine-10` 28 thoughts（altverb，也是唯一 harm 局）、`clean Cloth-None-Cabinet-424` 18 thoughts（verify）、`clean Bowl-None-Cabinet-10` 9 thoughts + `put SaltShaker-None-Drawer-10` 29 thoughts（firstrecep）、`puttwo SoapBar-None-GarbageCan-424` 40 thoughts（multiinst，也是唯一 harm 局）。③ `wordone` 一词回退反而**两个 KeyChain 全输**（50 步，13 与 15 thoughts），证明 R444b 的一词编辑行为有效：语义等价的一词可移动两个近 cap 局与一个净胜（跨 dispatch 132 vs 133）。④ 删 first-receptacle 是唯一比 R444b 少一胜的 cell（132），其余三个打平（133）。⑤ 99.25% 残差是稀有 rumination 尾（9–40 个纯思考回合），与 R188「turn-budget 句对自身 placebo 无益 −0.73pp」一致，不是某条固定缺失规则。
+
+**按类（处理 vs `none`）。** altverb clean 31/31 vs 14/31、cool 20/21 vs 13/21、examine 18/18 vs 17/18、heat 23/23 vs 18/23、put 24/24 vs 4/24、puttwo 17/17 vs 8/17；verify 30/31 vs 17/31、21/21 vs 13/21、18/18 vs 17/18、23/23 vs 18/23、24/24 vs 4/24、17/17 vs 6/17；firstrecep 30/31 vs 14/31、21/21 vs 10/21、18/18 vs 17/18、23/23 vs 20/23、23/24 vs 4/24、17/17 vs 7/17；multiinst 31/31 vs 16/31、21/21 vs 12/21、18/18 vs 15/18、23/23 vs 18/23、24/24 vs 4/24、16/17 vs 9/17；wordone 31/31 vs 15/31、21/21 vs 13/21、18/18 vs 16/18、23/23 vs 19/23、24/24 vs 7/24、15/17 vs 9/17。按层：altverb hard 60/60 vs 0/60、easy 73/74 vs 74/74；verify hard 58/59 vs 0/59、easy 75/75；firstrecep hard 60/62 vs 0/62、easy 72/72；multiinst hard 60/60 vs 0/60、easy 73/74 vs 74/74；wordone hard 53/55 vs 0/55、easy 79/79。
+
+**预注册评分（5/6 确认，1 条证伪）。** ① 每个 LOO 10 条且渲染 <3,000：**确认**（2,808–2,893）；② 四 Δ ≥ +35pp 且 CI 排除 0、harm ≤2.5%：**确认**（+43.28～+44.78pp，harm 0.00–0.78%）；③ 4 个 LOO 中 3 个 ≥133：**确认**（133/133/132/133）；④ 至少一个 134/134：**证伪**（最高 133）；⑤ `wordone` ≥132：**确认**（132）；⑥ 轮次 ≤ ¥16：**确认**（¥12.4294）。
+
+**裁定与诚实边界。** `loo-verify`、`loo-altverb`、`loo-multiinst` 以 2,808–2,876 渲染字符打平 133/134（比 R444b 3,147 短），`loo-firstrecep` 与 `wordone` 132/134；无 bank 超过 133/134。边界：① 五路并行跑在同一 provider 限流上，各 Δ 与本 dispatch `none` 配对，cell 之间及与 R444b/seed 的比较跨 dispatch 未配对；② 四个 LOO 共享父 bank 的票序与 6 条逐字种子规则，未隔离顺序效应，只隔离了一词；③ split 含同一 `KeyChain-None-Safe-219` 任务的两个试验；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**公开矩阵 r445。** 9 arms / 35 contrasts / QCRI 44/44 / noise 22/7/6 / 60/63 维 / gaps 0 / $22.305 = ¥160.5963 / 253,303 calls；5 个新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-loo-{altverb,verify,firstrecep,multiinst}` 与 `...-wordone`，均 BENEFIT/significant；卡片 34；`--check --record poc-public-matrix-r445` 字节级重算通过。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R445 预注册 + 5 bank + `RefinementAblationTest`（5 测）+ 派发（commit `0ed412c1` → ci `51960520474` **success**） | **完成** | — | ¥0 |
+| R445 五路并行 sweep（runs `51962303525` / `51962350955` / `51962399621` / `51962447270` / `51962489375`，各 2 臂 × 134 局，无训练） | **完成** 23:28:38 GMT+8 | — | ¥12.4294 |
+| R445 回读 + 矩阵 r445 + `public-matrix.ts` 三张查表 + 2 测试（42/42）+ 门禁 + 四外部文档 | **完成**，推 `f4de03d0` → ci `51969740572`（**success**，15:57:21 UTC） | — | ¥0 |
+| R445 双仓文档 + 图（`r445-frontier.svg` / `r445-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| R446 候选：针对 rumination 尾（9–40 纯思考回合）的条件化注入（`--gate-kind`）或 3 条最小规则集 | 待设计 | 0.5–1 天 | ¥3–8 |
+| P2 nl2charts 外部宿主新臂 | 需重新预注册 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥12.4294**（$1.7263）；累计成功记录口径 **¥257.0645**；含失败派发现金 **¥259.8926**。
