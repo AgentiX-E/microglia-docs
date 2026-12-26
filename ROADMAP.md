@@ -15145,3 +15145,38 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥5.3280**（$0.740）；累计成功记录口径 **¥262.3925**；含失败派发现金 **¥265.2206**。
+
+
+
+## R447 回读（27 Dec 02:07 GMT+8）— 修正 kind 边界 131/134、状态条件化修复 134/134 = 100%（首次解完全部 held-out 局；6/7 预测确认、1 条证伪）
+
+**结论先行。** 两路并行独立 dispatch（commit `09abc671`，CI `51982402411` success 17:26:26→17:42 UTC；`kindfix` run `51984302189` 01:42:18→02:06:46 GMT+8，`statepair` run `51984336679` 01:42:35→02:07:40 GMT+8，均为 success；无训练无蒸馏），各自配对同 dispatch `none` 对照，在 134 局 held-out（deepseek-flash、any-line、cap 50、off-peak）上：
+
+| cell（条数 / 每局渲染字符） | 胜局 vs `none` | 配对 Δ（95% CI） | p / MDE | discordant（t/c） | harm（分歧局） | calls / 账单（¥） |
+|---|---:|---:|---:|---:|---:|---:|
+| `kindfix`（7 条；仅第 4/5 条带工具标签；put/puttwo 5 条 / 1,624 共 41 局，工具 7 条 / 1,962 共 93 局） | **131/134 = 97.76%** vs 74/134 | +42.54pp [33.58, 51.49] | 0.0 / 16.06pp | 58 / 1 | 0.78%（1/128） | 7,125 / $0.3514（¥2.5303） |
+| `statepair`（7 条 / 1,962 字符；两臂均开 `--guard-commandless --state-ledger`） | **134/134 = 100.00%** vs 70/134 | +47.76pp [39.55, 55.97] | 0.0 / 16.73pp | 64 / 0 | 0.00%（0/128） | 6,762 / $0.3412（¥2.4568） |
+
+合计 **13,887 calls，$0.6927 = ¥4.9871**（预测 ¥5.2–6.6，ceiling ¥10，低于预测 4.1%）。cache 命中 92.16% / 92.54%；helped 58/128（45.31%）与 64/128（50.00%）；identical/diverged 6/128 与 6/128；rumination/game（处理 vs none）3.81/11.0（heavy 1 vs 11）与 2.27/9.55（heavy 0 vs 18）；refusals/call 0.1365/0.2417 与 0.1059/0.2592。按类：kindfix clean 31/31 vs 17/31、cool 21/21 vs 11/21、examine 18/18 vs 15/18、heat 22/23 vs 20/23、put 24/24 vs 4/24、puttwo 15/17 vs 7/17；statepair clean 31/31 vs 15/31、cool 21/21 vs 9/21、examine 18/18 vs 18/18、heat 23/23 vs 13/23、put 24/24 vs 8/24、puttwo 17/17 vs 7/17。按层：kindfix hard 58/60 vs 0/60、easy 73/74 vs 74/74；statepair hard 64/64 vs 0/64、easy 70/70 vs 70/70（Δ 0.0）。guard fires（处理 vs 对照）：statepair 304（0 relapsed / 304 checked）对 1,280（92 relapsed / 1,258 checked，7.31%）；ledger fires/chars 212/19,579 对 1,234/122,375。
+
+**设计。** `kindfix` 是 R446 门控边界的修正版：父 = 七条 navigate bank `bank-51920731165-restore-navigate.json`（7 条 / 1,962 字符 / 133/134 = 99.25%），逐字逐票一致，仅第 4/5 条带 `kinds:["clean","heat","cool","examine"]`，第 1 条（put 重试 / move 回退）不带标签、对所有任务可达；`--gate-kind true` 下 put/puttwo 读 5 条 / 1,624 字符（与 R443 优异的 40/41 切片相同），工具类读全部 7 条 / 1,962 字符。`statepair` 不新建 bank，把 R189/R191 的答案侧修复（无命令回复答 `OK. Reply with one command only.`；空动作回合附上最近三次已试命令）在 frontier bank 的 sweep 里对两臂同时打开，配对对比度量「状态修复之下的 bank」，绝对值对照 133/134 前沿（跨 dispatch）。
+
+**关键发现。** ① 修正边界收回 R446 丢失的 10 胜中的 8 胜（123→131）：clean 回到 31/31（R446 为 26/31）、cool 回到 21/21（R446 为 17/21）、examine 18/18、put 24/24；剩余 2 胜差在 heat 22/23（前沿 23/23）与 puttwo 15/17（前沿 16/17），属单次抽取波动而非机制。② 即使修正边界，在 99% 档仍是相对无门控前沿的小负结果：41 局省下的 338 字符没有换来胜利，无状态修复时 1,962 字符七条 bank 仍是默认；kind 标签设计线（R446+R447）就此关闭。③ **状态条件化修复补上最后 1 局**：puttwo 17/17（无修复时唯一低于前沿的类）、处理臂 heavy rumination 0 局（对照 18 局）、guard 的中断从不复发（304 次中 0 次 relapse，对照 1,258 次中 92 次复发 = 7.31%）。④ 对照臂本身也显示这组状态旋钮在做功：`none+guard+ledger` 读 70/134 = 52.24%（R443 裸 none 为 72/134 = 53.73%，跨 dispatch），其 1,280 次 guard 与 122,375 字符 ledger 是「无规则包可引导时对每个无命令/空动作回合都作答」的代价。⑤ 在 134 局、cap 50、该 backbone 上已无剩余 held-out 败局：单次抽取的默认配置为七条 navigate bank + `--guard-commandless --state-ledger`，下一问是复现（第二次抽取）与 2×2 归因（同 bank 下开关状态修复）。
+
+**预注册评分（6/7 确认，1 条证伪）。** ① kindfix 与父逐字一致、仅第 4/5 条带标签、put/puttwo 渲染 1,624（41 局）、工具 1,962（93 局）、均值 1,858.6：**确认**（carried mean 6.388 `{5: 41, 7: 93}`）；② kindfix ≥132/134：**证伪**（131）；③ kindfix Δ ≥ +38pp、CI 排除 0、harm ≤2.5%：**确认**（+42.54pp [33.58, 51.49]，harm 0.78%）；④ statepair 标签/载荷/触发：**确认**（`always-in@anyline+guard+ledger` / `none@anyline+guard+ledger`，7 条 / 1,962 ×134，guard 304 + ledger 212 fires）；⑤ statepair ≥133/134：**确认**（134/134 = 100.00%）；⑥ statepair Δ ≥ +38pp、CI 排除 0、harm ≤2.5%：**确认**（+47.76pp [39.55, 55.97]，harm 0.00%）；⑦ 整轮 ≤ ¥10：**确认**（¥4.9871）。
+
+**文献增量（本轮检索，写入 COMPETITIVE/AUDIT）。** Remember When It Matters（arXiv:2607.08716）：主动记忆干预优于被动检索，行为状态衰退；PoS（arXiv:2610.01415）：显式信念状态 + Belief Sentinel + 陷阱感知恢复，ALFWorld 上相对最强 baseline +22.68%（token 5×）；RIR（arXiv:2609.18304）：回滚诱导反思，回滚世界保留反思。
+
+**公开矩阵 r447。** 9 arms / 39 contrasts / QCRI 48/48 / noise 26/7/6 / 60/63 维 / gaps 0 / $23.7376 = ¥170.9110 / 281,934 calls / 卡片 38；两新行 `alfworld/kind+anyline-vs-none-anyline@deepseek-flash-kindfix`（+42.54pp）与 `alfworld/anyline+guard+ledger-vs-none-anyline+guard+ledger@deepseek-flash-statepair`（+47.76pp），均 BENEFIT/significant；继承 R446 两行（R446 推入块条件改为 `R446 || R447`）；`--check --record poc-public-matrix-r447` 字节级重算通过。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R447 预注册 + kindfix bank + `CorrectedBoundaryTest`（3 测）+ 派发（commit `09abc671` → ci `51982402411` **success**） | **完成** | — | ¥0 |
+| R447 两路并行 sweep（runs `51984302189` / `51984336679`，各 2 臂 × 134 局，无训练） | **完成** | — | ¥4.9871 |
+| R447 回读 + 矩阵 r447 + 2 测试（46/46）+ 门禁 + 四外部文档 | **完成**，推 `c1888225`（+ 文档 `775360ce`）→ ci `51988121523`（`__MG_CI__`） | — | ¥0 |
+| R447 双仓文档 + 图（`r447-frontier.svg` / `r447-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| R448 候选：134/134 复现（第二次抽取，同 bank+guard+ledger）+ 2×2 归因（bank × guard+ledger，配对隔离状态修复自身贡献） | 待设计 | 0.5 天 | ¥7–10 |
+| P2 nl2charts 外部宿主新臂 | 需重新预注册 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥4.9871**（$0.6927）；累计成功记录口径 **¥267.3796**；含失败派发现金 **¥270.2077**。

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R447: the state-conditioned repair closes the last held-out game — 134/134 = 100%; the corrected kind boundary reads 131/134</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, any-line, off-peak. statepair = seven-rule navigate bank + guard commandless + state ledger on both arms; kindfix = 5 entries (put/puttwo) or 7 (tool kinds).</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104" y="203.3" width="104" height="156.7" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="156.0" y="193.3" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">52.24%</text>
+<text x="156.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none+guard+ledger</text>
+<text x="156.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">70/134 · statepair control</text>
+<rect x="264" y="84.6" width="104" height="275.4" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="316.0" y="74.6" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">91.79%</text>
+<text x="316.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R446 gatekind</text>
+<text x="316.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">5-6 entries / 1,624-1,794 · 123/134</text>
+<rect x="424" y="66.7" width="104" height="293.3" rx="3" fill="#0891b2" opacity="0.92"/>
+<text x="476.0" y="56.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="476.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R447 kindfix</text>
+<text x="476.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">5 or 7 entries / 1,624 or 1,962 · 131/134</text>
+<rect x="584" y="62.2" width="104" height="297.8" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="636.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="636.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R443 navigate</text>
+<text x="636.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">7 rules / 1,962 · 133/134</text>
+<rect x="744" y="60.0" width="104" height="300.0" rx="3" fill="#15803d" opacity="0.92"/>
+<text x="796.0" y="50.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">100.00%</text>
+<text x="796.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R447 statepair</text>
+<text x="796.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">7 rules / 1,962 + guard+ledger · 134/134</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">statepair: +47.76pp [39.55, 55.97] p=0.0 MDE 16.73 harm 0/128 = 0.00% discordant 64/0; guard 304 fires 0 relapsed of 304; heavy rumination 0 vs 18</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">kindfix: +42.54pp [33.58, 51.49] p=0.0 MDE 16.06 harm 1/128 = 0.78% discordant 58/1; put/puttwo 1,624 x41, tool 1,962 x93</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">Round $0.6927 = CNY 4.9871 (13,887 calls, no training); 6/7 predictions confirmed; default is the seven-rule bank under the state-conditioned repair.</text>
+</svg>

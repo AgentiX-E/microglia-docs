@@ -14622,3 +14622,21 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 自有同 harness 可复核最优仍为 **133/134 = 99.25%**（七条 navigate bank，1,962 字符），R446 两个更短的 pack 都低 4–10 胜：99% 档上删规则的提示压缩不免费。② 机制性证据：第 1 条 put/move 规则对工具类（clean、cool）任务同样有用——kind 门控按「规则点名的对象」贴标签选错了边界；第 4/5 条工具规则在工具类值约 4 胜。③ 文献侧：MemHarness（arXiv:2607.28272）指出「重放式检索造成负迁移，应按当前状态重构经验」；TEPA（arXiv:2608.07429）指出失效先例不撤销会让有记忆系统低于无记忆（反转场景 0.210 vs 0.309）。我们的残差不是陈旧规则（无过期事实、bank 静态），而是 50 步上限下的 rumination 尾与提示面敏感；因此下一候选是「按当前状态重构/条件注入」而非再压字符或换标签。④ 下一步：R447 修正 kind 边界（第 1 条对 put 动词以外的任务也可用、工具规则只给工具类但保留第 1 条），或对 rumination 尾引入基于状态的停止/重构规则（预算 ¥3–8）。
 
 图：`figures/r446-frontier.svg`、`figures/r446-gantt.svg`；数据：`eval/results/history/alfworld-r446-{gatekind,minimal3}-reading.json`、`eval/drivers/alfworld/banks/bank-51920731165-{navigate-gatekind,minimal3}.json`、`poc-public-matrix-r446.json`。
+
+
+## R447 — 修正 kind 边界 131/134、状态条件化修复 134/134 = 100%（首次解完全部 held-out 局）
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本（本轮折合） | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R447 statepair（7 条 + guard+ledger）** | **134/134（100.00%）** | 0/128（0.00%） | ¥0.0092 处理臂 / 合计 ¥0.0183/局 | 0 | 7 entries / 1,962 字符 + 状态行 | 新前沿；同 dispatch +47.76pp；discordant 64/0；guard 304 fires 0 复发；rumination 2.27，0 heavy |
+| R443/R444a navigate bank（7 条，三次复现） | 133/134（99.25%） | 0/128（0.00%） | ¥0.0092 | 0 | 7 entries / 1,962 字符 | 原前沿；同 dispatch +45.52pp；败局 `...423115` |
+| R444b 精炼 bank（11 条） | 133/134（99.25%） | 0/127（0.00%） | ¥0.0090 + 蒸馏 | 14 critique | 11 entries / 3,147 字符 | 同 dispatch +47.01pp；败局 `...782483` |
+| R447 `kindfix`（7 条，仅 4/5 带工具标签） | 131/134（97.76%） | 1/128（0.78%） | ¥0.0101 | 0 | 5 或 7 entries / 1,624 或 1,962 字符 | 同 dispatch +42.54pp；clean 31/31、cool 21/21，heat 22/23、puttwo 15/17 |
+| R446 `minimal3`（3 条） | 129/134（96.27%） | 3/124（2.42%） | ¥0.0093 | 0 | 3 entries / 1,064 字符 | 同 dispatch +38.06pp |
+| R446 `gatekind`（7 条带 1/4/5 标签） | 123/134（91.79%） | 2/127（1.57%） | ¥0.0101 | 0 | 5 或 6 entries / 1,624 或 1,794 字符 | 同 dispatch +38.81pp；边界选错 |
+| R445 LOO/wordone（10–11 条） | 132–133/134 | 0.00–0.78% | ¥0.0092–0.0094 | 0 | 10–11 entries / 2,808–3,149 字符 | 残差为 rumination 尾 |
+| Remember When It Matters / PoS / RIR（参考） | — | — | — | 主动记忆干预、显式信念状态 + 陷阱恢复（token 5×）、回滚诱导反思 | 受预算约束 | arXiv:2607.08716、2610.01415、2609.18304 |
+
+**位置判断。** ① microglia 自有同 harness 可复核最优更新为 **134/134 = 100.00%**（七条 navigate bank + 两臂 `--guard-commandless --state-ledger`，单次抽取，discordant 64/0，零伤害、零 heavy rumination），把 R443/R444a 的唯一残局（puttwo 16/17）补成 17/17。② 修正 kind 边界（131/134）收回 R446 丢失 10 胜中的 8 胜，但在 99% 档仍是相对无门控前沿的小负结果：提示压缩不免费，kind 标签设计线关闭。③ 机制性证据：状态修复让 guard 中断不复发（304 次中 0 次 relapse 对对照 92/1,258 = 7.31%），heavy rumination 局从对照 18 降到 0；对照臂自身的 guard/ledger 代价（1,280 次 / 122,375 字符）说明这是「无规则引导时的兜底开销」。④ 文献侧本轮补入：Remember When It Matters（arXiv:2607.08716，主动干预优于被动暴露）、PoS（arXiv:2610.01415，显式信念状态与陷阱感知恢复，ALFWorld 相对最强 baseline +22.68%）、RIR（arXiv:2609.18304，回滚世界保留反思）。⑤ 下一步：R448 复现 134/134（第二次抽取）并做 2×2 归因（bank × guard+ledger，同 bank 隔离状态修复自身贡献），预算 ¥7–10。
+
+图：`figures/r447-frontier.svg`、`figures/r447-gantt.svg`；数据：`eval/results/history/alfworld-r447-{kindfix,statepair}-reading.json`、`eval/drivers/alfworld/banks/bank-51920731165-navigate-kindfix.json`、`poc-public-matrix-r447.json`。

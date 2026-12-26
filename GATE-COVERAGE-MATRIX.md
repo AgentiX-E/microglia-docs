@@ -2063,3 +2063,15 @@ held writes, memory restores, guard asserts one digest.
 | R446 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r446` + `microglia eval --record poc-public-matrix-r446` + 5 条 grep 断言（summary、2 行、eval 总览） | wired |
 | R446 CI 记录 | 推 `ddc30f60` → ci `51973278752` success（16:11:04→16:29:16 UTC）；推 `1758efb4`（+ 文档 `775360ce`）→ ci `51979513381` **success**（17:19:18 UTC）；docs `01129862` → ci `51979754918` **success** | 两路 run `51975508429` / `51975549832` 全 success | verified |
 | R446 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r446-frontier.svg` / `r446-gantt.svg` | 英文 / 中文 | verified |
+
+
+| R447 kindfix reading | `eval/results/history/alfworld-r447-kindfix-reading.json` | 7 条仅 4/5 带工具标签；put/puttwo 5 条 / 1,624（41 局），工具 7 条 / 1,962（93 局）；131/134 vs 74/134；+42.54pp [33.58, 51.49] MDE 16.06；discordant 58/1；harm 1/128=0.78%；$0.3514；无蒸馏 | verified |
+| R447 statepair reading | `eval/results/history/alfworld-r447-statepair-reading.json` | 7 条 / 1,962；两臂 guard+ledger；134/134 = 100.00% vs 70/134；+47.76pp [39.55, 55.97] MDE 16.73；64/0；harm 0/128=0.00%；guard 304 fires 0 relapsed；$0.3412 | verified |
+| R447 bank (1) | `eval/drivers/alfworld/banks/bank-51920731165-navigate-kindfix.json` | navigate 逐字 + 仅 4/5 带 `["clean","heat","cool","examine"]`，第 1 条无条件；`tagged_positions [4,5]`、`parent_sha256`、`registration:"R447"`；sha256 `680bc272abcc776f…` | verified |
+| R447 measured-effects | `eval/drivers/alfworld/measured-effects.json` | 新增 2 行：delta_pp 42.54 / 47.76，rendered_chars 1,858.6 / 1,962，games 134，p 0.0（共 31 行） | verified |
+| R447 public matrix | `eval/results/poc-public-matrix-r447.json` | 9 arms / 39 contrasts / QCRI 48/48 / noise 26/7/6 / 60/63 维 / gaps 0 / 卡片 38 / 新行 `alfworld/kind+anyline-vs-none-anyline@deepseek-flash-kindfix`、`alfworld/anyline+guard+ledger-vs-none-anyline+guard+ledger@deepseek-flash-statepair` / 继承 R446 两行 / cost $23.7376 = ¥170.9110 / 281,934 calls | verified |
+| R447 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | `CorrectedBoundaryTest` 3（102/102，先红 3 ERROR FileNotFoundError）；矩阵新增 2 测试（46/46）；`check-workflows.py` 20 files / 25 inputs | verified |
+| R447 wiring | `packages/microglia/src/eval/bin/public-matrix.ts` | `ALFWORLD_R447_*` 常量、`R447_RECORD`、required 两条、2 命令（kindfix 含 `gate_kind=true`；statepair 含 `guard_commandless=true`、`state_ledger=true`）、card token `kindfix`/`statepair`、id 后缀 `-kindfix`/`-statepair`、`SINGLE_SECTION`；19 处记录条件 + R446 推入块传播 `R447_RECORD` | verified |
+| R447 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r447` + `microglia eval --record poc-public-matrix-r447` + 5 条 grep 断言（summary、2 行、eval 总览） | wired |
+| R447 CI 记录 | 推 `09abc671` → ci `51982402411` success（17:26:26→17:42 UTC）；推 `c1888225`（+ 文档 `775360ce`）→ ci `51988121523` **__MG_CI__**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 两路 run `51984302189` / `51984336679` 全 success | verified |
+| R447 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r447-frontier.svg` / `r447-gantt.svg` | 英文 / 中文 | verified |

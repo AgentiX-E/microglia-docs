@@ -37105,3 +37105,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/drivers/alfworld/banks/bank-51920731165-navigate-gatekind.json`（7 条；`source.tagged_positions [1,4,5]`、`parent_sha256`、`registration:"R446"`）与 `bank-51920731165-minimal3.json`（3 条；`removed_positions [2,4,5,7]`、`removed_votes [14,12,11,2]`、`removed_text_sha256`）；`eval/results/history/alfworld-r446-{gatekind,minimal3}-reading.json`（sha256 `29a59601a9378185…` / `ad23a830b39a89c9…`）；`poc-public-matrix-r446.json`（9 arms / 37 contrasts / QCRI 46/46 / noise 24/7/6 / 60/63 维 / gaps 0 / $23.045 = ¥165.9243 / 268,047 calls / 卡片 36）；`measured-effects.json` 新增 2 行（共 29 banks）；`test_banks.py` 新增 `ConditionalAccessTest` 5 测试（99/99）；`public-matrix-bin.test.ts` 新增 2 测试（44/44）；`host-arms.yml` + `package.json` check 链；推 `1758efb4`（+ 文档 `775360ce`）→ ci `51979513381`（**success**，17:19:18 UTC）。
 
 **成本。** 本轮实付 **¥5.3280**（$0.740，14,744 calls，cache 91.90–92.18%）；累计成功记录口径 **¥262.3925**；含失败派发现金 **¥265.2206**。
+
+
+
+## R447 更新（27 Dec）— 修正 kind 边界 131/134、状态条件化修复 134/134 = 100%（首次解完全部 held-out 局；6/7 预测确认，1 条证伪）
+
+**结论先行。** 两路并行（commit `09abc671`，ci `51982402411` success；无训练无蒸馏）：`kindfix`（7 条、仅第 4/5 条带工具标签、第 1 条无条件，`--gate-kind`）读 **131/134 = 97.76%** vs 74/134（+42.54pp [33.58, 51.49]，MDE 16.06pp，discordant 58/1，harm 0.78%），put/puttwo 41 局读 5 条 / 1,624 字符、工具 93 局读 7 条 / 1,962 字符；`statepair`（七条 navigate bank + 两臂 `--guard-commandless --state-ledger`）读 **134/134 = 100.00%** vs 70/134（+47.76pp [39.55, 55.97]，MDE 16.73pp，discordant 64/0，harm 0.00%）。修正边界收回 R446 丢失 10 胜中的 8 胜（clean 31/31、cool 21/21），仍低于无门控前沿 2 胜；状态修复补上最后 1 局（puttwo 17/17），guard 304 次触发 0 次复发（对照 1,280 次中 92 次 = 7.31%），heavy rumination 0 局（对照 18 局）。
+
+**产物与校验。** `eval/drivers/alfworld/banks/bank-51920731165-navigate-kindfix.json`（7 条；`source.tagged_positions [4,5]`、`parent_sha256`、`registration:"R447"`；sha256 `680bc272abcc776f…`）；`eval/results/history/alfworld-r447-{kindfix,statepair}-reading.json`（sha256 `fafc4881e22e4fb8…` / `015817b51935b5f9…`）；`poc-public-matrix-r447.json`（9 arms / 39 contrasts / QCRI 48/48 / noise 26/7/6 / 60/63 维 / gaps 0 / $23.7376 = ¥170.9110 / 281,934 calls / 卡片 38）；`measured-effects.json` 新增 2 行（共 31 banks）；`test_banks.py` 新增 `CorrectedBoundaryTest` 3 测试（102/102）；`public-matrix-bin.test.ts` 新增 2 测试（46/46）；`host-arms.yml` + `package.json` check 链；推 `c1888225`（+ 文档 `775360ce`）→ ci `51988121523`（`__MG_CI__`）。
+
+**成本。** 本轮实付 **¥4.9871**（$0.6927，13,887 calls，cache 92.16–92.54%）；累计成功记录口径 **¥267.3796**；含失败派发现金 **¥270.2077**。
