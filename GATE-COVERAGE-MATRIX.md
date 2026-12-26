@@ -2050,3 +2050,16 @@ held writes, memory restores, guard asserts one digest.
 | R445 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r445` + `microglia eval --record poc-public-matrix-r445` + 6 条 grep 断言（summary + 5 行） | wired |
 | R445 CI 记录 | 推 `0ed412c1` → ci `51960520474` success；推 `f4de03d0` → ci `51969740572` **success**（15:57:21 UTC）；docs `2afa3619` → ci `51971721592` **success** | 五路 run `51962303525` / `51962350955` / `51962399621` / `51962447270` / `51962489375` 全 success | verified |
 | R445 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r445-frontier.svg` / `r445-gantt.svg` | 英文 / 中文 | verified |
+
+
+
+| R446 gatekind reading | `eval/results/history/alfworld-r446-gatekind-reading.json` | 7 条带 kinds（1/4/5）；put/puttwo 5 条 / 1,624（41 局），工具 6 条 / 1,794（93 局）；123/134 vs 71/134；+38.81pp [29.85, 47.76] MDE 15.65；discordant 54/2；harm 2/127=1.57%；$0.395；无蒸馏 | verified |
+| R446 minimal3 reading | `eval/results/history/alfworld-r446-minimal3-reading.json` | 3 条 / 1,064；129/134 vs 78/134；+38.06pp [29.10, 47.01] MDE 15.79；54/3；harm 3/124=2.42%；$0.345；无蒸馏 | verified |
+| R446 banks (2) | `eval/drivers/alfworld/banks/bank-51920731165-{navigate-gatekind,minimal3}.json` | gatekind：navigate 逐字 + 1/4/5 标签，`tagged_positions [1,4,5]`；minimal3：entries 1/3/6 逐字，票 22/13/8，`removed_positions [2,4,5,7]`、`removed_votes [14,12,11,2]`、逐条 `removed_text_sha256`；均 `registration:"R446"`、`parent_sha256` | verified |
+| R446 measured-effects | `eval/drivers/alfworld/measured-effects.json` | 新增 2 行：delta_pp 38.81 / 38.06，rendered_chars 1,742 / 1,064，games 134，p 0.0（共 29 行） | verified |
+| R446 public matrix | `eval/results/poc-public-matrix-r446.json` | 9 arms / 37 contrasts / QCRI 46/46 / noise 24/7/6 / 60/63 维 / gaps 0 / 卡片 36 / 新行 `alfworld/kind+anyline-vs-none-anyline@deepseek-flash-gatekind`、`alfworld/anyline-vs-none-anyline@deepseek-flash-minimal3` / 继承 R445 五行 / cost $23.045 = ¥165.9243 / 268,047 calls | verified |
+| R446 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | `ConditionalAccessTest` 5（99/99，先红 5 ERROR FileNotFoundError）；矩阵新增 2 测试（44/44）；`check-workflows.py` 20 files / 25 inputs | verified |
+| R446 wiring | `packages/microglia/src/eval/bin/public-matrix.ts` | `ALFWORLD_R446_*` 常量、`R446_RECORD`、required `always-in@kind+anyline->none@anyline`、2 命令（gatekind 含 `gate_kind=true`）、card token `gatekind`/`minimal3`、id 后缀 `-gatekind`/`-minimal3`、`SINGLE_SECTION`；17 处记录条件 + R445 推入块传播 `R446_RECORD` | verified |
+| R446 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r446` + `microglia eval --record poc-public-matrix-r446` + 5 条 grep 断言（summary、2 行、eval 总览） | wired |
+| R446 CI 记录 | 推 `ddc30f60` → ci `51973278752` success（16:11:04→16:29:16 UTC）；推 `1758efb4`（+ 文档 `775360ce`）→ ci `51979513381` **__MG_CI__**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 两路 run `51975508429` / `51975549832` 全 success | verified |
+| R446 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r446-frontier.svg` / `r446-gantt.svg` | 英文 / 中文 | verified |

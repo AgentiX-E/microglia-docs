@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="490" viewBox="0 0 990 490" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="490" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R446 Gantt: two shorter packs of the seven-rule navigate bank bought in parallel — 91.79% and 96.27%, both below 99.25%</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 5.3280; cumulative success-record spend CNY 262.3925 (cash incl. R434 failed dispatch CNY 265.2206).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="452" stroke="#eef2f7"/>
+<text x="264.0" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:00</text>
+<line x1="343.5" y1="64" x2="343.5" y2="452" stroke="#eef2f7"/>
+<text x="343.5" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:10</text>
+<line x1="423.1" y1="64" x2="423.1" y2="452" stroke="#eef2f7"/>
+<text x="423.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:20</text>
+<line x1="502.6" y1="64" x2="502.6" y2="452" stroke="#eef2f7"/>
+<text x="502.6" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:30</text>
+<line x1="582.1" y1="64" x2="582.1" y2="452" stroke="#eef2f7"/>
+<text x="582.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:40</text>
+<line x1="661.6" y1="64" x2="661.6" y2="452" stroke="#eef2f7"/>
+<text x="661.6" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:50</text>
+<line x1="741.2" y1="64" x2="741.2" y2="452" stroke="#eef2f7"/>
+<text x="741.2" y="470" font-size="10" fill="#6b7280" text-anchor="middle">01:00</text>
+<line x1="820.7" y1="64" x2="820.7" y2="452" stroke="#eef2f7"/>
+<text x="820.7" y="470" font-size="10" fill="#6b7280" text-anchor="middle">01:10</text>
+<line x1="900.2" y1="64" x2="900.2" y2="452" stroke="#eef2f7"/>
+<text x="900.2" y="470" font-size="10" fill="#6b7280" text-anchor="middle">01:20</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">pre-register + 2 banks + tests, push ddc30f60</text>
+<rect x="311.7" y="74" width="31.8" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="349.5" y="89" font-size="10" fill="#374151">ConditionalAccessTest 5</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">CI 51973278752 on ddc30f60 (green)</text>
+<rect x="352.0" y="104" width="144.7" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="502.8" y="119" font-size="10" fill="#374151">success 00:29:16</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">dispatch gatekind (00:29:26) + minimal3 (00:29:48)</text>
+<rect x="498.1" y="134" width="3.0" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="507.1" y="149" font-size="10" fill="#374151">two dispatches</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">minimal3 run 51975549832</text>
+<rect x="501.0" y="164" width="164.0" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="671.0" y="179" font-size="10" fill="#374151">129/134 · $0.345</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">gatekind run 51975508429 (paid arms by 00:49)</text>
+<rect x="498.1" y="194" width="257.7" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="761.8" y="209" font-size="10" fill="#374151">123/134 · $0.395</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">readback, matrix r446, 44 tests, docs</text>
+<rect x="665.0" y="224" width="139.8" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="810.8" y="239" font-size="10" fill="#374151">push 1758efb4 / 775360ce</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">CI 51979513381 on 775360ce (green)</text>
+<rect x="762.3" y="254" width="153.9" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="756.3" y="269" font-size="10" fill="#374151" text-anchor="end">success</text>
+</svg>

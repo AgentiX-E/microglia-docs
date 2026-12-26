@@ -14605,3 +14605,20 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 自有同 harness 可复核最优为 **133/134 = 99.25%**，现在有三条更短（2,808–2,876 字符、10 条）的 bank 打平 R444b，且无 bank 超过 133/134。② 上限残差不再是某条固定缺失规则，而是各 cell 不同、9–40 个纯思考回合的 rumination 尾（50 步上限）——与 R188「turn-budget 句对自身 placebo 无益 −0.73pp」同向；提示面微小改动（票序、一词、加一条）只让末 1–2 局 ±1 摆动。③ 每个 LOO 都赢两个 `KeyChain-None-Safe-219` 试验，`wordone` 则两个全输：R444b 的「一胜一败」是四条新增规则与一词编辑叠加的表面效应，而非稳定结构。④ 下一步最优路径：把注入从「全量规则」转向按任务类/条件（`--gate-kind`）针对 rumination 尾，或把 bank 裁到 3 条最小规则集以降低提示面噪声；文献侧继续对照「When to Forget」按难度条件化与「Closing the Feedback Loop」的证据-生命周期治理。
 
 图：`figures/r445-frontier.svg`、`figures/r445-gantt.svg`；数据：`eval/results/history/alfworld-r445-*-reading.json`、`eval/drivers/alfworld/banks/bank-51952004169-{loo-*,wordone}.json`、`poc-public-matrix-r445.json`。
+
+
+
+## R446 — 把七条 navigate bank 按游戏读短：kind 门控 123/134、三条最小 bank 129/134，提示长度不是残差约束
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本（本轮折合） | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R443/R444a navigate bank（7 条，三次复现）** | **133/134（99.25%）** | 0/128（0.00%） | ¥0.0092 | 0 | 7 entries / 1,962 字符 | 默认；同 dispatch +45.52pp；败局 `...423115` |
+| R444b 精炼 bank（11 条） | 133/134（99.25%） | 0/127（0.00%） | ¥0.0090 + 蒸馏 | 14 critique | 11 entries / 3,147 字符 | 同 dispatch +47.01pp；败局 `...782483` |
+| R446 `minimal3`（3 条，placement+预算） | 129/134（96.27%） | 3/124（2.42%） | ¥0.0093 | 0 | 3 entries / 1,064 字符 | 同 dispatch +38.06pp；examine 16/18、heat 22/23 |
+| R446 `gatekind`（7 条带 kind 标签） | 123/134（91.79%） | 2/127（1.57%） | ¥0.0101 | 0 | 5 或 6 entries / 1,624 或 1,794 字符 | 同 dispatch +38.81pp；clean 26/31、cool 17/21 |
+| R445 LOO/wordone（10–11 条） | 132–133/134 | 0.00–0.78% | ¥0.0092–0.0094 | 0 | 10–11 entries / 2,808–3,149 字符 | 残差为 rumination 尾 |
+| CURATOR / MemRefine / When-to-Forget / Closing-the-Loop / MemHarness / TEPA（参考） | — | — | — | 预算裁剪、事实裁判、双计数器条件化、证据-生命周期、重构而非重放、撤销陈旧先例 | 受预算约束 | arXiv:2606.25115、2606.13177、2604.12007、2606.17591、2607.28272、2608.07429 |
+
+**位置判断。** ① microglia 自有同 harness 可复核最优仍为 **133/134 = 99.25%**（七条 navigate bank，1,962 字符），R446 两个更短的 pack 都低 4–10 胜：99% 档上删规则的提示压缩不免费。② 机制性证据：第 1 条 put/move 规则对工具类（clean、cool）任务同样有用——kind 门控按「规则点名的对象」贴标签选错了边界；第 4/5 条工具规则在工具类值约 4 胜。③ 文献侧：MemHarness（arXiv:2607.28272）指出「重放式检索造成负迁移，应按当前状态重构经验」；TEPA（arXiv:2608.07429）指出失效先例不撤销会让有记忆系统低于无记忆（反转场景 0.210 vs 0.309）。我们的残差不是陈旧规则（无过期事实、bank 静态），而是 50 步上限下的 rumination 尾与提示面敏感；因此下一候选是「按当前状态重构/条件注入」而非再压字符或换标签。④ 下一步：R447 修正 kind 边界（第 1 条对 put 动词以外的任务也可用、工具规则只给工具类但保留第 1 条），或对 rumination 尾引入基于状态的停止/重构规则（预算 ¥3–8）。
+
+图：`figures/r446-frontier.svg`、`figures/r446-gantt.svg`；数据：`eval/results/history/alfworld-r446-{gatekind,minimal3}-reading.json`、`eval/drivers/alfworld/banks/bank-51920731165-{navigate-gatekind,minimal3}.json`、`poc-public-matrix-r446.json`。

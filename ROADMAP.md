@@ -15112,3 +15112,36 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥12.4294**（$1.7263）；累计成功记录口径 **¥257.0645**；含失败派发现金 **¥259.8926**。
+
+
+
+## R446 回读（27 Dec 00:50 GMT+8）— 把七条 navigate bank 按游戏读短：kind 门控 123/134、三条最小 bank 129/134，均低于 133/134 前沿（4/6 预测确认、2 条证伪）
+
+**结论先行。** 两路并行独立 dispatch（commit `ddc30f60`，CI `51973278752` success 16:11:04→16:29:16 UTC；`gatekind` run `51975508429` 00:29:26→01:01:50 GMT+8，`minimal3` run `51975549832` 00:29:48→00:50:25 GMT+8，均为 success；无训练无蒸馏），各自配对同 dispatch `none` 对照，在 134 局 held-out（deepseek-flash、any-line、cap 50、off-peak）上：
+
+| cell（条数 / 每局渲染字符） | 胜局 vs `none` | 配对 Δ（95% CI） | p / MDE | discordant（t/c） | harm（分歧局） | calls / 账单（¥） |
+|---|---:|---:|---:|---:|---:|---:|
+| `gatekind`（7 条带标签；put/puttwo 5 条 / 1,624 共 41 局，工具 6 条 / 1,794 共 93 局） | **123/134 = 91.79%** vs 71/134 | +38.81pp [29.85, 47.76] | 0.0 / 15.65pp | 54 / 2 | 1.57%（2/127） | 7,784 / $0.395（¥2.8440） |
+| `minimal3`（3 条 / 1,064） | **129/134 = 96.27%** vs 78/134 | +38.06pp [29.10, 47.01] | 0.0 / 15.79pp | 54 / 3 | 2.42%（3/124） | 6,960 / $0.345（¥2.4840） |
+
+合计 **14,744 calls，$0.740 = ¥5.3280**（预测 ¥4.9–5.2，ceiling ¥8）。cache 命中 92.18% / 91.90%；helped 54/127（42.52%）与 54/124（43.55%）；identical/diverged 7/127 与 10/124；rumination/game（处理 vs none）6.21/11.41 与 4.20/11.19；refusals/call 0.1642/0.2238 与 0.1331/0.2292。按类：gatekind clean 26/31 vs 13/31、cool 17/21 vs 12/21、examine 18/18、heat 22/23 vs 16/23、put 24/24 vs 3/24、puttwo 16/17 vs 9/17；minimal3 clean 31/31 vs 18/31、cool 21/21 vs 10/21、examine 16/18 vs 17/18、heat 22/23 vs 20/23、put 24/24 vs 4/24、puttwo 15/17 vs 9/17。按层：gatekind hard 54/63 vs 0/63、easy 69/71 vs 71/71；minimal3 hard 54/56 vs 0/56、easy 75/78 vs 78/78。
+
+**设计。** 父 = 七条 navigate bank `bank-51920731165-restore-navigate.json`（7 条 / 1,962 字符 / 133/134 = 99.25%）。`gatekind` 与父逐字一致、票序一致，仅给第 1 条加 `kinds:["put","puttwo"]`、第 4/5 条加 `kinds:["clean","heat","cool","examine"]`，以 `--gate-kind true` 运行——每条规则按「自身文本点名的对象」贴标签：第 1 条点名 put/move 动词，第 4/5 条点名工具；第 2/3/6/7 条不带标签（始终注入）。`minimal3` 只保留第 1、3、6 条（placement 重试、placement 诊断、步数预算；票 22/13/8，逐字），删去第 2/4/5/7 条（搜索、工具识别、工具位置、导航），记 `removed_positions [2,4,5,7]` 与逐条 `removed_text_sha256`。
+
+**关键发现。** ① 两种「把 bank 按游戏读短」都在 91%–96% 档仍显著有益于 none，但都低于 133/134 前沿（跨 dispatch 差 10 局与 4 局）。② kind 门控的边界选错了：第 1 条（`put` 重试 / `move` 回退）对 clean 与 cool 等工具类任务同样有用——门控删掉它后 clean 只有 26/31（minimal3 为 31/31）、cool 17/21（minimal3 为 21/21）。③ `minimal3` 保住 clean 31/31、put 24/24、cool 21/21，但掉 examine 16/18 与 heat 22/23：被删的第 4/5 条（工具识别与工具位置）在工具类任务上值约 4 胜。④ 两路 Δ 统计上不可区分（+38.81 vs +38.06pp），而绝对读数差 6 局（123 vs 129）源于各自 none 对照抽取差（71 vs 78）——134 局下对照侧噪声约 ±4–5 胜，且轮内跨 cell 未配对。⑤ 七条 navigate bank（1,962 字符）仍是默认：99% 档上「删规则的压缩」不免费，提示长度不是当前残差的约束项。
+
+**预注册评分（4/6 确认，2 条证伪）。** ① gatekind 与父逐字一致、仅 1/4/5 条带标签、put/puttwo 渲染 1,624（41 局）、工具 1,794（93 局）、均值 1,742：**确认**；② gatekind Δ ≥ +38pp、CI 排除 0、harm ≤2.5%：**确认**（+38.81pp [29.85, 47.76]，harm 1.57%）；③ gatekind ≥131/134：**证伪**（123）；④ minimal3 3 条 / 1,064 字符且通过校验：**确认**；⑤ minimal3 ≥130/134：**证伪**（129）；⑥ 整轮 ≤ ¥8：**确认**（¥5.3280）。
+
+**公开矩阵 r446。** 9 arms / 37 contrasts / QCRI 46/46 / noise 24/7/6 / 60/63 维 / gaps 0 / $23.045 = ¥165.9243 / 268,047 calls；两新行 `alfworld/kind+anyline-vs-none-anyline@deepseek-flash-gatekind`（+38.81pp）与 `alfworld/anyline-vs-none-anyline@deepseek-flash-minimal3`（+38.06pp），均 BENEFIT/significant，卡片 36；继承 R445 五行（R445 推入块条件改为 `R445 || R446`）；`--check --record poc-public-matrix-r446` 字节级重算通过。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R446 预注册 + 2 bank + `ConditionalAccessTest`（5 测）+ 派发（commit `ddc30f60` → ci `51973278752` **success**） | **完成** | — | ¥0 |
+| R446 两路并行 sweep（runs `51975508429` / `51975549832`，各 2 臂 × 134 局，无训练） | **完成** | — | ¥5.3280 |
+| R446 回读 + 矩阵 r446 + 2 测试（44/44）+ 门禁 + 四外部文档 | **完成**，推 `1758efb4`（+ `775360ce`）→ ci `51979513381`（`__MG_CI__`） | — | ¥0 |
+| R446 双仓文档 + 图（`r446-frontier.svg` / `r446-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| R447 候选：把工具的入口规则与 placement 规则分开重排（kind 边界修正版），或对 rumination 尾的收缩状态机/证据链接（MemHarness 重构而非重放、TEPA 撤销陈旧先例） | 待设计 | 0.5–1 天 | ¥3–8 |
+| P2 nl2charts 外部宿主新臂 | 需重新预注册 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥5.3280**（$0.740）；累计成功记录口径 **¥262.3925**；含失败派发现金 **¥265.2206**。

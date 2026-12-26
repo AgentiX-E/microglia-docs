@@ -22579,3 +22579,22 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 五路并发共享 provider 限流，各 Δ 与本 dispatch `none` 配对，cell 间及与 R444b/seed 比较跨 dispatch 未配对；② 四个 LOO 共享父票序与 6 条逐字种子规则，未隔离顺序效应，只隔离一词；③ split 含同一 `KeyChain-None-Safe-219` 任务的双试验；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
 
 **最终 CI 记录。** 预注册+测试推 `0ed412c1` → ci `51960520474` success（14:22:07→14:37 UTC；alfworld push run `51960520469` success）；回读+矩阵+四文档推 `f4de03d0` → ci `51969740572` **success**（15:57:21 UTC）；docs `2afa3619` → ci `51971721592` **success**。
+
+
+
+## R446 — 七条 navigate bank 两种读短的预注册回读审计（runs 51975508429 / 51975549832，commit ddc30f60，26–27 Dec）
+
+**读数核验。** 两路并行独立重算 8 分片（2 路 × 2 臂 × 4 → 各 134 局）：
+- `gatekind`（7 条，1/4/5 带 `kinds`，`always-in@kind+anyline`）：123/134 = 91.79% vs 71/134 = 52.99%；Δ +38.81pp [29.85, 47.76]，discordant 54/2（56），p = 0.0，MDE 15.65pp，diverged 127（94.78%），harm 2/127 = 1.57%，helped 54/127 = 42.52%，identical 7；`carried` mean 5.694 `{5: 41, 6: 93}`，pack chars `1624 x41, 1794 x93`（与预注册逐值一致）；7,784 calls / $0.395（¥2.8440），cache 92.18%；rumination 6.21 vs 11.41；refusals/call 0.1642 vs 0.2238。
+- `minimal3`（3 条 / 1,064 字符，`always-in@anyline`）：129/134 = 96.27% vs 78/134 = 58.21%；Δ +38.06pp [29.10, 47.01]，discordant 54/3（57），p = 0.0，MDE 15.79pp，diverged 124（92.54%），harm 3/124 = 2.42%，helped 54/124 = 43.55%，identical 10；`carried` mean 3.0，pack chars `1064 x134`；6,960 calls / $0.345（¥2.4840），cache 91.90%；rumination 4.20 vs 11.19；refusals/call 0.1331 vs 0.2292。
+本轮合计 $0.740 = **¥5.3280**、14,744 calls；无训练无蒸馏。按类（处理 vs none）：gatekind clean 26/31 vs 13/31、cool 17/21 vs 12/21、examine 18/18 vs 18/18、heat 22/23 vs 16/23、put 24/24 vs 3/24、puttwo 16/17 vs 9/17；minimal3 clean 31/31 vs 18/31、cool 21/21 vs 10/21、examine 16/18 vs 17/18、heat 22/23 vs 20/23、put 24/24 vs 4/24、puttwo 15/17 vs 9/17。按层：gatekind hard 54/63 vs 0/63（Δ 0.8571）、easy 69/71 vs 71/71（−0.0282）；minimal3 hard 54/56 vs 0/56（0.9643）、easy 75/78 vs 78/78（−0.0385）。
+
+**产物与一致性。** 新 bank `bank-51920731165-navigate-gatekind.json`（7 条，`source.tagged_positions [1,4,5]`、`parent bank-51920731165-restore-navigate.json`、`parent_entries 7`、`parent_sha256`、`registration "R446"`）与 `bank-51920731165-minimal3.json`（3 条 / 1,064 字符，`removed_positions [2,4,5,7]`、`removed_votes [14,12,11,2]`、逐条 `removed_text_sha256`）；reading `eval/results/history/alfworld-r446-gatekind-reading.json`（sha256 `29a59601a93781854bd1d09d38d210e2b55263917fbac8cd599c191d0c9108e1`）、`alfworld-r446-minimal3-reading.json`（sha256 `ad23a830b39a89c9c524ad5aef6cbd6c7c1b6459f63712f3b965f766030f5a9d`）；`poc-public-matrix-r446.json`（9 arms / 37 contrasts / QCRI 46/46 / noise 24/7/6 / 60/63 维 / gaps 0 / $23.045 = ¥165.9243 / 268,047 calls / 卡片 36；`--check` 字节级重算通过）；`measured-effects.json` 新增 2 行（delta_pp 38.81 / 38.06，rendered_chars 1,742 / 1,064，games 134，p 0.0；共 29 banks）。
+
+**测试与覆盖。** TDD：`test_banks.py` 新增 `ConditionalAccessTest` 5 测试（gatekind 是 navigate 逐字 + 1/4/5 标签、逐类渲染 1,624 / 1,794、digest 与父不同、minimal3 三条逐字与票 22/13/8、逐条 removed sha；先红 5 ERROR FileNotFoundError → 放入 bank 后 99/99）；`public-matrix-bin.test.ts` 新增 R446 2 测试（gatekind 行 id `alfworld/kind+anyline-vs-none-anyline@deepseek-flash-gatekind`、candidateArm `always-in@kind+anyline`、命令含 `gate_kind=true`、minimal3 行、继承 R445 行、`--check`；拒绝 wins 与分母不一致的读数；44/44）；`check-workflows.py` 20 files / 25 inputs 通过。零 mock、零跳过。
+
+**接线核验。** `public-matrix.ts`：`ALFWORLD_R446_GATEKIND` / `ALFWORLD_R446_MINIMAL3` 路径常量、`R446_RECORD`、`ALFWORLD_REQUIRED`（gatekind 要求 `always-in@kind+anyline->none@anyline`）、两条 `ALFWORLD_R446_*_COMMAND`、`ALFWORLD_CARD_TOKENS`（`gatekind` / `minimal3`）、`ALFWORLD_ID_SUFFIXES`（`-gatekind` / `-minimal3`）、`SINGLE_SECTION`；17 处记录条件传播为 `… || R446_RECORD`，R445 推入块改为 `R445_RECORD || R446_RECORD`（首次重建 32 contrasts 因漏 R445 五行，裁定后 37 contrasts / QCRI 46/46）。
+
+**诚实边界。** ① 两路并发共享 provider 限流，各 Δ 与本 dispatch `none` 配对，与 R443/R444a 的 133/134 比较跨 dispatch 未配对；② 三个 bank 保持源顺序，未隔离顺序效应；③ kind 标签是预注册的设计输入而非测量最优，负结果关闭的是这次标签方案而非整个 kind 门控族；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录。** 预注册+测试推 `ddc30f60` → ci `51973278752` success（16:11:04→16:29:16 UTC）；回读+矩阵+四文档推 `1758efb4`（+ 外部文档 `775360ce`）→ ci `51979513381` **__MG_CI__**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。
