@@ -1951,5 +1951,5 @@ held writes, memory restores, guard asserts one digest.
 | R437 public matrix | `eval/results/poc-public-matrix-r437.json` | 9 arms / 20 contrasts / QCRI 29/29 / noise 8/6/6 / 60/63 维 / gaps 0 / `|union` 卡片键 / `@deepseek-flash-union` 行 id | verified |
 | R437 tests | `packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | 新增 2 测试（行/卡片/命令、R436 卡片不变、复算、拒绝），共 26/26 | verified |
 | R437 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r437` + `microglia eval --record poc-public-matrix-r437` + 2 条 grep 断言 | wired |
-| R437 CI 记录 | 推 `85be87f3` → ci `51883743349` **success**；推 `234a8655` → ci `51891433648` **success**；docs 本轮推送 → ci 待回填 **success** | 读数、矩阵、文档全绿 | verified |
+| R437 CI 记录 | 推 `85be87f3` → ci `51883743349` **success**；推 `234a8655` → ci `51891433648` **success**；docs `5297d912` → ci `51893097034` **success** **success** | 读数、矩阵、文档全绿 | verified |
 | R437 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r437-frontier.svg` / `r437-gantt.svg` | 英文 / 中文 | verified |
