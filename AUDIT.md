@@ -22578,4 +22578,4 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **诚实边界。** ① 五路并发共享 provider 限流，各 Δ 与本 dispatch `none` 配对，cell 间及与 R444b/seed 比较跨 dispatch 未配对；② 四个 LOO 共享父票序与 6 条逐字种子规则，未隔离顺序效应，只隔离一词；③ split 含同一 `KeyChain-None-Safe-219` 任务的双试验；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
 
-**最终 CI 记录。** 预注册+测试推 `0ed412c1` → ci `51960520474` success（14:22:07→14:37 UTC；alfworld push run `51960520469` success）；回读+矩阵+四文档推 `f4de03d0` → ci `51969740572` **success**（15:57:21 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。
+**最终 CI 记录。** 预注册+测试推 `0ed412c1` → ci `51960520474` success（14:22:07→14:37 UTC；alfworld push run `51960520469` success）；回读+矩阵+四文档推 `f4de03d0` → ci `51969740572` **success**（15:57:21 UTC）；docs `2afa3619` → ci `51971721592` **success**。
