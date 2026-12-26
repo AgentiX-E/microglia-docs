@@ -14435,3 +14435,19 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 的记分牌最大可复核任务成功率增量仍是 R426 的 **+43.28pp（55.22% → 98.51%）**，且该形式在 R435 普查里 **零伤害**；② R434 两个情景臂（cortex BM25 与 microglia 词法锚）无分辨差异（−1.49pp，p = 0.6564），而形式对照（蒸馏 vs 整段）p = 0.00306——下一轮应测紧凑规则 / `move` 兜底形式，而非再换检索器；③ 对齐用户第 8 条：负效应根因是**存储形式与使用方式**（1,957 字符转录在放置前结束）叠加慢局 50 步上限尾部，而非「记忆」不可用；④ R435 为事后描述，不宣称因果、不宣称榜位或 SOTA 排名。
 
 图：`figures/r435-harm-census.svg`、`figures/r435-gantt.svg`；数据：`eval/results/history/alfworld-audit-r434.json`、`eval/results/poc-alfworld-harm-census-r435.json`。
+
+
+## R436 — 同池形式确认：紧凑规则（6 条）vs 整段转录（同 69 胜局），配对 +41.79pp、伤害 2.36%
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本 | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R436 同池蒸馏 6 条规则（`always-in@anyline`）** | **129/134（96.27%）** | **3/127（2.36%）** | **¥0.0061** | 9 次 critique（$0.002431） | 6 entries / 1,437 字符 | 同 dispatch 对照 73/134 = 54.48%；+41.79pp [32.84, 50.75] p=0.0 MDE 16.46 |
+| R426 蒸馏 4 条规则（另一 pass，76 胜） | 132/134（98.51%） | 0/129（0.00%） | ¥0.0127 | 10 次 critique | 4 entries / 1,312 字符 | 跨 dispatch（控制组 74 vs 73） |
+| R434 同池情景 pack（cortex BM25，`packs`） | 120/134（89.55%） | 8/125（6.40%） | ¥0.0081 | 0（离线夹具） | 1 entry / 均值 3,591 字符 | 跨 dispatch 形式对照 |
+| R434 同池情景（词法锚，`retrieved`） | 122/134（91.04%） | 7/125（5.60%） | ¥0.0070 | 0（driver 内检索） | 1 entry / 均值 3,646 字符 | 跨 dispatch 形式对照 |
+| ExpeL（参考，规则式经验蒸馏） | — | — | — | 成功轨迹 critique | 至多 20 条规则 | R426/R436 蒸馏提示同源（`LeapLabTHU/ExpeL`） |
+| Reflexion / Generative Agents（参考，情景文本注入） | — | — | — | — | 整段轨迹/会话 | 与「整段转录」同族形式 |
+
+**位置判断。** ① 同池对照下紧凑规则形式 96.27% / 伤害 2.36% 对情景整段 89.55% / 6.40%（同一 69 胜局，跨 dispatch），R435 的形式机制得到注册确认；② microglia 最好可复核任务成功率仍是 R426 的 132/134 = 98.51%（+43.28pp），R436 的 129/134 在其 3 局内、且在本 dispatch MDE 16.46pp 内，不声称超越 R426；③ 产品默认形态据此定为「紧凑蒸馏规则 bank（`always-in`）」，情景检索保留为零构建成本的备选；④ 本轮所有对照来自同一 harness 配对与公开矩阵 r436，不自称外部 SOTA 榜位。
+
+图：`figures/r436-frontier.svg`、`figures/r436-gantt.svg`；数据：`eval/results/history/alfworld-r436-reading.json`、`eval/drivers/alfworld/banks/bank-51878004782.json`、`poc-public-matrix-r436.json`。

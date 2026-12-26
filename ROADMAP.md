@@ -14822,3 +14822,26 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P2 nl2charts 外部宿主新臂 | 未动（需重新预注册） | 0.5–1 天 | 预计 ¥10–40 |
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥210.6837**；含失败派发现金 **¥213.5118**。
+
+## R436 回读（26 Dec 10:01 GMT+8）— 同池紧凑规则 bank：129/134 = 96.27%，+41.79pp，伤害 2.36%；四条预测全部成立
+
+**结论先行。** 预注册链式派发（run `51878004782`，commit `756e3012`，01:32 UTC 派发，01:59:12 UTC 成功结束；批次八片全部 success，floor/协议作业 success）：用 `--bank-only true --train-run-ids 51799345180` 重读 R430 已付费的 140 局 `valid_seen` 分片（69 胜局，零新训练成本），按注册 ExpeL 设置（cap 20、critique 8、substring、deepseek-flash）蒸出 **6 条规则**（9 次 critique 调用；36 操作 / 33 应用 / 3 拒绝：ADD 6、AGREE 26、EDIT 1；peak 6；正文 1,220 字符、渲染 1,437 字符/局；bank sha256 `1e5571d2…6500c`，pack digest `c344ddb6`，蒸馏账单 $0.002431 = ¥0.0175），在 134 局 held-out、`deepseek-flash`、`any-line`、off-peak 上读出：`none@anyline` 73/134 = 54.48%（4,847 calls，$0.244689，¥0.0131/局），`always-in@anyline` **129/134 = 96.27%**（2,312 calls，$0.112911，**¥0.0061/局**，−54%）。配对 **+41.79pp [+32.84, +50.75]**，p = 0.0，MDE 16.46pp，discordant 59/3，identical 7/134（5.22%），engagement 94.78%，**harm 3/127 = 2.36%**，helped 46.46%。按类：clean 31/31 vs 10/31（+67.74）、put 24/24 vs 3/24（+87.50）、heat 22/23 vs 21/23（+4.35）、cool 19/21 vs 13/21（+28.57）、examine 16/18 vs 18/18（−11.11）、puttwo 17/17 vs 8/17（+52.94）；按层：hard 59/61 vs 0/61（+96.72）、easy 70/73 vs 73/73（−4.11）。拒绝率/调用 0.1471 vs 0.2399；反刍 4.1 vs 11.29 次思考/局；`budget_exhausted` 5 vs 61。
+
+**预注册评分（4/4 确认）。** ① Δ ≥ +30pp 且 CI 排除 0：+41.79pp [32.84, 50.75]；② 胜局 ≥ 126/134：129（比同池情景 pack 的 120/134 高 9 局）；③ harm ≤ 3.5%：2.36%（3/127），且 ≤ 6.40% 的一半（3.20%）；④ 总账单 ≤ ¥10：$0.3576 sweep + $0.002431 蒸馏 = **$0.360031 = ¥2.5922**（off-peak，另一波段 $0.7201 = ¥5.1847），低于 ¥3.5–4.5 预测。
+
+**事后描述（同分片、零调用、未预注册）。** ① `always-in` 全部 5 局败局停在 50 步上限（`budget_exhausted` 5/5；控制组 61 局），平均调用 17.25 vs 36.17；② 3 局受害 = 2 局 `examine`（Bowl/Mug + DeskLamp-308）+ 1 局 `heat`（Mug → CoffeeMachine），两臂同败 2 局均为 `cool`（Mug → CoffeeMachine、Tomato → Microwave）；③ 对 R426 另一 pass 的四规则 bank（132/134，4 条、1,103 字符、76 胜）低 3 局（控制组 73 vs 74；跨 dispatch，且在本 dispatch MDE 16.46pp 内，不成立为可分辨差异）；④ 形式对照：紧凑规则 0.00%（R426）/ 2.36%（R436）对同池情景 pack 6.40%（R434 packs）/ 5.60%（retrieved）。
+
+**边界。** ① 预测 2/3 的对照来自 R434 另一 dispatch（控制组 73 vs 74），仅预测 1 为同 dispatch 配对；② critique 抽样非位确定：同为 69 胜，却蒸出 6 条 / peak 6，措辞与长度为新抽样；③ 未包含失败对照路径（`valid_seen` 每题一次）；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**公开矩阵 r436。** 9 arms / 19 contrasts / QCRI 28/28 / noise 7/6/6 / 60/63 维 / gaps 0 / $16.574 = ¥119.3331 / 138,969 calls；新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-samepool`（BENEFIT/significant），卡片键 `deepseek-flash|134|samepool`，命令含 `bank_only=true` 与 `train_run_ids=51799345180`；R426 行与卡片保持原命令。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R436 预注册 + 推 `756e3012` + CI `51876459996`（success） | **完成** | — | ¥0 |
+| R436 链式派发（run `51878004782`：蒸馏 9 调用 → 6 规则 + 2 臂 × 134 局） | **完成**，run success（01:59:12 UTC） | — | **¥2.5922** |
+| R436 回读 + bank/reading 入库 + 矩阵 r436 + 24 测试 + host-arms/check 链 | **完成**，推 `0595add9` | — | ¥0 |
+| R436 双仓文档 + 图（`r436-frontier.svg` / `r436-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| P2 nl2charts 外部宿主新臂（重新预注册，产品侧零耦合） | 未动 | 0.5–1 天 | 预计 ¥10–40 |
+| P3 跨 backbone（deepseek-v4-pro）自蒸馏复现 | 未动 | 0.5 天设计 + 1.5–2 小时运行 | 预计 ¥8–10 |
+
+**成本。** 本轮实付 **¥2.5922**；累计成功记录口径 **¥213.2759**；含失败派发现金 **¥216.1040**。

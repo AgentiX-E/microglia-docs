@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="410" viewBox="0 0 900 410" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="410" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R436: the compact bank re-distilled from the R430 pass vs its control on ALFWorld deepseek-flash</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, one dispatch, any-line, off-peak. Same 69 wins as the R434 episodic pack (cross-dispatch reference, amber).</text>
+<line x1="100" y1="60.0" x2="870" y2="60.0" stroke="#eef2f7"/>
+<text x="92" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="100" y1="120.0" x2="870" y2="120.0" stroke="#eef2f7"/>
+<text x="92" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="100" y1="180.0" x2="870" y2="180.0" stroke="#eef2f7"/>
+<text x="92" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="100" y1="240.0" x2="870" y2="240.0" stroke="#eef2f7"/>
+<text x="92" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="100" y1="300.0" x2="870" y2="300.0" stroke="#eef2f7"/>
+<text x="92" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="100" y1="360.0" x2="870" y2="360.0" stroke="#eef2f7"/>
+<text x="92" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="190" y="196.6" width="100" height="163.4" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="240" y="186.6" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">54.48%</text>
+<text x="240" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none@anyline</text>
+<text x="240" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">73/134 · R436</text>
+<rect x="420" y="71.2" width="100" height="288.8" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="470" y="61.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">96.27%</text>
+<text x="470" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="470" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">129/134 · R436</text>
+<rect x="650" y="91.4" width="100" height="268.6" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="700" y="81.4" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">89.55%</text>
+<text x="700" y="376" font-size="10.5" fill="#374151" text-anchor="middle">packs</text>
+<text x="700" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">120/134 · R434</text>
+<text x="24" y="402" font-size="10" fill="#6b7280">always-in vs none: +41.79pp [32.84, 50.75] p=0.0 MDE 16.46 (BENEFIT); harm 2.36% (3/127) vs episodic 6.40% (8/125); sweep $0.3576 + distill $0.002431 = CNY 2.5922; R426: 132/134 (98.51%, other pass).</text>
+</svg>

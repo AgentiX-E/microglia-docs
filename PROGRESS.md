@@ -37000,3 +37000,12 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **实现与校验。** `alfworld-harm-census.ts` + bin：压实 12 分片为 `alfworld-audit-r434.json`（3×134，含分片 sha256），由 audit + 两份 reading 产出 `poc-alfworld-harm-census-r435.json`，交叉校验 games/wins/harmed；`--check` 字节级重算；六条 finding 带 `holds` 布尔。模块测试 20、bin 测试 7，模块四维覆盖率 100%；`package.json` check 链 + `host-arms.yml` 检查与 2 条 grep 断言；耦合台账重走 464→465 模块；推 `2ab265b2`，ci `51870999507`。
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥210.6837**；含失败派发现金 **¥213.5118**。
+
+
+## R436 更新（26 Dec）— 同池紧凑规则 bank：129/134 = 96.27%，+41.79pp，伤害 2.36%，四条预测全确认
+
+**结论先行。** R435 把记忆负效应定位为「工作示例形式 × 慢局步数上限尾部」，但形式对照是跨 dispatch 且混着训练 pass 差异。R436 去掉 pass 混淆：用 `--bank-only true --train-run-ids 51799345180` 重读 R430 已付费的 140 局 `valid_seen` 分片（69 胜局；零新训练），9 次 critique 蒸出 **6 条规则**（1,220 字符正文 / 1,437 渲染字符 / 局，peak 6，bank sha `1e5571d2…6500c`，蒸馏 $0.002431 = ¥0.0175），在同一 134 局 held-out（deepseek-flash，any-line，off-peak，run `51878004782`，commit `756e3012`）与同 dispatch 的 `none` 对照：**129/134 = 96.27% 对 73/134 = 54.48%**，配对 **+41.79pp [+32.84, +50.75]**，p = 0.0，MDE 16.46pp，discordant 59/3，engagement 94.78%，**harm 3/127 = 2.36%**（同池情景 pack R434 为 6.40%），helped 46.46%。每局成本 ¥0.0061 对 ¥0.0131（−54%）；5 局败局全部停在 50 步上限。四条预测全部确认（≥126/134、T1 ≥+30pp、harm ≤3.5%、≤¥10）。
+
+**产物与校验。** `eval/results/history/alfworld-r436-reading.json`、`eval/drivers/alfworld/banks/bank-51878004782.json`、`poc-public-matrix-r436.json`（9 arms / 19 contrasts / QCRI 28/28 / noise 7/6/6 / 60/63 维 / gaps 0 / $16.574 = ¥119.3331 / 138,969 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-samepool`（BENEFIT/significant）、`public-matrix-bin.test.ts` 24/24、`package.json` check 链 + `host-arms.yml` 检查与 2 条 grep 断言、`REGISTRATION.md` R436 回读、`measured-effects.json` R436 行、microglia 四文档 + microglia-docs 六文档 + `figures/r436-frontier.svg` / `r436-gantt.svg`；推 `0595add9`。
+
+**成本。** 本轮实付 **¥2.5922**；累计成功记录口径 **¥213.2759**；含失败派发现金 **¥216.1040**。

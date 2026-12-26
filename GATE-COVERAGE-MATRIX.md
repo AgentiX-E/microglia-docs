@@ -1933,3 +1933,13 @@ held writes, memory restores, guard asserts one digest.
 | R435 耦合台账 | `eval/results/poc-coupling.json` | 465 模块（464→465），12 检查通过，core coupled=0 | verified |
 | R435 CI 记录 | `2ab265b2` → ci `51870999507` | 本地：workflows PASS、typecheck 绿、audit:repo ok、vocabulary 0 hits | wired |
 | R435 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r435-harm-census.svg` / `r435-gantt.svg` | 英文 / 中文 | verified |
+
+| R436 reading | `eval/results/history/alfworld-r436-reading.json` | 2 臂 134 局；always-in 129 / none 73；+41.79pp [32.84, 50.75] p=0.0 MDE 16.46；harm 3/127=2.36%；sweep $0.3576，蒸馏 $0.002431 | verified |
+| R436 bank | `eval/drivers/alfworld/banks/bank-51878004782.json` | 6 条规则 / 1,220 字符 / 渲染 1,437；9 次 critique；sha `1e5571d2…6500c`；来自 run `51799345180` 的 69 胜 | verified |
+| R436 measured-effects | `eval/drivers/alfworld/measured-effects.json` | R436 行：delta_pp 41.79，rendered_chars 1437，games 134，p 0.0 | verified |
+| R436 public matrix | `eval/results/poc-public-matrix-r436.json` | 9 arms / 19 contrasts / QCRI 28/28 / noise 7/6/6 / 60/63 维 / gaps 0 / `|samepool` 卡片键 / `@deepseek-flash-samepool` 行 id | verified |
+| R436 tests | `packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | 新增 2 测试（行/卡片/命令、R426 卡片不变、复算、拒绝），共 24/24 | verified |
+| R436 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r436` + `microglia eval --record poc-public-matrix-r436` + 2 条 grep 断言 | wired |
+| R436 本地门禁 | `check-workflows.py`、`check-coupling-ledger.mjs`、`typecheck`、`audit:repo` | workflows PASS；465 模块（无新增）；typecheck / audit ok | verified |
+| R436 CI 记录 | 推 `756e3012` → ci `51876459996`（预注册）；推 `0595add9` → ci 待回填（预期 success） | 读数与文档 | wired |
+| R436 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r436-frontier.svg` / `r436-gantt.svg` | 英文 / 中文 | verified |

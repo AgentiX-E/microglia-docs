@@ -22422,3 +22422,16 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 事后描述性普查，未预注册；② 温度 0 非位确定、未做反事实重放，共现不等于因果；③ R426 行是跨 dispatch 对照（两行控制组同为 74 胜）；④ 伤害率分母为各臂分歧局；⑤ 动词差异是轨迹描述而非对任何臂的修复。
 
 **最终 CI 记录。** 推 `2ab265b2` → microglia ci `51870999507` **success**；本地复核 `check-workflows.py` PASS、`eval:alfworld-harm-census -- --check` 重算通过、`readme-layers.test.ts` 7/7、`check-chain.test.ts` 2/2、`pnpm typecheck` 绿、`audit:repo` ok、`audit:vocabulary` 0 hits。
+
+
+## R436 — 同池紧凑规则 bank 回读审计（run 51878004782，commit 756e3012，26 Dec）
+
+**读数核验。** 独立重算 8 个分片（2 臂 × 4）：`always-in@anyline` 129/134 胜（分片 31+34+32+32）、`none@anyline` 73/134 胜；配对 delta +41.79pp，bootstrap CI [32.84, 50.75]，discordant 59/3，MDE 16.46pp，identical 7；harm 3/127 = 2.36%；engagement 94.78%。每臂账单：`always-in` $0.112911（2,312 calls，¥0.8130），`none` $0.244689（4,847 calls，¥1.7618）；sweep 合计 $0.3576 = ¥2.5747；蒸馏账单 $0.002431 = ¥0.0175（9 次 critique，36 操作 / 33 应用 / 3 拒绝，peak 6）；本轮合计 $0.360031 = ¥2.5922。
+
+**产物与一致性。** `eval/results/history/alfworld-r436-reading.json`（sha `1b0f3906…`，slices 为 basename 列表）、`eval/drivers/alfworld/banks/bank-51878004782.json`（sha `1e5571d2…6500c`，与 run 产物一致）、`poc-public-matrix-r436.json`（9 arms / 19 contrasts / QCRI 28/28 / noise 7/6/6 / 60/63 维 / gaps 0 / $16.574 = ¥119.3331 / 138,969 calls；`--check` 字节级重算通过）、`measured-effects.json` R436 行（delta_pp 41.79，rendered_chars 1437，games 134，p 0.0）。
+
+**测试与覆盖。** `public-matrix-bin.test.ts` 新增 R436 两条测试（行 id `@deepseek-flash-samepool`、卡片键 `|samepool`、命令含 `bank_only=true` 与 `train_run_ids=51799345180`、R426 卡片命令不变、`--check` 复算；wins/rate 不一致拒绝），共 24/24；`check-chain.test.ts` 2/2；`readme-layers.test.ts` 7/7；`check-workflows.py` PASS；`check-coupling-ledger.mjs` 465 模块（无新增模块）；`typecheck`、`audit:repo` 本地通过。TDD：先写测试看到 2 failed，再实现至 2 passed。
+
+**诚实边界。** ① 形式预测（2/3）与 R434 情景臂为跨 dispatch 对照（控制组 73 vs 74），仅预测 1 为同 dispatch 配对；② critique 非位确定，6 条/peak 6 为新抽样（R426 为 4 条/peak 4）；③ 无失败对照路径；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录（待 grep 回填）。** 推 `0595add9` → CI 运行中；README 层表 319 模块 / 147,188 行不变（无新增模块）。
