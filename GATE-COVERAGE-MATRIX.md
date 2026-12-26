@@ -2061,7 +2061,7 @@ held writes, memory restores, guard asserts one digest.
 | R446 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | `ConditionalAccessTest` 5（99/99，先红 5 ERROR FileNotFoundError）；矩阵新增 2 测试（44/44）；`check-workflows.py` 20 files / 25 inputs | verified |
 | R446 wiring | `packages/microglia/src/eval/bin/public-matrix.ts` | `ALFWORLD_R446_*` 常量、`R446_RECORD`、required `always-in@kind+anyline->none@anyline`、2 命令（gatekind 含 `gate_kind=true`）、card token `gatekind`/`minimal3`、id 后缀 `-gatekind`/`-minimal3`、`SINGLE_SECTION`；17 处记录条件 + R445 推入块传播 `R446_RECORD` | verified |
 | R446 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r446` + `microglia eval --record poc-public-matrix-r446` + 5 条 grep 断言（summary、2 行、eval 总览） | wired |
-| R446 CI 记录 | 推 `ddc30f60` → ci `51973278752` success（16:11:04→16:29:16 UTC）；推 `1758efb4`（+ 文档 `775360ce`）→ ci `51979513381` **success**（17:19:18 UTC）；docs `01129862` → ci `51979754918` **success** | 两路 run `51975508429` / `51975549832` 全 success | verified |
+| R446 CI 记录 | 推 `ddc30f60` → ci `51973278752` success（16:11:04→16:29:16 UTC）；推 `1758efb4`（含四外部文档）→ ci `51979513381` **success**（17:19:18 UTC）；docs `01129862` → ci `51979754918` **success** | 两路 run `51975508429` / `51975549832` 全 success | verified |
 | R446 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r446-frontier.svg` / `r446-gantt.svg` | 英文 / 中文 | verified |
 
 
@@ -2073,5 +2073,5 @@ held writes, memory restores, guard asserts one digest.
 | R447 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | `CorrectedBoundaryTest` 3（102/102，先红 3 ERROR FileNotFoundError）；矩阵新增 2 测试（46/46）；`check-workflows.py` 20 files / 25 inputs | verified |
 | R447 wiring | `packages/microglia/src/eval/bin/public-matrix.ts` | `ALFWORLD_R447_*` 常量、`R447_RECORD`、required 两条、2 命令（kindfix 含 `gate_kind=true`；statepair 含 `guard_commandless=true`、`state_ledger=true`）、card token `kindfix`/`statepair`、id 后缀 `-kindfix`/`-statepair`、`SINGLE_SECTION`；19 处记录条件 + R446 推入块传播 `R447_RECORD` | verified |
 | R447 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r447` + `microglia eval --record poc-public-matrix-r447` + 5 条 grep 断言（summary、2 行、eval 总览） | wired |
-| R447 CI 记录 | 推 `09abc671` → ci `51982402411` success（17:26:26→17:42 UTC）；推 `c1888225`（+ 文档 `775360ce`）→ ci `51988121523` **__MG_CI__**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 两路 run `51984302189` / `51984336679` 全 success | verified |
+| R447 CI 记录 | 推 `09abc671` → ci `51982402411` success（17:26:26→17:42 UTC）；推 `c1888225`（含四外部文档）→ ci `51988121523` **success**（18:33:36 UTC）；docs `15c101a1` → ci `51988328776` **success** | 两路 run `51984302189` / `51984336679` 全 success | verified |
 | R447 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r447-frontier.svg` / `r447-gantt.svg` | 英文 / 中文 | verified |
