@@ -1941,5 +1941,5 @@ held writes, memory restores, guard asserts one digest.
 | R436 tests | `packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | 新增 2 测试（行/卡片/命令、R426 卡片不变、复算、拒绝），共 24/24 | verified |
 | R436 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r436` + `microglia eval --record poc-public-matrix-r436` + 2 条 grep 断言 | wired |
 | R436 本地门禁 | `check-workflows.py`、`check-coupling-ledger.mjs`、`typecheck`、`audit:repo` | workflows PASS；465 模块（无新增）；typecheck / audit ok | verified |
-| R436 CI 记录 | 推 `756e3012` → ci `51876459996`（预注册）；推 `0595add9` → ci 待回填（预期 success） | 读数与文档 | wired |
+| R436 CI 记录 | 推 `756e3012` → ci `51876459996` **success**；推 `0595add9` → ci `51881082948` **success**；docs `6380d5a5` → `51881289032` **success** | 读数、矩阵、文档全绿 | verified |
 | R436 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r436-frontier.svg` / `r436-gantt.svg` | 英文 / 中文 | verified |

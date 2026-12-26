@@ -22434,4 +22434,4 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **诚实边界。** ① 形式预测（2/3）与 R434 情景臂为跨 dispatch 对照（控制组 73 vs 74），仅预测 1 为同 dispatch 配对；② critique 非位确定，6 条/peak 6 为新抽样（R426 为 4 条/peak 4）；③ 无失败对照路径；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
 
-**最终 CI 记录（待 grep 回填）。** 推 `0595add9` → CI 运行中；README 层表 319 模块 / 147,188 行不变（无新增模块）。
+**最终 CI 记录。** 预注册推 `756e3012` → microglia ci `51876459996` **success**；回读推 `0595add9` → microglia ci `51881082948` **success**；docs 推 `6380d5a5` → docs ci `51881289032` **success**。README 层表仍为 `eval` 319 模块 / 147,188 行（无新增模块）；本地 `check-workflows.py` PASS、`check-coupling-ledger.mjs` 465 模块、`typecheck` / `audit:repo` ok。
