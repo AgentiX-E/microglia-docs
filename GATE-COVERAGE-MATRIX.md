@@ -2005,7 +2005,7 @@ held writes, memory restores, guard asserts one digest.
 | R442 public matrix | `eval/results/poc-public-matrix-r442.json` | 9 arms / 25 contrasts / QCRI 34/34 / noise 12/7/6 / 60/63 维 / gaps 0 / `|top6` 卡片键 / `@deepseek-flash-top6` 行 id / cost $18.8257 = ¥135.5454 / 183,493 calls | verified |
 | R442 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | TopVoteCullTest 4 测试（先红 4 ERROR 后 77/77）；矩阵新增 2 测试（先红 2 failed 后 36/36） | verified |
 | R442 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r442` + `microglia eval --record poc-public-matrix-r442` + 2 条 grep 断言（summary `arms=9 contrasts=25 qcri=34/34 ...` 与 `top6` 行） | wired |
-| R442 CI 记录 | 推 `130f3a18` → ci `51926937941` **success**；推 `e60ba63a` → ci `51932952760` **success**（10:29:57 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R442 CI 记录 | 推 `130f3a18` → ci `51926937941` **success**；推 `e60ba63a` → ci `51932952760` **success**（10:29:57 UTC）；docs `18fc79ab` → ci `51935006758` **success** | 读数、矩阵、文档全绿 | verified |
 | R442 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r442-frontier.svg` / `r442-gantt.svg` | 英文 / 中文 | verified |
 
 | R441 种子映射勘误 | `ROADMAP.md`、`AUDIT.md`、`GATE-COVERAGE-MATRIX.md` | 4/6 逐字保留实为输出条目 1/4/5/13（seed 4/1/3/5，票数 22/12/11/2），条目 2 为 seed 2 超集，seed 6 重写为条目 8/10；数值未变（docs `f4a5416c` → ci `51926992050` **success**） | verified |
