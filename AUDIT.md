@@ -22496,12 +22496,14 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 
 **读数核验。** 独立重算 8 分片（2 臂 × 4 → 134 局）：`always-in@anyline`（18 条规则）132/134（33+33+34+32），`none@anyline` 84/134（19+23+24+18）；配对 delta +35.82pp，bootstrap CI [26.87, 44.03]，discordant 50/2（52），p = 0.0，MDE 15.08pp，engagement 125/134 = 93.28%（identical 9/134），harm 2/125 = 1.60%，helped 50/125 = 40.00%。按类：clean 31/31 vs 15/31、put 24/24 vs 7/24、heat 22/23 vs 20/23、cool 21/21 vs 16/21、examine 18/18 vs 18/18、puttwo 16/17 vs 8/17；按层 hard 50/50 vs 0/50、easy 82/84 vs 84/84。每臂账单：`always-in` $0.113555（2,075 calls，¥0.8176）、`none` $0.231848（4,633 calls，¥1.6693），sweep 合计 $0.3454 = ¥2.4869；蒸馏 $0.004672 = ¥0.0336（14 calls）；本轮合计 **¥2.5205**。全部 134 局 `pack_chars` 5,054 / `pack_entries` 18，pack digest `591ae979`、运行期 digest `5a5ec48f` 与 bank 重算一致。
 
-**种子审计（零调用）。** 6 条种子（`bank-51885712602.json`，1,055 text 字符，票数 12,12,11,11,2,2）在 18 条输出中全部可溯源、无 REMOVE：条目 1/3/4/5 逐字保留（票数 22/13/12/8），seed 2 被 EDIT 为超集（追加「若位置为空或无用则及时离开」），seed 6 被重写为条目 8/10（「全部实例立即取走、逐件放置；分散则记住位置返回」）；53 次操作 ADD 12 / AGREE 33 / EDIT 8 / REMOVE 0，peak 18，0 剔除/拒绝/空回复/重试。预测 2（6–12 条 / ≤2,500 渲染字符）被证伪：18 条 / 5,054 字符。
+**种子审计（零调用）。** 6 条种子（`bank-51885712602.json`，1,055 text 字符，票数 12,12,11,11,2,2）在 18 条输出中全部可溯源、无 REMOVE：输出条目 1/4/5/13 逐字保留（对应 seed 4/1/3/5，票数 22/12/11/2），seed 2 被 EDIT 为超集（输出条目 2，票数 12→14，追加「若位置为空或无用则及时离开」），seed 6 被重写为条目 8/10（「全部实例立即取走、逐件放置；分散则记住位置返回」）；53 次操作 ADD 12 / AGREE 33 / EDIT 8 / REMOVE 0，peak 18，0 剔除/拒绝/空回复/重试。预测 2（6–12 条 / ≤2,500 渲染字符）被证伪：18 条 / 5,054 字符。
 
 **产物与一致性。** `eval/results/history/alfworld-r441-reading.json`（sha256 `6664fffa0e336139109661d5d9c63a3906c818b1a5f61097d9bf4e5959b247a5`）、`eval/drivers/alfworld/banks/bank-51920731165.json`（sha256 `d16f6fd8022569a5e97772af6c07333cc78916057f95731a746e54b0cafcd5cd`）、`poc-public-matrix-r441.json`（9 arms / 24 contrasts / QCRI 33/33 / noise 11/7/6 / 60/63 维 / gaps 0 / $18.4703 = ¥132.9865 / 176,319 calls；`--check` 字节级重算通过）、`measured-effects.json` R441 行（delta_pp 35.82，rendered_chars 5054，games 134，p 0.0；共 16 banks）；`distill.py --seed-bank`、`distill_mode` 第三开关 `seed=<path>`、`alf_dispatch.py --distill-seed`；`alfworld.yml` 25 inputs 上限内。
 
 **测试与覆盖。** TDD：`test_distill.py` 新增 12 测试（SeedBank 5 / ContrastSeedBuild 4 / ContrastSeedMain 3；先红后 80/80 通过，`distill.py` 覆盖 99% 行/分支）；`test_alf_dispatch.py` 新增 7 测试后 107/107（含 `distill_mode=contrast+kinds=puttwo+seed=…` 组装与拒绝）；`public-matrix-bin.test.ts` 新增 R441 2 测试后 34/34；`test_cli.py` 14/14；`check-workflows.py` PASS（20 files，25 inputs）；`typecheck` 通过；无新增模块，耦合台账不变。
 
 **诚实边界。** ① 精炼对照 R437 属跨 dispatch（本轮控制 84 vs R437 72），预测 3–6 同 dispatch；② 14 对为同类跨实例配对（10 条胜局循环配对 14 个失败局）；③ 每对一次 critique、cap 20、substring；④ 温度 0 非位精确；⑤ 无 key/PAT 入库、无跳过测试。
+
+**种子映射勘误（26 Dec 回填）。** R441 首版文档把 4 条逐字保留的种子写作「条目 1/3/4/5（票数 22/13/12/8）」，与 bank 逐条比对不符：逐字保留的是输出条目 1/4/5/13（对应 seed 4/1/3/5，票数 22/12/11/2），输出条目 2 是 seed 2 的超集编辑（票数 12→14），seed 6 重写为条目 8/10；条目 3（13 票）与条目 6（8 票）是 critique 新增规则。ROADMAP.md 与 GATE-COVERAGE-MATRIX.md 同步更正，所有比率与结论数值不变。
 
 **最终 CI 记录。** 预注册+实现推 `94f5652b` → ci `51918753905` **success**；回读+矩阵+文档推 `70eea83f` → ci `51924038124` **success**（09:05:31 UTC）；docs `a928c1c1` → ci `51925889052` **success**。
