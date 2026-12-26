@@ -1960,5 +1960,5 @@ held writes, memory restores, guard asserts one digest.
 | R438 public matrix | `eval/results/poc-public-matrix-r438.json` | 9 arms / 21 contrasts / QCRI 30/30 / noise 8/7/6 / 60/63 维 / gaps 0 / `|no-move` 卡片键 / `@deepseek-flash-no-move` 行 id | verified |
 | R438 tests | `packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | 新增 2 测试（行/卡片/命令、R437 卡片不变、复算、拒绝），共 28/28 | verified |
 | R438 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r438` + `microglia eval --record poc-public-matrix-r438` + 2 条 grep 断言 | wired |
-| R438 CI 记录 | 推 `30d88451` → ci `51893917825` **success**；推 `beea0035` → ci `51898794653` **success**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R438 CI 记录 | 推 `30d88451` → ci `51893917825` **success**；推 `beea0035` → ci `51898794653` **success**；docs `d76301f7` → ci `51900953243` **success** | 读数、矩阵、文档全绿 | verified |
 | R438 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r438-frontier.svg` / `r438-gantt.svg` | 英文 / 中文 | verified |
