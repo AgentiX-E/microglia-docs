@@ -1996,3 +1996,16 @@ held writes, memory restores, guard asserts one digest.
 | R441 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r441` + `microglia eval --record poc-public-matrix-r441` + 2 条 grep 断言（`[matrix] poc-public-matrix-r441 arms=9 contrasts=24 qcri=33/33 noise=11/7/6 dimensions=60/63 gaps=0 cost=$18.4703 (CNY 132.9865) calls=176319` 与 `alfworld/anyline-vs-none-anyline@deepseek-flash-seeded` 行） | wired |
 | R441 CI 记录 | 推 `94f5652b` → ci `51918753905` **success**；推 `70eea83f` → ci `51924038124` **success**（09:05:31 UTC）；docs `a928c1c1` → ci `51925889052` **success** | 读数、矩阵、文档全绿 | verified |
 | R441 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r441-frontier.svg` / `r441-gantt.svg` | 英文 / 中文 | verified |
+
+
+
+| R442 reading | `eval/results/history/alfworld-r442-reading.json` | 2 臂 134 局；always-in 128 / none 73；+41.04pp [32.09, 50.75] p=0.0 MDE 16.60；harm 4/126=3.17%；sweep $0.3554；无蒸馏 | verified |
+| R442 top6 bank | `eval/drivers/alfworld/banks/bank-51920731165-top6.json` | 6 条规则 / 1,482 正文 / 1,699 渲染字符（R441 5,054 的 33.6%）；票数 22/14/13/12/11/8；父 bank sha `d16f6fd8…afcd5cd`；digest `8f3bfe33`；sha `0139cb21…05c67d3` | verified |
+| R442 measured-effects | `eval/drivers/alfworld/measured-effects.json` | R442 行：delta_pp 41.04，rendered_chars 1699，games 134，p 0.0（共 17 行） | verified |
+| R442 public matrix | `eval/results/poc-public-matrix-r442.json` | 9 arms / 25 contrasts / QCRI 34/34 / noise 12/7/6 / 60/63 维 / gaps 0 / `|top6` 卡片键 / `@deepseek-flash-top6` 行 id / cost $18.8257 = ¥135.5454 / 183,493 calls | verified |
+| R442 tests | `eval/drivers/alfworld/test_banks.py`、`public-matrix-bin.test.ts` | TopVoteCullTest 4 测试（先红 4 ERROR 后 77/77）；矩阵新增 2 测试（先红 2 failed 后 36/36） | verified |
+| R442 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r442` + `microglia eval --record poc-public-matrix-r442` + 2 条 grep 断言（summary `arms=9 contrasts=25 qcri=34/34 ...` 与 `top6` 行） | wired |
+| R442 CI 记录 | 推 `130f3a18` → ci `51926937941` **success**；推 `e60ba63a` → ci `51932952760` **success**（10:29:57 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R442 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r442-frontier.svg` / `r442-gantt.svg` | 英文 / 中文 | verified |
+
+| R441 种子映射勘误 | `ROADMAP.md`、`AUDIT.md`、`GATE-COVERAGE-MATRIX.md` | 4/6 逐字保留实为输出条目 1/4/5/13（seed 4/1/3/5，票数 22/12/11/2），条目 2 为 seed 2 超集，seed 6 重写为条目 8/10；数值未变（docs `f4a5416c` → ci `51926992050` **success**） | verified |

@@ -22507,3 +22507,17 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **种子映射勘误（26 Dec 回填）。** R441 首版文档把 4 条逐字保留的种子写作「条目 1/3/4/5（票数 22/13/12/8）」，与 bank 逐条比对不符：逐字保留的是输出条目 1/4/5/13（对应 seed 4/1/3/5，票数 22/12/11/2），输出条目 2 是 seed 2 的超集编辑（票数 12→14），seed 6 重写为条目 8/10；条目 3（13 票）与条目 6（8 票）是 critique 新增规则。ROADMAP.md 与 GATE-COVERAGE-MATRIX.md 同步更正，所有比率与结论数值不变。
 
 **最终 CI 记录。** 预注册+实现推 `94f5652b` → ci `51918753905` **success**；回读+矩阵+文档推 `70eea83f` → ci `51924038124` **success**（09:05:31 UTC）；docs `a928c1c1` → ci `51925889052` **success**。
+
+
+
+## R442 — 票数预算裁剪回读审计（run 51928861141，commit 130f3a18，26 Dec）
+
+**读数核验。** 独立重算 8 分片（2 臂 × 4 → 134 局）：`always-in@anyline`（6 条规则）128/134（32+32+32+32），`none@anyline` 73/134（18+20+20+15）；配对 delta +41.04pp，bootstrap CI [32.09, 50.75]，discordant 59/4（63），p = 0.0，MDE 16.60pp，engagement 126/134 = 94.03%（identical 8/134），harm 4/126 = 3.17%，helped 59/126 = 46.83%。按类：clean 31/31 vs 13/31、put 23/24 vs 5/24、heat 22/23 vs 20/23、cool 20/21 vs 11/21、examine 17/18 vs 16/18、puttwo 15/17 vs 8/17；按层 hard 59/61 vs 0/61、easy 69/73 vs 73/73。每臂账单：`always-in` $0.112558（2,347 calls，¥0.8104）、`none` $0.242795（4,827 calls，¥1.7481），sweep 合计 $0.3554 = **¥2.5589**；无训练、无蒸馏。全部 134 局 `pack_chars` 1,699 / `pack_entries` 6，pack digest `8f3bfe33`、运行期 digest `0849f0a542db154f` 与裁剪 bank 重算一致。
+
+**产物与一致性。** `eval/results/history/alfworld-r442-reading.json`（sha256 `099f9d9aad1d219a82015f9db3d41e854fbda4ee369e366fa511616a5d1fb115`）、`eval/drivers/alfworld/banks/bank-51920731165-top6.json`（sha256 `0139cb21494292ab34f07f732d4798dea8f5db1b0c12777eb167a266f05c67d3`）、`poc-public-matrix-r442.json`（9 arms / 25 contrasts / QCRI 34/34 / noise 12/7/6 / 60/63 维 / gaps 0 / $18.8257 = ¥135.5454 / 183,493 calls；`--check` 字节级重算通过）、`measured-effects.json` R442 行（delta_pp 41.04，rendered_chars 1699，games 134，p 0.0；共 17 banks）。
+
+**测试与覆盖。** TDD：`test_banks.py` 新增 `TopVoteCullTest` 4 测试（先红 4 ERROR 文件缺失；把「低于三分之一」断言改为精确 1,699 / 5,054 后 77/77 通过）；`public-matrix-bin.test.ts` 新增 R442 2 测试（先红 2 failed，接线后 36/36 通过）；`check-workflows.py` PASS（20 files，25 inputs）；`test_score_bank.py` 通过；无 Python 模块新增，`distill.py` 覆盖 99% 不变。
+
+**诚实边界。** ① 与 R441/R437 的 132/134 比较为跨 dispatch，不可配对；预测 3/4 与 harm 为同 dispatch；② 单切点 top-6，不证明对 k 单调；③ 票数继承父 bank、不重计；④ prompt 为 R441 前缀子集；⑤ 温度 0 非位精确；⑥ 无 key/PAT 入库、无跳过测试。
+
+**最终 CI 记录。** 预注册+裁剪 bank 推 `130f3a18` → ci `51926937941` **success**；回读+矩阵+文档推 `e60ba63a` → ci `51932952760` **success**（10:29:57 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success**。

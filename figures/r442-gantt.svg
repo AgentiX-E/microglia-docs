@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="490" viewBox="0 0 990 490" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="490" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R442 Gantt: vote-budget cull — 6 highest-vote rules at 128/134 (95.52%) vs 73/134 (54.48%), four wins below R441</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 2.5589; cumulative success-record spend CNY 231.9819 (cash incl. R434 failed dispatch CNY 234.8100).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="452" stroke="#eef2f7"/>
+<text x="264.0" y="470" font-size="10" fill="#6b7280" text-anchor="middle">17:10</text>
+<line x1="343.5" y1="64" x2="343.5" y2="452" stroke="#eef2f7"/>
+<text x="343.5" y="470" font-size="10" fill="#6b7280" text-anchor="middle">17:20</text>
+<line x1="423.1" y1="64" x2="423.1" y2="452" stroke="#eef2f7"/>
+<text x="423.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">17:30</text>
+<line x1="502.6" y1="64" x2="502.6" y2="452" stroke="#eef2f7"/>
+<text x="502.6" y="470" font-size="10" fill="#6b7280" text-anchor="middle">17:40</text>
+<line x1="582.1" y1="64" x2="582.1" y2="452" stroke="#eef2f7"/>
+<text x="582.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">17:50</text>
+<line x1="661.6" y1="64" x2="661.6" y2="452" stroke="#eef2f7"/>
+<text x="661.6" y="470" font-size="10" fill="#6b7280" text-anchor="middle">18:00</text>
+<line x1="741.2" y1="64" x2="741.2" y2="452" stroke="#eef2f7"/>
+<text x="741.2" y="470" font-size="10" fill="#6b7280" text-anchor="middle">18:10</text>
+<line x1="820.7" y1="64" x2="820.7" y2="452" stroke="#eef2f7"/>
+<text x="820.7" y="470" font-size="10" fill="#6b7280" text-anchor="middle">18:20</text>
+<line x1="900.2" y1="64" x2="900.2" y2="452" stroke="#eef2f7"/>
+<text x="900.2" y="470" font-size="10" fill="#6b7280" text-anchor="middle">18:30</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">pre-register R442 + top6 bank + push 130f3a18</text>
+<rect x="312.1" y="74" width="8.9" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="327.0" y="89" font-size="10" fill="#374151">TopVoteCullTest + registration</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">CI 51926937941 on 130f3a18 (green)</text>
+<rect x="312.6" y="104" width="140.2" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="458.9" y="119" font-size="10" fill="#374151">success</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">dispatch R442 run 51928861141</text>
+<rect x="454.2" y="134" width="6.0" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="466.2" y="149" font-size="10" fill="#374151">sweep=true + rules=bank-51920731165-top6.json</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">sweep 8 shards (6-rule pack)</text>
+<rect x="455.1" y="164" width="249.9" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="711.0" y="179" font-size="10" fill="#374151">$0.3554</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">run completes (18:05:27)</text>
+<rect x="705.0" y="194" width="5.7" height="22" rx="3" fill="#6d28d9" opacity="0.9"/>
+<text x="716.7" y="209" font-size="10" fill="#374151">128/134 vs 73/134</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">readback, matrix r442, 36 tests, docs</text>
+<rect x="705.0" y="224" width="52.0" height="22" rx="3" fill="#be123c" opacity="0.9"/>
+<text x="762.9" y="239" font-size="10" fill="#374151">push e60ba63a</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">CI 51932952760 on e60ba63a (green)</text>
+<rect x="757.5" y="254" width="142.4" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="751.5" y="269" font-size="10" fill="#374151" text-anchor="end">success</text>
+</svg>

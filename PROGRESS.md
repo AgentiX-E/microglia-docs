@@ -37055,3 +37055,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r441-reading.json`（sha256 `6664fffa…9b247a5`）、`eval/drivers/alfworld/banks/bank-51920731165.json`（sha256 `d16f6fd8…afcd5cd`）、`poc-public-matrix-r441.json`（9 arms / 24 contrasts / QCRI 33/33 / noise 11/7/6 / 60/63 维 / gaps 0 / $18.4703 = ¥132.9865 / 176,319 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-seeded`（BENEFIT）、`public-matrix-bin.test.ts` 34 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R441 行（共 16 banks）、`distill.py --seed-bank` + `distill_mode` seed 开关、`alf_dispatch.py --distill-seed`；推 `94f5652b` → ci `51918753905` **success**，推 `70eea83f` → ci `51924038124`（**success**，09:05:31 UTC）。
 
 **成本。** 本轮实付 **¥2.5205**；累计成功记录口径 **¥229.4230**；含失败派发现金 **¥232.2511**。
+
+
+
+## R442 更新（26 Dec）— 票数预算裁剪：R441 种子 bank 裁到 6 条最高票规则（1,699 字符），128/134 = 95.52%，比未裁少 4 胜、harm 升到 3.17%
+
+**结论先行。** 独立 sweep（run `51928861141`，commit `130f3a18`，无训练/无蒸馏）跑 R441 18 条种子 bank 的 top-6 按票裁剪版（`bank-51920731165-top6.json`，票数 22/14/13/12/11/8，1,699 渲染字符 = 33.6%），与 `none` 对照 134 局 held-out 配对：**128/134 = 95.52% vs 73/134 = 54.48%**，+41.04pp [+32.09, +50.75]，p = 0.0，MDE 16.60pp，discordant 59/4，**harm 3.17%（4/126）**，helped 46.83%，engagement 94.03%。3/6 预测确认（Δ、`puttwo`+`heat` 37/40、成本 ¥2.5589），预测 1（≥130）与 2（≥132）与 4（harm ≤2.5%）证伪：相对 R441 少 4 胜（put 23/24、cool 20/21、examine 17/18、puttwo 15/17），4 个受害局均到 50 步上限，分别对应被裁的多实例改写、导航循环破除、换介词/容器核验条目。票数秩不是充分策展信号：它数 critique 编辑而非下游价值（arXiv:2605.12978、arXiv:2610.17544），预算裁剪需结果挂钩的价值信号（CURATOR arXiv:2606.25115、MemRefine arXiv:2606.13177、arXiv:2607.17545）。
+
+**产物与校验。** `eval/results/history/alfworld-r442-reading.json`（sha256 `099f9d9a…5d1fb115`）、`eval/drivers/alfworld/banks/bank-51920731165-top6.json`（sha256 `0139cb21…05c67d3`）、`poc-public-matrix-r442.json`（9 arms / 25 contrasts / QCRI 34/34 / noise 12/7/6 / 60/63 维 / gaps 0 / $18.8257 = ¥135.5454 / 183,493 calls）、新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-top6`（BENEFIT）、`public-matrix-bin.test.ts` 36 测试、`host-arms.yml` 断言、`package.json` check 链、`REGISTRATION.md`/`measured-effects.json` R442 行（共 17 banks）、`test_banks.py` 新增 `TopVoteCullTest` 4 测试（77/77）；推 `130f3a18` → ci `51926937941` **success**，推 `e60ba63a` → ci `51932952760`（**success**，10:29:57 UTC）。
+
+**成本。** 本轮实付 **¥2.5589**；累计成功记录口径 **¥231.9819**；含失败派发现金 **¥234.8100**。

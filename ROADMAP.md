@@ -14967,3 +14967,28 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥2.5205**；累计成功记录口径 **¥229.4230**；含失败派发现金 **¥232.2511**。
+
+
+## R442 回读（26 Dec 18:05 GMT+8）— 票数预算裁剪：R441 种子 bank 裁到 6 条最高票规则（1,699 字符 = 33.6%），128/134 = 95.52%（+41.04pp，p = 0.0，harm 3.17%）；三条预测证伪（1/2/4）
+
+**结论先行。** 独立 sweep（run `51928861141`，commit `130f3a18`，09:33:55→10:05:27 UTC，全作业 success；无训练、无蒸馏）只跑 R441 18 条种子 bank 按票数裁出的前 6 条（`bank-51920731165-top6.json`，sha256 `0139cb21…05c67d3`；6 条、1,482 正文 / **1,699 渲染字符** = R441 5,054 的 33.6%，票数 22/14/13/12/11/8，pack digest `8f3bfe33`、运行期 `0849f0a542db154f`；裁掉 12 条 2–5 票规则、3,355 渲染字符），与自带 `none` 对照在 134 局 held-out（deepseek-flash、any-line、cap 50、off-peak）读出：`none@anyline` 73/134 = 54.48%（4,827 calls，$0.242795，¥0.0130/局）对 `always-in@anyline` **128/134 = 95.52%**（2,347 calls，$0.112558，¥0.0060/局）。配对 **+41.04pp [+32.09, +50.75]**，p = 0.0，MDE 16.60pp，discordant 59/4（63），identical 8/134（5.97%），engagement 94.03%，**harm 3.17%（4/126）**，helped 46.83%（59/126）。按类：clean 31/31 vs 13/31、put 23/24 vs 5/24、heat 22/23 vs 20/23、cool 20/21 vs 11/21、examine 17/18 vs 16/18、puttwo 15/17 vs 8/17；按层：hard 59/61 vs 0/61、easy 69/73 vs 73/73。`budget_exhausted` 6 vs 61；refusals/调用 0.1521 vs 0.2360；rumination 4.34 vs 11.42（heavy 4 vs 12）；invalid actions 357 vs 1,139；步均 17.51 vs 36.02；处理臂 113/134 局用过 `move`（108 胜）对控制 61/134（55 胜）；put 命令 225 vs 749、move 133 vs 69。
+
+**预注册评分（3/6 确认，3 条证伪）。** ① ≥130/134：**证伪**（128 ≤ 129，裁掉的 12 条贡献 4 胜而非 ≤2）；② ≥132/134：**证伪**（128 < 132，前 6 条未能打平未裁 bank）；③ Δ ≥ +30pp 且 CI 排除 0：**确认**（+41.04pp [+32.09, +50.75]）；④ harm ≤ 2.5%：**证伪**（3.17% = 4/126）；⑤ `puttwo` + `heat` ≥ 37/40：**确认**（15 + 22 = 37）；⑥ 整轮 ≤ ¥6：**确认**（$0.3554 = **¥2.5589**，落在预测 ¥1.8–3.0；7,174 calls，cache hit 92.06%；另一波段 $0.7107 = ¥5.1170）。
+
+**事后描述（同分片、零调用）。** ① 相对 R441 未裁 132/134，本轮少 4 胜：put 24→23、cool 21→20、examine 18→17、puttwo 16→15（heat 持平 22/23）；被裁的 12 条低票规则（3,355 渲染字符）买到了这 4 胜，并把 harm 从 3.17% 降回 1.60%（2/125 对 4/126）。② 处理臂 6 个败局全部到 50 步上限（`budget_exhausted` 6）；4 个受害局：examine 反复 `go to drawer 3`（未用 `move`；被裁条目 16「导航命令无响应时不要盲重试」正对此循环）、cool 反复 `cool lettuce 1 with fridge 1` 后 put/move、heat 尾段 `drop tomato 1 / put tomato 1 in garbagecan 1`、puttwo 反复 `put soapbar 3 in garbagecan 1`。③ 保留的 6 条是 R441 父 bank 的前缀（票数 22/14/13/12/11/8）：`move` 兜底重试、容器搜索、重复放置诊断、识别目标与工具、取到后直达、步数预算；被裁的 12 条含多实例改写（puttwo）、导航循环破除（examine）、换介词与容器核验（cool/heat）——票数秩追踪的是 critique 编辑次数而不是下游价值，与本轮文献一致（投票/成败计数器不可靠：arXiv:2605.12978、arXiv:2610.17544；预算裁剪需要与结果挂钩的价值信号：CURATOR arXiv:2606.25115、MemRefine arXiv:2606.13177、arXiv:2505.16067、arXiv:2607.17545）。
+
+**诚实边界。** ① 与 R441/R437 的 132/134 比较为跨 dispatch，不可配对；预测 3、4 与 harm 为同 dispatch；② 只买一个切点（top-6）：更低或更高的 k 未测，单点下滑不证明对 k 单调；③ 票数为父 bank 携带的 R441 critique 票数，运行期不重计；④ 保留 6 条为父 bank 原顺序，prompt 是 R441 的前缀子集；⑤ 温度 0 非位精确；⑥ 无 key/PAT 入库、无跳过测试。
+
+**公开矩阵 r442。** 9 arms / 25 contrasts / QCRI 34/34 / noise 12/7/6 / 60/63 维 / gaps 0 / $18.8257 = ¥135.5454 / 183,493 calls；新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-top6`（BENEFIT/significant），卡片键 `deepseek-flash|134|top6`，命令含 `sweep=true`、`rules=eval/drivers/alfworld/banks/bank-51920731165-top6.json`、`split=eval_out_of_distribution`、`split_games=134`，不含 `train=`；R441 `-seeded` 等卡片不变。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R442 实现 top-6 裁剪 bank + `TopVoteCullTest` 4 测试 + 预注册 + 推 `130f3a18` → ci `51926937941` **success** | **完成** | — | ¥0 |
+| R442 独立 sweep（run `51928861141`：2 臂 × 134 局，无训练/蒸馏） | **完成**，run success（10:05:27 UTC） | — | **¥2.5589**（sweep $0.3554） |
+| R442 回读 + reading 入库 + 矩阵 r442 + 36 测试 + host-arms/check 链 | **完成**，推 `e60ba63a` → ci `51932952760`（**success**，10:29:57 UTC） | — | ¥0 |
+| R442 双仓文档 + 图（`r442-frontier.svg` / `r442-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| R443 候选：逐条恢复被裁规则消融（多实例条目 8/10、导航循环条目 16 等）/ 证据链接式规则 / 反持久化式规则 | 待设计（R442 诊断：4 个败局均 50 步上限，均对应被裁条目） | 0.5–1 天 | ¥3–6 |
+| P2 nl2charts 外部宿主新臂 | 已实测未过 bar，新臂需重新预注册 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥2.5589**；累计成功记录口径 **¥231.9819**；含失败派发现金 **¥234.8100**。
