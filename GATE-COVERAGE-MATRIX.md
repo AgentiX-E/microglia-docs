@@ -1981,5 +1981,5 @@ held writes, memory restores, guard asserts one digest.
 | R440 distill contrast | `eval/drivers/alfworld/distill.py`、`.github/workflows/alfworld.yml` | `--contrast` + compare 提示原文；`distill_mode` 单输入（25 输入上限）；`distill_kinds` 并入 | verified |
 | R440 tests | `eval/drivers/alfworld/test_distill.py`、`scripts/test_alf_dispatch.py`、`public-matrix-bin.test.ts` | distill 68/68（覆盖 99%）；dispatch+cli 114/114；矩阵 32/32 | verified |
 | R440 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r440` + `microglia eval --record poc-public-matrix-r440` + 2 条 grep 断言 | wired |
-| R440 CI 记录 | 推 `cc2205ff` → ci `51910897227` **success**；推 `b4d8d3ed` → ci `51915702545` **success**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 读数、矩阵、文档全绿 | verified |
+| R440 CI 记录 | 推 `cc2205ff` → ci `51910897227` **success**；推 `b4d8d3ed` → ci `51915702545` **success**；docs `e7d14751` → ci `51917256174` **success** | 读数、矩阵、文档全绿 | verified |
 | R440 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r440-frontier.svg` / `r440-gantt.svg` | 英文 / 中文 | verified |
