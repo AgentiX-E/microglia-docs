@@ -2274,4 +2274,4 @@ held writes, memory restores, guard asserts one digest.
 | 预注册推 `552ac45c` → ci | `52122597063` **failure** 22:35:28 GMT+8（README 层表 `147,188` 未更新为 `147,323`） |
 | 修正推 `6fd93998` → ci | `52124959123` success 23:01:57 GMT+8 |
 | 回读推 `0540b3c1` → ci | `52135249015` success 00:25:33 GMT+8 |
-| docs 推 `__DOCS_SHA__` → ci | `__DOCS_CI__` success（待回填） |
+| docs 推 `b04543f3` → ci | `52137445455` success（2026-12-27 16:26:36 UTC = 2026-12-28 00:26:36 GMT+8） |
