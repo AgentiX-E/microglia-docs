@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R452: the sham control — a permuted copy of the seven rules reads 126/134 (94.03%), the intact bank 131/134 (97.76%), the control 85/134 (63.43%)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, cap 50, off-peak. The two later bars are the pooled references from R451.</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="169.7" width="100" height="190.3" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="154.0" y="159.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">63.43%</text>
+<text x="154.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none</text>
+<text x="154.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">85/134 · R452 control</text>
+<rect x="275.5" y="77.9" width="100" height="282.1" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="325.5" y="67.9" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">94.03%</text>
+<text x="325.5" y="376" font-size="10.5" fill="#374151" text-anchor="middle">sham</text>
+<text x="325.5" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">126/134 · same 7 rules permuted</text>
+<rect x="447.0" y="66.7" width="100" height="293.3" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="497.0" y="56.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="497.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="497.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">131/134 · the 7 rules intact</text>
+<rect x="618.5" y="62.2" width="100" height="297.8" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="668.5" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="668.5" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R451 pooled cap 50</text>
+<text x="668.5" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">532/536 · 4 draws, repaired</text>
+<rect x="790.0" y="60.0" width="100" height="300.0" rx="3" fill="#7c3aed" opacity="0.92"/>
+<text x="840.0" y="50.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">100.00%</text>
+<text x="840.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R451 pooled cap 60</text>
+<text x="840.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">268/268 · 2 draws, repaired</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">always-in vs sham +3.73pp [-0.75, +8.21] p = 0.1182 (UNRESOLVED, MDE 6.27pp) · sham vs none +30.60pp [22.39, 38.81] · always-in vs none +34.33pp [26.12, 42.54]</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">9,916 calls, $0.4909 = CNY 3.5345; 4/5 predictions confirmed (3 refuted: always-in over sham below the +5pp bar)</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">reading eval/results/history/alfworld-r452-reading.json; matrix poc-public-matrix-r452 (9 arms, 53 contrasts, QCRI 62/62)</text>
+</svg>

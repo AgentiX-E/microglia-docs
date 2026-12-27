@@ -37157,3 +37157,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **下一轮已排队。** R452（sham 对照，三臂 none/sham/always-in，同一 7 条 1,962 字符 bank，cap 50，预测 ¥3.4–4.6）已预注册并在 CI 通过后派发。
 
 **成本。** 本轮 **¥0**；累计成功记录口径 **¥295.4804**；含失败派发现金 **¥298.3085**。
+
+
+
+## R452 更新（27 Dec 14:24 GMT+8）— sham 对照：always-in 131/134、sham 126/134、none 85/134；+34.33pp / +30.60pp / +3.73pp [−0.75, +8.21]（4/5 预测确认，第 3 条被证伪）
+
+**结论先行。** 一次 sweep（run `52065974796`，commit `74f86ff0`，ci `52064209540` success；9,916 calls，$0.4909 = ¥3.5345，off-peak，cache 92.08%）：`none` 85/134 = 63.43%、`sham`（同 7 条 / 1,962 字符、顺序打乱）126/134 = 94.03%、`always-in` 131/134 = 97.76%。配对：always-in vs none +34.33pp [26.12, 42.54] p = 0.0；sham vs none +30.60pp [22.39, 38.81] p = 0.0；always-in vs sham +3.73pp [−0.75, +8.21] p = 0.1182（UNRESOLVED，MDE 6.27pp）。三臂零 guard/零 ledger；rumination 3.90 / 6.60 / 10.93 每局。裁定：默认不变；增益由「块关于任务」承载，原序额外收益 ≤ +8.21pp 且本轮不可分辨（复现 R171）。
+
+**产物与校验。** `eval/results/history/alfworld-r452-reading.json`（sha256 `1c935835…`）；`poc-public-matrix-r452.json`（9 arms / 53 contrasts / 50 cards / QCRI 62/62 / noise 39/8/6 / 60/63 维 / gaps 0 / $28.1314 = ¥202.5465 / 368,831 calls）；`measured-effects.json` 44 行；`public-matrix-bin.test.ts` 54/54；`host-arms.yml` + `package.json` 门禁；`typecheck` 通过；`check-workflows.py` 20 files / 25 inputs 通过；推 `c4dd6311` → ci `52069161334` **success**（06:48:35 UTC = 14:48:35 GMT+8）。
+
+**成本。** 本轮 **¥3.5345**（$0.4909）；累计成功记录口径 **¥299.0149**；含失败派发现金 **¥301.8430**。

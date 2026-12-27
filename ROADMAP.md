@@ -15330,3 +15330,43 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待设计（本轮的 packs 三臂方案受 bank sha 约束不可行） | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥0**；累计成功记录口径 **¥295.4804**；含失败派发现金 **¥298.3085**。
+
+
+
+## R452 回读（27 Dec 14:24 GMT+8）— sham 对照：always-in 131/134、sham 126/134、none 85/134；always-in 胜 none +34.33pp，sham 胜 none +30.60pp，always-in 胜 sham +3.73pp [−0.75, +8.21]（p = 0.1182，不可分辨）
+
+**结论先行。** 一次 sweep（commit `74f86ff0`，CI `52064209540` success 13:59:40；run `52065974796` 13:59:52→14:24:39 GMT+8，12 个臂切片与全部预检作业 success；9,916 calls，**$0.4909 = ¥3.5345**，off-peak，cache 92.08%）在 134 局 held-out（deepseek-flash、any-line、cap 50、无训练无蒸馏、无 guard/ledger）：
+
+| 臂 | 胜局 | 率 |
+|---|---:|---:|
+| `none@anyline` | 85/134 | 63.43% |
+| `sham@anyline`（同 7 条、同 1,962 字符、顺序打乱） | **126/134** | **94.03%** |
+| `always-in@anyline`（7 条原序） | **131/134** | **97.76%** |
+
+| 对比 | 配对 Δ | 95% CI | p | MDE | discordant（t/c） | harm | engagement | helped |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| always-in vs none | **+34.33pp** | [+26.12, +42.54] | 0.0 | 14.49pp | 47/1 | 0.78%（1/128） | 95.5% | 36.72% |
+| always-in vs sham | **+3.73pp** | [−0.75, +8.21] | 0.1182 | 6.27pp | 7/2 | 1.69%（2/118） | 88.1% | 5.93% |
+| sham vs none | **+30.60pp** | [+22.39, +38.81] | 0.0 | 14.34pp | 44/3 | 2.38%（3/126） | 94.0% | 34.92% |
+
+两处理臂均 7 条 / 1,962 字符 × 134 局，bank digest 不同（`aad3f57b` 原序、`56a5a27b` 置换）；三臂零 guard、零 ledger。按类（处理 vs 对照）：always-in vs none clean 30/31 vs 19/31、put 23/24 vs 8/24、heat 23/23 vs 18/23、cool 21/21 vs 12/21、examine 18/18 vs 17/18、puttwo 16/17 vs 11/17；always-in vs sham clean 30/31 vs 27/31、put/heat/examine 持平、cool 21/21 vs 20/21、puttwo 16/17 vs 15/17；sham vs none clean 27/31 vs 19/31、put 23/24 vs 8/24、heat 23/23 vs 18/23、cool 20/21 vs 12/21、examine 18/18 vs 17/18、puttwo 15/17 vs 11/17。层（hard/easy）：always-in vs none 47/49 vs 0/49 与 84/85 vs 85/85；always-in vs sham 7/8 vs 0/8 与 124/126 vs 126/126；sham vs none 44/49 vs 0/49 与 82/85 vs 85/85。rumination/局：3.90（0 heavy）/ 6.60（2）/ 10.93（11）。refusals/call：0.1323 / 0.1584 / 0.2299。recovered：50 / 83 / 227。
+
+**预测评分（4/5 确认，第 3 条被证伪）。** ① 两处理臂 7 条 1,962 字符 × 134 局、cap 50、三臂零 guard 零 ledger：**确认**；② always-in ≥ 130/134：**确认**（131）；③ always-in 胜 sham ≥ +5pp 且 95% CI 排除 0：**被证伪**（+3.73pp [−0.75, +8.21]，p = 0.1182）；④ sham 胜 none 且 CI 排除 0：**确认**（+30.60pp）；⑤ ≤ ¥6：**确认**（¥3.5345）。
+
+**裁定。** 默认不变。记录两点：(a) bank 的增益由「这个提示块是关于任务的」承载——同样七条打乱顺序仍读 126/134 = 94.03%（对 none +30.60pp）；原序相对置换的额外收益是 +3.73pp，n = 134 下不可分辨（MDE 6.27pp）。这复现了 R171 在旧 bank 上的发现（sham 与 always-in 相差 3.73pp，区间重叠），并且这次是在本仓当前发布的 bank 上；(b) 原序仍属「未证伪」：CI 上限 +8.21pp，134 局分辨不了。sham 在 rumination 上落后 2.4pp/局（6.60 vs 3.90，2 vs 0 heavy）、harm 上落后 0.9pp（2.38% vs 0.78%）。
+
+**诚实边界。** ① 置换同时破坏语义与语法（R171 的单向解读）：sham 低于 always-in 只说明「词序携带信息」，不能说明「这七条是对的」；② 每臂一抽；③ 对比只在同一 dispatch 内；④ sham 是 bank 字节的固定置换，重跑同序；⑤ bank 顺序固定；⑥ temperature 0 非逐位可复现；⑦ 无 key/PAT 入库，无跳过测试。
+
+**公开矩阵 r452。** 9 arms / 53 contrasts / 50 cards / QCRI 62/62 / noise 39/8/6 / 60/63 维 / gaps 0 / $28.1314 = ¥202.5465 / 368,831 calls；三新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-sham`（+34.33pp，BENEFIT）、`alfworld/anyline-vs-sham-anyline@deepseek-flash-sham`（+3.73pp，UNRESOLVED）、`alfworld/sham-anyline-vs-none-anyline@deepseek-flash-sham`（+30.60pp，BENEFIT）；23 处继承守卫改为 `R450 || R452`；`public-matrix-bin.test.ts` 54/54；`host-arms.yml` + `package.json` check 链；`measured-effects.json` 44 行。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R451 回读 + Part B 拒绝记录（`74f86ff0`，ci `52064209540` **success** 13:59:40） | **完成** | — | ¥0 |
+| R452 sham 对照 sweep（run `52065974796`，3 臂 × 134 局） | **完成** 14:24:39 | — | ¥3.5345 |
+| R452 回读 + 矩阵 r452 + 54 测试 + 门禁 + 四外部文档，推 `c4dd6311` → ci `52069161334` **success**（06:48:35 UTC = 14:48:35 GMT+8） | **完成** | — | ¥0 |
+| R452 双仓文档 + 两图 | **完成**（当前轮） | — | ¥0 |
+| 下一轮候选：**把「块在说任务」的发现变成机制** —— 用 sham 对照指导下一次内存改进（例如：规则的条件化/边界化只保留能被 sham 分辨的部分）；或 P3 cortex 第三测点 | 待设计 | 0.5–1 天 | ¥5–15 |
+| 第二 split 泛化（需 train 蒸馏 bank） | 结构性阻塞 | 2+ 天 | ¥50+ |
+| P2 nl2charts 外部宿主新臂 | 未动 | 0.5–1 天 | ¥10–40 |
+
+**成本。** 本轮实付 **¥3.5345**（$0.4909）；累计成功记录口径 **¥299.0149**；含失败派发现金 **¥301.8430**。

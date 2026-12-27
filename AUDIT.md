@@ -22685,3 +22685,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **边界与诚实声明。** ① 四抽同 134 局：配对池仍是这 134 局上的估计，不外推到其它局 ② 等效是「在 3 局（2.24pp）边距内」，不是「完全相同」；边际上有 0.19pp 的点估计 ③ cap 60 只有 1 抽无修复与 2 抽修复，描述性不分箱做检验 ④ 第二 split 泛化在本 bank 上结构性不可测（train 3,553 局，超上限） ⑤ 无 key/PAT 入库，无跳过测试。
 
 **门禁。** `python3 -m unittest discover -s eval/drivers/alfworld -p "test_*.py"`：834/834；`pool.py` 行+分支 100%；`scripts/check-workflows.py` 通过；`ci.yml` suite 列表加入 `test_pool`。
+
+
+
+## R452 审计（27 Dec 14:24 GMT+8）— sham 对照的算术、方法、边界
+
+**核对对象。** 预注册 `74f86ff0`（13:55 GMT+8）→ ci `52064209542`/`52064209540`（13:59:40）→ run `52065974796`（13:59:52→14:24:39 GMT+8，success，无失败作业）→ 回读 `c4dd6311` → ci `52069161334` **success**（06:48:35 UTC = 14:48:35 GMT+8）。
+
+**算术核验（零调用）。** ① 三对比 Δ：always-in 131 − none 85 = 46；但 discordant 是 47/1 → 净 46 → 46/134 = 34.33pp ✓；always-in 131 − sham 126 = 5，discordant 7/2 → 净 5 → 3.73pp ✓；sham 126 − none 85 = 41，discordant 44/3 → 41/134 = 30.60pp ✓。② engagement：128/134、118/134、126/134 ✓；harm：1/128 = 0.78%、2/118 = 1.69%、3/126 = 2.38% ✓。③ 载入：两处理臂 7 条 / 1,962 字符 × 134 ✓；digest aad3f57b vs 56a5a27b ✓。④ 账单：9,916 calls、$0.4909、×7.2 = ¥3.53448 → ¥3.5345 ✓；cache 92.08% ✓。⑤ 预测 4/5：第 3 条被证伪（+3.73pp < +5pp 且 CI 覆盖 0）已如实记录。
+
+**实现一致性。** `poc-public-matrix-r452.json --check` 字节级通过；`[matrix]` 汇总行与 `[eval]` 汇总行、三行 grep 串与生成输出逐字一致；`public-matrix-bin.test.ts` 54/54（新增 R452 2 测：三行班次/继承/`--check`；wins 与分母不符拒绝）；23 处继承守卫改为 `R450 || R452`；`typecheck` 通过；`check-workflows.py` 通过。
+
+**边界与诚实声明。** ① sham 置换同时破坏语义与语法，只能单向解读；② 每臂一抽；③ 同 dispatch 内对比；④ sham 置换固定；⑤ 无 key/PAT 入库，无跳过测试。

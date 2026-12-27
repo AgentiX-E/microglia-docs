@@ -2133,3 +2133,20 @@ held writes, memory restores, guard asserts one digest.
 | R451 回读推 `74f86ff0` → ci | ``52064209540`（**success**，2026-12-27 05:59:40 UTC）` |
 | Part B 派发 | 被来源守卫拒绝（退出码 2，零调用） |
 | docs 推 `96559c37` → ci | `52066076070` |
+
+
+
+## R452 门禁记录（27 Dec 14:24 GMT+8）
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r452` | 通过（字节级重算） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r450` | 通过（继承未破） |
+| `pnpm microglia eval --record poc-public-matrix-r452` | `lanes=9 arms=9 contrasts=53 cards=50 qcri=62/62 cost=$28.1314 (CNY 202.5465) calls=368831` |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **54/54**（新增 R452 2 测） |
+| `pnpm typecheck` | 通过 |
+| `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
+| run `52065974796` | success（12 臂切片 + 全部预检作业，无失败） |
+| R452 预注册推 `74f86ff0` → ci | `52064209540` success（2026-12-27 05:59:40 UTC = 13:59:40 GMT+8） |
+| R452 回读推 `c4dd6311` → ci | `52069161334` success（2026-12-27 06:48:35 UTC = 14:48:35 GMT+8） |
+| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
