@@ -2205,7 +2205,7 @@ held writes, memory restores, guard asserts one digest.
 | R455 预注册推 `1cd5ed19` → ci | `52092179435` **cancelled**（1,205 s，20 分钟作业超时；`ci.yml` 改 35 分钟后以 `7f9e731d` 重推） |
 | R455+R456 预注册推 `7f9e731d` → ci | `52095595047` success（2026-12-27 10:53:57 UTC = 18:53:57 GMT+8） |
 | R455+R456 回读推 `6ca9f083` → ci | `52105293173` success（2026-12-27 12:15:13 UTC = 20:15:13 GMT+8） |
-| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
+| docs 推 `f4063358` → ci | `52107141620` success（2026-12-27 12:16:45 UTC = 20:16:45 GMT+8） |
 
 ## R456 门禁记录（27 Dec 19:51 GMT+8）
 
@@ -2222,4 +2222,4 @@ held writes, memory restores, guard asserts one digest.
 | run `52097950893` | success（臂切片 + 全部预检作业） |
 | R456 预注册推 `7f9e731d` → ci | `52095595047` success 18:53:57 GMT+8 |
 | R456 回读推 `6ca9f083` → ci | `52105293173` success（2026-12-27 12:15:13 UTC = 20:15:13 GMT+8） |
-| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
+| docs 推 `f4063358` → ci | `52107141620` success（2026-12-27 12:16:45 UTC = 20:16:45 GMT+8） |
