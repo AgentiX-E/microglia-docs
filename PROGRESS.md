@@ -37177,3 +37177,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r453-reading.json`（sha256 `0a3b6ade…`）；`poc-public-matrix-r453.json`（9 arms / 56 contrasts / 51 cards / QCRI 65/65 / noise 42/8/6 / 60/63 维 / gaps 0 / $28.7463 = ¥206.9738 / 380,988 calls）；`measured-effects.json` 46 行；`public-matrix-bin.test.ts` 56/56；`host-arms.yml` + `package.json` 门禁；`typecheck` 通过；`check-workflows.py` 20 files / 25 inputs 通过；推 `5d1086dd` → ci `52078921927` **success**（08:17:39 UTC = 16:17:39 GMT+8）。
 
 **成本。** 本轮 **¥4.4273**（$0.6149）；累计成功记录口径 **¥303.4422**；含失败派发现金 **¥306.2703**。
+
+
+
+## R454 更新（27 Dec 17:26 GMT+8）— 一条错误规则混入七条规则 bank：poison 132/134、poison-calibrated 130/134、calibrated 132/134；5/6 预测确认
+
+**结论先行。** 三个并行 2 臂 sweep（run `52083909858` / `52083932714` / `52083962384`，预注册 `22794076`，ci `52081685918` success；21,324 calls，$1.0694 = ¥7.6997，off-peak）：poison 132/134 = 98.51% vs 自身 none 78/134 = 58.21%（+40.30pp [32.09, 48.51]，p = 0.0，harm 0.00%）；poison-calibrated 130/134 = 97.01% vs 67/134 = 50.00%（+47.01pp）；calibrated 132/134 = 98.51% vs 68/134 = 50.75%（+47.76pp）。单个错误条目在正确块内没有可测代价（与 R453 filler −8.96pp 的整体无关性形成对照）；提示校准前导既不修复也不致损（第 4 条预测差 1 局被证伪）。
+
+**产物与校验。** `eval/results/history/alfworld-r454-poison-reading.json`（sha256 `aab7352d…`）、`-poisoncal-reading.json`（`2114a143…`）、`-cal-reading.json`（`33b4d5ce…`）；`poc-public-matrix-r454.json`（9 arms / 59 contrasts / 54 cards / QCRI 68/68 / noise 45/8/6 / 60/63 维 / gaps 0 / $29.8157 = ¥214.6735 / 402,312 calls）；`measured-effects.json` 49 行；`public-matrix-bin.test.ts` 58/58；`host-arms.yml` + `package.json` 门禁；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python 857 测全绿；推 `76067cb2` → ci `52088659784` **success**（09:48:29 UTC = 17:48:29 GMT+8）。
+
+**成本。** 本轮 **¥7.6997**（$1.0694）；累计成功记录口径 **¥311.1419**；含失败派发现金 **¥313.9700**。

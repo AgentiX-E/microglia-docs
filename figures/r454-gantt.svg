@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="438" viewBox="0 0 990 438" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="438" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R454 Gantt: three wrong-entry and calibration sweeps in parallel, 21,324 calls at CNY 7.6997</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 7.6997; cumulative success-record spend CNY 311.1419 (cash incl. R434 failed dispatch CNY 313.9700).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="400" stroke="#eef2f7"/>
+<text x="264.0" y="418" font-size="10" fill="#6b7280" text-anchor="middle">16:20</text>
+<line x1="334.4" y1="64" x2="334.4" y2="400" stroke="#eef2f7"/>
+<text x="334.4" y="418" font-size="10" fill="#6b7280" text-anchor="middle">16:30</text>
+<line x1="404.8" y1="64" x2="404.8" y2="400" stroke="#eef2f7"/>
+<text x="404.8" y="418" font-size="10" fill="#6b7280" text-anchor="middle">16:40</text>
+<line x1="475.2" y1="64" x2="475.2" y2="400" stroke="#eef2f7"/>
+<text x="475.2" y="418" font-size="10" fill="#6b7280" text-anchor="middle">16:50</text>
+<line x1="545.7" y1="64" x2="545.7" y2="400" stroke="#eef2f7"/>
+<text x="545.7" y="418" font-size="10" fill="#6b7280" text-anchor="middle">17:00</text>
+<line x1="616.1" y1="64" x2="616.1" y2="400" stroke="#eef2f7"/>
+<text x="616.1" y="418" font-size="10" fill="#6b7280" text-anchor="middle">17:10</text>
+<line x1="686.5" y1="64" x2="686.5" y2="400" stroke="#eef2f7"/>
+<text x="686.5" y="418" font-size="10" fill="#6b7280" text-anchor="middle">17:20</text>
+<line x1="756.9" y1="64" x2="756.9" y2="400" stroke="#eef2f7"/>
+<text x="756.9" y="418" font-size="10" fill="#6b7280" text-anchor="middle">17:30</text>
+<line x1="827.3" y1="64" x2="827.3" y2="400" stroke="#eef2f7"/>
+<text x="827.3" y="418" font-size="10" fill="#6b7280" text-anchor="middle">17:40</text>
+<line x1="897.8" y1="64" x2="897.8" y2="400" stroke="#eef2f7"/>
+<text x="897.8" y="418" font-size="10" fill="#6b7280" text-anchor="middle">17:50</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">R454 banks (poison / poison-calibrated / calibrated) + 5 tests</text>
+<rect x="278.1" y="74" width="35.2" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="319.3" y="89" font-size="10" fill="#374151">857 Python tests pass</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">R454 pre-registration pushed 22794076</text>
+<rect x="313.3" y="104" width="10.6" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="329.9" y="119" font-size="10" fill="#374151">REGISTRATION.md R454</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">CI 52081685918 on 22794076 (green)</text>
+<rect x="341.5" y="134" width="135.8" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="483.2" y="149" font-size="10" fill="#374151">success 16:50:17</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">R454 sweeps 52083909858 / 52083932714 / 52083962384</text>
+<rect x="479.8" y="164" width="248.1" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="733.9" y="179" font-size="10" fill="#374151">132 / 130 / 132 · $1.0694</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">R454 readback, matrix r454, 58 tests, external docs</text>
+<rect x="728.8" y="194" width="49.3" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="784.0" y="209" font-size="10" fill="#374151">push 76067cb2</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">CI 52088659784 on 76067cb2 (green)</text>
+<rect x="778.0" y="224" width="109.0" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="893.1" y="239" font-size="10" fill="#374151">success</text>
+</svg>

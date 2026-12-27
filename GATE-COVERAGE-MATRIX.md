@@ -2168,3 +2168,21 @@ held writes, memory restores, guard asserts one digest.
 | R453 预注册推 `f1bb44cf` → ci | `52073297969` success（2026-12-27 07:25:01 UTC = 15:25:01 GMT+8） |
 | R453 回读推 `5d1086dd` → ci | `52078921927` success（2026-12-27 08:17:39 UTC = 16:17:39 GMT+8） |
 | docs 推 `5aba1304` → ci | `52080404388` success（2026-12-27 08:18:53 UTC = 16:18:53 GMT+8） |
+
+
+
+## R454 门禁记录（27 Dec 17:26 GMT+8）
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r454` | 通过（字节级重算） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r453` | 通过（继承未破） |
+| `pnpm microglia eval --record poc-public-matrix-r454` | `lanes=9 arms=9 contrasts=59 cards=54 qcri=68/68 cost=$29.8157 (CNY 214.6735) calls=402312` |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **58/58**（新增 R454 2 测） |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
+| Python 全量（857 测）| 通过；`test_banks.PoisonEntryTest` 5 测 |
+| runs `52083909858` / `52083932714` / `52083962384` | success（臂切片 + 全部预检作业） |
+| R454 预注册推 `22794076` → ci | `52081685918` success（2026-12-27 08:50:17 UTC = 16:50:17 GMT+8） |
+| R454 回读推 `76067cb2` → ci | `52088659784` success（2026-12-27 09:48:29 UTC = 17:48:29 GMT+8） |
+| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |

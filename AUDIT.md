@@ -22709,3 +22709,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **实现一致性。** `poc-public-matrix-r453.json --check` 字节级通过；`--check --record poc-public-matrix-r452` 继承未破；`[matrix]` 汇总行与 `[eval]` 汇总行、三行 grep 串与生成输出逐字一致；`public-matrix-bin.test.ts` 56/56（新增 R453 2 测）；23 处继承守卫改为 `R450 || R452 || R453`；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python 852 测全绿，`agent.py` / `aggregate.py` 99% 行+分支（唯一未覆盖为既有 ledger 分支与 `sys.exit(main())`）。
 
 **边界与诚实声明。** ① filler 不是自然语言（刻意构造），与 R171 的流畅打字机 filler 从「不连贯」与「连贯但无关」两侧夹住「与任务无关」这一角；② 每臂一抽；③ 本轮 none 落 75/134，R452 none 85/134 —— 对照会漂移，所有对比均同 dispatch；④ temperature 0 非逐位可复现；⑤ 无 key/PAT 入库，无跳过测试。
+
+
+
+## R454 审计（27 Dec 17:26 GMT+8）— 三 sweep 的算术、方法、边界
+
+**核对对象。** 预注册 `22794076`（16:27 GMT+8）→ ci `52081685918`（success 16:50:17）→ 三 sweep（runs `52083909858` / `52083932714` / `52083962384`，16:50:39→17:25:53 GMT+8，全部 success、无失败作业）→ 回读 `76067cb2` → ci `52088659784` **success**（09:48:29 UTC = 17:48:29 GMT+8）。
+
+**算术核验（零调用）。** ① 三对比 Δ：poison 132 − 78 = 54，discordant 54/0 → 54/134 = 40.30pp ✓；poisoncal 130 − 67 = 63，63/0 → 47.01pp ✓；cal 132 − 68 = 64，64/0 → 47.76pp ✓。② engagement：129/134、127/134、128/134 ✓；harm 0/129、0/127、0/128 ✓。③ 载入：8/2,169、9/2,385、8/2,178 × 134 局 ✓；digest `8bfe5dff` / `3d33ec42` / `63dd9ffd` ✓；六臂 guard 0 / ledger 0 ✓。④ 账单：7,001 / 7,258 / 7,065 calls，$0.3440 / $0.3708 / $0.3546，合计 $1.0694 × 7.2 = ¥7.69968 → ¥7.6997 ✓；cache 92.05 / 92.04 / 92.18% ✓。⑤ 预测 5/6 确认；第 4 条（≥131）读 130 差 1 局，如实记为被证伪。
+
+**实现一致性。** `poc-public-matrix-r454.json --check` 字节级通过；`--check --record poc-public-matrix-r453` 继承未破；`[matrix]` 与 `[eval]` 汇总行、三行 grep 串与生成输出逐字一致；`public-matrix-bin.test.ts` 58/58；25 处继承守卫改为 `R453 || R454`；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python 857 测全绿；R454 bank 测试 5 项钉住条数、逐字保留、句子同一性、渲染尺寸与 digest。
+
+**边界与诚实声明。** ① 单个错误条目只是 poisoning 轴上一个点，剂量未测；② 前导 bank 与所扩展 bank 在内容与长度上各差一条，前导效应不能与多一条的成本分离；③ 错误句是预先固定的一个合理句子，不是实测最坏情形；④ 三 sweep 并发共享 provider 限额，各 Δ 只在本 dispatch 内配对（对照 78/67/68 漂移）；⑤ temperature 0 非逐位可复现；⑥ 无 key/PAT 入库，无跳过测试。

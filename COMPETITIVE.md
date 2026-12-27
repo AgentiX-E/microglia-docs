@@ -14730,3 +14730,22 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 - **MemSecBench（arXiv:2607.27080）与 Trojan Hippo（arXiv:2605.01970）**：记忆投毒的生命周期与跨 session 持续攻击；本仓尚未涉足安全臂，作为对标榜（M7/M8）的外部里程碑。
 
 **下一步含义。** 条件化/边界化（scope-gated rules）是下一轮首选：把「无关记忆有害」从观测变成机制，并以 filler/sham 两对照夹出「内容」的净贡献。
+
+
+
+## R454 竞品/文献位置更新（27 Dec 17:26 GMT+8）— 单条错记录可容忍、整块无关有害：与 MemTrapBench / RSCB-MC 的对读
+
+**位置判断。** 同一发布 bank 上：「一条错误规则混入正确块」→ 132/134 = 98.51%，零 harm，无成本；「整块内容与任务无关」（R453 filler）→ 63/134 = 47.01%，−8.96pp，p = 0.0466；「整块换序」（R452 sham）→ 126/134 = 94.03%，+3.73pp 未分辨。因此本仓在 ALFWorld 134 局上测得的危害层层级是：**块的「是否关于本任务」> 单条记录的真伪**。提示校准前导（AdaptiveMem 式）在 poison 上无修复、在干净 bank 上无损伤。
+
+**与文献的对照（本轮新入库）。**
+- **MemTrapBench（arXiv:2608.20202，ZJUNLP）**：五个记忆框架（FullText / LightMem / MemOS / SimpleMem / EverMemOS）在两个模型上都低于无记忆对照（Gemini-3-Flash 85.16 → 54.69–71.17；Qwen3-30B 81.83 → 62.87–70.99）；受控消融显示等长填充不扣分、含「陷阱种子」的语义内容扣分；一个 AdaptiveMem 提示（先判断记忆是否是当前任务的陷阱）可把 LightMem 拉回 +14.9pp。本仓 R454 恰是 AdaptiveMem 式前导在「一条错规则」上的最小检验：没有可测修复，因为没有可测损伤——与 MemTrapBench 的「整段历史含陷阱种子」不同量级。
+- **RSCB-MC（arXiv:2604.27283）**：把记忆注入当作风险敏感决策（不注入/取回/总结/精确/高召回/弃权/询问），把 false-positive injection 看得比 missed reuse 更重；去掉弃权后 false-positive 17.5%。本仓 R453/R454 正是其实测量表：整块无关 = 净负，单条错 = 不可测。
+- **When to Remember, When to Abstain（arXiv:2610.07100，Meta AI）**：写入门控的类别条件阈值，value/belief 断言仅 77.9% 有据（其余 96.2%）；36% 相对减少不支持写入。对应本仓 kind 门控（R446/R447）的历史结果。
+- **GovMem（arXiv:2607.02579）**：写治理（promote/reject/needs-review），false promotion 0.597→0.040；高影响真实候选里 0 条可直接自动 promote。
+- **TASK Memory（arXiv:2611.34762）**：use-time memory hallucination——忽略（最高 46%）、误用（最高 24%）、版本混淆（53%）；本仓 R452 sham（换序）与 R454 poison 分别对应「形式破坏」与「条目错误」两个 use-time 子类。
+- **Governance-State Corruption（arXiv:2610.30698）**：检索正确但使用错误，LongMemEval 上 clean−corrupted 40.54pp。
+- **STALE（HKUST NLP，2026-05）**：隐式冲突基准，最强模型 55.2%，CUPMem 68%，记忆框架 LightMem 17.8% / Mem0 8.3% / Zep 6.0% / A-med 5.1%。
+- **StaleWorld / Derivation-Certificate Memory**：静默漂移下检索准确率 0.834 → 0.184，读时前提校验把损失压到 10pp；**Falsification-Gated Self-Evolution** 把有害更新压到 3.6%。
+- **Agent Memory Leaderboard**：69 份提交最高 58.02/100；**ALTK-Evolve**：同一 guideline 机制收益随 headroom 变化（gpt-oss-120b +16.1pp、Claude Opus 4.6 +4.1pp、GLM-5 0.0pp）。
+
+**下一步含义。** 若要让「单条错」的读法更有分辨力，需要提高 n 或把错条剂量调大（2/4 条），或改在 headroom 更大的基线上（cap 40 / 无 guard）。当前 134 局 99% 的顶栏已把单条错误的成本压在 MDE 之下。
