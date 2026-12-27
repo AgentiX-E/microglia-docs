@@ -2167,4 +2167,4 @@ held writes, memory restores, guard asserts one digest.
 | run `52074844402` | success（12 臂切片 + 全部预检作业，无失败） |
 | R453 预注册推 `f1bb44cf` → ci | `52073297969` success（2026-12-27 07:25:01 UTC = 15:25:01 GMT+8） |
 | R453 回读推 `5d1086dd` → ci | `52078921927` success（2026-12-27 08:17:39 UTC = 16:17:39 GMT+8） |
-| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
+| docs 推 `5aba1304` → ci | `52080404388` success（2026-12-27 08:18:53 UTC = 16:18:53 GMT+8） |
