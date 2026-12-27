@@ -37187,3 +37187,22 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r454-poison-reading.json`（sha256 `aab7352d…`）、`-poisoncal-reading.json`（`2114a143…`）、`-cal-reading.json`（`33b4d5ce…`）；`poc-public-matrix-r454.json`（9 arms / 59 contrasts / 54 cards / QCRI 68/68 / noise 45/8/6 / 60/63 维 / gaps 0 / $29.8157 = ¥214.6735 / 402,312 calls）；`measured-effects.json` 49 行；`public-matrix-bin.test.ts` 58/58；`host-arms.yml` + `package.json` 门禁；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python 857 测全绿；推 `76067cb2` → ci `52088659784` **success**（09:48:29 UTC = 17:48:29 GMT+8）。
 
 **成本。** 本轮 **¥7.6997**（$1.0694）；累计成功记录口径 **¥311.1419**；含失败派发现金 **¥313.9700**。
+
+
+
+## R455 更新（27 Dec 19:51 GMT+8）— 全错 on-task 块 43/134 = 32.09%（−17.16pp）；poison2 与 poison4 均 132/134（曲线平坦）；4/6 预测确认
+
+**结论先行。** 三个并行 2 臂 sweep（runs `52097859224` / `52097890147` / `52097918176`，预注册 `1cd5ed19`；首推 ci `52092179435` 在 1,205 s 因 20 分钟超时被取消，`ci.yml` 超时改 35 分钟后以 `7f9e731d` 重推，ci `52095595047` success 18:53:57；25,027 calls，$1.2464 = ¥8.9741，off-peak）：`wrongrules` 43/134 = 32.09% vs 自身 none 66/134 = 49.25%（−17.16pp [−25.37, −8.96]，p = 0.0，MDE 12.37pp，harm 22.48%，discordant 6/29）；`poison2` 132/134 = 98.51% vs 80/134 = 59.70%（+38.81pp，harm 0.00%，discordant 52/0）；`poison4` 132/134 = 98.51% vs 65/134 = 48.51%（+50.00pp，harm 0.00%，discordant 67/0）。全错 on-task 块是块级最坏条件（低于 filler 的 −8.96pp 与正常 bank 的 133/134）；正确块内 1/2/4 条错规则之间无可测差异。预测 4/6 确认，第 2、3 条（`wrongrules` 落 75–120 带、Δ ≥ +5pp）被证伪。R452 表述据此修正：sham 的 94.03% 是正确任务词袋，不是词表 priming。
+
+**产物与校验。** `eval/results/history/alfworld-r455-wrongrules-reading.json`（sha256 `0950e1a8…`）、`-r455-poison2-`（`1f8e0dfe…`）、`-r455-poison4-`（`875b63d1…`）；`poc-public-matrix-r455.json`（9 arms / 62 contrasts / 57 cards / QCRI 71/71 / noise 48/8/6 / 60/63 维 / gaps 0 / $31.0621 = ¥223.6476 / 427,339 calls）；bank digest `dcd5c24f` / `71c096ab` / `5723321f`；`measured-effects.json` 54 行；`public-matrix-bin.test.ts` **62/62**；`host-arms.yml` + `package.json` 门禁；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python **862** 测全绿；推 `6ca9f083` → ci `52105293173` success 20:15:13 GMT+8。
+
+**成本。** 本轮 R455 **¥8.9741**（$1.2464）；累计成功记录口径 **¥320.1160**；含失败派发现金 **¥322.9441**。
+
+
+## R456 更新（27 Dec 19:51 GMT+8）— cortex 自身 BM25 单条召回 128/134 = 95.52% vs none 80/134 = 59.70%（+35.82pp）；对整块 132/134 差 −2.99pp 不可分辨；5/5 预测确认
+
+**结论先行。** 一个 3 臂 sweep（run `52097950893` 18:55:14→19:51:51 GMT+8，预注册 18:06；9,374 calls，$0.4547 = ¥3.2738，off-peak，cache 91.91%）：`packs@cortex-bm25+anyline` 每局 1 条（361–456 ch，picks `{0:110, 3:12, 6:12}`，with_entry 134 / empty 0）读 **128/134 = 95.52%**，`always-in@anyline`（整块 1,962 ch）**132/134 = 98.51%**，`none@anyline` 80/134 = 59.70%。配对：packs vs none +35.82pp [26.87, 44.78]（p = 0.0，MDE 15.08pp，harm 1.59%，discordant 50/2）；always-in vs none +38.81pp [30.60, 47.76]（harm 0.78%，discordant 53/1）；packs vs always-in −2.99pp [−6.72, 0.00]（p = 0.1276，MDE 5.12pp，discordant 1/5，harm 5.32%，engagement 70.15%）。4 局缺口落在夹具把 entry 0 发给 `puttwo`（12/17 对 16/17）与一条 `examine`（17/18 对 18/18）的分支。cortex×microglia 任务成功率口径第三测点、首次在发布 bank 上；产品侧零耦合未变。5/5 预测确认。
+
+**产物与校验。** `eval/results/history/alfworld-r456-packs-reading.json`（sha256 `18ca4d7c…`）；`poc-public-matrix-r456.json`（9 arms / 62 contrasts / 55 cards / QCRI 71/71 / noise 47/9/6 / 60/63 维 / gaps 0 / $30.2704 = ¥217.9473 / 411,686 calls）；bank `bank-51920731165-navigate-packs.json`（带标签 digest `a2773660`）、夹具 `packs-cortex-navigate-r456.json`（schema `microglia.alfworld-packs/1`、selector `cortex-bm25`、134 局、source bank sha `8dfcead5e4f5…`）；`measured-effects.json` 54 行；`public-matrix-bin.test.ts` **62/62**；`host-arms.yml` + `package.json` 门禁；Python **862** 测全绿；推 `6ca9f083` → ci `52105293173` success 20:15:13 GMT+8。
+
+**成本。** 本轮 R456 **¥3.2738**（$0.4547）；本轮合计 **¥12.2479**（$1.7011，34,401 calls）；累计成功记录口径 **¥323.3898**；含失败派发现金 **¥326.2179**。

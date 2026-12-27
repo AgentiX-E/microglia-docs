@@ -22721,3 +22721,26 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **实现一致性。** `poc-public-matrix-r454.json --check` 字节级通过；`--check --record poc-public-matrix-r453` 继承未破；`[matrix]` 与 `[eval]` 汇总行、三行 grep 串与生成输出逐字一致；`public-matrix-bin.test.ts` 58/58；25 处继承守卫改为 `R453 || R454`；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python 857 测全绿；R454 bank 测试 5 项钉住条数、逐字保留、句子同一性、渲染尺寸与 digest。
 
 **边界与诚实声明。** ① 单个错误条目只是 poisoning 轴上一个点，剂量未测；② 前导 bank 与所扩展 bank 在内容与长度上各差一条，前导效应不能与多一条的成本分离；③ 错误句是预先固定的一个合理句子，不是实测最坏情形；④ 三 sweep 并发共享 provider 限额，各 Δ 只在本 dispatch 内配对（对照 78/67/68 漂移）；⑤ temperature 0 非逐位可复现；⑥ 无 key/PAT 入库，无跳过测试。
+
+
+
+## R455 审计（27 Dec 19:51 GMT+8）— 三 sweep 的算术、方法、边界，以及一次超时取消的处理
+
+**核对对象。** 预注册 `1cd5ed19`（18:03 GMT+8）→ ci `52092179435` **cancelled**（1,205 s，单作业 20 分钟超时）→ `ci.yml` verify 超时 20→35 → 与 R456 预注册重推 `7f9e731d` → ci `52095595047` **success** 18:53:57 → 三 sweep（runs `52097859224` 18:54:23→19:21:32、`52097890147` 18:54:41→19:21:59、`52097918176` 18:54:57→19:47:02 GMT+8，全部 success、无失败作业）→ 回读 `6ca9f083` → ci `52105293173` success 20:15:13 GMT+8。
+
+**算术核验（零调用）。** ① 三对比 Δ：wrongrules 43 − 66 = −23，discordant 6/29（净 −23）→ −23/134 = −17.16pp ✓；poison2 132 − 80 = 52，52/0 → 38.81pp ✓；poison4 132 − 65 = 67，67/0 → 50.00pp ✓。② engagement：129/134（identical 5）、127/134（identical 7）、129/134（identical 5）✓；harm 29/129 = 22.48%、0/127、0/129 ✓；helped 6/129 = 4.65%、52/127 = 40.94%、67/129 = 51.94% ✓。③ 载入：7/1,962、9/2,374、11/2,784 × 134 局 ✓；digest `dcd5c24f` / `71c096ab` / `5723321f`，渲染 sha `8f2571af` / `1c0fe04b` / `6c9632fe` ✓；六臂 guard 0 / ledger 0 ✓；`wrongrules` 正文字符 1,741 = clean 1,741、渲染 1,962 = clean 1,962 ✓。④ 账单：10,699 / 7,041 / 7,287 calls，$0.5374 / $0.3474 / $0.3616，合计 $1.2464 × 7.2 = ¥8.97408 → ¥8.9741 ✓；cache 92.60 / 92.07 / 92.27% ✓。⑤ 预测 4/6 确认；第 2 条（75–120 胜带）与第 3 条（Δ ≥ +5pp）被证伪，如实记为被证伪。⑥ 预测的 3 个 sweep 周期在 18:54 同时派发，末臂 19:47:02 完成为 53 分钟（两个 2 臂 sweep 因账户并发 runner 上限两两串行）。
+
+**实现一致性。** `poc-public-matrix-r455.json --check` 字节级通过；`--check --record poc-public-matrix-r454` 继承未破；`[matrix]` 与 `[eval]` 汇总行、三行 grep 串与生成输出逐字一致；`public-matrix-bin.test.ts` **62/62**；25 处继承守卫改为 `R454 || R455`；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过（20 files / 25 inputs）；Python **862** 测全绿；`test_banks.WrongEntryTest` 5 测钉住三 bank 条数、clean 逐字保留、`wrongrules` 与 clean 等长且无交集、剂量追加规则互异（首条即 R454 poison）、sha256、渲染尺寸与 digest、registration/parent。
+
+**边界与诚实声明。** ① `wrongrules` 是七条预先写好的「合理但错误」规则，不是搜索到的最坏情形；② 曲线只有 1/2/4 与 7 四个点，4→7 之间未测；③ 三个 sweep 并发共享 provider 限额，各 Δ 只在本 dispatch 内配对（对照 66/80/65 有漂移）；④ 三条 sweep 中两个 2 臂单元被 runner 排队串行化，时间差 26 分钟不影响读数（每臂独立初始化）；⑤ temperature 0 非逐位可复现；⑥ `ci.yml` 超时从 20 改 35 分钟是对慢 runner 的基础设施修复，不改变任何被测逻辑（改前改后的 job 运行同一脚本）；⑦ 无 key/PAT 入库，无跳过测试。
+
+
+## R456 审计（27 Dec 19:51 GMT+8）— 单 sweep 的算术、夹具绑定的核对、边界
+
+**核对对象。** 预注册 18:06 GMT+8（与 R455 同推 `7f9e731d`）→ ci `52095595047` success 18:53:57 → sweep run `52097950893` 18:55:14→19:51:51 GMT+8（success、无失败作业）→ 回读 `6ca9f083` → ci `52105293173` success 20:15:13 GMT+8。
+
+**算术核验（零调用）。** ① 三对比 Δ：packs vs none 128 − 80 = 48，discordant 50/2（净 48）→ 48/134 = 35.82pp ✓；always-in vs none 132 − 80 = 52，53/1 → 38.81pp ✓；packs vs always-in 128 − 132 = −4，1/5 → −4/134 = −2.99pp ✓。② engagement：126/134（identical 8）、128/134（identical 6）、94/134（identical 40）✓；harm 2/126 = 1.59%、1/128 = 0.78%、5/94 = 5.32% ✓；helped 50/126 = 39.68%、53/128 = 41.41%、1/94 = 1.06% ✓。③ 载入：packs 134/134 局 1 条（by_chars 361×110、366×12、456×12），always-in 7/1,962 × 134，none 0 ✓；with_entry 134 / empty 0 ✓；三臂 guard 0 / ledger 0 ✓。④ 账单：packs 2,355 + always-in 2,298 + none 4,721 = 9,374 calls ✓，$0.4547 × 7.2 = ¥3.27384 → ¥3.2738 ✓；cache 91.91% ✓。⑤ 预测 5/5 确认。⑥ 夹具与 bank：`packs-cortex-navigate-r456.json` 绑定 sibling bank sha `8dfcead5e4f5…`、openings sha `37447d38…`、selector `cortex-bm25`、picks `{0:110, 3:12, 6:12}`；sibling `bank-51920731165-navigate-packs.json` 与父 bank 七条正文与 votes 逐字一致、仅增 `kinds`，渲染 1,962、带标签 digest `a2773660` ✓。
+
+**实现一致性。** `poc-public-matrix-r456.json --check` 字节级通过；`--check --record poc-public-matrix-r455` 继承未破；`[matrix]` 与 `[eval]` 汇总行、三行 grep 串（含 UNRESOLVED 行）逐字一致；`public-matrix-bin.test.ts` **62/62**（新增 R456 2 测）；25 处继承守卫改为 `R454 || R455 || R456`；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python **862** 测全绿；`test_banks.PacksNavigateTest` 3 测钉住 sibling 文本/votes/kinds/渲染/digest、fixture 绑定与 picks、registration/parent。
+
+**边界与诚实声明。** ① 单次抽样，`packs` 128/134 未重复抽；② `packs` 选条来自 BM25 对带 kind 标签的 sibling 打分，夹具的 picks 是固定映射，不是在线召回；③ `packs` vs `always-in` 的 CI 上界恰为 0.00（−6.72, +0.00），按两两双侧检验 p = 0.1276 记 UNRESOLVED，不解读为等价；④ 5.32% 的 harm（5/94）全部集中在 `puttwo`，其中 4 局即 −2.99pp 的差；⑤ temperature 0 非逐位可复现；⑥ 无 key/PAT 入库，无跳过测试。

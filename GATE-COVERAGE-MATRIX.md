@@ -2186,3 +2186,40 @@ held writes, memory restores, guard asserts one digest.
 | R454 预注册推 `22794076` → ci | `52081685918` success（2026-12-27 08:50:17 UTC = 16:50:17 GMT+8） |
 | R454 回读推 `76067cb2` → ci | `52088659784` success（2026-12-27 09:48:29 UTC = 17:48:29 GMT+8） |
 | docs 推 `4f6d2c87` → ci | `52090493264` success（2026-12-27 09:49:42 UTC = 17:49:42 GMT+8） |
+
+
+
+## R455 门禁记录（27 Dec 19:51 GMT+8）
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r455` | 通过（字节级重算） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r454` | 通过（继承未破） |
+| `pnpm microglia eval --record poc-public-matrix-r455` | `lanes=9 arms=9 contrasts=62 cards=57 qcri=71/71 cost=$31.0621 (CNY 223.6476) calls=427339` |
+| `pnpm eval:alfworld-cortex-packs -- --check` | 通过 |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **62/62**（新增 R455 2 测 + R456 2 测） |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
+| Python 全量（862 测）| 通过；`test_banks.WrongEntryTest` 5 测、`PacksNavigateTest` 3 测 |
+| runs `52097859224` / `52097890147` / `52097918176` | success（臂切片 + 全部预检作业） |
+| R455 预注册推 `1cd5ed19` → ci | `52092179435` **cancelled**（1,205 s，20 分钟作业超时；`ci.yml` 改 35 分钟后以 `7f9e731d` 重推） |
+| R455+R456 预注册推 `7f9e731d` → ci | `52095595047` success（2026-12-27 10:53:57 UTC = 18:53:57 GMT+8） |
+| R455+R456 回读推 `6ca9f083` → ci | `52105293173` success（2026-12-27 12:15:13 UTC = 20:15:13 GMT+8） |
+| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
+
+## R456 门禁记录（27 Dec 19:51 GMT+8）
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r456` | 通过（字节级重算） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r455` | 通过（继承未破） |
+| `pnpm eval:alfworld-cortex-packs -- --check --bank eval/drivers/alfworld/banks/bank-51920731165-navigate-packs.json --out eval/drivers/alfworld/packs-cortex-navigate-r456.json` | 通过 |
+| `pnpm microglia eval --record poc-public-matrix-r456` | `lanes=9 arms=9 contrasts=62 cards=55 qcri=71/71 cost=$30.2704 (CNY 217.9473) calls=411686` |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **62/62** |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
+| Python 全量（862 测）| 通过 |
+| run `52097950893` | success（臂切片 + 全部预检作业） |
+| R456 预注册推 `7f9e731d` → ci | `52095595047` success 18:53:57 GMT+8 |
+| R456 回读推 `6ca9f083` → ci | `52105293173` success（2026-12-27 12:15:13 UTC = 20:15:13 GMT+8） |
+| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="594" viewBox="0 0 990 594" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="594" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R455 + R456 Gantt: three wrong-entry sweeps and one cortex packs sweep, 34,401 calls at CNY 12.2479</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 12.2479; cumulative success-record spend CNY 323.3898 (cash incl. R434 failed dispatch CNY 326.2179).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="556" stroke="#eef2f7"/>
+<text x="264.0" y="574" font-size="10" fill="#6b7280" text-anchor="middle">17:55</text>
+<line x1="310.3" y1="64" x2="310.3" y2="556" stroke="#eef2f7"/>
+<text x="310.3" y="574" font-size="10" fill="#6b7280" text-anchor="middle">18:05</text>
+<line x1="356.6" y1="64" x2="356.6" y2="556" stroke="#eef2f7"/>
+<text x="356.6" y="574" font-size="10" fill="#6b7280" text-anchor="middle">18:15</text>
+<line x1="402.9" y1="64" x2="402.9" y2="556" stroke="#eef2f7"/>
+<text x="402.9" y="574" font-size="10" fill="#6b7280" text-anchor="middle">18:25</text>
+<line x1="449.2" y1="64" x2="449.2" y2="556" stroke="#eef2f7"/>
+<text x="449.2" y="574" font-size="10" fill="#6b7280" text-anchor="middle">18:35</text>
+<line x1="495.5" y1="64" x2="495.5" y2="556" stroke="#eef2f7"/>
+<text x="495.5" y="574" font-size="10" fill="#6b7280" text-anchor="middle">18:45</text>
+<line x1="541.8" y1="64" x2="541.8" y2="556" stroke="#eef2f7"/>
+<text x="541.8" y="574" font-size="10" fill="#6b7280" text-anchor="middle">18:55</text>
+<line x1="588.1" y1="64" x2="588.1" y2="556" stroke="#eef2f7"/>
+<text x="588.1" y="574" font-size="10" fill="#6b7280" text-anchor="middle">19:05</text>
+<line x1="634.4" y1="64" x2="634.4" y2="556" stroke="#eef2f7"/>
+<text x="634.4" y="574" font-size="10" fill="#6b7280" text-anchor="middle">19:15</text>
+<line x1="680.7" y1="64" x2="680.7" y2="556" stroke="#eef2f7"/>
+<text x="680.7" y="574" font-size="10" fill="#6b7280" text-anchor="middle">19:25</text>
+<line x1="727.0" y1="64" x2="727.0" y2="556" stroke="#eef2f7"/>
+<text x="727.0" y="574" font-size="10" fill="#6b7280" text-anchor="middle">19:35</text>
+<line x1="773.3" y1="64" x2="773.3" y2="556" stroke="#eef2f7"/>
+<text x="773.3" y="574" font-size="10" fill="#6b7280" text-anchor="middle">19:45</text>
+<line x1="819.6" y1="64" x2="819.6" y2="556" stroke="#eef2f7"/>
+<text x="819.6" y="574" font-size="10" fill="#6b7280" text-anchor="middle">19:55</text>
+<line x1="865.9" y1="64" x2="865.9" y2="556" stroke="#eef2f7"/>
+<text x="865.9" y="574" font-size="10" fill="#6b7280" text-anchor="middle">20:05</text>
+<line x1="912.2" y1="64" x2="912.2" y2="556" stroke="#eef2f7"/>
+<text x="912.2" y="574" font-size="10" fill="#6b7280" text-anchor="middle">20:15</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">R455 banks + 5 tests; R456 sibling bank + packs fixture + 3 tests</text>
+<rect x="268.6" y="74" width="32.4" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="307.0" y="89" font-size="10" fill="#374151">862 Python tests pass</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">R455 pre-registration pushed 1cd5ed19</text>
+<rect x="301.0" y="104" width="9.3" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="316.3" y="119" font-size="10" fill="#374151">REGISTRATION.md R455</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">CI 52092179435 on 1cd5ed19 (cancelled at 1,205 s)</text>
+<rect x="310.3" y="134" width="92.6" height="22" rx="3" fill="#b91c1c" opacity="0.9"/>
+<text x="408.9" y="149" font-size="10" fill="#374151">20-minute job timeout</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">ci.yml verify timeout 20 -> 35; R455+R456 re-push 7f9e731d</text>
+<rect x="402.9" y="164" width="23.2" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="432.1" y="179" font-size="10" fill="#374151">two pre-registrations in one push</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">CI 52095595047 on 7f9e731d (green)</text>
+<rect x="426.1" y="194" width="110.9" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="542.9" y="209" font-size="10" fill="#374151">success 18:53:57</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">R455 sweeps 52097859224 / 52097890147 / 52097918176</text>
+<rect x="539.0" y="224" width="243.8" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="788.7" y="239" font-size="10" fill="#374151">43 / 132 / 132 · $1.2464</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">R456 sweep 52097950893</text>
+<rect x="542.9" y="254" width="262.1" height="22" rx="3" fill="#0284c7" opacity="0.9"/>
+<text x="811.0" y="269" font-size="10" fill="#374151">128 · $0.4547</text>
+<text x="24" y="299" font-size="10.5" fill="#1f2937">R455+R456 readback, matrices, 62 tests, external docs</text>
+<rect x="819.6" y="284" width="23.2" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="848.8" y="299" font-size="10" fill="#374151">push 6ca9f083</text>
+<text x="24" y="329" font-size="10.5" fill="#1f2937">CI 52105293173 on 6ca9f083 (green)</text>
+<rect x="845.5" y="314" width="67.8" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="839.5" y="329" font-size="10" fill="#374151" text-anchor="end">success</text>
+</svg>
