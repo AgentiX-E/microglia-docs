@@ -2114,6 +2114,6 @@ held writes, memory restores, guard asserts one digest.
 | `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **52/52**（新增 R450 2 测：四卡/继承/`--check`；wins 与分母不符拒绝） |
 | `pnpm typecheck` | 通过 |
 | `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
-| R450 CI 记录 | 预注册推 `133dcdab` → ci `52050572910` success（03:39:50 UTC）；回读推 `4658341b`（+ `63d38516`）→ ci `52058261258`（**success**，2026-12-27 04:55:51 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** |
+| R450 CI 记录 | 预注册推 `133dcdab` → ci `52050572910` success（03:39:50 UTC）；回读推 `4658341b`（+ `63d38516`）→ ci `52058261258`（**success**，2026-12-27 04:55:51 UTC）；docs `1f2bf6b2` → ci `52059634884` **success** |
 | 四路 run | `52051889845` / `52051916967` / `52051940039` / `52051967606` 全 success（无失败作业） |
 | 并行零调用 | cortex 一致性 run `52052044371` success（03:41:25→03:44:32 UTC） |
