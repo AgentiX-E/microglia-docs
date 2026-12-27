@@ -2132,4 +2132,4 @@ held writes, memory restores, guard asserts one digest.
 | R451 预注册推 `a6cd0c1b` → ci | `52061833144` **success**（`2026-12-27 05:37:52 UTC`） |
 | R451 回读推 `74f86ff0` → ci | ``52064209540`（**success**，2026-12-27 05:59:40 UTC）` |
 | Part B 派发 | 被来源守卫拒绝（退出码 2，零调用） |
-| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
+| docs 推 `96559c37` → ci | `52066076070` |
