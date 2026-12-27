@@ -2257,3 +2257,21 @@ held writes, memory restores, guard asserts one digest.
 | 预注册推 `bdc46c35` → ci | `52108927705` success 20:47:42 GMT+8 |
 | 回读推 `fb3b32fe` → ci | `52118369401` success（2026-12-27 14:11:55 UTC = 22:11:55 GMT+8） |
 | docs 推 `8e7aa05a` → ci | `52120968961` success（2026-12-27 14:13:30 UTC = 22:13:30 GMT+8）` |
+
+
+## R459 门禁记录（28 Dec 00:02 GMT+8）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **70/70** |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/alfworld-cortex-packs.test.ts` | **22/22** |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `pnpm test`（vitest v8 覆盖率，四维 ≥95） | 通过（`lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`） |
+| `python3 scripts/check-workflows.py` | 通过（20 文件 / 25 inputs） |
+| Python 全量（888 测） | 通过 |
+| `pnpm eval:alfworld-cortex-packs -- --check ... --out packs-cortex-navigate-r459.json --limit 2 --selector cortex-bm25-k2 --registration R459` | 自洽（134 局 / 268 条 / full 134） |
+| runs `52127142896` / `52126996966` / `52127045037` / `52127100711` | success（臂切片 + 全部预检作业） |
+| 预注册推 `552ac45c` → ci | `52122597063` **failure** 22:35:28 GMT+8（README 层表 `147,188` 未更新为 `147,323`） |
+| 修正推 `6fd93998` → ci | `52124959123` success 23:01:57 GMT+8 |
+| 回读推 `0540b3c1` → ci | `52135249015` success 00:25:33 GMT+8 |
+| docs 推 `__DOCS_SHA__` → ci | `__DOCS_CI__` success（待回填） |

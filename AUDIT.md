@@ -22767,3 +22767,25 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **实现一致性。** `poc-public-matrix-r458.json --check` 字节级通过；`--check --record poc-public-matrix-r457` 继承未破；`[matrix]` 与 `[eval]` 汇总行、两行 grep 串逐字一致；`public-matrix-bin.test.ts` **66/66**；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python **874** 测全绿；`test_banks.LexicalPartitionTest` 4 测钉住分区（texts/votes/不交/并集）、R456 picks 的可见性、渲染尺寸与 digest、kept_positions 与 registration。
 
 **边界与诚实声明。** ① 「可见」由离线 top-3 观察定义（构建期测量），不是句子的固有属性；top-3 内部次序随游戏变化（{0,2,6} 与 {6,0,2}；{3,2,6} 与 {6,3,2}），entry 2 每次都在 top-3 但从未 top-1；② 两半分大小（4 对 3）与长度（1,122 对 1,033 字符）不等，胜负不是等长比较；③ 两 sweep 并发共享 provider 限额，跨单元比较未配对；④ temperature 0 非逐位可复现；⑤ 这是对发布 bank 的诊断，默认不在回读里改。
+
+
+## R459 审计（28 Dec 00:02 GMT+8）— 3 臂的算术、夹具绑定与宽度对照的核对、边界
+
+**核对对象。** 预注册 `552ac45c`（22:26:19）→ ci `52122597063` **failure** 22:35:28（`readme-layers.test.ts` 期望 eval 层 147,323 行、README 仍写 147,188）→ 修 README 层表与 `poc-coupling.json` 推 `6fd93998` → ci `52124959123` **success** 23:01:57 → sweep run `52127142896`（23:03:42→23:51:22 GMT+8，success、无失败作业）→ 回读推 `0540b3c1` → ci `52135249015` success 00:25:33 GMT+8。
+
+**算术核验（零调用）。** ① 三对比 Δ：packs 131 − 72 = 59，discordant 60/1（净 59）→ 59/134 = 44.03pp ✓；always-in 131 − 72 = 59，60/1 → 44.03pp ✓；packs vs always-in 131 − 131 = 0，2/2（净 0）→ 0.00pp ✓。② engagement：125/134（identical 9） harmed 1/helped 60 → harm 1/125 = 0.80% ✓；128/134（identical 6） harmed 1 → 0.78% ✓；77/134（identical 57）harmed 2/helped 2 → 2.60% ✓。③ 夹具：配对 110+12+6+6 = 134 ✓；268 条 = 134 × 2 ✓；mean 91,270/134 = 681.1 ✓（=1,962 的 34.7%）；首条 0/3/6 = 110/12/12 与 R456 一致 ✓；第二条为 entry 2 的 110+12 = 122 局 ✓。④ `measured-effects.json` 59 → 64 行（+5：R460 三行、R459 两行）；`poc-public-matrix-r459.json` 9 arms / 62 contrasts / 55 cards / QCRI 71/71 / noise 47/8/7 / 60/63 维 / gaps 0 / $30.2704（¥217.9473）/ 411,690 calls；`[matrix]` 与 `[eval]` 汇总行一致。
+
+**实现一致性。** `pnpm eval:public-matrix -- --check --record poc-public-matrix-r459` 自洽；`--check --record poc-public-matrix-r458` 等继承未破；`public-matrix-bin.test.ts` **70/70**（+4：R459 正例/篡改、R460 正例/篡改）；`typecheck` / `typecheck:tests` 通过；`check-workflows.py`（20 files / 25 inputs）与 `--self-test` 通过；`alfworld-cortex-packs --check` 对默认、r456、r459 三夹具自洽（r459 summary `games=134 with_entry=134 empty=0 full=134 entries=268 selector=cortex-bm25-k2`）；Python 全量 **888 测**；`pnpm test` 全绿（覆盖率 `lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`）；host-arms.yml 新增 r459/r460 两块（`--check`、`--record` 行 grep、`[eval]` 行 grep）。
+
+**边界与诚实声明。** ① 宽度曲线只有 limit 1（R456）与 limit 2（R459）两点，且长度随宽度变化（均值 385 → 681 字符）——是一条检索器两个宽度，不是等长对照；② 第二条在 122 局为 entry 2，全部配对落在 R458 可见四条内，因为同一 store 的 BM25 词法排序固定；③ 整块 `always-in` 在 23:03 同批次测得 131/134，与 R444/R448/R453 的 133/134 差 2 局（跨日不直接比）；④ 温度 0 非 bit-exact；⑤ R459 sweep 与 R460 三个 sweep 共享同一 provider 限额并发，但每个 Δ 都在自身 dispatch 内配对。
+
+
+## R460 审计（28 Dec 00:02 GMT+8）— 三 sweep 的算术、bank 派生与凹口的可解释性、边界
+
+**核对对象。** 同一预注册 `552ac45c` / 修正 `6fd93998`（ci `52124959123` success 23:01:57）→ 三个并行 sweep（runs `52126996966` 23:02:31→23:30:22、`52127045037` 23:02:53→23:35:09、`52127100711` 23:03:21→23:39:23 GMT+8，success、无失败作业）→ 回读推 `0540b3c1` → ci `52135249015` success 00:25:33 GMT+8。
+
+**算术核验（零调用）。** ① 三对比 Δ：`poison8` 131 − 68 = 63，discordant 63/0（净 63）→ 63/134 = 47.01pp ✓；`poison10` 123 − 75 = 48，54/6（净 48）→ 48/134 = 35.82pp ✓；`poison13` 126 − 73 = 53，56/3（净 53）→ 53/134 = 39.55pp ✓。② harm：0/128 = 0.00% ✓；6/128 = 4.69% ✓；3/128 = 2.34% ✓。③ bank：15 / 17 / 20 条 = 7 clean + 8/10/13 错 ✓；渲染 3,639 / 4,092 / 4,782 ✓；digest `da873f43` / `42e282a1` / `37c80950` ✓；错条列表为同一有序 13 条的前 8/10/13 项（测试固定）✓；均 ≤ cap 20 ✓。④ `measured-effects.json` 59 → 64 行；`poc-public-matrix-r460.json` 9 arms / 62 contrasts / 57 cards / QCRI 71/71 / noise 48/8/6 / 60/63 维 / gaps 0 / $30.931（¥222.7036）/ 424,569 calls；`[matrix]` 与 `[eval]` 汇总行一致。
+
+**实现一致性。** `pnpm eval:public-matrix -- --check --record poc-public-matrix-r460` 自洽；`public-matrix-bin.test.ts` **70/70**；`typecheck` / `typecheck:tests` 通过；`check-workflows.py`（20 files / 25 inputs）与 `--self-test` 通过；Python 全量 **888 测**（含 `DoseBeyondTest` 5 测）；`pnpm test` 全绿（覆盖率 `lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`）；`measured-effects.json` 由 `scripts/test_score_bank.py` 41 测守护。
+
+**边界与诚实声明。** ① 三组错条是固定可信句（不是对抗最优）；② 剂量与长度同向变化（3,639 → 4,782 字符），与 R455/R457 同；③ n = 134 下 MDE ~16pp，`poison10` 的 123 与 `poison8` 的 131 之差（11.2pp）落在自身 CI 宽度内——凹口需要剂量 9/11/12 与 `poison10` 复现才能确证；④ 温度 0 非 bit-exact；⑤ `poison13` 是「7 clean + 13 错」，不是任何 0-clean 块的前缀；⑥ 20 条恰触 bank cap，若再加错条需扩 cap（设计约束，不是读数问题）。

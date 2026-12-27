@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="490" viewBox="0 0 990 490" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="490" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R459 + R460 Gantt: cortex top-2 recall and the beyond-parity dose, 31,635 calls at CNY 11.3040</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 11.3040; cumulative success-record spend CNY 348.1715 (cash incl. R434 failed dispatch CNY 350.9996).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="452" stroke="#eef2f7"/>
+<text x="264.0" y="470" font-size="10" fill="#6b7280" text-anchor="middle">22:10</text>
+<line x1="311.9" y1="64" x2="311.9" y2="452" stroke="#eef2f7"/>
+<text x="311.9" y="470" font-size="10" fill="#6b7280" text-anchor="middle">22:20</text>
+<line x1="359.9" y1="64" x2="359.9" y2="452" stroke="#eef2f7"/>
+<text x="359.9" y="470" font-size="10" fill="#6b7280" text-anchor="middle">22:30</text>
+<line x1="407.8" y1="64" x2="407.8" y2="452" stroke="#eef2f7"/>
+<text x="407.8" y="470" font-size="10" fill="#6b7280" text-anchor="middle">22:40</text>
+<line x1="455.8" y1="64" x2="455.8" y2="452" stroke="#eef2f7"/>
+<text x="455.8" y="470" font-size="10" fill="#6b7280" text-anchor="middle">22:50</text>
+<line x1="503.7" y1="64" x2="503.7" y2="452" stroke="#eef2f7"/>
+<text x="503.7" y="470" font-size="10" fill="#6b7280" text-anchor="middle">23:00</text>
+<line x1="551.7" y1="64" x2="551.7" y2="452" stroke="#eef2f7"/>
+<text x="551.7" y="470" font-size="10" fill="#6b7280" text-anchor="middle">23:10</text>
+<line x1="599.6" y1="64" x2="599.6" y2="452" stroke="#eef2f7"/>
+<text x="599.6" y="470" font-size="10" fill="#6b7280" text-anchor="middle">23:20</text>
+<line x1="647.5" y1="64" x2="647.5" y2="452" stroke="#eef2f7"/>
+<text x="647.5" y="470" font-size="10" fill="#6b7280" text-anchor="middle">23:30</text>
+<line x1="695.5" y1="64" x2="695.5" y2="452" stroke="#eef2f7"/>
+<text x="695.5" y="470" font-size="10" fill="#6b7280" text-anchor="middle">23:40</text>
+<line x1="743.4" y1="64" x2="743.4" y2="452" stroke="#eef2f7"/>
+<text x="743.4" y="470" font-size="10" fill="#6b7280" text-anchor="middle">23:50</text>
+<line x1="791.4" y1="64" x2="791.4" y2="452" stroke="#eef2f7"/>
+<text x="791.4" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:00</text>
+<line x1="839.3" y1="64" x2="839.3" y2="452" stroke="#eef2f7"/>
+<text x="839.3" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:10</text>
+<line x1="887.3" y1="64" x2="887.3" y2="452" stroke="#eef2f7"/>
+<text x="887.3" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:20</text>
+<line x1="935.2" y1="64" x2="935.2" y2="452" stroke="#eef2f7"/>
+<text x="935.2" y="470" font-size="10" fill="#6b7280" text-anchor="middle">00:30</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">R459 ranked builder + R460 three dose banks; tests</text>
+<rect x="264.0" y="74" width="78.2" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="348.2" y="89" font-size="10" fill="#374151">888 Python + 22 TS green</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">Pre-registration pushed 552ac45c; CI 52122597063 red</text>
+<rect x="342.2" y="104" width="43.9" height="22" rx="3" fill="#dc2626" opacity="0.9"/>
+<text x="392.1" y="119" font-size="10" fill="#374151">readme-layers 147,323</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">README layer fix 6fd93998; CI 52124959123 green</text>
+<rect x="386.1" y="134" width="127.0" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="519.1" y="149" font-size="10" fill="#374151">success 23:01:57</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">R459 recall@2 sweep 52127142896</text>
+<rect x="521.5" y="164" width="228.5" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="756.0" y="179" font-size="10" fill="#374151">131/134 · $0.4547</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">R460 sweeps 52126996966 / 52127045037 / 52127100711</text>
+<rect x="515.8" y="194" width="176.8" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="698.5" y="209" font-size="10" fill="#374151">131 / 123 / 126 · $1.1153</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">Readback, matrices r459/r460, 70 tests, 4 external docs</text>
+<rect x="750.0" y="224" width="83.1" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="839.1" y="239" font-size="10" fill="#374151">push 0540b3c1</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">CI on the readback (green)</text>
+<rect x="833.1" y="254" width="80.8" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="827.1" y="269" font-size="10" fill="#374151" text-anchor="end">success</text>
+</svg>

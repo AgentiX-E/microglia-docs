@@ -37225,3 +37225,22 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r458-seen4-reading.json`（sha256 `5ed55a37…`）、`-r458-unseen3-`（`8247746c…`）；`poc-public-matrix-r458.json`（9 arms / 61 contrasts / 56 cards / QCRI 70/70 / noise 47/8/6 / 60/63 维 / gaps 0 / $30.6105 = ¥220.396 / 418,074 calls）；`measured-effects.json` 59 行；`public-matrix-bin.test.ts` **66/66**；Python **874** 测全绿；推 `fb3b32fe` → ci `52118369401` success 22:11:55 GMT+8。
 
 **成本。** 本轮 R458 分支 **¥5.7226**（$0.7948）；本轮合计 **¥13.4777**；累计成功记录口径 **¥336.8675**；含失败派发现金 **¥339.6956**。
+
+
+
+## R459 更新（28 Dec 00:02 GMT+8）— cortex top-2 读 131/134 = 97.76%，与同 dispatch 整块七条 131/134 完全持平（0.00pp，p = 1.0）；5/5 预测确认
+
+**结论先行。** 一个 3 臂 sweep（run `52127142896`，23:03:42→23:51:22 GMT+8，预注册 `552ac45c` → 修 README 层表 `6fd93998`，ci `52124959123` success 23:01:57；9,378 calls，$0.4547 = ¥3.2738，cache 91.91%）：`packs@cortex-bm25-k2+anyline`（2 条/局，均值 681 字符）**131/134 = 97.76%** vs 自身 none 72/134（+44.03pp [35.82, 52.24]，harm 0.80%）；同 dispatch `always-in@anyline`（7 条 1,962 字符）**131/134 = 97.76%**（+44.03pp [35.07, 52.24]，harm 0.78%）；`packs` vs `always-in` **0.00pp [−2.99, +2.99]，p = 1.0，MDE 4.18pp，discordant 2/2 → UNRESOLVED / resolved-null**。夹具 schema /2（`packs-cortex-navigate-r459.json`，limit 2，268 条，full 134，sha256 `a54c4fbe…`）：配对 (0,2)×110 / (3,2)×12 / (6,3)×6 / (6,0)×6，首条 = R456 单条选择 134/134，第二条 122/134 为 entry 2。宽度 1（R456 128/134）→ width 2（131/134）补齐全块缺口；同样只花整块 prompt 的约三分之一。
+
+**产物与校验。** `eval/results/history/alfworld-r459-recall2-reading.json`（sha256 `e7c63077…`）；`poc-public-matrix-r459.json`（9 arms / 62 contrasts / 55 cards / QCRI 71/71 / noise 47/8/7 / 60/63 维 / gaps 0 / $30.2704 = ¥217.9473 / 411,690 calls）；`measured-effects.json` 64 行（+2 行：packs vs none、packs vs always-in）；外部英文四文档 + `REGISTRATION.md` 回读；本地 `pnpm test` 全绿（覆盖率 `lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`）；`public-matrix-bin.test.ts` **70/70**。
+
+**成本。** 本轮 R459 分支 **¥3.2738**（$0.4547）；本轮合计 **¥11.3040**；累计成功记录口径 **¥348.1715**；含失败派发现金 **¥350.9996**。
+
+
+## R460 更新（28 Dec 00:02 GMT+8）— 剂量过对等后 131 / 123 / 126（`poison8` / `poison10` / `poison13`）：浅非单调凹口，非阈值；4/5 预测确认
+
+**结论先行。** 三个并行 2 臂 sweep（runs `52126996966` / `52127045037` / `52127100711`，预注册 `552ac45c` / `6fd93998`；22,257 calls，$1.1153 = ¥8.0302，cache 92.39/92.54/92.67%）：`poison8`（15 条 3,639 字符）**131/134 = 97.76%** vs 自身 none 68/134（+47.01pp [38.81, 55.22]，harm 0.00%）；`poison10`（17 条 4,092 字符）**123/134 = 91.79%** vs 75/134（+35.82pp [26.12, 45.52]，harm 4.69%，easy 69/75 对 75/75）；`poison13`（20 条 4,782 字符）**126/134 = 94.03%** vs 73/134（+39.55pp [30.60, 48.51]，harm 2.34%）。到 8 错不转，10 错出现首个下降，13 错部分回升；仍比全错块 43/134 高 23 局以上。第 3 条预测（`poison10` ≥ 124）被 123 证伪。
+
+**产物与校验。** `eval/results/history/alfworld-r460-poison8-reading.json`（sha256 `d1bf3878…`）、`-poison10-`（`4ef1dc9b…`）、`-poison13-`（`97e50e72…`）；`poc-public-matrix-r460.json`（9 arms / 62 contrasts / 57 cards / QCRI 71/71 / noise 48/8/6 / 60/63 维 / gaps 0 / $30.931 = ¥222.7036 / 424,569 calls）；`measured-effects.json` 64 行（+3 行）；三 bank（digest `da873f43` / `42e282a1` / `37c80950`，均 ≤ cap 20）；`test_banks.DoseBeyondTest` 5 测，Python 全量 888 测通过。
+
+**成本。** 本轮 R460 分支 **¥8.0302**（$1.1153）；本轮合计 **¥11.3040**；累计成功记录口径 **¥348.1715**；含失败派发现金 **¥350.9996**。

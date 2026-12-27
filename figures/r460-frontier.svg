@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R460: wrong-entry dose beyond parity reads 131 / 123 / 126 of 134 - flat to eight, shallow dip at ten, recovery at thirteen</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, cap 50, off-peak. Every cell = the 7 clean rules plus 8/10/13 wrong rules (votes 0).</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="263.7" width="100" height="96.3" rx="3" fill="#b91c1c" opacity="0.92"/>
+<text x="154.0" y="253.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">32.09%</text>
+<text x="154.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">wrongrules</text>
+<text x="154.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">43/134 · 7 wrong, 0 clean (R455)</text>
+<rect x="275.5" y="84.6" width="100" height="275.4" rx="3" fill="#d97706" opacity="0.92"/>
+<text x="325.5" y="74.6" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">91.79%</text>
+<text x="325.5" y="376" font-size="10.5" fill="#374151" text-anchor="middle">poison10</text>
+<text x="325.5" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">123/134 · 7 clean + 10 wrong</text>
+<rect x="447.0" y="77.9" width="100" height="282.1" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="497.0" y="67.9" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">94.03%</text>
+<text x="497.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">poison13</text>
+<text x="497.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">126/134 · 7 clean + 13 wrong</text>
+<rect x="618.5" y="66.7" width="100" height="293.3" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="668.5" y="56.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="668.5" y="376" font-size="10.5" fill="#374151" text-anchor="middle">poison8</text>
+<text x="668.5" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">131/134 · 7 clean + 8 wrong</text>
+<rect x="790.0" y="64.5" width="100" height="295.5" rx="3" fill="#64748b" opacity="0.92"/>
+<text x="840.0" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="840.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">poison (4)</text>
+<text x="840.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">132/134 · 7 clean + 4 wrong</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">poison8/10/13 vs own none (68 / 75 / 73 of 134 = 50.75% / 55.97% / 54.48%): +47.01 / +35.82 / +39.55pp, p 0.0; harm 0% / 4.69% / 2.34%</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">dose 1-7 flat at 131-132; 8 stays 131, 10 dips to 123 (easy 69/75 vs 75/75, 5 heavy rumination), 13 recovers to 126 - non-monotone</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">22,257 calls, $1.1153 = CNY 8.0302; 4/5 predictions confirmed (poison10 >= 124 falsified); matrix poc-public-matrix-r460 (9 arms, 62 contrasts, QCRI 71/71)</text>
+</svg>
