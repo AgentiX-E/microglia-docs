@@ -2240,7 +2240,7 @@ held writes, memory restores, guard asserts one digest.
 | runs `52110843900` / `52110882309` / `52110916942` | success（臂切片 + 全部预检作业） |
 | R457/R458 预注册推 `bdc46c35` → ci | `52108927705` success（2026-12-27 12:47:42 UTC = 20:47:42 GMT+8） |
 | 回读推 `fb3b32fe` → ci | `52118369401` success（2026-12-27 14:11:55 UTC = 22:11:55 GMT+8） |
-| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
+| docs 推 `8e7aa05a` → ci | `52120968961` success（2026-12-27 14:13:30 UTC = 22:13:30 GMT+8）` |
 
 ## R458 门禁记录（27 Dec 21:45 GMT+8）
 
@@ -2256,4 +2256,4 @@ held writes, memory restores, guard asserts one digest.
 | runs `52110949971` / `52110981916` | success（臂切片 + 全部预检作业） |
 | 预注册推 `bdc46c35` → ci | `52108927705` success 20:47:42 GMT+8 |
 | 回读推 `fb3b32fe` → ci | `52118369401` success（2026-12-27 14:11:55 UTC = 22:11:55 GMT+8） |
-| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
+| docs 推 `8e7aa05a` → ci | `52120968961` success（2026-12-27 14:13:30 UTC = 22:13:30 GMT+8）` |
