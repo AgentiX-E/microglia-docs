@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="542" viewBox="0 0 990 542" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="542" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R449 Gantt: boundary card ties at 133/134, cap-60 plain falls to 131/134 with rumination, cap 60 + repair reads 134/134</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 8.4643; cumulative success-record spend CNY 285.4638 (cash incl. R434 failed dispatch CNY 288.2919).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="504" stroke="#eef2f7"/>
+<text x="264.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">09:45</text>
+<line x1="328.4" y1="64" x2="328.4" y2="504" stroke="#eef2f7"/>
+<text x="328.4" y="522" font-size="10" fill="#6b7280" text-anchor="middle">09:55</text>
+<line x1="392.8" y1="64" x2="392.8" y2="504" stroke="#eef2f7"/>
+<text x="392.8" y="522" font-size="10" fill="#6b7280" text-anchor="middle">10:05</text>
+<line x1="457.1" y1="64" x2="457.1" y2="504" stroke="#eef2f7"/>
+<text x="457.1" y="522" font-size="10" fill="#6b7280" text-anchor="middle">10:15</text>
+<line x1="521.5" y1="64" x2="521.5" y2="504" stroke="#eef2f7"/>
+<text x="521.5" y="522" font-size="10" fill="#6b7280" text-anchor="middle">10:25</text>
+<line x1="585.9" y1="64" x2="585.9" y2="504" stroke="#eef2f7"/>
+<text x="585.9" y="522" font-size="10" fill="#6b7280" text-anchor="middle">10:35</text>
+<line x1="650.3" y1="64" x2="650.3" y2="504" stroke="#eef2f7"/>
+<text x="650.3" y="522" font-size="10" fill="#6b7280" text-anchor="middle">10:45</text>
+<line x1="714.7" y1="64" x2="714.7" y2="504" stroke="#eef2f7"/>
+<text x="714.7" y="522" font-size="10" fill="#6b7280" text-anchor="middle">10:55</text>
+<line x1="779.0" y1="64" x2="779.0" y2="504" stroke="#eef2f7"/>
+<text x="779.0" y="522" font-size="10" fill="#6b7280" text-anchor="middle">11:05</text>
+<line x1="843.4" y1="64" x2="843.4" y2="504" stroke="#eef2f7"/>
+<text x="843.4" y="522" font-size="10" fill="#6b7280" text-anchor="middle">11:15</text>
+<line x1="907.8" y1="64" x2="907.8" y2="504" stroke="#eef2f7"/>
+<text x="907.8" y="522" font-size="10" fill="#6b7280" text-anchor="middle">11:25</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">pre-register R449 + boundary bank + push 34a5e83f</text>
+<rect x="270.4" y="74" width="38.6" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="315.1" y="89" font-size="10" fill="#374151">REGISTRATION.md + BoundaryCardTest</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">CI 52040717139 on 34a5e83f (green)</text>
+<rect x="316.4" y="104" width="126.0" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="448.3" y="119" font-size="10" fill="#374151">success 10:12:42</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">three dispatches (10:12:57-10:13:27)</text>
+<rect x="443.9" y="134" width="3.2" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="453.2" y="149" font-size="10" fill="#374151">boundary, cap60, bothcap60</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">boundary run 52042818697</text>
+<rect x="443.9" y="164" width="156.9" height="22" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="606.8" y="179" font-size="10" fill="#374151">133/134 · $0.3575</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">cap60 run 52042845626</text>
+<rect x="445.6" y="194" width="204.2" height="22" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="655.7" y="209" font-size="10" fill="#374151">131/134 · $0.4169</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">bothcap60 run 52042872500</text>
+<rect x="447.2" y="224" width="293.4" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="746.5" y="239" font-size="10" fill="#374151">134/134 · $0.4012</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">readback, matrix r449, 50 tests, docs</text>
+<rect x="740.5" y="254" width="38.5" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="785.0" y="269" font-size="10" fill="#374151">push 7dbaa9d6</text>
+<text x="24" y="299" font-size="10.5" fill="#1f2937">CI 52048272970 on 7dbaa9d6 (green)</text>
+<rect x="781.1" y="284" width="99.7" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="886.8" y="299" font-size="10" fill="#374151">success</text>
+</svg>

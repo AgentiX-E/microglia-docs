@@ -14657,3 +14657,24 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 自有同 harness 可复核最优恢复为 **133/134 = 99.25%**（七条 navigate bank，无答案侧修复，R443 / R444a / R448 plain 三次抽取一致，399/402，harm 0）；R447 的 134/134 为单抽高点，两抽 265/268 = 98.88%，默认撤回。② 状态修复在 bank 臂上四档 131–133（增量 −1/−1/−2 胜），交互项 −2.99pp（SE 6.06pp），在本 split 上不可分辨。③ 残差仍是同一个近 cap 局 `...T20190909_011803_423115`（四档均 50 步耗尽，R447 抽中时 49 步）。④ 文献侧本轮补入：BASM（arXiv:2608.22339，边界感知技能记忆，AppWorld +23.8%）、T²-Cache（效用/伤害双头门控、弃权、五字段程序卡）、MeClear（arXiv:2609.09115，LOO + Shapley 清除负效用记忆）、Anti-Persistence（arXiv:2610.27406，抽取抽象会「错误复现」，轨迹留存而在用重建）、Predecessor Anchoring（弱模型记忆对强模型是负迁移，技术卡「一个已验证技术 + 何时适用」可翻正）、Memory Trust Gap（arXiv:2609.1852）、Controlled knowledge updating（PMC13654771）、DISCERNMEM（arXiv:2610.36652）、SKILLHARNESS（arXiv:2606.20636）。⑤ 下一步：R449-A 边界卡改写（保留全部 7 条规则，逐条加「适用条件/风险线索/恢复注记」，不删规则）与 R449-B cap-60 诊断（近 cap 残局是否只是步数预算）。
 
 图：`figures/r448-frontier.svg`、`figures/r448-gantt.svg`；数据：`eval/results/history/alfworld-r448-{plain,guard,ledger,both}-reading.json`、`poc-public-matrix-r448.json`。
+
+
+## R449 — 边界卡持平（133/134，0 伤害）、残局为预算问题；cap 60 需配修复才回到 134/134
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本（本轮折合） | 记忆规模 | 备注 |
+|---|---:|---:|---:|---|---|
+| **R443/R444a/R448 plain navigate bank（7 条，三次 133/134）** | **133/134（99.25%）** | 0/128（0.00%） | ¥0.0092 | 7 entries / 1,962 字符 | 默认；cap 50 无答案侧 flags |
+| **R449 boundary card（7 条 + 逐条 Boundary/risk/recovery）** | **133/134（99.25%）** | 0/127（0.00%） | ¥0.0096 | 7 entries / 3,217 字符 | cap 50；同率但 prompt 长 64%；同失 `...423115` |
+| R449 `bothcap60`（7 条 + guard+ledger，cap 60） | **134/134（100.00%）** | 0/130（0.00%） | ¥0.0090 | 7 entries / 1,962 字符 + 状态行 | 第二次 134/134；`...423115` 49 步胜 |
+| R447 statepair（7 条 + guard+ledger，cap 50，第一抽） | 134/134（100.00%） | 0/128（0.00%） | ¥0.0092 | 7 entries / 1,962 字符 + 状态行 | 单抽高点；同 cell 另一抽 131/134 |
+| R448 `both`（7 条 + guard+ledger，cap 50，第二抽） | 131/134（97.76%） | 2/127（1.57%） | ¥0.0087 | 7 entries / 1,962 字符 + 状态行 | 两抽 265/268 = 98.88% |
+| R449 `cap60` plain（7 条，cap 60，无修复） | 131/134（97.76%） | 2/129（1.55%） | ¥0.0095 | 7 entries / 1,962 字符 | 赢残局但三局 60 步 rumination 败 |
+| BASM（arXiv:2608.22339） | AppWorld +23.8%、BFCL +5.0%、AgentDojo ASR −4.6%、步数 −6.6% | — | — | 7 槽：Goal/Procedure/Tools + Applicability/Risk/Avoidance/Recovery | 边界字段选择性暴露（相关性 > γ）+ 决策时边界检查器；注意力敲除恢复 69.4% 模仿效应 |
+| DejaVuBench（arXiv:2612.10884） | 外部记忆减少探索但不稳定提高成功率；种子间通过率标准差最高 41pp（无记忆 ≤5pp） | — | — | 超长任务流（6M–35M token/run） | 真正难的是「曾经正确、后来失效」的知识；跨任务与跨尝试两轴 |
+| Experience Rot（arXiv:2611.20922） | 静默接口变更下老手 23% vs 新手 63% | — | — | 过期经验 | 347 个失败全部声称成功；记忆评测常被人写历史稀释代价 |
+| MemHarness（arXiv:2607.28272） | ALFWorld 85.2%（Qwen2.5-7B + GRPO）；原始记忆注入 70.1% 低于纯 GRPO 76.4% | — | — | 检索 3 条 + 重构 | 「重构而非重放」；去重构退化到原始记忆水平 |
+| Tree-of-Experience（arXiv:2606.06960） | 低重复金融预测：mem0 tsIC −37%、MemRL −65%；ToE +43.5% | — | — | 结构化经验树 | 边界感知 + 软遗忘 + 频率衰减的公式化效用更新 |
+
+**位置判断。** ① microglia 同 harness 最优恢复仍为 **133/134 = 99.25%**（cap 50 七条 navigate bank，三次抽取，harm 0）；边界卡第四次落在 99.25% 档且 harm 0，但不升反长。② 近 cap 残局 `...423115` 确认为步数预算问题（cap 60 下 51 步 / 49 步胜），不是规则适用性失败；cap 60 无修复因 rumination 掉到 131/134，配 guard+ledger 修复回到 134/134 = 100%（第二抽）。③ 文献侧本轮新增：BASM 7 槽与选择性边界暴露机制（适用性 AppWorld 多为工具选择错误，ALFWorld 程序性任务失败在预算/rumination，边界字段无可抑制对象——与本轮零增益一致）；DejaVuBench 强调「曾正确后失效」知识最难；Experience Rot 静默接口变更；MemHarness 重构而非重放；Tree-of-Experience 低重复环境语义记忆反害。④ 下一步：P2 nl2charts 外部宿主新臂（需重新预注册，产品侧零耦合）与 P3 cortex×microglia 任务成功率口径第三测点（待设计注入钩子与预算）。
+
+图：`figures/r449-frontier.svg`、`figures/r449-gantt.svg`；数据：`eval/results/history/alfworld-r449-{boundary,cap60,bothcap60}-reading.json`、`poc-public-matrix-r449.json`。

@@ -15218,3 +15218,38 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥9.6199**（$1.3361）；累计成功记录口径 **¥276.9995**；含失败派发现金 **¥279.8276**。
+
+
+
+## R449 回读（27 Dec 11:01 GMT+8）— 边界卡 133/134 持平零伤害，近 cap 残局是步数预算问题（cap 60 下半局 51 步胜）；cap 60 无修复因 rumination 掉到 131/134，cap 60 + 状态修复再读 134/134（8/9 预测确认、1 条证伪）
+
+**结论先行。** 三路并行独立 dispatch（commit `34a5e83f`，CI `52040717139` success 01:53:08→02:12:42 UTC = 09:53:08→10:12:42 GMT+8；`boundary` run `52042818697` 10:12:57→10:37:19，`cap60` run `52042845626` 10:13:12→10:44:55，`bothcap60` run `52042872500` 10:13:27→10:59:01，均 success；无训练无蒸馏；22,220 calls，$1.1756 = ¥8.4643），各自配对同 dispatch `none` 对照，在 134 局 held-out（deepseek-flash、any-line、off-peak）上：
+
+| cell（规则 / cap / flags） | 胜局 vs `none` | 配对 Δ（95% CI） | p / MDE | discordant（t/c） | harm（分歧局） | calls / 账单（¥） |
+|---|---:|---:|---:|---:|---:|---:|
+| `boundary`（边界卡 7 条 / 3,217 字符；cap 50；无） | **133/134 = 99.25%** vs 68/134 = 50.75% | +48.51pp [40.30, 56.72] | 0.0 / 16.86pp | 65 / 0 | 0.00%（0/127） | 7,025 / $0.3575（¥2.5740） |
+| `cap60`（七条 navigate bank / 1,962 字符；cap 60；无） | **131/134 = 97.76%** vs 78/134 = 58.21% | +39.55pp [30.60, 48.51] | 0.0 / 15.79pp | 55 / 2 | 1.55%（2/129） | 7,794 / $0.4169（¥3.0017） |
+| `bothcap60`（同 bank；cap 60；`--guard-commandless --state-ledger`） | **134/134 = 100.00%** vs 75/134 = 55.97% | +44.03pp [35.82, 52.24] | 0.0 / 16.06pp | 59 / 0 | 0.00%（0/130） | 7,401 / $0.4012（¥2.8886） |
+
+合计 **22,220 calls，$1.1756 = ¥8.4643**（预测 ¥8.0–9.5，ceiling ¥12）。cache 命中 92.13% / 91.67% / 93.06%；carried：boundary `{7: 134}` / `3217 x134`，cap60 与 bothcap60 `{7: 134}` / `1962 x134`、两臂 budget 60（对照 `{0: 134}`）；helped 65/127（51.18%）、55/129（42.64%）、59/130（45.38%）；identical/diverged 7/127、5/129、4/130；rumination/game（处理 vs 对照）3.40/11.41（heavy 0 vs 14）、4.55/12.63（3 vs 36）、2.44/12.06（0 vs 32）；refusals/call 0.1183/0.2439、0.1396/0.2522、0.0988/0.2434。按类：boundary clean 31/31 vs 14/31、put 24/24 vs 3/24、heat 23/23 vs 17/23、cool 21/21 vs 10/21、examine 18/18 vs 17/18、puttwo 16/17 vs 7/17；cap60 clean 31/31 vs 14/31、put 24/24 vs 4/24、heat 20/23 vs 21/23、cool 21/21 vs 15/21、examine 18/18 vs 16/18、puttwo 17/17 vs 8/17；bothcap60 clean 31/31 vs 17/31、put 24/24 vs 5/24、heat 23/23 vs 17/23、cool 21/21 vs 10/21、examine 18/18 vs 18/18、puttwo 17/17 vs 8/17。按层：boundary hard 65/66 vs 0/66、easy 68/68 vs 68/68；cap60 55/56 vs 0/56、76/78 vs 78/78；bothcap60 59/59 vs 0/59、75/75 vs 75/75。guard fires：bothcap60 327（4 relapsed / 327 checked = 1.22%）对 1,616（188/1,593 = 11.80%）；ledger fires/chars：bothcap60 200/18,305 对 1,305/128,149。
+
+**设计。** `boundary` = `bank-51920731165-navigate-boundary.json`：R443 七条 navigate 规则逐字保留（票 22/14/13/12/11/8/2），每条后追加一个单行括号子句 `[Boundary: <适用条件>; risk: <风险线索>; recovery: <恢复注记>]`，不删规则、不改写原文，3,217 渲染字符（1.64×）；`cap60` 与 `bothcap60` 复用 `bank-51920731165-restore-navigate.json` 在 `max_steps=60` 下读，后者两臂开 `--guard-commandless --state-ledger`。
+
+**关键发现。** ① **边界卡 133/134 = 99.25%、harm 0/127**：与无边界卡的 1,962 字符七条 bank 同率（第 4 次落在 99.25% 档），但 prompt 长 64%，且唯一败局仍是 `...T20190909_011803_423115`（50 步耗尽、4 thoughts）——边界子句没能补回这局。② **残局是预算问题**：同 bank 在 cap 60 下 `...423115` 于 **51 步**取胜（4 thoughts），bothcap60 于 **49 步**取胜（3 thoughts）。③ **cap 60 无修复不升反降**：`cap60` 读 131/134（97.76%，跨 dispatch 对比三次 cap-50 的 133/134），三局败局全是 60 步耗尽的 heavy rumination 局——`...T20190907_171933_349922`（60 步、28 thoughts）、`...T20190907_161853_945788`（60 步、22 thoughts）、`...T20190906_182259_116320`（60 步、58 thoughts）；三局在 R448 plain（cap 50）分别是 13/15/33 步、3–4 thoughts 的快胜。rumination/game 由 3.49（0 heavy）升到 4.55（3 heavy）。④ **cap 60 + 修复回到 100%**：`bothcap60` 134/134（第二次 134/134 抽取；R447 statepair 134@cap50、R448 both 131@cap50、R449 bothcap60 134@cap60），rumination 2.44、0 heavy，guard 复发 4/327 = 1.22% 对对照 11.80%。⑤ 边界卡 Δ 更大（+48.51pp 对 R448 plain +43.28pp）来自其对照抽取 68 vs 75，跨 dispatch 未配对。
+
+**预测评分（8/9 确认，1 条证伪）。** ① 边界卡 `validate_bank` 通过、七条逐字前缀 + 票一致、各一 `[Boundary: ...; risk: ...; recovery: ...]` 子句、3,217 渲染字符、134 局全部 carry：**确认**；② boundary ≥132/134：**确认**（133）；③ boundary Δ ≥ +36pp、CI 排除 0、harm ≤3.0%：**确认**（+48.51pp [40.30, 56.72]，harm 0.00%）；④ cap60 标签/载荷 1,962×134/cap 60：**确认**；⑤ cap60 ≥133/134 且赢 `...423115`：**证伪**（赢 423115@51 步，但只读 131/134）；⑥ cap60 Δ ≥ +35pp、CI 排除 0、harm ≤2.5%：**确认**（+39.55pp [30.60, 48.51]，harm 1.55%）；⑦ bothcap60 标签/载荷/cap/触发：**确认**（327 guard + 200 ledger fires）；⑧ bothcap60 ≥132/134：**确认**（134/134）；⑨ 整轮 ≤ ¥12：**确认**（¥8.4643）。
+
+**裁定。** 默认不变：cap 50 下单独使用七条 navigate bank（1,962 字符、无答案侧 flags），plain 三次 133/134、全部 0 harm；边界卡记为「持平但更长」的未采用方案；若调用方把 cap 提到 50 以上，**必须**同时开 `--guard-commandless --state-ledger`（cap60 无修复 131/134 vs 修复 134/134）。
+
+**公开矩阵 r449。** 9 arms / 46 contrasts / QCRI 55/55 / noise 33/7/6 / 60/63 维 / gaps 0 / $26.2493 = ¥188.9953 / 331,215 calls / 卡片 45；三新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-boundary`（+48.51pp）、`alfworld/anyline-vs-none-anyline@deepseek-flash-cap60`（+39.55pp）、`alfworld/anyline+guard+ledger-vs-none-anyline+guard+ledger@deepseek-flash-bothcap60`（+44.03pp），均 BENEFIT/significant；继承 R448 四行（R448 推入块条件改为 `R448 || R449`）；`--check --record poc-public-matrix-r449` 字节级重算通过。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R449 预注册 + 边界卡 bank + `BoundaryCardTest`（2 测，104/104）+ 派发（commit `34a5e83f` → ci `52040717139` **success** 10:12:42 GMT+8） | **完成** | — | ¥0 |
+| R449 三路并行 sweep（runs `52042818697` / `52042845626` / `52042872500`，各 2 臂 × 134 局，无训练） | **完成** 10:59:01 GMT+8 | — | ¥8.4643 |
+| R449 回读 + 矩阵 r449 + 2 测试（50/50）+ 门禁 + 四外部文档 | **完成**，推 `7dbaa9d6` → ci `52048272970`（**success**，2026-12-27 03:20:48 UTC） | — | ¥0 |
+| R449 双仓文档 + 图（`r449-frontier.svg` / `r449-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| P2 nl2charts 外部宿主新臂（需重新预注册、产品侧零耦合） | 未动 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点（任务成功率口径配对） | 待设计（需先定注入钩子与预算） | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥8.4643**（$1.1756）；累计成功记录口径 **¥285.4638**；含失败派发现金 **¥288.2919**。
