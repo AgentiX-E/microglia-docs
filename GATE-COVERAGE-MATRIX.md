@@ -2309,4 +2309,4 @@ held writes, memory restores, guard asserts one digest.
 | runs `52159652307` / `52159672306` / `52159691571` | 全部 success（臂切片 + 全部预检作业） |
 | 预注册推 `4b8bc2ab` → ci `52157676025` | success 03:27:01 GMT+8 |
 | 回读推 `5d3e22b3` → ci | `52166333277` success 04:43:36 GMT+8 |
-| docs 推 `__DOCS_SHA__` → ci | `__DOCS_CI__` success（待回填） |
+| docs 推 `7f3620a4` → ci | `52168886331` success 04:44:51 GMT+8 |
