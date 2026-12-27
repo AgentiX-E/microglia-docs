@@ -2275,3 +2275,21 @@ held writes, memory restores, guard asserts one digest.
 | 修正推 `6fd93998` → ci | `52124959123` success 23:01:57 GMT+8 |
 | 回读推 `0540b3c1` → ci | `52135249015` success 00:25:33 GMT+8 |
 | docs 推 `b04543f3` → ci | `52137445455` success（2026-12-27 16:26:36 UTC = 2026-12-28 00:26:36 GMT+8） |
+
+
+## R461/R462 门禁记录（28 Dec 02:15 GMT+8）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **74/74** |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/alfworld-cortex-packs.test.ts` | **24/24** |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `pnpm test`（vitest v8 覆盖率，四维 ≥95） | 通过（`lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`） |
+| `python3 scripts/check-workflows.py` | 通过（20 文件 / 25 inputs） |
+| `pytest scripts/test_alf_dispatch.py scripts/test_score_bank.py` | 108 + 41 通过 |
+| Python 全量（alfworld） | 通过（893 测 = 888 + 5 `DoseMiddleTest`） |
+| `pnpm eval:alfworld-cortex-packs -- --check ... --out packs-cortex-navigate-r461-{k3,k4}.json --limit {3,4} --selector cortex-bm25-k{3,4} --registration R461` | 自洽（134 局 / 402 与 536 条 / full 134） |
+| runs `52140550953` / `52140582480` / `52140610708` / `52140642642` / `52140663634` / `52140690461` | 全部 success（臂切片 + 全部预检作业） |
+| 预注册推 `ba7c1d9f` → ci `52138324150` | success 00:51:23 GMT+8 |
+| 回读推 `1b6528e4` → ci | `52152541393` success 02:47:27 GMT+8 |
+| docs 推 `__DOCS_SHA__` → ci | `__DOCS_CI__` success（待回填） |

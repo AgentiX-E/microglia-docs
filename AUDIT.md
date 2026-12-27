@@ -22789,3 +22789,29 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **实现一致性。** `pnpm eval:public-matrix -- --check --record poc-public-matrix-r460` 自洽；`public-matrix-bin.test.ts` **70/70**；`typecheck` / `typecheck:tests` 通过；`check-workflows.py`（20 files / 25 inputs）与 `--self-test` 通过；Python 全量 **888 测**（含 `DoseBeyondTest` 5 测）；`pnpm test` 全绿（覆盖率 `lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`）；`measured-effects.json` 由 `scripts/test_score_bank.py` 41 测守护。
 
 **边界与诚实声明。** ① 三组错条是固定可信句（不是对抗最优）；② 剂量与长度同向变化（3,639 → 4,782 字符），与 R455/R457 同；③ n = 134 下 MDE ~16pp，`poison10` 的 123 与 `poison8` 的 131 之差（11.2pp）落在自身 CI 宽度内——凹口需要剂量 9/11/12 与 `poison10` 复现才能确证；④ 温度 0 非 bit-exact；⑤ `poison13` 是「7 clean + 13 错」，不是任何 0-clean 块的前缀；⑥ 20 条恰触 bank cap，若再加错条需扩 cap（设计约束，不是读数问题）。
+
+
+## R461 审计（28 Dec 02:15 GMT+8）— 两 sweep 的算术、夹具前缀与 0.00pp 平局的核对、边界
+
+**核对对象。** 预注册 `ba7c1d9f`（28 Dec 00:33:24 GMT+8）→ CI `52138324150` **success** 00:51:23 → 两个 3 臂 sweep（`52140550953` / `52140582480`）→ 回读推 `1b6528e4` → CI `52152541393` success 02:47:27。
+
+**算术核验（零调用）。** ① k3：packs 132 − 75 = 57，discordant 57/0（净 57）→ 57/134 = 42.54pp ✓；always-in 132 − 75 = 57，58/1 → 42.54pp ✓；packs vs always-in 132 − 132 = 0，1/1 → 0.00pp ✓；k3 CI [−2.24, +2.24] 与 1/134 的 Wilson 配对界一致 ✓。② k4：packs 131 − 68 = 63，64/1 → 47.01pp ✓；always-in 130 − 68 = 62，63/1 → 46.27pp ✓；packs vs always-in 131 − 130 = 1，3/2 → 0.75pp ✓。③ 配对：每臂 134 局完整配对、各 134/134 局携带注册条数（3/4/7/0）与字符（k3 949–954 / k4 1,327–1,332 / 1,962 / 0），零 guard 零 ledger ✓。④ 夹具：k3 402 条 = 134 × 3，k4 536 条 = 134 × 4，`full` 134；k3 前两条 = R459 配对 134/134 ✓，k4 前三条 = k3 134/134 ✓，各 pick 内 entry 互异 ✓。⑤ 成本：$0.4562 + $0.4568 = $0.9130 → ¥6.5736（×7.2）；calls 9,402 + 9,430 = 18,832 ✓。
+
+**实现一致性。** `pnpm eval:public-matrix -- --check --record poc-public-matrix-r461` 自洽；`--check --record poc-public-matrix-r460` 等继承未破；`public-matrix-bin.test.ts` **74/74**（+4：R461 正例/篡改拒绝、R462 正例/篡改拒绝）；`alfworld-cortex-packs.test.ts` **24/24**；`typecheck` / `typecheck:tests` 通过；`check-workflows.py`（20 文件 / 25 inputs）与 `--self-test` 通过；`pnpm eval:coupling-check` 12 checks pass；`measured-effects.json` 72 行且 `score_bank.py` 测试 41 通过；新夹具 `--check` 对 r461-k3/k4 与 r459/r456 自洽。
+
+**边界与诚实声明。** ① 宽度与长度同向变化（均值 681 → 950 → 1,328 字符）：是同一检索器的宽度读数，不是等长对照；② k4 的第 4 条是 entry 5 而非 `seen4` 缺的 0/3，故「宽度 4 无益」只对这一条具体第 4 条成立；③ 同 bank 的 `always-in` 在两 dispatch 为 132 与 130（±2 局），1 局差在 ±2 内；④ 温度 0 非 bit-exact；⑤ 两 sweep 在同一窗口共享 provider 限额，但每个 Δ 都在自身 dispatch 内配对。
+
+**结论回写。** 宽度曲线峰值 width 3 = 132/134 = 98.51%；不改默认（`always-in` 仍为默认，`cortex-bm25-k3` 为检索候选、950 字符 = 整块 48%）。
+
+
+## R462 审计（28 Dec 02:15 GMT+8）— 四 sweep 的算术、差值对照与「凹口不复现」的核对、边界
+
+**核对对象。** 同一预注册 `ba7c1d9f`（ci `52138324150` success 00:51:23）→ 四个并行 sweep（runs `52140610708` 00:52:00→01:36:36、`52140642642` 00:52:15→01:55:08、`52140663634` 00:52:26→01:56:42、`52140690461` 00:52:39→02:09:21 GMT+8）→ 回读推 `1b6528e4` → CI `52152541393` success 02:47:27。
+
+**算术核验（零调用）。** ① Δ：poison9 124 − 76 = 48，53/5 → 35.82pp ✓；poison11 126 − 72 = 54，58/4 → 40.30pp ✓；poison12 128 − 71 = 57，57/0 → 42.54pp ✓；poison10rep 127 − 74 = 53，57/4 → 39.55pp ✓。② 复现对照：同一 `bank-51920731165-navigate-poison10.json`（digest `42e282a1fee974a9`，17 条、4,092 字符未改）R460 读 123/134、本轮读 127/134；`none` 对照 R460 75/134 vs 本轮 74/134（同一对照也动 1 局）→ 差值 4 局在 134 局的超几何抽样内。③ 剂量表：R457（5/6/7）= 131/131/131；R460 8/10/13 = 131/123/126；本轮 9/11/12/10rep = 124/126/128/127；六连续点 8–13 = 131, 124, 123/127, 126, 128, 126 ✓。④ 三 bank：16/18/19 条，渲染 3,867/4,329/4,558，digest `286c5c0e…` / `801955ed…` / `8bca988e…`，clean 七条逐字与 votes 同 R443、错条为 R460 十三错的有序前缀、`poison_positions` 8..8+dose−1、`poison_sha256` 逐条、`parent_sha256` = `2667c64895bb47ac…` ✓。⑤ 成本：$0.3684 + $0.374 + $0.373 + $0.365 = $1.4804 → ¥10.6589；calls 7,482 + 7,493 + 7,483 + 7,421 = 29,879 ✓。
+
+**实现一致性。** `pnpm eval:public-matrix -- --check --record poc-public-matrix-r462` 自洽；`test_banks.DoseMiddleTest` 5/5；`public-matrix-bin.test.ts` **74/74**；`measured-effects.json` 72 行；`--check` 对 r462 记录、r461/r460 继承记录自洽。
+
+**边界与诚实声明。** ① n = 134 下 MDE ~16pp：R461 的「width 4 无益」与 R462 的「台式而非阈值」都不可在同 n 单次 sweep 分辨，故用复现带而非单点；② 剂量与长度同向（3,867 → 4,558 字符）；③ 复现自身 `none` 对照为新抽（74/134 vs 75/134），按配对 Δ 与原始胜局并列读；④ 温度 0 非 bit-exact；⑤ 四 sweep 共享 provider 限额，每个 Δ 在自身 dispatch 内配对；⑥ 错条为固定可信错句（非对抗最优）。
+
+**结论回写。** 错条曲线 8 错后为 4–7 局的低平台（124–128），R460 的 10 错凹口（123）由复现（127）降级为抽样波动；全错块（43/134）仍是唯一崩塌点。

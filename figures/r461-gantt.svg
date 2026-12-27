@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="646" viewBox="0 0 990 646" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="646" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R461 + R462 Gantt: width three/four and the dose around the ten-wrong dip, 48,711 calls at CNY 17.2325</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 17.2325; cumulative success-record spend CNY 365.4040 (cash incl. R434 failed dispatch CNY 368.2321).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="608" stroke="#eef2f7"/>
+<text x="264.0" y="626" font-size="10" fill="#6b7280" text-anchor="middle">00:27</text>
+<line x1="310.6" y1="64" x2="310.6" y2="608" stroke="#eef2f7"/>
+<text x="310.6" y="626" font-size="10" fill="#6b7280" text-anchor="middle">00:37</text>
+<line x1="357.2" y1="64" x2="357.2" y2="608" stroke="#eef2f7"/>
+<text x="357.2" y="626" font-size="10" fill="#6b7280" text-anchor="middle">00:47</text>
+<line x1="403.9" y1="64" x2="403.9" y2="608" stroke="#eef2f7"/>
+<text x="403.9" y="626" font-size="10" fill="#6b7280" text-anchor="middle">00:57</text>
+<line x1="450.5" y1="64" x2="450.5" y2="608" stroke="#eef2f7"/>
+<text x="450.5" y="626" font-size="10" fill="#6b7280" text-anchor="middle">01:07</text>
+<line x1="497.1" y1="64" x2="497.1" y2="608" stroke="#eef2f7"/>
+<text x="497.1" y="626" font-size="10" fill="#6b7280" text-anchor="middle">01:17</text>
+<line x1="543.7" y1="64" x2="543.7" y2="608" stroke="#eef2f7"/>
+<text x="543.7" y="626" font-size="10" fill="#6b7280" text-anchor="middle">01:27</text>
+<line x1="590.3" y1="64" x2="590.3" y2="608" stroke="#eef2f7"/>
+<text x="590.3" y="626" font-size="10" fill="#6b7280" text-anchor="middle">01:37</text>
+<line x1="637.0" y1="64" x2="637.0" y2="608" stroke="#eef2f7"/>
+<text x="637.0" y="626" font-size="10" fill="#6b7280" text-anchor="middle">01:47</text>
+<line x1="683.6" y1="64" x2="683.6" y2="608" stroke="#eef2f7"/>
+<text x="683.6" y="626" font-size="10" fill="#6b7280" text-anchor="middle">01:57</text>
+<line x1="730.2" y1="64" x2="730.2" y2="608" stroke="#eef2f7"/>
+<text x="730.2" y="626" font-size="10" fill="#6b7280" text-anchor="middle">02:07</text>
+<line x1="776.8" y1="64" x2="776.8" y2="608" stroke="#eef2f7"/>
+<text x="776.8" y="626" font-size="10" fill="#6b7280" text-anchor="middle">02:17</text>
+<line x1="823.4" y1="64" x2="823.4" y2="608" stroke="#eef2f7"/>
+<text x="823.4" y="626" font-size="10" fill="#6b7280" text-anchor="middle">02:27</text>
+<line x1="870.1" y1="64" x2="870.1" y2="608" stroke="#eef2f7"/>
+<text x="870.1" y="626" font-size="10" fill="#6b7280" text-anchor="middle">02:37</text>
+<line x1="916.7" y1="64" x2="916.7" y2="608" stroke="#eef2f7"/>
+<text x="916.7" y="626" font-size="10" fill="#6b7280" text-anchor="middle">02:47</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">R461 k3/k4 fixtures + R462 poison9/11/12 banks + tests</text>
+<rect x="264.0" y="74" width="29.8" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="299.8" y="89" font-size="10" fill="#374151">24 TS + 5 bank tests green</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">Pre-registration pushed ba7c1d9f; CI 52138324150</text>
+<rect x="293.8" y="104" width="83.8" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="383.7" y="119" font-size="10" fill="#374151">success 00:51:23</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">R461 k3 sweep 52140550953</text>
+<rect x="378.3" y="134" width="150.4" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="534.7" y="149" font-size="10" fill="#374151">132/134 · $0.4562</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">R461 k4 sweep 52140582480</text>
+<rect x="379.5" y="164" width="170.8" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="556.3" y="179" font-size="10" fill="#374151">131/134 · $0.4568</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">R462 poison9 sweep 52140610708</text>
+<rect x="380.6" y="194" width="207.9" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="594.5" y="209" font-size="10" fill="#374151">124/134 · $0.3684</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">R462 poison11 sweep 52140642642</text>
+<rect x="381.7" y="224" width="293.2" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="680.9" y="239" font-size="10" fill="#374151">126/134 · $0.374</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">R462 poison12 sweep 52140663634</text>
+<rect x="382.6" y="254" width="299.6" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="688.2" y="269" font-size="10" fill="#374151">128/134 · $0.373</text>
+<text x="24" y="299" font-size="10.5" fill="#1f2937">R462 poison10 replicate 52140690461</text>
+<rect x="383.6" y="284" width="357.6" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="747.2" y="299" font-size="10" fill="#374151">127/134 · $0.365</text>
+<text x="24" y="329" font-size="10.5" fill="#1f2937">Readback, matrices r461/r462, 74 tests, 4 external docs</text>
+<rect x="741.2" y="314" width="191.8" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="735.2" y="329" font-size="10" fill="#374151" text-anchor="end">push 1b6528e4</text>
+<text x="24" y="359" font-size="10.5" fill="#1f2937">CI on the readback (green)</text>
+<rect x="933.0" y="344" width="3.0" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="927.0" y="359" font-size="10" fill="#374151" text-anchor="end">success</text>
+</svg>
