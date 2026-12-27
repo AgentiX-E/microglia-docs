@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R464: the nine-wrong dose replicates at 126/134 = 94.03% (R462 read 124 on the same bank)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, cap 50, off-peak. Each cell = the 7 clean rules plus N wrong rules (votes 0).</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="263.7" width="74" height="96.3" rx="3" fill="#b91c1c" opacity="0.92"/>
+<text x="141.0" y="253.7" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">32.09%</text>
+<text x="141.0" y="376" font-size="10" fill="#374151" text-anchor="middle">wrongrules</text>
+<text x="141.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">43/134 · 7 wrong, 0 clean</text>
+<rect x="193.0" y="84.6" width="74" height="275.4" rx="3" fill="#d97706" opacity="0.92"/>
+<text x="230.0" y="74.6" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">91.79%</text>
+<text x="230.0" y="376" font-size="10" fill="#374151" text-anchor="middle">poison10</text>
+<text x="230.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">123/134 · 10 wrong · R460</text>
+<rect x="282.0" y="82.4" width="74" height="277.6" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="319.0" y="72.4" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">92.54%</text>
+<text x="319.0" y="376" font-size="10" fill="#374151" text-anchor="middle">poison9</text>
+<text x="319.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">124/134 · 9 wrong · R462</text>
+<rect x="371.0" y="77.9" width="74" height="282.1" rx="3" fill="#0e7490" opacity="0.92"/>
+<text x="408.0" y="67.9" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">94.03%</text>
+<text x="408.0" y="376" font-size="10" fill="#374151" text-anchor="middle">poison9 rep</text>
+<text x="408.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">126/134 · 9 wrong · R464</text>
+<rect x="460.0" y="77.9" width="74" height="282.1" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="497.0" y="67.9" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">94.03%</text>
+<text x="497.0" y="376" font-size="10" fill="#374151" text-anchor="middle">poison11</text>
+<text x="497.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">126/134 · 11 wrong · R462</text>
+<rect x="549.0" y="75.7" width="74" height="284.3" rx="3" fill="#0891b2" opacity="0.92"/>
+<text x="586.0" y="65.7" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">94.78%</text>
+<text x="586.0" y="376" font-size="10" fill="#374151" text-anchor="middle">poison10 rep</text>
+<text x="586.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">127/134 · 10 wrong · R462</text>
+<rect x="638.0" y="73.4" width="74" height="286.6" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="675.0" y="63.4" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">95.52%</text>
+<text x="675.0" y="376" font-size="10" fill="#374151" text-anchor="middle">poison12</text>
+<text x="675.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">128/134 · 12 wrong · R462</text>
+<rect x="727.0" y="66.7" width="74" height="293.3" rx="3" fill="#4d7c0f" opacity="0.92"/>
+<text x="764.0" y="56.7" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="764.0" y="376" font-size="10" fill="#374151" text-anchor="middle">poison8</text>
+<text x="764.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">131/134 · 8 wrong · R460</text>
+<rect x="816.0" y="66.7" width="74" height="293.3" rx="3" fill="#65a30d" opacity="0.92"/>
+<text x="853.0" y="56.7" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="853.0" y="376" font-size="10" fill="#374151" text-anchor="middle">minus2 / seen4</text>
+<text x="853.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">133/134 · no wrong · R463</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">poison9 rep vs own none (81/134 = 60.45%): +33.58pp [24.63, 42.54] p 0.0, harm 3.88% (5/129); same bank read 124 in R462</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">treatment wins stable (124, 126), none control drifts (76 then 81): doses 9-13 sit in a 124-128 band 5-7 games below doses 1-8</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">7,235 calls, $0.3538 = CNY 2.5474; 5/5 predictions confirmed; matrix poc-public-matrix-r464 (9 arms, 60 contrasts, QCRI 69/69)</text>
+</svg>

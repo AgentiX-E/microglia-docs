@@ -37263,3 +37263,22 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r462-{poison9,poison11,poison12,poison10rep}-reading.json`（sha256 `31b87612…` / `888134c5…` / `32d8356a…` / `961ac914…`）；`poc-public-matrix-r462.json`（9 arms / 63 contrasts / 58 cards / QCRI 72/72 / noise 49/8/6 / 60/63 维 / gaps 0 / $31.2961 = ¥225.3324 / 432,191 calls）；`REGISTRATION.md` R462 回读；四外部文档 R462 段。
 
 **成本。** 本轮 R462 分支 **¥10.6589**（$1.4804）；本轮合计 **¥17.2325**；累计成功记录口径 **¥365.4040**；含失败派发现金 **¥368.2321**。
+
+
+
+## R463 更新（28 Dec 04:15 GMT+8）— 可见四条的 leave-one-out：`minus6` 132/134、`minus2` 133/134；任意三条都守前沿（4/5 预测确认）
+
+**结论先行。** 两个并行 2 臂 sweep（runs `52159652307` / `52159672306`，预注册 `4b8bc2ab`，ci `52157676025` success 03:27:01；14,226 calls，$0.7080 = ¥5.0976，cache 91.88/91.80%）：`minus6`（{0,2,3}，859 字符）**132/134 = 98.51%** vs 自身 none 69/134（+47.01pp [38.06, 55.97]，harm 0.81%）；`minus2`（{0,3,6}，797 字符）**133/134 = 99.25%** vs 73/134（+44.78pp [36.57, 52.99]，harm 0.00%，easy 73/73）。可见四条的三元组全在 132–133；单条承载假设（entry 2）被证伪，任意三条即可。
+
+**产物与校验。** `eval/results/history/alfworld-r463-{minus6,minus2}-reading.json`；`poc-public-matrix-r463.json`（9 arms / 61 contrasts / 56 cards / QCRI 70/70 / noise 47/8/6 / 60/63 维 / gaps 0 / $30.5237 = ¥219.7711 / 416,538 calls）；`measured-effects.json` 72 → 75 行（+3：minus6、minus2、poison9rep）；`REGISTRATION.md` R463 回读；四外部文档 R463 段；`test_banks.LeaveOneOutTest` 5 测（898 全绿）；`public-matrix-bin.test.ts` **78/78**（+4）。
+
+**成本。** 本轮 R463 分支 **¥5.0976**（$0.7080）；本轮合计 **¥7.6450**；累计成功记录口径 **¥373.0490**；含失败派发现金 **¥375.8771**。
+
+
+## R464 更新（28 Dec 04:15 GMT+8）— 九错剂量复现 126/134 = 94.03%（同 bank R462 读 124；5/5 预测确认）
+
+**结论先行。** 一个 2 臂 sweep（run `52159691571`，同一预注册 `4b8bc2ab`；7,235 calls，$0.3538 = ¥2.5474，cache 92.60%）：`poison9` 复现（16 条 3,867 字符，未改 R462 bank）**126/134 = 94.03%** vs 自身 none 81/134 = 60.45%（+33.58pp [24.63, 42.54]，harm 3.88%）。处理臂胜局稳定（124、126），`none` 对照漂移（76→81）致 Δ 变化。九错点不是独立凹口，8 错后为 124–128 带。
+
+**产物与校验。** `eval/results/history/alfworld-r464-poison9rep-reading.json`；`poc-public-matrix-r464.json`（9 arms / 60 contrasts / 55 cards / QCRI 69/69 / noise 46/8/6 / 60/63 维 / gaps 0 / $30.1695 = ¥217.2209 / 409,547 calls）；`REGISTRATION.md` R464 回读；四外部文档 R464 段。
+
+**成本。** 本轮 R464 分支 **¥2.5474**（$0.3538）；本轮合计 **¥7.6450**；累计成功记录口径 **¥373.0490**；含失败派发现金 **¥375.8771**。

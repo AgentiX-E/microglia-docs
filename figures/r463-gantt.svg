@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="490" viewBox="0 0 990 490" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="490" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R463 + R464 Gantt: the visible-four ablation and the nine-wrong replicate, 21,461 calls at CNY 7.6450</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 7.6450; cumulative success-record spend CNY 373.0490 (cash incl. R434 failed dispatch CNY 375.8771).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="452" stroke="#eef2f7"/>
+<text x="264.0" y="470" font-size="10" fill="#6b7280" text-anchor="middle">03:00</text>
+<line x1="326.0" y1="64" x2="326.0" y2="452" stroke="#eef2f7"/>
+<text x="326.0" y="470" font-size="10" fill="#6b7280" text-anchor="middle">03:10</text>
+<line x1="388.0" y1="64" x2="388.0" y2="452" stroke="#eef2f7"/>
+<text x="388.0" y="470" font-size="10" fill="#6b7280" text-anchor="middle">03:20</text>
+<line x1="450.1" y1="64" x2="450.1" y2="452" stroke="#eef2f7"/>
+<text x="450.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">03:30</text>
+<line x1="512.1" y1="64" x2="512.1" y2="452" stroke="#eef2f7"/>
+<text x="512.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">03:40</text>
+<line x1="574.1" y1="64" x2="574.1" y2="452" stroke="#eef2f7"/>
+<text x="574.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">03:50</text>
+<line x1="636.1" y1="64" x2="636.1" y2="452" stroke="#eef2f7"/>
+<text x="636.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">04:00</text>
+<line x1="698.1" y1="64" x2="698.1" y2="452" stroke="#eef2f7"/>
+<text x="698.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">04:10</text>
+<line x1="760.1" y1="64" x2="760.1" y2="452" stroke="#eef2f7"/>
+<text x="760.1" y="470" font-size="10" fill="#6b7280" text-anchor="middle">04:20</text>
+<line x1="822.2" y1="64" x2="822.2" y2="452" stroke="#eef2f7"/>
+<text x="822.2" y="470" font-size="10" fill="#6b7280" text-anchor="middle">04:30</text>
+<line x1="884.2" y1="64" x2="884.2" y2="452" stroke="#eef2f7"/>
+<text x="884.2" y="470" font-size="10" fill="#6b7280" text-anchor="middle">04:40</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">R463 banks + 5 tests + R463/R464 pre-registration</text>
+<rect x="295.0" y="74" width="36.0" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="337.0" y="89" font-size="10" fill="#374151">commit 4b8bc2ab</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">CI on pre-registration 52157676025</text>
+<rect x="331.0" y="104" width="100.6" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="437.6" y="119" font-size="10" fill="#374151">success 03:27:01</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">R463 minus6 sweep 52159652307</text>
+<rect x="432.9" y="134" width="124.6" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="563.5" y="149" font-size="10" fill="#374151">132/134 · $0.3597</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">R463 minus2 sweep 52159672306</text>
+<rect x="433.9" y="164" width="148.6" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="588.6" y="179" font-size="10" fill="#374151">133/134 · $0.3483</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">R464 poison9 replicate 52159691571</text>
+<rect x="435.1" y="194" width="251.6" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="692.7" y="209" font-size="10" fill="#374151">126/134 · $0.3538</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">Readback, matrices r463/r464, 78 tests, 4 external docs</text>
+<rect x="686.7" y="224" width="92.1" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="784.8" y="239" font-size="10" fill="#374151">push 5d3e22b3</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">CI on the readback (green)</text>
+<rect x="778.8" y="254" width="127.8" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="772.8" y="269" font-size="10" fill="#374151" text-anchor="end">success</text>
+</svg>

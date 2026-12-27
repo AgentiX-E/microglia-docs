@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R463: every leave-one-out triple of the visible four holds the frontier (minus2 99.25%, minus6 98.51%)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, cap 50, off-peak. Three-entry banks of the R458 visible four {0, 2, 3, 6} (1,122 chars, 133/134).</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="205.5" width="74" height="154.5" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="141.0" y="195.5" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">51.49%</text>
+<text x="141.0" y="376" font-size="10" fill="#374151" text-anchor="middle">none (minus6)</text>
+<text x="141.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">69/134 · no memory</text>
+<rect x="246.4" y="196.6" width="74" height="163.4" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="283.4" y="186.6" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">54.48%</text>
+<text x="283.4" y="376" font-size="10" fill="#374151" text-anchor="middle">none (minus2)</text>
+<text x="283.4" y="390" font-size="9" fill="#6b7280" text-anchor="middle">73/134 · no memory</text>
+<rect x="388.8" y="64.5" width="74" height="295.5" rx="3" fill="#64748b" opacity="0.92"/>
+<text x="425.8" y="54.5" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="425.8" y="376" font-size="10" fill="#374151" text-anchor="middle">k3 pick</text>
+<text x="425.8" y="390" font-size="9" fill="#6b7280" text-anchor="middle">132/134 · R461 · 950 ch</text>
+<rect x="531.2" y="64.5" width="74" height="295.5" rx="3" fill="#0284c7" opacity="0.92"/>
+<text x="568.2" y="54.5" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="568.2" y="376" font-size="10" fill="#374151" text-anchor="middle">minus6 {0,2,3}</text>
+<text x="568.2" y="390" font-size="9" fill="#6b7280" text-anchor="middle">132/134 · R463 · 859 ch</text>
+<rect x="673.6" y="62.2" width="74" height="297.8" rx="3" fill="#0e7490" opacity="0.92"/>
+<text x="710.6" y="52.2" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="710.6" y="376" font-size="10" fill="#374151" text-anchor="middle">seen4</text>
+<text x="710.6" y="390" font-size="9" fill="#6b7280" text-anchor="middle">133/134 · R458 · 1,122 ch</text>
+<rect x="816.0" y="62.2" width="74" height="297.8" rx="3" fill="#0d9488" opacity="0.92"/>
+<text x="853.0" y="52.2" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="853.0" y="376" font-size="10" fill="#374151" text-anchor="middle">minus2 {0,3,6}</text>
+<text x="853.0" y="390" font-size="9" fill="#6b7280" text-anchor="middle">133/134 · R463 · 797 ch</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">minus6 vs none (69/134): +47.01pp [38.06, 55.97] p 0.0, harm 0.81% (1/124); minus2 vs none (73/134): +44.78pp [36.57, 52.99] p 0.0, harm 0.00% (0/127)</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">every leave-one-out triple of the visible four reads 132-133 (R461 pick 132, minus6 132, minus2 133): any three carry it, not a single entry</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">14,226 calls, $0.7080 = CNY 5.0976; 4/5 predictions confirmed (minus2 at most 127 falsified: 133); matrix poc-public-matrix-r463 (9 arms, 61 contrasts, QCRI 70/70)</text>
+</svg>
