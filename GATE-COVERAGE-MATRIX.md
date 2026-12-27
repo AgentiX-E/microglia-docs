@@ -2117,3 +2117,19 @@ held writes, memory restores, guard asserts one digest.
 | R450 CI 记录 | 预注册推 `133dcdab` → ci `52050572910` success（03:39:50 UTC）；回读推 `4658341b`（+ `63d38516`）→ ci `52058261258`（**success**，2026-12-27 04:55:51 UTC）；docs `1f2bf6b2` → ci `52059634884` **success** |
 | 四路 run | `52051889845` / `52051916967` / `52051940039` / `52051967606` 全 success（无失败作业） |
 | 并行零调用 | cortex 一致性 run `52052044371` success（03:41:25→03:44:32 UTC） |
+
+
+
+## R451 门禁记录（27 Dec 13:52 GMT+8）
+
+| 检查 | 结果 |
+|---|---|
+| `python3 -m unittest discover -s eval/drivers/alfworld -p "test_*.py"` | **834/834**（含新增 `test_pool.py` 30） |
+| `pool.py --branch` 覆盖率 | **100%**（行与分支；193 语句 / 88 分支） |
+| `pool.py --table ... --out ... --check` | 通过（从提交 table 逐字节重建 reading） |
+| `ci.yml` suite 列表含 `test_pool` | `test_cli.SuiteTest` 通过 |
+| `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
+| R451 预注册推 `a6cd0c1b` → ci | `52061833144` **success**（`2026-12-27 05:37:52 UTC`） |
+| R451 回读推 `74f86ff0` → ci | ``52064209540`（**success**，2026-12-27 05:59:40 UTC）` |
+| Part B 派发 | 被来源守卫拒绝（退出码 2，零调用） |
+| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |

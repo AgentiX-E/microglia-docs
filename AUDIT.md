@@ -22671,3 +22671,17 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **实现一致性核验。** `poc-public-matrix-r450.json` `--check` 字节级重算一致；`[matrix]` 汇总 `arms=9 contrasts=50 qcri=59/59 noise=37/7/6 dimensions=60/63 gaps=0 cost=$27.6405 (CNY 199.012) calls=358915` 与 `[eval] lanes=9 arms=9 contrasts=50 cards=49 qcri=59/59 cost=$27.6405 (CNY 199.012) calls=358915` 与 host-arms.yml grep 串一致；四行新对比 id 的 arm 对、command flags（三修复行 `guard_commandless=true state_ledger=true`、both60b 另 `max_steps=60`、plain50d 三者皆无）已由 `public-matrix-bin.test.ts` 钉住（52/52，含拒绝 wins 与分母不符的 1 测）；`typecheck` 零报错；`check-workflows.py` 通过。
 
 **边界与诚实声明。** ① 四抽同 134 局：合并率的标准误按 536 独立局二项式算会比真实更窄，文档明确写「只描述这 134 局」，未把合并 CI 当独立 536 局的 CI；② 四路各自同 dispatch 配对，跨 dispatch 只做同配置的汇总（池）不做配对差；③ cap 60 高于环境公开的 50 步约定，不与 cap 50 排同一榜；④ bank 顺序固定；⑤ temperature 0 非逐位可复现；⑥ 无 key/PAT 入库，无跳过测试。并行零调用项：cortex 一致性工作流 run `52052044371`（03:41:25→03:44:32 UTC）success。
+
+
+
+## R451 审计（27 Dec 13:52 GMT+8）— 配对池的算术、方法与边界
+
+**核对对象。** 预注册 `a6cd0c1b`（13:15 GMT+8）→ ci `52061833144` success → Part A 运行（本地，零调用）→ 回读 `74f86ff0` → ci ``52064209540`（**success**，2026-12-27 05:59:40 UTC）`。Part B 派发被拒（退出码 2，零调用）。
+
+**算术核验（零调用）。** ① 逐抽胜局复现：plain 133+133+133+132 = 531；repaired 134+131+134+133 = 532；cap 60 plain 131、repaired 134+134 = 268 ② 532 − 531 = 1 → 1/536 = 0.1866pp，与配对均差 +0.19pp 一致；134 × 0.1866% = 0.25 局 ③ 置换 p = 1.0000：（命中数 + 1）/(10,000 + 1)，观测差 0.19pp 落在置换零分布中心附近 ④ 一致局：130/134 = 97.01%；平均 |Δ| 0.93pp ⑤ TOST 90% CI [−0.56, +1.12]pp 落在 ±2.24pp 内 → 等效；单侧 95% 下界（bootstrap 5% 分位）−0.56pp > −2.24pp → 非劣 ⑥ cap 60 分箱：both 131 + repaired-only 3 + plain-only 0 + neither 0 = 134 ⑦ 预测 A1–A5 全确认。
+
+**方法核验。** 局级 bootstrap 重采样的是 134 局（不是 536 个 game-draw），因此 CI 描述的是「四抽平均每局成功率」的抽样误差；局内置换在每一局内保持 8 个结果不变、枚举 C(8,4) = 70 种重标，照原假设（标签在局内不带信息）抽样 —— 与注册的描述一致。`CommittedTest` 钉住 A1–A3 的判定，table 改动会挂测试。
+
+**边界与诚实声明。** ① 四抽同 134 局：配对池仍是这 134 局上的估计，不外推到其它局 ② 等效是「在 3 局（2.24pp）边距内」，不是「完全相同」；边际上有 0.19pp 的点估计 ③ cap 60 只有 1 抽无修复与 2 抽修复，描述性不分箱做检验 ④ 第二 split 泛化在本 bank 上结构性不可测（train 3,553 局，超上限） ⑤ 无 key/PAT 入库，无跳过测试。
+
+**门禁。** `python3 -m unittest discover -s eval/drivers/alfworld -p "test_*.py"`：834/834；`pool.py` 行+分支 100%；`scripts/check-workflows.py` 通过；`ci.yml` suite 列表加入 `test_pool`。

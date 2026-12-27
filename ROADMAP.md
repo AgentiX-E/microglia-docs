@@ -15290,3 +15290,43 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点（任务成功率口径配对） | 待设计（本轮已复核 cortex 一致性通过） | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥10.0166**（$1.3912）；累计成功记录口径 **¥295.4804**；含失败派发现金 **¥298.3085**。
+
+
+
+## R451 回读（27 Dec 13:52 GMT+8）— 零调用配对池：cap 50 两配置在 3 局边距内等效（TOST 90% CI [−0.56, +1.12]pp），130/134 局一致；第二 split sweep 被 provenance 守卫零成本拒绝
+
+**结论先行。** 本轮零模型调用、**¥0**。把 R450 指出的「合并率是独立抽取之和、不是配对对比」补上：把四次修复态 cap 50 抽取与四次无修复态 cap 50 抽取在**局级别**配对（同一 134 局），并第一次对七个 navigate 规则 bank 做 sham 对照（R452，已预注册）。
+
+**Part A：八抽配对池（预算 0，实付 ¥0）。** 输入 `eval/results/history/alfworld-r451-pool-games.json`（134 局 × 11 抽；由 `pool.py --emit` 从已拉取工件构建），读数 `alfworld-r451-pool-reading.json`（seed 20261227，10,000 bootstrap 重采样，10,000 次置换抽样）：
+
+| 量 | 值 |
+|---|---:|
+| 修复态 cap 50（四抽） | 532/536 = 99.25% |
+| 无修复态 cap 50（四抽） | 531/536 = 99.07% |
+| 配对均值差（局级） | +0.19pp（每抽 +0.25 局） |
+| 局级 bootstrap 95% CI | [−0.75, +1.31]pp |
+| 局内置换 p（双侧） | 1.0000 |
+| 四抽胜局数一致的局 | 130/134 = 97.01%（平均 \|Δ\| 0.93pp） |
+| 单侧 95% 下界 | −0.56pp → 在 3 局边距（2.24pp）上**非劣** |
+| TOST 90% CI | [−0.56, +1.12]pp → 在 ±3 局边距上**等效** |
+| cap 60（描述性） | 无修复态 131/134；修复态 268/268；两臂皆胜 131、仅修复胜 3、仅无修复胜 0、皆败 0 |
+
+**预测评分（5/5 确认）。** A1 复现逐抽胜局（133/133/133/132 与 134/131/134/133、cap 60 131 与 134/134）**确认**；A2 配对差 +0.19pp < 1.0pp **确认**；A3 单侧下界 −0.56pp > −2.24pp **确认**；A4 一致局 130 ≥ 120 **确认**；A5 零调用 ¥0 **确认**。
+
+**Part B：被来源守卫零成本拒绝。** `alf_dispatch.py ... --split eval_in_distribution` 退出码 2，原文：「`--split eval_in_distribution` would score …bank-51920731165-restore-navigate.json on the section its provenance names ('eval_in_distribution'); distilled-on and scored-on have to differ」。该 bank 的 `source.train_split = eval_in_distribution`（140 局 valid_seen，R430/R442 蒸馏所读），因此不能拿它给自己打分。**零调用、¥0**。B1–B5 五条预测因此是「未检验」而不是「被证伪」——sweep 不存在。它命中的是一个结构性边界：在这个 bank 上，唯一可用的计分 split 是 `eval_out_of_distribution`（134 局），而 `train` 发布 3,553 局（超出本轮 ¥8 上限一个数量级）。第二 split 泛化需要一份从 `train` 蒸馏的 bank，是另一笔（大得多的）开销。
+
+**工具与门禁。** `eval/drivers/alfworld/pool.py`（193 语句 / 88 分支）在 lane 的 `--branch` 覆盖率运行下 **100%**（行与分支）；`test_pool.py` 30 测试（Load 6 / Table 3 / Analyse 14 / Committed 2 / Cli 5）；`pool.py --check` 从提交的 table 逐字节重建 reading；`CommittedTest` 钉住 532/536、531/536、268/268、131/134 与 A1–A3 判定；`ci.yml` 的 suite 列表加入 `test_pool`（`SuiteTest` 会拒绝未声明的 suite）；`check-workflows.py` 20 files / 25 inputs 通过。总测试 834/834 本地全绿。
+
+**并行预注册 R452。** 七个 navigate 规则 bank 从未做过 sham 对照（上一次 sham 是 R171，旧 bank：sham 与 always-in 相差 3.73pp，不可分辨）。R452 已预注册（13:55 GMT+8）：`arms=["none","sham","always-in"]`、同一 bank（7 条 / 1,962 字符）、cap 50、any-line、off-peak；预测 ① 两处理臂 7 条 1,962 字符、零 guard/ledger ② always-in ≥ 130/134 ③ always-in 胜 sham ≥ +5pp 且 95% CI 排除 0 ④ sham 胜 none 且 CI 排除 0 ⑤ ≤ ¥6。已在 CI 通过后派发。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R451 预注册（`a6cd0c1b` 13:15 GMT+8）→ ci `52061833144` **success** | **完成** | — | ¥0 |
+| Part A 配对池（pool.py + 30 测试 + 100% 覆盖 + table/reading） | **完成** | — | ¥0 |
+| Part B 第二 split sweep | **被守卫拒绝**（零调用） | — | ¥0 |
+| R451 回读 + 四外部文档 + ci.yml suite 注册，推 `74f86ff0` | **完成** | — | ¥0 |
+| R452 sham 对照 sweep（三臂 × 134 局） | **已预注册，派发中** | 30–45 分钟 | 预测 ¥3.4–4.6 |
+| 第二 split 泛化（需 train 蒸馏 bank） | 未动（结构性阻塞） | 1–2 天 | ¥50+ |
+| P3 cortex×microglia 第三测点 | 待设计（本轮的 packs 三臂方案受 bank sha 约束不可行） | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥0**；累计成功记录口径 **¥295.4804**；含失败派发现金 **¥298.3085**。

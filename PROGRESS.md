@@ -37145,3 +37145,15 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** 四份 reading `eval/results/history/alfworld-r450-{both50a,both50b,both60b,plain50d}-reading.json`（sha256 `057c4ebd…` / `8c7c8779…` / `c1ba0e4c…` / `984d229a…`）；`poc-public-matrix-r450.json`（9 arms / 50 contrasts / QCRI 59/59 / noise 37/7/6 / 60/63 维 / gaps 0 / $27.6405 = ¥199.012 / 358,915 calls / 卡片 49）；`measured-effects.json` 新增 4 行（共 42 行）；`public-matrix-bin.test.ts` 新增 R450 2 测试（52/52）；`host-arms.yml` + `package.json` check 链（`check-workflows.py` 20 files / 25 inputs 通过）；`typecheck` 通过；REGISTRATION.md R450 回读；推 `4658341b`（时间戳修正 `63d38516`）→ ci `52058261258`（**success**，2026-12-27 04:55:51 UTC）。
 
 **成本。** 本轮实付 **¥10.0166**（$1.3912，27,700 calls，cache 92.16–93.02%）；累计成功记录口径 **¥295.4804**；含失败派发现金 **¥298.3085**。
+
+
+
+## R451 更新（27 Dec 13:52 GMT+8）— 零调用配对池：cap 50 修复态与无修复态在 3 局边距内等效（TOST [−0.56, +1.12]pp），130/134 局一致；第二 split 被来源守卫零成本拒绝；R452 sham 对照已预注册
+
+**结论先行。** 本轮零调用、**¥0**。Part A：八抽（修复态 4 抽 + 无修复态 4 抽）在局级别配对，配对均差 +0.19pp（局级 bootstrap 95% CI [−0.75, +1.31]pp，局内置换 p = 1.0000），130/134 局四抽胜局数一致；单侧 95% 下界 −0.56pp，**非劣**于 3 局边距（2.24pp）；TOST 90% CI [−0.56, +1.12]pp，**等效**。cap 60 描述：无修复 131/134、修复 268/268、仅修复胜 3 局、仅无修复胜 0。A1–A5 5/5 确认。Part B：`--split eval_in_distribution` 被 dispatcher 的来源守卫拒绝（bank 的 `train_split` 就是 `eval_in_distribution`），退出码 2、零调用、B1–B5 未检验。
+
+**产物与校验。** `eval/drivers/alfworld/pool.py`（193 语句 / 88 分支，100% 行+分支覆盖率）与 `test_pool.py`（30 测试）；`eval/results/history/alfworld-r451-pool-games.json`（134 × 11）与 `alfworld-r451-pool-reading.json`；`ci.yml` suite 加入 `test_pool`（`SuiteTest` 通过）；`check-workflows.py` 通过；本地全量 834/834。推 `74f86ff0` → ci `52064209540` **success**。
+
+**下一轮已排队。** R452（sham 对照，三臂 none/sham/always-in，同一 7 条 1,962 字符 bank，cap 50，预测 ¥3.4–4.6）已预注册并在 CI 通过后派发。
+
+**成本。** 本轮 **¥0**；累计成功记录口径 **¥295.4804**；含失败派发现金 **¥298.3085**。
