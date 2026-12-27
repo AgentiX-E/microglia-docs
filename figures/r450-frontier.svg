@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R450: four fresh draws — repaired cap 50 reads 134/134 then 133/134, plain cap 50 reads 132/134, repaired cap 60 reads 134/134 again</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, off-peak. none = mean of the four controls this round (303/536 = 56.53%).</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="190.4" width="100" height="169.6" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="154.0" y="180.4" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">56.53%</text>
+<text x="154.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none (4 controls)</text>
+<text x="154.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">75 / 80 / 74 / 74 · mean 303/536</text>
+<rect x="218.33333333333331" y="64.5" width="100" height="295.5" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="268.3" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="268.3" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R450 plain50d</text>
+<text x="268.3" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">cap 50 · 132/134 (4th draw)</text>
+<rect x="332.66666666666663" y="62.8" width="100" height="297.2" rx="3" fill="#64748b" opacity="0.92"/>
+<text x="382.7" y="52.8" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.07%</text>
+<text x="382.7" y="376" font-size="10.5" fill="#374151" text-anchor="middle">plain cap 50 pooled</text>
+<text x="382.7" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">4 draws · 531/536</text>
+<rect x="447.0" y="62.2" width="100" height="297.8" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="497.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="497.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R450 both50b</text>
+<text x="497.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">cap 50 + repair · 133/134</text>
+<rect x="561.3333333333333" y="62.2" width="100" height="297.8" rx="3" fill="#0891b2" opacity="0.92"/>
+<text x="611.3" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="611.3" y="376" font-size="10.5" fill="#374151" text-anchor="middle">repaired cap 50 pooled</text>
+<text x="611.3" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">4 draws · 532/536</text>
+<rect x="675.6666666666666" y="60.0" width="100" height="300.0" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="725.7" y="50.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">100.00%</text>
+<text x="725.7" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R450 both50a</text>
+<text x="725.7" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">cap 50 + repair · 134/134</text>
+<rect x="790.0" y="60.0" width="100" height="300.0" rx="3" fill="#7c3aed" opacity="0.92"/>
+<text x="840.0" y="50.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">100.00%</text>
+<text x="840.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R450 both60b</text>
+<text x="840.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">cap 60 + repair · 134/134</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">R450: 27,700 calls, $1.3912 = CNY 10.0166; 8/8 predictions confirmed; both50a +44.03pp [35.82, 52.24] harm 0/128; both50b +39.55pp [31.34, 47.76] harm 0/129</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">both60b +44.78pp [36.57, 53.73] harm 0/127; plain50d +43.28pp [35.07, 51.49] harm 1/127; pooled repaired cap 50 532/536 = 99.25% vs plain 531/536 = 99.07% — one game apart</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">repaired cap 60 pooled 268/268 = 100.00% against plain cap 60's one draw 131/134; cap-50 repair stays optional, above cap 50 it stays mandatory</text>
+<text x="24" y="448" font-size="10" fill="#6b7280">default unchanged: seven-rule navigate bank alone (1,962 chars) at cap 50.</text>
+</svg>

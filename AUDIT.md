@@ -22659,3 +22659,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **诚实边界。** ① 三路并发；各 Δ 与本 dispatch `none` 配对，跨 cell 比较（边界卡 vs 无边界卡、cap60 vs 三次 cap-50 抽取、bothcap60 vs both）均跨 dispatch 且未配对；② cap 60 高于环境公布的 50 步约定，其读数不构成 cap-50 记分板条目；③ 每条规则一份手写边界注记，未买逐子句消融；④ bank 顺序固定；⑤ 温度 0 非位精确；⑥ 无 key/PAT 入库、无跳过测试。
 
 **最终 CI 记录。** 预注册推 `34a5e83f` → ci `52040717139` success（01:53:08→02:12:42 UTC = 09:53:08→10:12:42 GMT+8）；回读+矩阵+四文档推 `7dbaa9d6` → ci `52048272970` **success（03:20:48 UTC）**；docs `a6a8d865` → ci `52050033267` **success**。
+
+
+
+## R450 审计（27 Dec 12:34 GMT+8）— 四路重复抽样的核验：配对、合并口径与边界
+
+**核对对象。** 预注册 `133dcdab`（11:27:11 GMT+8）→ CI `52050572910` success（03:39:50 UTC = 11:39:50 GMT+8）→ 四路 runs `52051889845` / `52051916967` / `52051940039` / `52051967606`（11:39:56→12:34:00 GMT+8，均 success，无失败作业）→ 回读 `4658341b`（时间戳修正 `63d38516`）→ CI `52058261258`（**success**，2026-12-27 04:55:51 UTC）。
+
+**算术核验（零调用）。** ① both50a 134/134 对 75/134：分歧 134−75 = 59 全为 treatment-only（59/0），Δ 59/134 = 44.03pp，与 reading 一致；② both50b 133 − 80 = 53 = 53/0，Δ 53/134 = 39.55pp；③ both60b 134 − 74 = 60 = 60/0，Δ 44.78pp；④ plain50d 132 − 74 = 58 = 59 − 1（59 treatment-only、1 control-only），Δ 58/134 = 43.28pp；⑤ 四抽合并：修复态 cap 50 = 134 + 131 + 134 + 133 = 532/536 = 99.2537% 与 532/536 ≥ 526/536 一致；无修复态 = 133 + 133 + 133 + 132 = 531/536 = 99.065% ；修复态 cap 60 = 134 + 134 = 268/268；⑥ 账单：0.3321 + 0.3284 + 0.3868 + 0.3439 = 1.3912 USD；×7.2 = 10.01664 → ¥10.0166；calls 6,675 + 6,621 + 7,380 + 7,024 = 27,700；⑦ 预测 8/8：逐条对上（见 REGISTRATION.md R450 readback）；⑧ §「cap 50 修复 vs 无修复」的 1 局差：532 − 531 = 1（0.19pp），在 134 局 MDE 16pp 量级下不可分辨——文档与对外表述均只写「no resolved difference」，不写等价。
+
+**实现一致性核验。** `poc-public-matrix-r450.json` `--check` 字节级重算一致；`[matrix]` 汇总 `arms=9 contrasts=50 qcri=59/59 noise=37/7/6 dimensions=60/63 gaps=0 cost=$27.6405 (CNY 199.012) calls=358915` 与 `[eval] lanes=9 arms=9 contrasts=50 cards=49 qcri=59/59 cost=$27.6405 (CNY 199.012) calls=358915` 与 host-arms.yml grep 串一致；四行新对比 id 的 arm 对、command flags（三修复行 `guard_commandless=true state_ledger=true`、both60b 另 `max_steps=60`、plain50d 三者皆无）已由 `public-matrix-bin.test.ts` 钉住（52/52，含拒绝 wins 与分母不符的 1 测）；`typecheck` 零报错；`check-workflows.py` 通过。
+
+**边界与诚实声明。** ① 四抽同 134 局：合并率的标准误按 536 独立局二项式算会比真实更窄，文档明确写「只描述这 134 局」，未把合并 CI 当独立 536 局的 CI；② 四路各自同 dispatch 配对，跨 dispatch 只做同配置的汇总（池）不做配对差；③ cap 60 高于环境公开的 50 步约定，不与 cap 50 排同一榜；④ bank 顺序固定；⑤ temperature 0 非逐位可复现；⑥ 无 key/PAT 入库，无跳过测试。并行零调用项：cortex 一致性工作流 run `52052044371`（03:41:25→03:44:32 UTC）success。

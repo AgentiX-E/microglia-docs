@@ -37135,3 +37135,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** 新 bank `eval/drivers/alfworld/banks/bank-51920731165-navigate-boundary.json`（7 条 / 3,217 渲染字符，sha256 `c55262d3…`）；三份 reading `eval/results/history/alfworld-r449-{boundary,cap60,bothcap60}-reading.json`（sha256 `47a7314c…` / `589fa92f…` / `d26cd58a…`）；`poc-public-matrix-r449.json`（9 arms / 46 contrasts / QCRI 55/55 / noise 33/7/6 / 60/63 维 / gaps 0 / $26.2493 = ¥188.9953 / 331,215 calls / 卡片 45）；`measured-effects.json` 新增 3 行（共 38 行）；`public-matrix-bin.test.ts` 新增 R449 2 测试（50/50）；`test_banks.py` 新增 `BoundaryCardTest` 2 测试（104/104）；`host-arms.yml` + `package.json` check 链；推 `7dbaa9d6` → ci `52048272970`（**success**，03:20:48 UTC）。
 
 **成本。** 本轮实付 **¥8.4643**（$1.1756，22,220 calls，cache 91.67–93.06%）；累计成功记录口径 **¥285.4638**；含失败派发现金 **¥288.2919**。
+
+
+
+## R450 更新（27 Dec 12:34 GMT+8）— 四路重复抽样：修复态 cap 50 134/134 与 133/134，无修复态 132/134；四抽合并 99.25% 对 99.07%；修复态 cap 60 再 134/134（268/268）；8/8 预测确认
+
+**结论先行。** 四路并行（预注册 `133dcdab`，ci `52050572910` success；无训练无蒸馏；27,700 calls，$1.3912 = ¥10.0166）：`both50a` 七条 bank + guard/ledger @ cap 50 读 **134/134 = 100.00%** vs 75/134（+44.03pp [35.82, 52.24]，harm 0/128，guard 314 次 1 复发、ledger 194 次 17,759 字符）；`both50b` 同配置读 **133/134 = 99.25%** vs 80/134（+39.55pp [31.34, 47.76]，harm 0/129；唯一失局 `...423115` 50 步 4 thoughts）；`both60b` 同配置 @ cap 60 读 **134/134 = 100.00%** vs 74/134（+44.78pp [36.57, 53.73]，harm 0/127；guard 332 次 0 复发）；`plain50d` 七条 bank 无 flags @ cap 50 读 **132/134 = 98.51%** vs 74/134（+43.28pp [35.07, 51.49]，harm 1/127 = 0.79%；失局 `...116320` 50 步 12 thoughts 与 `...423115`）。四抽合并：修复态 cap 50 **532/536 = 99.25%**（134、131、134、133；SD 1.41）对无修复 **531/536 = 99.07%**（133、133、133、132；SD 0.50）；修复态 cap 60 **268/268 = 100.00%**（134、134）对无修复 cap 60 一抽 131/134。裁定：默认不变（cap 50 单用七条 bank）；cap 50 下修复可选（四抽仅差 1 局）；cap > 50 修复必需。
+
+**产物与校验。** 四份 reading `eval/results/history/alfworld-r450-{both50a,both50b,both60b,plain50d}-reading.json`（sha256 `057c4ebd…` / `8c7c8779…` / `c1ba0e4c…` / `984d229a…`）；`poc-public-matrix-r450.json`（9 arms / 50 contrasts / QCRI 59/59 / noise 37/7/6 / 60/63 维 / gaps 0 / $27.6405 = ¥199.012 / 358,915 calls / 卡片 49）；`measured-effects.json` 新增 4 行（共 42 行）；`public-matrix-bin.test.ts` 新增 R450 2 测试（52/52）；`host-arms.yml` + `package.json` check 链（`check-workflows.py` 20 files / 25 inputs 通过）；`typecheck` 通过；REGISTRATION.md R450 回读；推 `4658341b`（时间戳修正 `63d38516`）→ ci `52058261258`（**success**，2026-12-27 04:55:51 UTC）。
+
+**成本。** 本轮实付 **¥10.0166**（$1.3912，27,700 calls，cache 92.16–93.02%）；累计成功记录口径 **¥295.4804**；含失败派发现金 **¥298.3085**。

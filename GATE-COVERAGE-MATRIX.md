@@ -2101,3 +2101,19 @@ held writes, memory restores, guard asserts one digest.
 | R449 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r449` + `microglia eval --record poc-public-matrix-r449` + 6 条 grep 断言（summary、3 行、eval 总览） | wired |
 | R449 CI 记录 | 推 `34a5e83f` → ci `52040717139` success（01:53:08→02:12:42 UTC）；推 `7dbaa9d6` → ci `52048272970` **success（03:20:48 UTC）**；docs `a6a8d865` → ci `52050033267` **success** | 三路 run `52042818697` / `52042845626` / `52042872500` 全 success | verified |
 | R449 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r449-frontier.svg` / `r449-gantt.svg` | 英文 / 中文 | verified |
+
+
+
+## R450 门禁记录（27 Dec 12:34 GMT+8）
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r450` | 通过（字节级重算一致） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r449` | 通过（继承未破） |
+| `pnpm microglia eval --record poc-public-matrix-r450` | `lanes=9 arms=9 contrasts=50 cards=49 qcri=59/59 cost=$27.6405 (CNY 199.012) calls=358915` |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **52/52**（新增 R450 2 测：四卡/继承/`--check`；wins 与分母不符拒绝） |
+| `pnpm typecheck` | 通过 |
+| `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
+| R450 CI 记录 | 预注册推 `133dcdab` → ci `52050572910` success（03:39:50 UTC）；回读推 `4658341b`（+ `63d38516`）→ ci `52058261258`（**success**，2026-12-27 04:55:51 UTC）；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** |
+| 四路 run | `52051889845` / `52051916967` / `52051940039` / `52051967606` 全 success（无失败作业） |
+| 并行零调用 | cortex 一致性 run `52052044371` success（03:41:25→03:44:32 UTC） |
