@@ -2223,3 +2223,37 @@ held writes, memory restores, guard asserts one digest.
 | R456 预注册推 `7f9e731d` → ci | `52095595047` success 18:53:57 GMT+8 |
 | R456 回读推 `6ca9f083` → ci | `52105293173` success（2026-12-27 12:15:13 UTC = 20:15:13 GMT+8） |
 | docs 推 `f4063358` → ci | `52107141620` success（2026-12-27 12:16:45 UTC = 20:16:45 GMT+8） |
+
+
+
+## R457 门禁记录（27 Dec 21:27 GMT+8）
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r457` | 通过（字节级重算） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r456` | 通过（继承未破） |
+| `pnpm microglia eval --record poc-public-matrix-r457` | `lanes=9 arms=9 contrasts=62 cards=57 qcri=71/71 cost=$30.8928 (CNY 222.4287) calls=423860` |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **66/66**（新增 R457 2 测 + R458 2 测） |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
+| Python 全量（874 测）| 通过；`test_banks.DoseCurveTest` 5 测、`LexicalPartitionTest` 4 测 |
+| runs `52110843900` / `52110882309` / `52110916942` | success（臂切片 + 全部预检作业） |
+| R457/R458 预注册推 `bdc46c35` → ci | `52108927705` success（2026-12-27 12:47:42 UTC = 20:47:42 GMT+8） |
+| 回读推 `fb3b32fe` → ci | `52118369401` success（2026-12-27 14:11:55 UTC = 22:11:55 GMT+8） |
+| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |
+
+## R458 门禁记录（27 Dec 21:45 GMT+8）
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r458` | 通过（字节级重算） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r457` | 通过（继承未破） |
+| `pnpm microglia eval --record poc-public-matrix-r458` | `lanes=9 arms=9 contrasts=61 cards=56 qcri=70/70 cost=$30.6105 (CNY 220.396) calls=418074` |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **66/66** |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `python3 scripts/check-workflows.py` | 通过（20 files / 25 inputs） |
+| Python 全量（874 测）| 通过 |
+| runs `52110949971` / `52110981916` | success（臂切片 + 全部预检作业） |
+| 预注册推 `bdc46c35` → ci | `52108927705` success 20:47:42 GMT+8 |
+| 回读推 `fb3b32fe` → ci | `52118369401` success（2026-12-27 14:11:55 UTC = 22:11:55 GMT+8） |
+| docs 推 `__DOCS_COMMIT__` → ci | `__DOCS_CI__` |

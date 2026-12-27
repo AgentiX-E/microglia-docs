@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R458: the gain sits in the four entries cortex's BM25 returns - seen4 99.25% (133/134), unseen3 84.33% (113/134)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, cap 50, off-peak. seen4 = 4 returned entries (1,122 ch); unseen3 = 3 never returned (1,033 ch).</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="107.0" width="100" height="253.0" rx="3" fill="#d97706" opacity="0.92"/>
+<text x="154.0" y="97.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">84.33%</text>
+<text x="154.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">unseen3</text>
+<text x="154.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">113/134 · 3 entries, never in top-3</text>
+<rect x="332.66666666666663" y="73.4" width="100" height="286.6" rx="3" fill="#64748b" opacity="0.92"/>
+<text x="382.7" y="63.4" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">95.52%</text>
+<text x="382.7" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R456 packs</text>
+<text x="382.7" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">128/134 · cortex-bm25, 1 entry</text>
+<rect x="561.3333333333333" y="64.5" width="100" height="295.5" rx="3" fill="#0284c7" opacity="0.92"/>
+<text x="611.3" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="611.3" y="376" font-size="10.5" fill="#374151" text-anchor="middle">always-in</text>
+<text x="611.3" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">132/134 · the 7 rules (reference)</text>
+<rect x="790.0" y="62.2" width="100" height="297.8" rx="3" fill="#0f766e" opacity="0.92"/>
+<text x="840.0" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="840.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">seen4</text>
+<text x="840.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">133/134 · 4 entries, always in top-3</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">seen4 vs own none (66/134 = 49.25%) +50.00pp [41.04, 58.21] p 0.0, harm 0% (0/125), 57% of the block length</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">unseen3 vs own none (69/134 = 51.49%) +32.84pp [23.88, 41.79] p 0.0, harm 3.17% (4/126)</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">15,762 calls, $0.7948 = CNY 5.7226; 4/6 predictions confirmed; matrix poc-public-matrix-r458 (9 arms, 61 contrasts, QCRI 70/70)</text>
+</svg>

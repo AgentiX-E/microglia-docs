@@ -37206,3 +37206,22 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r456-packs-reading.json`（sha256 `18ca4d7c…`）；`poc-public-matrix-r456.json`（9 arms / 62 contrasts / 55 cards / QCRI 71/71 / noise 47/9/6 / 60/63 维 / gaps 0 / $30.2704 = ¥217.9473 / 411,686 calls）；bank `bank-51920731165-navigate-packs.json`（带标签 digest `a2773660`）、夹具 `packs-cortex-navigate-r456.json`（schema `microglia.alfworld-packs/1`、selector `cortex-bm25`、134 局、source bank sha `8dfcead5e4f5…`）；`measured-effects.json` 54 行；`public-matrix-bin.test.ts` **62/62**；`host-arms.yml` + `package.json` 门禁；Python **862** 测全绿；推 `6ca9f083` → ci `52105293173` success 20:15:13 GMT+8。
 
 **成本。** 本轮 R456 **¥3.2738**（$0.4547）；本轮合计 **¥12.2479**（$1.7011，34,401 calls）；累计成功记录口径 **¥323.3898**；含失败派发现金 **¥326.2179**。
+
+
+
+## R457 更新（27 Dec 21:27 GMT+8）— 错条剂量 5/6/7 均 131/134 = 97.76%，曲线从 1 到 7 条持平；4/5 预测确认（7 条转降被证伪）
+
+**结论先行。** 三个并行 2 臂 sweep（runs `52110843900` / `52110882309` / `52110916942`，预注册 `bdc46c35`，ci `52108927705` success 20:47:42；21,548 calls，$1.0771 = ¥7.7551，off-peak，cache 92.25/92.34/92.35%）：`poison5` 131/134 = 97.76% vs 自身 none 72/134（+44.03pp [35.07, 52.99]，harm 0.78%）；`poison6` 131/134 vs 71/134（+44.78pp，harm 0.00%）；`poison7` 131/134 vs 74/134（+42.54pp，harm 1.53%）。与 R454（1 错，132）和 R455（2、4 错，132/132）一起，曲线从 1 到 7 条持平；7 错 7 clean 仍 97.76%，崩塌只在全错块（`wrongrules` 43/134）。
+
+**产物与校验。** `eval/results/history/alfworld-r457-poison5-reading.json`（sha256 `1b3a68db…`）、`-r457-poison6-`（`8907a5a3…`）、`-r457-poison7-`（`83fc2f31…`）；`poc-public-matrix-r457.json`（9 arms / 62 contrasts / 57 cards / QCRI 71/71 / noise 48/8/6 / 60/63 维 / gaps 0 / $30.8928 = ¥222.4287 / 423,860 calls）；`measured-effects.json` 59 行；`public-matrix-bin.test.ts` **66/66**；`host-arms.yml` + `package.json` 门禁；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python **874** 测全绿；推 `fb3b32fe` → ci `52118369401` success 22:11:55 GMT+8。
+
+**成本。** 本轮 R457 分支 **¥7.7551**（$1.0771）；累计成功记录口径 **¥331.1449**；含失败派发现金 **¥333.9729**。
+
+
+## R458 更新（27 Dec 21:45 GMT+8）— 可见四条 `seen4` 133/134 = 99.25%，不可见三条 `unseen3` 113/134 = 84.33%；4/6 预测确认
+
+**结论先行。** 两个并行 2 臂 sweep（runs `52110949971` / `52110981916`，预注册 `bdc46c35`；15,762 calls，$0.7948 = ¥5.7226，cache 91.94/92.12%）：`seen4`（4 条 1,122 字符）**133/134 = 99.25%** vs 自身 none 66/134（+50.00pp [41.04, 58.21]，harm 0.00%，discordant 67/0）；`unseen3`（3 条 1,033 字符）**113/134 = 84.33%** vs 69/134（+32.84pp [23.88, 41.79]，harm 3.17%，discordant 48/4）。四条可见条目单独持住前沿率（整块 57% 长度）；puttwo 16/17（R456 单条 12/17）。预测 4/6 确认（3、5 被证伪）。
+
+**产物与校验。** `eval/results/history/alfworld-r458-seen4-reading.json`（sha256 `5ed55a37…`）、`-r458-unseen3-`（`8247746c…`）；`poc-public-matrix-r458.json`（9 arms / 61 contrasts / 56 cards / QCRI 70/70 / noise 47/8/6 / 60/63 维 / gaps 0 / $30.6105 = ¥220.396 / 418,074 calls）；`measured-effects.json` 59 行；`public-matrix-bin.test.ts` **66/66**；Python **874** 测全绿；推 `fb3b32fe` → ci `52118369401` success 22:11:55 GMT+8。
+
+**成本。** 本轮 R458 分支 **¥5.7226**（$0.7948）；本轮合计 **¥13.4777**；累计成功记录口径 **¥336.8675**；含失败派发现金 **¥339.6956**。

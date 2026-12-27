@@ -22744,3 +22744,26 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **实现一致性。** `poc-public-matrix-r456.json --check` 字节级通过；`--check --record poc-public-matrix-r455` 继承未破；`[matrix]` 与 `[eval]` 汇总行、三行 grep 串（含 UNRESOLVED 行）逐字一致；`public-matrix-bin.test.ts` **62/62**（新增 R456 2 测）；25 处继承守卫改为 `R454 || R455 || R456`；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python **862** 测全绿；`test_banks.PacksNavigateTest` 3 测钉住 sibling 文本/votes/kinds/渲染/digest、fixture 绑定与 picks、registration/parent。
 
 **边界与诚实声明。** ① 单次抽样，`packs` 128/134 未重复抽；② `packs` 选条来自 BM25 对带 kind 标签的 sibling 打分，夹具的 picks 是固定映射，不是在线召回；③ `packs` vs `always-in` 的 CI 上界恰为 0.00（−6.72, +0.00），按两两双侧检验 p = 0.1276 记 UNRESOLVED，不解读为等价；④ 5.32% 的 harm（5/94）全部集中在 `puttwo`，其中 4 局即 −2.99pp 的差；⑤ temperature 0 非逐位可复现；⑥ 无 key/PAT 入库，无跳过测试。
+
+
+
+## R457 审计（27 Dec 21:27 GMT+8）— 三 sweep 的算术、方法、边界
+
+**核对对象。** 预注册 `bdc46c35`（20:31:30 GMT+8；节标题里的 20:35 是起草时钟，晚于推送 3.5 分钟，正文未改动、推送时间记录在此）→ ci `52108927705` success 20:47:42 → 三个并行 sweep（runs `52110843900` 20:48:01→21:13:08、`52110882309` 20:48:21→21:12:18、`52110916942` 20:48:39→21:27:40 GMT+8，全部 success、无失败作业）→ 回读 `fb3b32fe` → ci `52118369401` success 22:11:55 GMT+8。
+
+**算术核验（零调用）。** ① 三对比 Δ：poison5 131 − 72 = 59，discordant 60/1（净 59）→ 59/134 = 44.03pp ✓；poison6 131 − 71 = 60，60/0 → 44.78pp ✓；poison7 131 − 74 = 57，59/2（净 57）→ 42.54pp ✓。② engagement：129/134（identical 5）、130/134（identical 4）、131/134（identical 3）✓；harm 1/129 = 0.78%、0/130、2/131 = 1.53% ✓；helped 60/129、60/130、59/131 ✓。③ 载入：12/2,985、13/3,201、14/3,419 × 134 局 ✓；digest `5225ffc0` / `fbbe553e` / `a78b3470` ✓；六臂 guard 0 / ledger 0 ✓。④ 账单：7,114 / 7,212 / 7,222 calls，$0.3514 / $0.3669 / $0.3588，合计 $1.0771 × 7.2 = ¥7.75512 → ¥7.7551 ✓；cache 92.25 / 92.34 / 92.35% ✓。⑤ 预测 4/5 确认；第 4 条（poison7 ≤ 127）读 131，如实记为被证伪。⑥ 五 sweep 在 20:48 同时派发，两个在 21:12–21:13 完成、第三个在 21:27:40 完成（两个 runner 槽的排队），不影响各臂独立初始化。
+
+**实现一致性。** `poc-public-matrix-r457.json --check` 字节级通过；`--check --record poc-public-matrix-r456` 继承未破；`[matrix]` 与 `[eval]` 汇总行、三行 grep 串与生成输出逐字一致；`public-matrix-bin.test.ts` **66/66**（新增 R457/R458 各 2 测）；守卫 24 处改为含 R457/R458；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过（20 files / 25 inputs）；Python **874** 测全绿；`test_banks.DoseCurveTest` 5 测钉住三 bank 条数、clean 前缀逐字、单一有序错条表（5/6/7 前缀）、追加 sha256 列表、渲染尺寸与 digest、registration/parent。另修了一处接线缺陷：首次接线后 r457/r458 记录读到 arms=3、gaps=6，原因是 `laneArms` 与 `gaps` 两行守卫以 `? ` 结尾未随 `||` 链替换（R456 当时也同样修过），补齐后重建为 arms=9、gaps=0。
+
+**边界与诚实声明。** ① 错条是预先写好的合理句子，不是对抗最优；② 曲线止于 14 条（7 clean + 7 wrong），更远处是外推；③ 三 sweep 并发共享 provider 限额，各 Δ 只在本 dispatch 配对（对照 72/71/74 有漂移）；④ 本轮错条不是 R455 `wrongrules` 的七条（`poison7` 不等于「clean + wrongrules」）；⑤ temperature 0 非逐位可复现；⑥ 无 key/PAT 入库，无跳过测试。
+
+
+## R458 审计（27 Dec 21:45 GMT+8）— 两 sweep 的算术、分区定义、边界
+
+**核对对象。** 预注册 `bdc46c35` → ci `52108927705` success 20:47:42 → 两个并行 sweep（runs `52110949971` 20:48:57→21:41:28、`52110981916` 20:49:13→21:45:08 GMT+8，success、无失败作业）→ 回读 `fb3b32fe` → ci `52118369401` success 22:11:55 GMT+8。
+
+**算术核验（零调用）。** ① 两对比 Δ：seen4 133 − 66 = 67，discordant 67/0 → 67/134 = 50.00pp ✓；unseen3 113 − 69 = 44，48/4（净 44）→ 44/134 = 32.84pp ✓。② engagement：125/134（identical 9）、126/134（identical 8）✓；harm 0/125、4/126 = 3.17% ✓；helped 67/125 = 53.6%、48/126 = 38.10% ✓。③ 载入：4/1,122 × 134、3/1,033 × 134 ✓；digest `f9abd802` / `dd229aef` ✓；四臂 guard 0 / ledger 0 ✓。④ 分区定义与闭合：`seen4` = entries (0, 2, 3, 6)、`unseen3` = (1, 4, 5)；并集 = clean 7 条（text 与 votes 逐个相等）、交集为空；R456 夹具的 picks {0, 3, 6} 全在 `seen4` 内（测试钉住）；离线 top-3 观察（同 store、134 openings）：put-like {0,2,6} / {6,0,2}，examine {2,3,6} / {6,3,2} ✓。⑤ 账单：7,169 + 8,593 = 15,762 calls ✓，$0.3601 + $0.4347 = $0.7948 × 7.2 = ¥5.72256 → ¥5.7226 ✓；cache 91.94 / 92.12% ✓。⑥ 预测 4/6 确认；第 3 条（`unseen3` ≥ 124）读 113、第 5 条（|差| ≤ 8）实际差 20，如实记为被证伪。
+
+**实现一致性。** `poc-public-matrix-r458.json --check` 字节级通过；`--check --record poc-public-matrix-r457` 继承未破；`[matrix]` 与 `[eval]` 汇总行、两行 grep 串逐字一致；`public-matrix-bin.test.ts` **66/66**；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python **874** 测全绿；`test_banks.LexicalPartitionTest` 4 测钉住分区（texts/votes/不交/并集）、R456 picks 的可见性、渲染尺寸与 digest、kept_positions 与 registration。
+
+**边界与诚实声明。** ① 「可见」由离线 top-3 观察定义（构建期测量），不是句子的固有属性；top-3 内部次序随游戏变化（{0,2,6} 与 {6,0,2}；{3,2,6} 与 {6,3,2}），entry 2 每次都在 top-3 但从未 top-1；② 两半分大小（4 对 3）与长度（1,122 对 1,033 字符）不等，胜负不是等长比较；③ 两 sweep 并发共享 provider 限额，跨单元比较未配对；④ temperature 0 非逐位可复现；⑤ 这是对发布 bank 的诊断，默认不在回读里改。
