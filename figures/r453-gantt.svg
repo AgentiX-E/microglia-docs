@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="490" viewBox="0 0 990 490" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="490" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R452 readback + R453 Gantt: the filler arm, the two CI gates, and the zero-task-word sweep at CNY 4.4273</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 4.4273; cumulative success-record spend CNY 303.4422 (cash incl. R434 failed dispatch CNY 306.2703).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="452" stroke="#eef2f7"/>
+<text x="264.0" y="470" font-size="10" fill="#6b7280" text-anchor="middle">14:55</text>
+<line x1="335.9" y1="64" x2="335.9" y2="452" stroke="#eef2f7"/>
+<text x="335.9" y="470" font-size="10" fill="#6b7280" text-anchor="middle">15:05</text>
+<line x1="407.8" y1="64" x2="407.8" y2="452" stroke="#eef2f7"/>
+<text x="407.8" y="470" font-size="10" fill="#6b7280" text-anchor="middle">15:15</text>
+<line x1="479.7" y1="64" x2="479.7" y2="452" stroke="#eef2f7"/>
+<text x="479.7" y="470" font-size="10" fill="#6b7280" text-anchor="middle">15:25</text>
+<line x1="551.7" y1="64" x2="551.7" y2="452" stroke="#eef2f7"/>
+<text x="551.7" y="470" font-size="10" fill="#6b7280" text-anchor="middle">15:35</text>
+<line x1="623.6" y1="64" x2="623.6" y2="452" stroke="#eef2f7"/>
+<text x="623.6" y="470" font-size="10" fill="#6b7280" text-anchor="middle">15:45</text>
+<line x1="695.5" y1="64" x2="695.5" y2="452" stroke="#eef2f7"/>
+<text x="695.5" y="470" font-size="10" fill="#6b7280" text-anchor="middle">15:55</text>
+<line x1="767.4" y1="64" x2="767.4" y2="452" stroke="#eef2f7"/>
+<text x="767.4" y="470" font-size="10" fill="#6b7280" text-anchor="middle">16:05</text>
+<line x1="839.3" y1="64" x2="839.3" y2="452" stroke="#eef2f7"/>
+<text x="839.3" y="470" font-size="10" fill="#6b7280" text-anchor="middle">16:15</text>
+<line x1="911.2" y1="64" x2="911.2" y2="452" stroke="#eef2f7"/>
+<text x="911.2" y="470" font-size="10" fill="#6b7280" text-anchor="middle">16:25</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">R452 readback pushed c4dd6311; docs 2bce72a4 / f708ded9</text>
+<rect x="91.4" y="74" width="151.0" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="248.4" y="89" font-size="10" fill="#374151">CI 52069161334 / 52071116015 / 52071230729 green</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">filler arm + 18 tests (852 pass, 99% cov)</text>
+<rect x="264.0" y="104" width="107.9" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="377.9" y="119" font-size="10" fill="#374151">13 FillerTest + 2 pass + 1 loop + 2 aggregate</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">R453 pre-registration pushed f1bb44cf</text>
+<rect x="371.9" y="134" width="10.8" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="388.7" y="149" font-size="10" fill="#374151">REGISTRATION.md R453</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">CI 52073297969 on f1bb44cf (green)</text>
+<rect x="378.5" y="164" width="101.4" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="485.9" y="179" font-size="10" fill="#374151">success 15:25:01</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">R453 filler sweep run 52074844402 (3 arms x 134)</text>
+<rect x="481.8" y="194" width="229.5" height="22" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="717.3" y="209" font-size="10" fill="#374151">133 / 63 / 75 · $0.6149</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">R453 readback, matrix r453, 56 tests, external docs</text>
+<rect x="711.3" y="224" width="56.1" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="773.4" y="239" font-size="10" fill="#374151">push 5d1086dd</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">CI 52078921927 on 5d1086dd (green)</text>
+<rect x="767.4" y="254" width="91.0" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="864.4" y="269" font-size="10" fill="#374151">success</text>
+</svg>

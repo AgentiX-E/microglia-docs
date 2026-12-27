@@ -22697,3 +22697,15 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **实现一致性。** `poc-public-matrix-r452.json --check` 字节级通过；`[matrix]` 汇总行与 `[eval]` 汇总行、三行 grep 串与生成输出逐字一致；`public-matrix-bin.test.ts` 54/54（新增 R452 2 测：三行班次/继承/`--check`；wins 与分母不符拒绝）；23 处继承守卫改为 `R450 || R452`；`typecheck` 通过；`check-workflows.py` 通过。
 
 **边界与诚实声明。** ① sham 置换同时破坏语义与语法，只能单向解读；② 每臂一抽；③ 同 dispatch 内对比；④ sham 置换固定；⑤ 无 key/PAT 入库，无跳过测试。
+
+
+
+## R453 审计（27 Dec 15:57 GMT+8）— filler 臂的算术、方法、边界
+
+**核对对象。** 预注册 `f1bb44cf`（15:10 GMT+8）→ ci `52073297969`（15:25:01）→ run `52074844402`（15:25:17→15:57:12 GMT+8，success，无失败作业）→ 回读 `5d1086dd` → ci `52078921927` **success**（08:17:39 UTC = 16:17:39 GMT+8）。
+
+**算术核验（零调用）。** ① 三对比 Δ：always-in 133 − none 75 = 58，discordant 58/0 → 58/134 = 43.28pp ✓；filler 63 − none 75 = −12，discordant 11/23 → 净 −12 → −12/134 = −8.96pp ✓；always-in 133 − filler 63 = 70，discordant 70/0 → 70/134 = 52.24pp ✓。② engagement：127/134、119/134、127/134 ✓；harm：0/127、23/119 = 19.33%、0/127 ✓；helped：58/127 = 45.67%、11/119 = 9.24%、70/127 = 55.12% ✓。③ 载入：两处理臂 7 条 / 1,962 字符 × 134 ✓；prefix_chars 逐 shard 相同（5266/5269/5270…）✓；digest aad3f57b vs 401b938d ✓。④ 账单：12,157 calls、$0.6149、×7.2 = ¥4.42728 → ¥4.4273 ✓；cache 92.41% ✓。⑤ 预测 5/5 全部确认，第 5 条高出预测带（¥3.2–4.0）但低于 ceiling（¥6），已在回读中注明原因（filler 臂多 2,241 calls）。
+
+**实现一致性。** `poc-public-matrix-r453.json --check` 字节级通过；`--check --record poc-public-matrix-r452` 继承未破；`[matrix]` 汇总行与 `[eval]` 汇总行、三行 grep 串与生成输出逐字一致；`public-matrix-bin.test.ts` 56/56（新增 R453 2 测）；23 处继承守卫改为 `R450 || R452 || R453`；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 通过；Python 852 测全绿，`agent.py` / `aggregate.py` 99% 行+分支（唯一未覆盖为既有 ledger 分支与 `sys.exit(main())`）。
+
+**边界与诚实声明。** ① filler 不是自然语言（刻意构造），与 R171 的流畅打字机 filler 从「不连贯」与「连贯但无关」两侧夹住「与任务无关」这一角；② 每臂一抽；③ 本轮 none 落 75/134，R452 none 85/134 —— 对照会漂移，所有对比均同 dispatch；④ temperature 0 非逐位可复现；⑤ 无 key/PAT 入库，无跳过测试。

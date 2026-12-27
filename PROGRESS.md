@@ -37167,3 +37167,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r452-reading.json`（sha256 `1c935835…`）；`poc-public-matrix-r452.json`（9 arms / 53 contrasts / 50 cards / QCRI 62/62 / noise 39/8/6 / 60/63 维 / gaps 0 / $28.1314 = ¥202.5465 / 368,831 calls）；`measured-effects.json` 44 行；`public-matrix-bin.test.ts` 54/54；`host-arms.yml` + `package.json` 门禁；`typecheck` 通过；`check-workflows.py` 20 files / 25 inputs 通过；推 `c4dd6311` → ci `52069161334` **success**（06:48:35 UTC = 14:48:35 GMT+8）。
 
 **成本。** 本轮 **¥3.5345**（$0.4909）；累计成功记录口径 **¥299.0149**；含失败派发现金 **¥301.8430**。
+
+
+
+## R453 更新（27 Dec 15:57 GMT+8）— 零任务词 filler：none 75/134、filler 63/134、always-in 133/134；−8.96pp（harm）/ +43.28pp / +52.24pp（5/5 预测确认）
+
+**结论先行。** 一次 sweep（run `52074844402`，预注册 `f1bb44cf`，ci `52073297969` success；12,157 calls，$0.6149 = ¥4.4273，off-peak，cache 92.41%）：`none` 75/134 = 55.97%、`filler`（同 7 条 / 1,962 字符、词全换为任务无关词表）**63/134 = 47.01%**、`always-in` 133/134 = 99.25%。配对：always-in vs none +43.28pp [35.07, 51.49] p = 0.0；filler vs none **−8.96pp [−17.16, −0.75] p = 0.0466**；always-in vs filler +52.24pp [44.03, 60.45] p = 0.0。连 R171 的 −6.72pp：无关记忆不是惰性，是有害。三臂零 guard/零 ledger；rumination 3.73 / 10.79 / 11.16。
+
+**产物与校验。** `eval/results/history/alfworld-r453-reading.json`（sha256 `0a3b6ade…`）；`poc-public-matrix-r453.json`（9 arms / 56 contrasts / 51 cards / QCRI 65/65 / noise 42/8/6 / 60/63 维 / gaps 0 / $28.7463 = ¥206.9738 / 380,988 calls）；`measured-effects.json` 46 行；`public-matrix-bin.test.ts` 56/56；`host-arms.yml` + `package.json` 门禁；`typecheck` 通过；`check-workflows.py` 20 files / 25 inputs 通过；推 `5d1086dd` → ci `52078921927` **success**（08:17:39 UTC = 16:17:39 GMT+8）。
+
+**成本。** 本轮 **¥4.4273**（$0.6149）；累计成功记录口径 **¥303.4422**；含失败派发现金 **¥306.2703**。

@@ -14715,3 +14715,18 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 - **R171 的旧结果**：sham 与 always-in 差 3.73pp（区间重叠）→ 本轮在 frontier bank 上复现了同一个数（+3.73pp [−0.75, +8.21]）。
 
 **下一步含义。** 若要让「内容正确性」被分辨，需要把 7 条降成可证伪的机制（例如把每条的条件写成可检验的判定、或者用 sham 与 filler 两个对照夹出「内容」的净贡献）。这是下一轮的首选设计。
+
+
+
+## R453 竞品/文献位置更新（27 Dec 15:57 GMT+8）— 无关记忆有害：与 Memory Trap / MemForm 的 scope 线一致
+
+**位置判断。** 发布 bank 的三层在同一 dispatch 定价：存在层（filler − none）**−8.96pp**（p = 0.0466，harm 19.33%，easy 局 −30.67pp）；任务层（always-in − filler）**+52.24pp**；乱序任务词参照 R452 94.03%。**无关记忆不是惰性而是有害** —— 与 R171 的 −6.72pp 同号同量级。
+
+**与文献的对照（本轮新入库）。**
+- **The Memory Trap（arXiv:2611.07554，Princeton + Anthropic）**：良性交互形成的记忆在后续任务中被越界使用，可致不安全/不可靠行为；伤害源自「写入时扩大范围」或「使用时过度泛化」。本仓 filler 是其最干净的代理：1,962 字符无关记忆让 119/134 局改变行为、easy 局丢 30.67pp —— 与「越界应用的无关记忆是净负」一致，下一步的规则条件化/边界化正对应其「preserve the scope of memories」的主张。
+- **MemForm（arXiv:2610.14431）**：把记忆形成拆成 Content/Evidence/Scope/Selection/Path 五个接口；Scope Poisoning 指「有效经验在支持语境改变后仍被复用」。本仓的 kind-gate（R446）是 Scope 接口的早期实现，R453 的 filler 是「scope 之外」的下界。
+- **Utility Under Attack（arXiv:2608.21230）**：1.2% 语料投毒把 LongMemEval 从 0.850 打到 0.300；攻击成功率掩盖「记忆被变得无用」；应报 utility retained。本仓已以「harm share / helped share / engagement」报告，与 utility retained 同构。
+- **Ask, Forget, Repair（arXiv:2611.36401）**：provenance-gated memory 的干净任务代价（无攻击时完成率降 3–14pp）；与本仓「无关块在 easy 局 −30.67pp」共同支持「记忆门控要按价值而非只按来源」。
+- **MemSecBench（arXiv:2607.27080）与 Trojan Hippo（arXiv:2605.01970）**：记忆投毒的生命周期与跨 session 持续攻击；本仓尚未涉足安全臂，作为对标榜（M7/M8）的外部里程碑。
+
+**下一步含义。** 条件化/边界化（scope-gated rules）是下一轮首选：把「无关记忆有害」从观测变成机制，并以 filler/sham 两对照夹出「内容」的净贡献。
