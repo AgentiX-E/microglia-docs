@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="594" viewBox="0 0 990 594" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="594" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R448 Gantt: four parallel sweeps read the 2x4 grid of the repair; the 134/134 does not replicate and the plain bank reads 133/134</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 9.6199; cumulative success-record spend CNY 276.9995 (cash incl. R434 failed dispatch CNY 279.8276).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="556" stroke="#eef2f7"/>
+<text x="264.0" y="574" font-size="10" fill="#6b7280" text-anchor="middle">08:20</text>
+<line x1="335.2" y1="64" x2="335.2" y2="556" stroke="#eef2f7"/>
+<text x="335.2" y="574" font-size="10" fill="#6b7280" text-anchor="middle">08:30</text>
+<line x1="406.3" y1="64" x2="406.3" y2="556" stroke="#eef2f7"/>
+<text x="406.3" y="574" font-size="10" fill="#6b7280" text-anchor="middle">08:40</text>
+<line x1="477.5" y1="64" x2="477.5" y2="556" stroke="#eef2f7"/>
+<text x="477.5" y="574" font-size="10" fill="#6b7280" text-anchor="middle">08:50</text>
+<line x1="548.6" y1="64" x2="548.6" y2="556" stroke="#eef2f7"/>
+<text x="548.6" y="574" font-size="10" fill="#6b7280" text-anchor="middle">09:00</text>
+<line x1="619.8" y1="64" x2="619.8" y2="556" stroke="#eef2f7"/>
+<text x="619.8" y="574" font-size="10" fill="#6b7280" text-anchor="middle">09:10</text>
+<line x1="690.9" y1="64" x2="690.9" y2="556" stroke="#eef2f7"/>
+<text x="690.9" y="574" font-size="10" fill="#6b7280" text-anchor="middle">09:20</text>
+<line x1="762.1" y1="64" x2="762.1" y2="556" stroke="#eef2f7"/>
+<text x="762.1" y="574" font-size="10" fill="#6b7280" text-anchor="middle">09:30</text>
+<line x1="833.3" y1="64" x2="833.3" y2="556" stroke="#eef2f7"/>
+<text x="833.3" y="574" font-size="10" fill="#6b7280" text-anchor="middle">09:40</text>
+<line x1="904.4" y1="64" x2="904.4" y2="556" stroke="#eef2f7"/>
+<text x="904.4" y="574" font-size="10" fill="#6b7280" text-anchor="middle">09:50</text>
+<text x="24" y="89" font-size="10.5" fill="#1f2937">pre-register R448 + push c8640eb8</text>
+<rect x="278.2" y="74" width="28.5" height="22" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="312.7" y="89" font-size="10" fill="#374151">REGISTRATION.md</text>
+<text x="24" y="119" font-size="10.5" fill="#1f2937">CI 52031083307 on c8640eb8 (green)</text>
+<rect x="292.3" y="104" width="116.3" height="22" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="414.7" y="119" font-size="10" fill="#374151">success 08:40:20</text>
+<text x="24" y="149" font-size="10.5" fill="#1f2937">four dispatches (08:40:32-08:41:10)</text>
+<rect x="410.1" y="134" width="4.5" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="420.6" y="149" font-size="10" fill="#374151">plain, guard, ledger, both</text>
+<text x="24" y="179" font-size="10.5" fill="#1f2937">plain run 52032895159</text>
+<rect x="410.1" y="164" width="186.4" height="22" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="602.5" y="179" font-size="10" fill="#374151">133/134 · $0.3420</text>
+<text x="24" y="209" font-size="10.5" fill="#1f2937">guard run 52032917464</text>
+<rect x="411.7" y="194" width="189.6" height="22" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="607.3" y="209" font-size="10" fill="#374151">132/134 · $0.3143</text>
+<text x="24" y="239" font-size="10.5" fill="#1f2937">ledger run 52032939963</text>
+<rect x="413.1" y="224" width="294.4" height="22" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="713.4" y="239" font-size="10" fill="#374151">132/134 · $0.3560</text>
+<text x="24" y="269" font-size="10.5" fill="#1f2937">both run 52032964792</text>
+<rect x="414.6" y="254" width="320.3" height="22" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="740.9" y="269" font-size="10" fill="#374151">131/134 · $0.3238</text>
+<text x="24" y="299" font-size="10.5" fill="#1f2937">readback, matrix r448, 48 tests, docs</text>
+<rect x="734.9" y="284" width="48.5" height="22" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="789.5" y="299" font-size="10" fill="#374151">push cc83a4d6</text>
+<text x="24" y="329" font-size="10.5" fill="#1f2937">CI 52038654222 on cc83a4d6 (green)</text>
+<rect x="787.0" y="314" width="91.0" height="22" rx="3" fill="#475569" opacity="0.9"/>
+<text x="884.0" y="329" font-size="10" fill="#374151">success</text>
+</svg>

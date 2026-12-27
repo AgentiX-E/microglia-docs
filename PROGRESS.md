@@ -37115,3 +37115,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/drivers/alfworld/banks/bank-51920731165-navigate-kindfix.json`（7 条；`source.tagged_positions [4,5]`、`parent_sha256`、`registration:"R447"`；sha256 `680bc272abcc776f…`）；`eval/results/history/alfworld-r447-{kindfix,statepair}-reading.json`（sha256 `fafc4881e22e4fb8…` / `015817b51935b5f9…`）；`poc-public-matrix-r447.json`（9 arms / 39 contrasts / QCRI 48/48 / noise 26/7/6 / 60/63 维 / gaps 0 / $23.7376 = ¥170.9110 / 281,934 calls / 卡片 38）；`measured-effects.json` 新增 2 行（共 31 banks）；`test_banks.py` 新增 `CorrectedBoundaryTest` 3 测试（102/102）；`public-matrix-bin.test.ts` 新增 2 测试（46/46）；`host-arms.yml` + `package.json` check 链；推 `c1888225`（含四外部文档）→ ci `51988121523`（**success**，18:33:36 UTC）。
 
 **成本。** 本轮实付 **¥4.9871**（$0.6927，13,887 calls，cache 92.16–92.54%）；累计成功记录口径 **¥267.3796**；含失败派发现金 **¥270.2077**。
+
+
+
+## R448 更新（27 Dec 09:26 GMT+8）— 2×4 状态修复归因：134/134 不复现（第二抽 131/134），无修复七条 bank 第三次 133/134；默认回退为裸七条 bank（8/10 预测确认、2 条证伪）
+
+**结论先行。** 四路并行（commit `c8640eb8`，ci `52031083307` success；无训练无蒸馏；27,061 calls，$1.3361 = ¥9.6199）：七条 navigate bank 在答案侧四档上的读数为 `plain` **133/134 = 99.25%**（+43.28pp [35.07, 51.49]，harm 0/128）、`guard` **132/134 = 98.51%**（+35.82pp [27.61, 44.03]，harm 0/126，343 guard fires 3 relapsed）、`ledger` **132/134 = 98.51%**（+47.01pp [38.81, 55.22]，harm 0/128，212 ledger fires）、`both` **131/134 = 97.76%**（+40.30pp [32.09, 49.25]，harm 2/127 = 1.57%，320 guard + 213 ledger）。R447 的 134/134 是单抽高点：第二抽 131/134，两抽合计 265/268 = 98.88%；plain 三次抽取均 133/134（399/402）。修复在 bank 臂上增量 −1/−1/−2 胜，交互项 −2.99pp（SE 6.06pp）；四档共同输掉同一近 cap 局 `...T20190909_011803_423115`（50 步耗尽，R447 抽中时 49 步过关）。**默认回退为无答案侧修复的七条 navigate bank**；guard 与 ledger 作为可选修复保留。
+
+**产物与校验。** 四份 reading `eval/results/history/alfworld-r448-{plain,guard,ledger,both}-reading.json`（sha256 `0cee8b54…` / `1e904498…` / `2c6cd739…` / `c003e59a…`）；`poc-public-matrix-r448.json`（9 arms / 43 contrasts / QCRI 52/52 / noise 30/7/6 / 60/63 维 / gaps 0 / $25.0737 = ¥180.531 / 308,995 calls / 卡片 42）；`measured-effects.json` 新增 4 行（共 35 banks）；`public-matrix-bin.test.ts` 新增 R448 2 测试（48/48）；`host-arms.yml` + `package.json` check 链；推 `cc83a4d6` → ci `52038654222`（`success（01:46:17 UTC）`）。
+
+**成本。** 本轮实付 **¥9.6199**（$1.3361，27,061 calls，cache 92.07–92.52%）；累计成功记录口径 **¥276.9995**；含失败派发现金 **¥279.8276**。

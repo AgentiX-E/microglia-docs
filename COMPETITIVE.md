@@ -14640,3 +14640,20 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 **位置判断。** ① microglia 自有同 harness 可复核最优更新为 **134/134 = 100.00%**（七条 navigate bank + 两臂 `--guard-commandless --state-ledger`，单次抽取，discordant 64/0，零伤害、零 heavy rumination），把 R443/R444a 的唯一残局（puttwo 16/17）补成 17/17。② 修正 kind 边界（131/134）收回 R446 丢失 10 胜中的 8 胜，但在 99% 档仍是相对无门控前沿的小负结果：提示压缩不免费，kind 标签设计线关闭。③ 机制性证据：状态修复让 guard 中断不复发（304 次中 0 次 relapse 对对照 92/1,258 = 7.31%），heavy rumination 局从对照 18 降到 0；对照臂自身的 guard/ledger 代价（1,280 次 / 122,375 字符）说明这是「无规则引导时的兜底开销」。④ 文献侧本轮补入：Remember When It Matters（arXiv:2607.08716，主动干预优于被动暴露）、PoS（arXiv:2610.01415，显式信念状态与陷阱感知恢复，ALFWorld 相对最强 baseline +22.68%）、RIR（arXiv:2609.18304，回滚世界保留反思）。⑤ 下一步：R448 复现 134/134（第二次抽取）并做 2×2 归因（bank × guard+ledger，同 bank 隔离状态修复自身贡献），预算 ¥7–10。
 
 图：`figures/r447-frontier.svg`、`figures/r447-gantt.svg`；数据：`eval/results/history/alfworld-r447-{kindfix,statepair}-reading.json`、`eval/drivers/alfworld/banks/bank-51920731165-navigate-kindfix.json`、`poc-public-matrix-r447.json`。
+
+
+## R448 — 2×4 归因：134/134 不复现、无修复七条 bank 三次 133/134；默认回退为裸七条 bank
+
+| 系统 / 形式（ALFWorld flash held-out 134 局） | 胜局 | 伤害率（分歧局） | 每局成本（本轮折合） | 构建调用 | 记忆规模 | 备注 |
+|---|---:|---:|---:|---:|---|---|
+| **R443/R444a/R448 plain navigate bank（7 条，三次复现）** | **133/134（99.25%）** | 0/128（0.00%） | ¥0.0092 | 0 | 7 entries / 1,962 字符 | 默认；R448 plain 同 dispatch +43.28pp；败局 `...423115` |
+| R448 `guard` / `ledger`（7 条 + 单侧修复） | 132/134（98.51%） | 0/126 / 0/128 | ¥0.0084 / ¥0.0096 | 0 | 7 entries / 1,962 字符 + 状态行 | 同 dispatch +35.82pp / +47.01pp；−1 胜 |
+| R448 `both` = R447 statepair 第二抽 | 131/134（97.76%） | 2/127（1.57%） | ¥0.0087 | 0 | 7 entries / 1,962 字符 + 两状态行 | 同 dispatch +40.30pp；两抽 265/268 = 98.88% |
+| R447 statepair（第一抽） | 134/134（100.00%） | 0/128（0.00%） | ¥0.0092 | 0 | 7 entries / 1,962 字符 + 状态行 | 单抽高点，已撤回为默认 |
+| R447 `kindfix`（7 条，仅 4/5 带工具标签） | 131/134（97.76%） | 1/128（0.78%） | ¥0.0101 | 0 | 5 或 7 entries / 1,624 或 1,962 字符 | 同 dispatch +42.54pp |
+| R446 `minimal3`（3 条）/ `gatekind` | 129/134 / 123/134 | 3/124 / 2/127 | ¥0.0093 / ¥0.0101 | 0 | 3 / 5-6 entries | 提示压缩不免费 |
+| BASM / T²-Cache / MeClear / Anti-Persistence / Predecessor Anchoring（参考） | — | — | — | 边界字段、效用-伤害双头门控、Shapley 清除、重建不重放 | 受预算约束 | arXiv:2608.22339、2609.09115、2610.27406、2609.1852 |
+
+**位置判断。** ① microglia 自有同 harness 可复核最优恢复为 **133/134 = 99.25%**（七条 navigate bank，无答案侧修复，R443 / R444a / R448 plain 三次抽取一致，399/402，harm 0）；R447 的 134/134 为单抽高点，两抽 265/268 = 98.88%，默认撤回。② 状态修复在 bank 臂上四档 131–133（增量 −1/−1/−2 胜），交互项 −2.99pp（SE 6.06pp），在本 split 上不可分辨。③ 残差仍是同一个近 cap 局 `...T20190909_011803_423115`（四档均 50 步耗尽，R447 抽中时 49 步）。④ 文献侧本轮补入：BASM（arXiv:2608.22339，边界感知技能记忆，AppWorld +23.8%）、T²-Cache（效用/伤害双头门控、弃权、五字段程序卡）、MeClear（arXiv:2609.09115，LOO + Shapley 清除负效用记忆）、Anti-Persistence（arXiv:2610.27406，抽取抽象会「错误复现」，轨迹留存而在用重建）、Predecessor Anchoring（弱模型记忆对强模型是负迁移，技术卡「一个已验证技术 + 何时适用」可翻正）、Memory Trust Gap（arXiv:2609.1852）、Controlled knowledge updating（PMC13654771）、DISCERNMEM（arXiv:2610.36652）、SKILLHARNESS（arXiv:2606.20636）。⑤ 下一步：R449-A 边界卡改写（保留全部 7 条规则，逐条加「适用条件/风险线索/恢复注记」，不删规则）与 R449-B cap-60 诊断（近 cap 残局是否只是步数预算）。
+
+图：`figures/r448-frontier.svg`、`figures/r448-gantt.svg`；数据：`eval/results/history/alfworld-r448-{plain,guard,ledger,both}-reading.json`、`poc-public-matrix-r448.json`。

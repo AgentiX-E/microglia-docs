@@ -15180,3 +15180,41 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
 
 **成本。** 本轮实付 **¥4.9871**（$0.6927）；累计成功记录口径 **¥267.3796**；含失败派发现金 **¥270.2077**。
+
+
+
+## R448 回读（27 Dec 09:26 GMT+8）— 2×4 归因：134/134 不复现（第二抽 131/134）、无修复七条 bank 第三次读 133/134；状态修复在 bank 上增量 −1/−1/−2 胜，均为抽样噪声（8/10 预测确认、2 条证伪）
+
+**结论先行。** 四路并行独立 dispatch（commit `c8640eb8`，CI `52031083307` success 00:23:59→00:40:20 UTC = 08:23:59→08:40:20 GMT+8；`plain` run `52032895159` 08:40:32→09:06:44，`guard` run `52032917464` 08:40:45→09:07:24，`ledger` run `52032939963` 08:40:57→09:22:19，`both` run `52032964792` 08:41:10→09:26:11，均 success；无训练无蒸馏），各自配对同 dispatch `none` 对照，在 134 局 held-out（deepseek-flash、any-line、cap 50、off-peak）上读七条 navigate bank（7 条 / 1,962 字符）的答案侧四档修复：
+
+| cell（两臂所开 flags） | 胜局 vs `none` | 配对 Δ（95% CI） | p / MDE | discordant（t/c） | harm（分歧局） | calls / 账单（¥） |
+|---|---:|---:|---:|---:|---:|---:|
+| `plain`（无） | **133/134 = 99.25%** vs 75/134 = 55.97% | +43.28pp [35.07, 51.49] | 0.0 / 15.92pp | 58 / 0 | 0.00%（0/128） | 7,041 / $0.3420（¥2.4624） |
+| `guard`（`--guard-commandless`） | **132/134 = 98.51%** vs 84/134 = 62.69% | +35.82pp [27.61, 44.03] | 0.0 / 14.49pp | 48 / 0 | 0.00%（0/126） | 6,431 / $0.3143（¥2.2630） |
+| `ledger`（`--state-ledger`） | **132/134 = 98.51%** vs 69/134 = 51.49% | +47.01pp [38.81, 55.22] | 0.0 / 16.60pp | 63 / 0 | 0.00%（0/128） | 7,067 / $0.3560（¥2.5632） |
+| `both`（`--guard-commandless --state-ledger`） | **131/134 = 97.76%** vs 77/134 = 57.46% | +40.30pp [32.09, 49.25] | 0.0 / 15.92pp | 56 / 2 | 1.57%（2/127） | 6,522 / $0.3238（¥2.3314） |
+
+合计 **27,061 calls，$1.3361 = ¥9.6199**（预测 ¥9.2–10.6，ceiling ¥12，落在预测区中段）。cache 命中 92.12% / 92.07% / 92.50% / 92.52%；carried 全部为 `{7: 134}` / `1962 x134`；helped 58/128（45.31%）、48/126（38.10%）、63/128（49.22%）、56/127（44.09%）；identical/diverged 6/128、8/126、6/128、7/127；rumination/game（处理 vs 对照）3.49/11.34（heavy 0 vs 18）、2.56/9.03（1 vs 9）、3.73/11.57（1 vs 19）、2.39/8.96（1 vs 8）；refusals/call 0.1297/0.2395、0.1364/0.2573、0.0970/0.2065、0.1071/0.2338。按类：plain clean 31/31 vs 17/31、put 24/24 vs 8/24、heat 23/23 vs 15/23、cool 21/21 vs 11/21、examine 18/18 vs 16/18、puttwo 16/17 vs 8/17；guard clean 30/31 vs 15/31、put 24/24 vs 8/24、heat 23/23 vs 21/23、cool 21/21 vs 13/21、examine 18/18 vs 16/18、puttwo 16/17 vs 11/17；ledger clean 31/31 vs 12/31、put 23/24 vs 6/24、heat 23/23 vs 16/23、cool 21/21 vs 8/21、examine 18/18 vs 18/18、puttwo 16/17 vs 9/17；both clean 30/31 vs 11/31、put 24/24 vs 8/24、heat 23/23 vs 16/23、cool 21/21 vs 11/21、examine 18/18 vs 18/18、puttwo 15/17 vs 13/17。按层：plain hard 58/59 vs 0/59、easy 75/75 vs 75/75；guard 48/50 vs 0/50、84/84 vs 84/84；ledger 63/65 vs 0/65、69/69 vs 69/69；both 56/57 vs 0/57、75/77 vs 77/77。guard fires：guard 343（3 relapsed / 343 checked）对 1,210（94/1,195 = 7.87%）；both 320（0/320）对 1,201（109/1,178 = 9.25%）。ledger fires/chars：ledger 212/20,310 对 1,008/97,917；both 213/19,614 对 1,060/104,996。
+
+**设计。** 2×4 归因网格：同一七条 navigate bank（`bank-51920731165-restore-navigate.json`，7 条 / 1,962 字符）在答案侧四档（`plain`、仅 guard、仅 ledger、两者都开）各一条两臂 sweep，每档自带同 flags 的 `none` 对照；`both` 是 R447 `statepair` cell 的第二抽，`plain` 是 R443 navigate 前沿的同窗口复现。
+
+**关键发现。** ① **134/134 不复现**：第二抽 131/134 = 97.76%，两抽合计 265/268 = 98.88%；而无修复七条 bank 已三次读 133/134 = 99.25%（R443、R444a、R448 plain；399/402），三次 harm 0。② 状态修复在 bank 臂上的增量在每一档都是 0 或负：guard −1 胜、ledger −1 胜、both −2 胜，均在抽样噪声内（−2 胜的两比例 SE 1.48pp，95% CI [−1.4, +4.4]pp；配对 Δ 的差中差 −2.99pp，SE 6.06pp，95% CI [−14.9, +8.9]pp）。③ 四档共同的败局只有一局：`...T20190909_011803_423115`（每档均 50 步预算耗尽；R447 statepair 抽中时 49 步过关）——残差是「差一步的近 cap 局」，不是状态修复机制。④ 对照臂在四档间波动达 8 胜（69、75、77、84），说明 134 局单抽 `none` 的噪声约 ±5 胜；guard 对照的 84 是迄今最高 `none` 读数，设计上无任何变量预测它。⑤ rumination 不区分四档：plain 已是 3.49（0 heavy），修复三档 2.39–3.73 且各恰有 1 个 heavy 局。⑥ guard 确实压住自身中断的复发（3/343 与 0/320 对 7.87% 与 9.25%），但在本 split 上换不来胜局。
+
+**预测评分（8/10 确认，2 条证伪）。** ① plain 标签/载荷/零触发：**确认**（`none@anyline`/`always-in@anyline`，1,962 ×134，guard/ledger 0 fires）；② plain ≥132/134：**确认**（133）；③ plain Δ ≥ +38pp、CI 排除 0、harm ≤ 2.5%：**确认**（+43.28pp [35.07, 51.49]，harm 0.00%）；④ guard 标签/载荷/触发：**确认**（343 guard fires，0 ledger）；⑤ ledger 标签/载荷/触发：**确认**（212 ledger fires，0 guard）；⑥ both 标签/载荷/触发：**确认**（320 guard + 213 ledger）；⑦ both ≥132/134：**证伪**（131）；⑧ guard、ledger 各自 ≥132/134 且至少一个 <134/134：**确认**（132、132）；⑨ `none+guard+ledger` 比 `none@anyline` ≤ +1 胜：**证伪**（+2 胜，77 vs 75）；⑩ 整轮 ≤ ¥12：**确认**（¥9.6199）。
+
+**裁定与默认回退。** R447 默认（七条 bank + `--guard-commandless --state-ledger`）**撤回**：其 134/134 是单抽高点，第二抽 131/134，且修复在 bank 臂上每档增量 ≤ 0；**默认回到无答案侧修复的七条 navigate bank**（1,962 字符），guard 与 ledger 作为可选修复保留（对无命令/空动作回合的诊断），但不进默认组合。该 split 上 134 局的修复效应被钉在 1–2 胜以内，再区分需要更多局数。
+
+**公开矩阵 r448。** 9 arms / 43 contrasts / QCRI 52/52 / noise 30/7/6 / 60/63 维 / gaps 0 / $25.0737 = ¥180.531 / 308,995 calls / 卡片 42；四新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-plain`（+43.28pp）、`alfworld/anyline+guard-vs-none-anyline+guard@deepseek-flash-guard`（+35.82pp）、`alfworld/anyline+ledger-vs-none-anyline+ledger@deepseek-flash-ledger`（+47.01pp）、`alfworld/anyline+guard+ledger-vs-none-anyline+guard+ledger@deepseek-flash-both`（+40.30pp），均 BENEFIT/significant；继承 R447 两行（R447 推入块条件改为 `R447 || R448`）；`--check --record poc-public-matrix-r448` 字节级重算通过。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R448 预注册 + 派发（commit `c8640eb8` → ci `52031083307` **success**） | **完成** | — | ¥0 |
+| R448 四路并行 sweep（runs `52032895159` / `52032917464` / `52032939963` / `52032964792`，各 2 臂 × 134 局，无训练） | **完成** 09:26:11 GMT+8 | — | ¥9.6199 |
+| R448 回读 + 矩阵 r448 + 2 测试（48/48）+ 门禁 + 四外部文档 | **完成**，推 `cc83a4d6` → ci `52038654222`（`success（01:46:17 UTC）`） | — | ¥0 |
+| R448 双仓文档 + 图（`r448-frontier.svg` / `r448-gantt.svg`） | **完成**（当前轮） | — | ¥0 |
+| R449-A 边界卡改写（BASM 式：7 条规则保留原文并各加适用条件/风险线索/恢复注记，不删规则） | 待设计 | 0.5 天 | ¥2.5–3.5 |
+| R449-B cap-60 诊断（同一七条 bank，plain 与 both 在 cap 60 下读近 cap 残局） | 待设计 | 0.5 天 | ¥2.5–5 |
+| P2 nl2charts 外部宿主新臂 | 需重新预注册 | 0.5–1 天 | ¥10–40 |
+| P3 cortex×microglia 第三测点 | 待 cortex 暴露模块 | 1–2 天 | ¥10–20 |
+
+**成本。** 本轮实付 **¥9.6199**（$1.3361）；累计成功记录口径 **¥276.9995**；含失败派发现金 **¥279.8276**。

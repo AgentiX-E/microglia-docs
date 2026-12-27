@@ -2075,3 +2075,16 @@ held writes, memory restores, guard asserts one digest.
 | R447 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r447` + `microglia eval --record poc-public-matrix-r447` + 5 条 grep 断言（summary、2 行、eval 总览） | wired |
 | R447 CI 记录 | 推 `09abc671` → ci `51982402411` success（17:26:26→17:42 UTC）；推 `c1888225`（含四外部文档）→ ci `51988121523` **success**（18:33:36 UTC）；docs `15c101a1` → ci `51988328776` **success** | 两路 run `51984302189` / `51984336679` 全 success | verified |
 | R447 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r447-frontier.svg` / `r447-gantt.svg` | 英文 / 中文 | verified |
+
+
+| R448 plain reading | `eval/results/history/alfworld-r448-plain-reading.json` | 无 flags；7 条 / 1,962；133/134 vs 75/134；+43.28pp [35.07, 51.49] MDE 15.92；discordant 58/0；harm 0/128=0.00%；$0.3420；无蒸馏 | verified |
+| R448 guard reading | `eval/results/history/alfworld-r448-guard-reading.json` | `--guard-commandless` 两臂；132/134 vs 84/134；+35.82pp [27.61, 44.03] MDE 14.49；48/0；harm 0/126；343 fires 3 relapsed；$0.3143 | verified |
+| R448 ledger reading | `eval/results/history/alfworld-r448-ledger-reading.json` | `--state-ledger` 两臂；132/134 vs 69/134；+47.01pp [38.81, 55.22] MDE 16.60；63/0；harm 0/128；212 fires；$0.3560 | verified |
+| R448 both reading | `eval/results/history/alfworld-r448-both-reading.json` | `--guard-commandless --state-ledger` 两臂（R447 statepair 第二抽）；131/134 vs 77/134；+40.30pp [32.09, 49.25] MDE 15.92；56/2；harm 2/127=1.57%；320 guard + 213 ledger；$0.3238 | verified |
+| R448 measured-effects | `eval/drivers/alfworld/measured-effects.json` | 新增 4 行：delta_pp 43.28 / 35.82 / 47.01 / 40.30，rendered_chars 1,962 ×4，games 134，p 0.0（共 35 行） | verified |
+| R448 public matrix | `eval/results/poc-public-matrix-r448.json` | 9 arms / 43 contrasts / QCRI 52/52 / noise 30/7/6 / 60/63 维 / gaps 0 / 卡片 42 / 新行 `alfworld/anyline-vs-none-anyline@deepseek-flash-plain`、`alfworld/anyline+guard-vs-none-anyline+guard@deepseek-flash-guard`、`alfworld/anyline+ledger-vs-none-anyline+ledger@deepseek-flash-ledger`、`alfworld/anyline+guard+ledger-vs-none-anyline+guard+ledger@deepseek-flash-both` / 继承 R447 两行 / cost $25.0737 = ¥180.531 / 308,995 calls | verified |
+| R448 tests | `packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | 矩阵新增 2 测试（48/48）；`test_banks.py` 102/102（无新 bank）；`check-workflows.py` 20 files / 25 inputs | verified |
+| R448 wiring | `packages/microglia/src/eval/bin/public-matrix.ts` | `ALFWORLD_R448_{PLAIN,GUARD,LEDGER,BOTH}` 常量、`R448_RECORD`、required 四条、4 命令（按 flags 区分）、card token `plain`/`guard`/`ledger`/`both`、id 后缀 `-plain`/`-guard`/`-ledger`/`-both`、`SINGLE_SECTION`；20 处记录条件 + R447 推入块传播 `R448_RECORD`；新增 R448 推入块 | verified |
+| R448 check 链 | `package.json`、`host-arms.yml` | `eval:public-matrix -- --check --record poc-public-matrix-r448` + `microglia eval --record poc-public-matrix-r448` + 7 条 grep 断言（summary、4 行、eval 总览） | wired |
+| R448 CI 记录 | 推 `c8640eb8` → ci `52031083307` success（00:23:59→00:40:20 UTC）；推 `cc83a4d6` → ci `52038654222` **success（01:46:17 UTC）**；docs `__DOCS_COMMIT__` → ci `__DOCS_CI__` **success** | 四路 run `52032895159` / `52032917464` / `52032939963` / `52032964792` 全 success | verified |
+| R448 文档同步 | microglia 四文档 + microglia-docs 六文档 + `figures/r448-frontier.svg` / `r448-gantt.svg` | 英文 / 中文 | verified |

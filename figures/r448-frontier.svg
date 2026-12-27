@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="428" viewBox="0 0 920 428" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="428" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R448: the 2x4 grid puts the plain seven-rule bank back on top (133/134) — the repaired cell's 134/134 does not replicate (second draw 131/134)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, cap 50, off-peak. Four parallel sweeps read the 7-entry, 1,962-character navigate bank at four answer-side levels; none = mean of the four controls (305/536 = 56.90%).</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="189.3" width="100" height="170.7" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="154.0" y="179.3" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">56.90%</text>
+<text x="154.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">none (4 controls)</text>
+<text x="154.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">75 / 84 / 69 / 77 · mean 305/536</text>
+<rect x="241.2" y="66.7" width="100" height="293.3" rx="3" fill="#b45309" opacity="0.92"/>
+<text x="291.2" y="56.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="291.2" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R448 both</text>
+<text x="291.2" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">second draw of statepair · 131/134</text>
+<rect x="378.4" y="64.5" width="100" height="295.5" rx="3" fill="#0891b2" opacity="0.92"/>
+<text x="428.4" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="428.4" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R448 guard</text>
+<text x="428.4" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">guard only · 132/134</text>
+<rect x="515.5999999999999" y="64.5" width="100" height="295.5" rx="3" fill="#0891b2" opacity="0.92"/>
+<text x="565.6" y="54.5" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="565.6" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R448 ledger</text>
+<text x="565.6" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">ledger only · 132/134</text>
+<rect x="652.8" y="62.2" width="100" height="297.8" rx="3" fill="#15803d" opacity="0.92"/>
+<text x="702.8" y="52.2" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="702.8" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R448 plain</text>
+<text x="702.8" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">no flags · 133/134 (3rd draw)</text>
+<rect x="790.0" y="60.0" width="100" height="300.0" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="840.0" y="50.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">100.00%</text>
+<text x="840.0" y="376" font-size="10.5" fill="#374151" text-anchor="middle">R447 statepair</text>
+<text x="840.0" y="390" font-size="9.5" fill="#6b7280" text-anchor="middle">first draw · 134/134 (withdrawn)</text>
+<text x="24" y="406" font-size="10" fill="#6b7280">R448: 27,061 calls, $1.3361 = CNY 9.6199; 8/10 predictions confirmed; repair effect on the bank: guard -1, ledger -1, both -2 wins (interaction -2.99pp, SE 6.06pp)</text>
+<text x="24" y="420" font-size="10" fill="#6b7280">plain: +43.28pp [35.07, 51.49] harm 0/128 · guard: +35.82pp [27.61, 44.03] harm 0/126 · ledger: +47.01pp [38.81, 55.22] harm 0/128 · both: +40.30pp [32.09, 49.25] harm 2/127</text>
+<text x="24" y="434" font-size="10" fill="#6b7280">one game lost by all four cells: ...T20190909_011803_423115 (50 steps); default reverts to the seven-rule navigate bank alone.</text>
+</svg>
