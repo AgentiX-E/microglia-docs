@@ -37379,7 +37379,7 @@ docs 仓 `check-docs.mjs` 12 文件通过。首轮全量测试 `621 passed / 1 f
 
 **推送与 CI。** microglia `4c36b98a`（首提交）→ `52344407217`（被并发取消）；`45fc8ed6` → ci
 `52344814790` success 01:32:56 GMT+8；release dry-run `52348527756` success 01:34:00。microglia-docs
-`pending` → `pending` success pending GMT+8。
+`3225bfd1` → docs `52348846370` success 01:35:11 GMT+8。
 
 **成本。** 本轮 ¥0（零模型/嵌入/网络付费调用）；累计成功记录口径 **¥417.7890**；含 R434 失败派发
 现金 **¥420.6171**；nl2charts lane 独立 ¥0.4171 不变。

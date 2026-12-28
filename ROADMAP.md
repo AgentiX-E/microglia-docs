@@ -15929,5 +15929,5 @@ ui 23 / 24,666 B；`workspace:*` 由 pnpm pack 改写为 0.3.0。测试：`relea
 工作流实测：首版 dry-run run `52344482270` 暴露 `npm publish "release/x.tgz"` 被 npm 当作 GitHub 短名
 （exit 128）的真实缺陷，修复为 `./` 前缀并加同 commit `ci` 绿树门后重派 run `52348527756` success
 （01:34:00 GMT+8，详见门禁表）。
-**CI。** 回读推 `45fc8ed6` → ci `52344814790` success 01:32:56 GMT+8；docs 推 `pending` → `pending`
-success pending GMT+8。本轮 ¥0，累计成功记录口径 **¥417.7890**（含 R434 失败派发现金 ¥420.6171）。
+**CI。** 回读推 `45fc8ed6` → ci `52344814790` success 01:32:56 GMT+8；docs 推 `3225bfd1` → docs `52348846370`
+success 01:35:11 GMT+8。本轮 ¥0，累计成功记录口径 **¥417.7890**（含 R434 失败派发现金 ¥420.6171）。

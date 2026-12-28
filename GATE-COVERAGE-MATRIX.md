@@ -2417,4 +2417,4 @@ held writes, memory restores, guard asserts one digest.
 | `node scripts/check-docs.mjs`（docs 仓） | 通过（12 文件） |
 | release workflow dry-run（缺省输入） | run **`52348527756`** success 01:34:00 GMT+8（pack 绿 / publish skipped；首派 `52344482270` 因 `npm publish` 相对路径 exit 128 失败，修复后重派） |
 | 回读推 `45fc8ed6` → ci | **`52344814790`** success 01:32:56 GMT+8 |
-| docs 推 `pending` → docs | **`pending`** success pending GMT+8 |
+| docs 推 `3225bfd1` → docs | **`52348846370`** success 01:35:11 GMT+8 |
