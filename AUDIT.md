@@ -22854,3 +22854,29 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **边界与诚实声明。** ① n = 134、MDE ~16pp（vs none）与 ~4–5pp（vs 另一 bank）：「100.00%」是单抽，Wilson 区间下界约 97%，不是对总体 100% 的断言；② `noretry` 改一句并短 78 字符：差值与长度混淆；③ cap 40 是更紧预算，「block 132 对 none 58」是同一 dispatch 内配对，不与 cap 50 的数字交叉配对比较（cap 50 的 none 73 来自另一 dispatch）；④ cap 40 的运行时间更短，费用不与局数成正比；⑤ 温度 0 非 bit-exact；⑥ 五 sweep 共享 provider 限额并在同一窗口内运行；⑦ 「34 → 0」的重复命令统计来自 per-episode `commands`，口径在零调用下可重算。
 
 **结论回写。** 默认不移动（`always-in`、检索宽度 3）；`noretry` 是当前最 plain 的 134/134 单元，是否移默认须另开注册。
+
+
+## R466 审计（28 Dec 15:45 GMT+8）— 单窗口的算术、注册规则的逐字执行、头对头判定的口径
+
+**核对对象。** 预注册 `289948d5`（28 Dec 09:28:49 GMT+8）→ CI `52202514593` **success** 09:45:31 → 三个 2 臂 sweep（`52204524026` / `52204544974` / `52204569275`，queued 09:45:47–09:46:10，paid 04:00 UTC 起，2026-12-28T04:19:10Z / 04:21:39Z / 04:30:28Z 完成）→ 回读推 `50e8f07b` → CI `52250093075` success 15:57:02 GMT+8。
+
+**算术核对。** ① 三 sweep 账单 $0.3377 + $0.3511 + $0.3528 = **$1.0416**，×7.2 = **¥7.4995**；calls 6,935 + 7,137 + 7,140 = **21,212**。② 头对头 join 的 `bill`（$0.3086 / 6,726 calls）是同一批产物的子集重算，**不计入**本轮实付。③ prompt token：16,715,860（noretry）/ 17,978,244（seven）/ 17,390,117（minus2）；16,715,860 ÷ 17,978,244 = 0.92978 → **−7.02%**；每局 124,745 vs 134,166。④ discordant 与 wins 自洽：`noretry` 134/74 → 60/0（134 − 60 = 74）；现任 132/69 → 64/1（132 − 64 = 68 = 69 − 1）；`minus2` 130/70 → 62/2（130 − 62 = 68 = 70 − 2）。头对头同样自洽：134/132 → 2/0；134/130 → 4/0；130/132 → 1/3（129 = 129）。⑤ 三 sweep 自身 `none` 对照 74 / 69 / 70（漂 5 局），落在同一 dispatch 窗口设计预期内。⑥ 所有三 sweep 的 `bill.bands` 均为 `['off_peak']`：`not_before=04:00` 把付费步放在 04:00–06:00 UTC 的非峰值带内。
+
+**规则核对（关键）。** 注册写明：**默认移动 iff ①–④ 全成立**。逐条：① 成立；② 成立（134 ≥ 132，harm 0.00%）；③ 要求 `minus2` ≥ 131 **且** 现任 ≥ 130 —— 现任 132 成立，`minus2` **130 不成立**；④ 成立（134 ≥ 130、134 ≥ 132；`noretry − incumbent` +1.49pp，CI 下界 0.00 ≥ −2.24pp）。因此规则结论为**不移默认**。审计确认：回读、矩阵、文档均按此结论书写，无事后放宽。矩阵对三条头对头行给出 `UNRESOLVED / resolved-null`（Δ < 自身 MDE 2.96–4.18pp；记录口径只在 Δ 同时越过 0 与自身 MDE 时判 `BENEFIT`），与「打平」的叙述一致。
+
+**方法核对。** ① `--relabel` 按输入路径把十二个 treatment 切片重标为 `always-in@noretry` / `always-in@minus2` / `always-in@seven`，一次 `aggregate.py` 内按局配对，134 局/臂，bootstrap 10,000 轮 seed 20261120。② 三条头对头 `--compare` 的对照均从 `rate`/`wins` 中按臂名取数，矩阵 `--check` 通过（65 对比、58 card、QCRI 74/74）。③ 预注册标题的 09:45 已按实际提交时间改为 09:28（同 R465 做法），改动只在标题时间戳。
+
+**遗留风险。** ① 单窗口三 sweep 共享 provider 限流与同一时段，若整体漂移会同时影响三者（本轮对照漂 5 局，未观察到）。② 「默认」之争已进入 n=134 的分辨极限：2 局 discordant 无法判定 1–2 局差；如需移动，必须另行注册以「候选 vs 现任非劣边界」为规则。③ 温度 0 非位精确仍成立。
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **82/82** |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `pnpm test`（vitest v8 覆盖率，四维 ≥95） | 通过（`lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`） |
+| `python3 scripts/check-workflows.py` | 通过 |
+| Python 全量（alfworld + scripts） | 通过（902 + 169） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r466` | 自洽 |
+| runs `52204524026` / `52204544974` / `52204569275` | 全部 success（无失败作业） |
+| 预注册推 `289948d5` → ci `52202514593` | success 09:45:31 GMT+8 |
+| 回读推 `50e8f07b` → ci | `52250093075` success 15:57:02 GMT+8 |
+| docs 推 `__DOCS_SHA__` → ci | `__DOCS_CI__` success（待回填） |

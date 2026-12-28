@@ -37292,3 +37292,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r465-{noretry50,noretry40,minus2-40,seen4-40,poison9-40}-reading.json`；`poc-public-matrix-r465.json`（9 arms / 64 contrasts / 59 cards / QCRI 73/73 / noise 50/8/6 / 60/63 维 / gaps 0 / $31.4381 = ¥226.3548 / 434,923 calls）；`measured-effects.json` 75 → 80 行（+5）；`REGISTRATION.md` R465 预注册与回读；四外部文档 R465 段；`test_banks.NoRetryTest` 5 测（902 全绿）；`public-matrix-bin.test.ts` **80/80**（+2）。
 
 **成本。** 本轮 **¥11.6813**（$1.6224）；累计成功记录口径 **¥384.7303**；含失败派发现金 **¥387.5584**。
+
+
+
+## R466 更新（28 Dec 15:45 GMT+8）— 三 bank 单窗口：`noretry` 134/134、现任 132/134、父 130/134；打平但省 7.02% prompt token；③ 差 1 局，默认不动（4/5 预测确认）
+
+**结论先行。** 三个并行 2 臂 sweep（runs `52204524026` / `52204544974` / `52204569275`，预注册 `289948d5`，ci `52202514593` success 09:45:31；21,212 calls，$1.0416 = ¥7.4995，全 off-peak）：`noretry` **134/134 = 100.00%**（第二次满分）、现任七条 132/134 = 98.51%（落在其 131–133 带内）、`minus2` 130/134 = 97.01%；头对头 `noretry` vs 现任 +1.49pp [0.00, 3.73] p=0.2678（打平，prompt token 16,715,860 vs 17,978,244 = −7.02%，refusals/call 0.0913 vs 0.1404，步数 15.78 vs 17.49），`noretry` vs `minus2` +2.99pp [0.75, 5.97] p=0.0282。预测③（`minus2` ≥ 131）被 1 局证伪 → 注册决策规则未满足 → **默认不移动**。
+
+**产物与校验。** `eval/results/history/alfworld-r466-{noretry,minus2,seven,headtohead}-reading.json`；`poc-public-matrix-r466.json`（9 arms / 65 contrasts / 58 cards / QCRI 74/74 / noise 48/8/9 / 60/63 维 / gaps 0 / $31.1659 = ¥224.3949 / 430,250 calls）；`measured-effects.json` 80 → 86 行（+6）；`REGISTRATION.md` R466 预注册与回读（预注册标题时间改为实际提交 09:28 GMT+8）；四外部文档 R466 段；`public-matrix-bin.test.ts` **82/82**（+2）；Python 全量 902 测。
+
+**成本。** 本轮 **¥7.4995**（$1.0416）；累计成功记录口径 **¥392.2298**；含失败派发现金 **¥395.0579**。

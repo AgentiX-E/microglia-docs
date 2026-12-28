@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="414" viewBox="0 0 990 414" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="414" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R466 Gantt: three-bank default window at cap 50, 3 parallel sweeps held to off-peak, 21,212 calls at CNY 7.4995</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 7.4995; cumulative success-record spend CNY 392.2298 (cash incl. R434 failed dispatch CNY 395.0579).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="358" stroke="#eef2f7"/>
+<text x="264.0" y="376" font-size="10" fill="#6b7280" text-anchor="middle">09:20</text>
+<line x1="313.8" y1="64" x2="313.8" y2="358" stroke="#eef2f7"/>
+<text x="313.8" y="376" font-size="10" fill="#6b7280" text-anchor="middle">09:50</text>
+<line x1="363.7" y1="64" x2="363.7" y2="358" stroke="#eef2f7"/>
+<text x="363.7" y="376" font-size="10" fill="#6b7280" text-anchor="middle">10:20</text>
+<line x1="413.5" y1="64" x2="413.5" y2="358" stroke="#eef2f7"/>
+<text x="413.5" y="376" font-size="10" fill="#6b7280" text-anchor="middle">10:50</text>
+<line x1="463.3" y1="64" x2="463.3" y2="358" stroke="#eef2f7"/>
+<text x="463.3" y="376" font-size="10" fill="#6b7280" text-anchor="middle">11:20</text>
+<line x1="513.1" y1="64" x2="513.1" y2="358" stroke="#eef2f7"/>
+<text x="513.1" y="376" font-size="10" fill="#6b7280" text-anchor="middle">11:50</text>
+<line x1="563.0" y1="64" x2="563.0" y2="358" stroke="#eef2f7"/>
+<text x="563.0" y="376" font-size="10" fill="#6b7280" text-anchor="middle">12:20</text>
+<line x1="612.8" y1="64" x2="612.8" y2="358" stroke="#eef2f7"/>
+<text x="612.8" y="376" font-size="10" fill="#6b7280" text-anchor="middle">12:50</text>
+<line x1="662.6" y1="64" x2="662.6" y2="358" stroke="#eef2f7"/>
+<text x="662.6" y="376" font-size="10" fill="#6b7280" text-anchor="middle">13:20</text>
+<line x1="712.5" y1="64" x2="712.5" y2="358" stroke="#eef2f7"/>
+<text x="712.5" y="376" font-size="10" fill="#6b7280" text-anchor="middle">13:50</text>
+<line x1="762.3" y1="64" x2="762.3" y2="358" stroke="#eef2f7"/>
+<text x="762.3" y="376" font-size="10" fill="#6b7280" text-anchor="middle">14:20</text>
+<line x1="812.1" y1="64" x2="812.1" y2="358" stroke="#eef2f7"/>
+<text x="812.1" y="376" font-size="10" fill="#6b7280" text-anchor="middle">14:50</text>
+<line x1="861.9" y1="64" x2="861.9" y2="358" stroke="#eef2f7"/>
+<text x="861.9" y="376" font-size="10" fill="#6b7280" text-anchor="middle">15:20</text>
+<line x1="911.8" y1="64" x2="911.8" y2="358" stroke="#eef2f7"/>
+<text x="911.8" y="376" font-size="10" fill="#6b7280" text-anchor="middle">15:50</text>
+<text x="24" y="84" font-size="10.5" fill="#1f2937">R467 leave-one-out banks + 4 tests + pre-registration</text>
+<rect x="924.0" y="71" width="6.0" height="20" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="918.0" y="84" font-size="9.5" fill="#374151" text-anchor="end">commit 39f84d88</text>
+<text x="24" y="114" font-size="10.5" fill="#1f2937">R466 pre-registration push 289948d5</text>
+<rect x="278.6" y="101" width="3.0" height="20" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="287.6" y="114" font-size="9.5" fill="#374151">commit 289948d5</text>
+<text x="24" y="144" font-size="10.5" fill="#1f2937">CI on the pre-registration 52202514593</text>
+<rect x="278.8" y="131" width="27.6" height="20" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="312.4" y="144" font-size="9.5" fill="#374151">success 09:45:31</text>
+<text x="24" y="174" font-size="10.5" fill="#1f2937">3 sweeps queued (waiting, not_before=04:00 UTC)</text>
+<rect x="306.8" y="161" width="222.9" height="20" rx="3" fill="#94a3b8" opacity="0.9"/>
+<text x="535.7" y="174" font-size="9.5" fill="#374151">held out of the peak band</text>
+<text x="24" y="204" font-size="10.5" fill="#1f2937">noretry sweep 52204524026 (paid from 12:00)</text>
+<rect x="529.7" y="191" width="36.0" height="20" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="571.7" y="204" font-size="9.5" fill="#374151">134/134 · $0.3377</text>
+<text x="24" y="234" font-size="10.5" fill="#1f2937">minus2 sweep 52204544974 (paid from 12:00)</text>
+<rect x="529.7" y="221" width="31.8" height="20" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="567.6" y="234" font-size="9.5" fill="#374151">130/134 · $0.3511</text>
+<text x="24" y="264" font-size="10.5" fill="#1f2937">seven sweep 52204569275 (paid from 12:00)</text>
+<rect x="529.7" y="251" width="50.6" height="20" rx="3" fill="#0284c7" opacity="0.9"/>
+<text x="586.4" y="264" font-size="9.5" fill="#374151">132/134 · $0.3528</text>
+<text x="24" y="294" font-size="10.5" fill="#1f2937">Readback, matrix r466, 82 tests, 4 external docs</text>
+<rect x="580.4" y="281" width="318.1" height="20" rx="3" fill="#475569" opacity="0.9"/>
+<text x="904.5" y="294" font-size="9.5" fill="#374151">push 50e8f07b 15:42:22</text>
+<text x="24" y="324" font-size="10.5" fill="#1f2937">CI on the readback (green)</text>
+<rect x="898.5" y="311" width="25.0" height="20" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="892.5" y="324" font-size="9.5" fill="#374151" text-anchor="end">success</text>
+</svg>
