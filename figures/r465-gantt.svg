@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="414" viewBox="0 0 990 414" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="414" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R465 Gantt: the retry rewrite and the cap-40 floor, 5 parallel sweeps, 32,611 calls at CNY 11.6813</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 11.6813; cumulative success-record spend CNY 384.7303 (cash incl. R434 failed dispatch CNY 387.5584).</text>
+<line x1="264.0" y1="64" x2="264.0" y2="358" stroke="#eef2f7"/>
+<text x="264.0" y="376" font-size="10" fill="#6b7280" text-anchor="middle">07:35</text>
+<line x1="326.6" y1="64" x2="326.6" y2="358" stroke="#eef2f7"/>
+<text x="326.6" y="376" font-size="10" fill="#6b7280" text-anchor="middle">07:45</text>
+<line x1="389.2" y1="64" x2="389.2" y2="358" stroke="#eef2f7"/>
+<text x="389.2" y="376" font-size="10" fill="#6b7280" text-anchor="middle">07:55</text>
+<line x1="451.8" y1="64" x2="451.8" y2="358" stroke="#eef2f7"/>
+<text x="451.8" y="376" font-size="10" fill="#6b7280" text-anchor="middle">08:05</text>
+<line x1="514.4" y1="64" x2="514.4" y2="358" stroke="#eef2f7"/>
+<text x="514.4" y="376" font-size="10" fill="#6b7280" text-anchor="middle">08:15</text>
+<line x1="577.0" y1="64" x2="577.0" y2="358" stroke="#eef2f7"/>
+<text x="577.0" y="376" font-size="10" fill="#6b7280" text-anchor="middle">08:25</text>
+<line x1="639.6" y1="64" x2="639.6" y2="358" stroke="#eef2f7"/>
+<text x="639.6" y="376" font-size="10" fill="#6b7280" text-anchor="middle">08:35</text>
+<line x1="702.1" y1="64" x2="702.1" y2="358" stroke="#eef2f7"/>
+<text x="702.1" y="376" font-size="10" fill="#6b7280" text-anchor="middle">08:45</text>
+<line x1="764.7" y1="64" x2="764.7" y2="358" stroke="#eef2f7"/>
+<text x="764.7" y="376" font-size="10" fill="#6b7280" text-anchor="middle">08:55</text>
+<line x1="827.3" y1="64" x2="827.3" y2="358" stroke="#eef2f7"/>
+<text x="827.3" y="376" font-size="10" fill="#6b7280" text-anchor="middle">09:05</text>
+<line x1="889.9" y1="64" x2="889.9" y2="358" stroke="#eef2f7"/>
+<text x="889.9" y="376" font-size="10" fill="#6b7280" text-anchor="middle">09:15</text>
+<text x="24" y="84" font-size="10.5" fill="#1f2937">R465 noretry bank + 5 tests + pre-registration</text>
+<rect x="276.5" y="71" width="30.0" height="20" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="312.6" y="84" font-size="9.5" fill="#374151">commit 7c6c1c36</text>
+<text x="24" y="114" font-size="10.5" fill="#1f2937">CI on pre-registration 52189695093</text>
+<rect x="306.6" y="101" width="90.9" height="20" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="403.4" y="114" font-size="9.5" fill="#374151">success 07:56:19</text>
+<text x="24" y="144" font-size="10.5" fill="#1f2937">noretry cap 50 sweep 52191305331</text>
+<rect x="398.7" y="131" width="127.7" height="20" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="532.4" y="144" font-size="9.5" fill="#374151">134/134 · $0.3507</text>
+<text x="24" y="174" font-size="10.5" fill="#1f2937">noretry cap 40 sweep 52191323179</text>
+<rect x="399.7" y="161" width="196.1" height="20" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="601.8" y="174" font-size="9.5" fill="#374151">131/134 · $0.3180</text>
+<text x="24" y="204" font-size="10.5" fill="#1f2937">minus2 cap 40 sweep 52191340041</text>
+<rect x="400.8" y="191" width="206.6" height="20" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="613.3" y="204" font-size="9.5" fill="#374151">132/134 · $0.3104</text>
+<text x="24" y="234" font-size="10.5" fill="#1f2937">seen4 cap 40 sweep 52191358087</text>
+<rect x="401.9" y="221" width="292.2" height="20" rx="3" fill="#0f766e" opacity="0.9"/>
+<text x="700.1" y="234" font-size="9.5" fill="#374151">132/134 · $0.3088</text>
+<text x="24" y="264" font-size="10.5" fill="#1f2937">poison9 cap 40 sweep 52191376105</text>
+<rect x="403.0" y="251" width="288.0" height="20" rx="3" fill="#7c3aed" opacity="0.9"/>
+<text x="697.0" y="264" font-size="9.5" fill="#374151">129/134 · $0.3345</text>
+<text x="24" y="294" font-size="10.5" fill="#1f2937">Readback, matrix r465, 80 tests, 4 external docs</text>
+<rect x="691.0" y="281" width="124.2" height="20" rx="3" fill="#475569" opacity="0.9"/>
+<text x="821.2" y="294" font-size="9.5" fill="#374151">push</text>
+<text x="24" y="324" font-size="10.5" fill="#1f2937">CI on the readback (green)</text>
+<rect x="815.2" y="311" width="92.5" height="20" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="809.2" y="324" font-size="9.5" fill="#374151" text-anchor="end">success</text>
+</svg>

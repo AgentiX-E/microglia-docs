@@ -37282,3 +37282,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r464-poison9rep-reading.json`；`poc-public-matrix-r464.json`（9 arms / 60 contrasts / 55 cards / QCRI 69/69 / noise 46/8/6 / 60/63 维 / gaps 0 / $30.1695 = ¥217.2209 / 409,547 calls）；`REGISTRATION.md` R464 回读；四外部文档 R464 段。
 
 **成本。** 本轮 R464 分支 **¥2.5474**（$0.3538）；本轮合计 **¥7.6450**；累计成功记录口径 **¥373.0490**；含失败派发现金 **¥375.8771**。
+
+
+
+## R465 更新（28 Dec 08:50 GMT+8）— `noretry` 在 cap 50 读 134/134 = 100.00%；cap 40 地板：块 132/134 对对照 58/134（4/5 预测确认）
+
+**结论先行。** 五个并行 2 臂 sweep（runs `52191305331` / `52191323179` / `52191340041` / `52191358087` / `52191376105`，预注册 `7c6c1c36`，ci `52189695093` success 07:56:19；32,611 calls，$1.6224 = ¥11.6813）：`noretry` @ cap 50 **134/134 = 100.00%** vs 自身 none 75/134 = 55.97%（+44.03pp [35.82, 52.24]，harm 0.00%，0 局 budget-exhausted，34 → 0 次连续重复 `put`）；cap 40：`noretry` 131/134（97.76%）、`minus2` 132/134（98.51%，Δ +55.22pp [47.01, 63.43]）、`seen4` 132/134（98.51%，Δ +49.25pp）、`poison9` 129/134（96.27%，harm 1.54% = 2/130，预测④被证伪：注册 harm ≥ 2.0%）。
+
+**产物与校验。** `eval/results/history/alfworld-r465-{noretry50,noretry40,minus2-40,seen4-40,poison9-40}-reading.json`；`poc-public-matrix-r465.json`（9 arms / 64 contrasts / 59 cards / QCRI 73/73 / noise 50/8/6 / 60/63 维 / gaps 0 / $31.4381 = ¥226.3548 / 434,923 calls）；`measured-effects.json` 75 → 80 行（+5）；`REGISTRATION.md` R465 预注册与回读；四外部文档 R465 段；`test_banks.NoRetryTest` 5 测（902 全绿）；`public-matrix-bin.test.ts` **80/80**（+2）。
+
+**成本。** 本轮 **¥11.6813**（$1.6224）；累计成功记录口径 **¥384.7303**；含失败派发现金 **¥387.5584**。

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="440" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R465: the retry clause carried the last game (noretry 134/134 at cap 50); at cap 40 the block holds 98.51%</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, off-peak. noretry = the minus2 triple with the retry clause rewritten (3 entries, 719 chars).</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="230.2" width="66" height="129.8" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="137.0" y="220.2" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">43.28%</text>
+<text x="137.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (minus2 40)</text>
+<text x="137.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">58/134 · cap 40</text>
+<rect x="194.0" y="212.2" width="66" height="147.8" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="227.0" y="202.2" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">49.25%</text>
+<text x="227.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (seen4 40)</text>
+<text x="227.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">66/134 · cap 40</text>
+<rect x="284.0" y="192.1" width="66" height="167.9" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="317.0" y="182.1" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">55.97%</text>
+<text x="317.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (noretry 50)</text>
+<text x="317.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">75/134 · cap 50</text>
+<rect x="374.0" y="71.2" width="66" height="288.8" rx="3" fill="#d97706" opacity="0.92"/>
+<text x="407.0" y="61.2" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">96.27%</text>
+<text x="407.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">poison9 · 40</text>
+<text x="407.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">129/134 · 16 ch · harm 1.54%</text>
+<rect x="464.0" y="66.7" width="66" height="293.3" rx="3" fill="#2563eb" opacity="0.92"/>
+<text x="497.0" y="56.7" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="497.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">noretry · 40</text>
+<text x="497.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">131/134 · cap 40</text>
+<rect x="554.0" y="64.5" width="66" height="295.5" rx="3" fill="#0284c7" opacity="0.92"/>
+<text x="587.0" y="54.5" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="587.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">minus2 · 40</text>
+<text x="587.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">132/134 · cap 40</text>
+<rect x="644.0" y="64.5" width="66" height="295.5" rx="3" fill="#0e7490" opacity="0.92"/>
+<text x="677.0" y="54.5" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="677.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">seen4 · 40</text>
+<text x="677.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">132/134 · cap 40</text>
+<rect x="734.0" y="62.2" width="66" height="297.8" rx="3" fill="#0d9488" opacity="0.92"/>
+<text x="767.0" y="52.2" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="767.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">seen4 / minus2 · 50</text>
+<text x="767.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">133/134 · R458 / R463</text>
+<rect x="824.0" y="60.0" width="66" height="300.0" rx="3" fill="#15803d" opacity="0.92"/>
+<text x="857.0" y="50.0" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">100.00%</text>
+<text x="857.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">noretry · 50</text>
+<text x="857.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">134/134 · R465 · 719 ch</text>
+<text x="24" y="410" font-size="10" fill="#6b7280">noretry vs own none (75/134): +44.03pp [35.82, 52.24] p 0.0, harm 0.00% (0/126); 0 budget-exhausted, 0 consecutive repeated commands (minus2: 34)</text>
+<text x="24" y="424" font-size="10" fill="#6b7280">cap 40: minus2 132/134 = 98.51% (+55.22pp), seen4 132/134 (+49.25pp), noretry 131/134, poison9 129/134 (harm 1.54%); controls fall to 43-49%</text>
+<text x="24" y="438" font-size="10" fill="#6b7280">32,611 calls, $1.6224 = CNY 11.6813; 4/5 predictions confirmed (harm >= 2.0% falsified: 1.54%); matrix poc-public-matrix-r465 (9 arms, 64 contrasts, QCRI 73/73)</text>
+</svg>
