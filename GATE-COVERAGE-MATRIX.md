@@ -2378,4 +2378,4 @@ held writes, memory restores, guard asserts one digest.
 | runs `52291391648` / `52291429507` / `52291478404` | 全部 success（无失败作业，全 off-peak） |
 | 预注册推 `fa179070` → ci `52289192512` | success 20:05:56 GMT+8 |
 | 回读推 `dfd1e7c1` → ci | `52301711439` success 21:23:45 GMT+8 |
-| docs 推 `__DOCS_SHA__` → ci | `__DOCS_CI__` success（待回填） |
+| docs 推 `5feaeab5` → ci | `52304317000` success（待回填） |
