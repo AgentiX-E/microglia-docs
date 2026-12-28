@@ -14884,3 +14884,35 @@ R392 ¥10.76；R418 ¥6.44；R407 ¥5.60；R394 ¥5.58；R424 ¥0.2592）。
 - **Agent Memory Leaderboard / ALTK-Evolve 的 headroom 论点**：R469 在 n=140 上 +47.86pp、n=134 上 +44.03pp，两个盘的 MDE 都在 16pp 左右，far above；下一层分辨率要靠更难的盘（nl2charts semantic 512 题 / P0 warm-up 9,428 题）而不是同一盘上的再加一条规则。
 
 **下一步含义。** ① ALFWorld 压缩 train bank（6 条 / 1,226 → 更短）：与 `nonav` 打平说明压缩空间在上轮已探到的位置。② nl2charts P1 semantic（512 题、verifier 下修、门槛净胜 ≥ 20 且 p < 0.05）是下一付费候选；P0 warm-up（9,428 题）为唯一可部署确认目标。③ 在 n=134、n=140 上继续压块或加条已低于 1 局分辨率（头对头 2:2、MDE 4.18pp）。
+
+
+## R470 竞品/榜单位置更新（29 Dec 01:40 GMT+8）— 先有可安装产物，再谈榜位与负效果
+
+**领域与记分牌不变。** microglia 竞争「通过提取总结记忆和经验提高任务成功率」，评估对象是给
+cortex 的净增益；直接问存储的 QA 分（LongMemEval / LoCoMo）归 cortex（R425 撤回保持有效），
+microglia 的记分牌是固定模型/固定 prompt 下的 Δ 任务成功率 + 成本。nl2sql / text2charts /
+data2charts 属 AgentiX-E/nl2charts，本仓不耦合。
+
+**生态与榜位（口径不变，本轮无新榜）。**
+
+| 系统 / 榜 | 是否用 LLM | 技术栈 | 公开读数（口径） | 成本口径 |
+|---|---|---|---|---|
+| LongMemEval-S 头部：EchoMem 95.8% / Supermemory 95.0% / Mastra 94.9% / Mem0 94.4%（厂报） | 是 | 研究代码 / 云服务 / TS / Py+TS | 厂商自报，同 harness 独立复现 Mem0 73.8% | 厂商常报每 query token（如 Mem0 6.8K），多未披露 |
+| LoCoMo 厂商：Mem0 93.2% / Synap 93.2% / Hindsight 89.61% / MemOS 88.83%；独立重评 GoodMem 57.6% / Letta 52.2% / Mem0 50.0% / LangMem 45.7% / Zep 37.0% | 是 | Py+TS / 云 / Py | 口径差极大（Zep 94.7 厂报 vs 37.0 独立） | 多未披露 |
+| ALFWorld：AutoManual 97.9%（发布）vs microglia lane 96.27%（R390 记录），默认 `nonav` 132/134 = 98.51% | 是（宿主模型） | Python harness | 官方榜是绝对成功率，不是记忆 Δ | 本仓 lane 单局约 ¥0.018–0.020 |
+| τ²-bench：官方 pass^k 榜 | 是 | Python harness | 本仓仅 harness 读数（null），无提交 | — |
+| **microglia（开源，TS/Node，零运行时依赖）** | 库本身**不调用** LLM（宿主配置 provider） | TypeScript/Node（SDK 0 依赖；server 依赖 hono） | 无任何公开榜提交；内部 harness 读数：ALFWorld 默认 98.51%、trainbank 95.71/98.51、BIRD −0.71pp、τ² null | 本轮 ¥0；历史累计成功记录 ¥417.7890（含 ALFWorld 付费轮，已冻结） |
+
+**位置与差距。** ① 榜单名次：microglia 无公开榜条目，不能宣称 SOTA——这是事实边界；最快的名次路径
+依赖可安装产物（P1）与 cortex 发布（外部）后的公开提交（P4）。② 可对照的机制指标：ALFWorld 上
+98.51%（2 条 / 456 字符常驻块）已与已发布的 AutoManual 97.9% 同量级，但那是内部 harness、不同协议，
+**不可混排**。③ 成本维度：常驻块 456 字符 ≈ 150 token，是同类「常驻记忆」里可引用的低预算点；
+但本轮不再用 ¥7–11 一轮的同盘 sweep 去榨 1 局，因为分辨率不够。④ **负效果**是用户指出、也是文献
+（MemTrap / RSCB-MC / MemHarness / WikiTrace / TPER）共同的痛点：本仓已有 filler −8.96pp、
+wrongrules −17pp、poison 稀疏伤害记录，P2 将把「记忆的东西」与「使用记忆的方式」拆成可检验因子
+并重放门控，这是下一项高信息量实验。
+
+**最小成本最快路径（详见 `SOTA-PATH.md` 与 `figures/r470-path.svg`）。** P0 发布就绪（本轮完成，¥0）→
+P1 发布（npm 凭据到位后 15 分钟，¥0）→ P1b nl2charts 去 pin（≤1 小时，¥0）→ P2 负效果量化（0.5–1 天，
+¥0 + 可选确认 ≤¥4）→ P3 nl2charts semantic 512（~1 天，≤¥5.40，宿主放大器证据而非本领域榜）→
+P4 公开榜提交（外部 1–2 周，¥0）。剩余总预算 ≤ ¥9.40 + 外部等待。

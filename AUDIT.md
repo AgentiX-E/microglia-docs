@@ -22919,3 +22919,51 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **方法核对。** ① `--relabel` 按输入路径把 held-out 本轮 4 个 `always-in` 切片标 `always-in@trainbank`、R468 `nonav` 4 个切片标 `always-in@nonav`，一次 `aggregate.py` 内按局配对（134 局/臂，bootstrap 10,000 轮 seed 20261120）；`--expect 134 --expect-splits eval_out_of_distribution`。② 矩阵 r469 的 seen 记录用 140 局分母，需在 `SINGLE_SECTION` 中登记（否则与 R186/R188 的 274 分母冲突），并新增 `SEEN_SECTION` 让卡片写明 `eval_in_distribution valid_seen (140 games)`；held-out 与头对头沿用 `eval_out_of_distribution valid_unseen (134 games)`。③ 矩阵 `--check` 自洽（62 对比、57 cards、QCRI 71/71），并以 2 个新测试钉住（含 wins/rate 不一致时拒绝）。④ 工作流修复：`split` 输入默认值移入作业（校准/sweep 仍 `eval_out_of_distribution`、训练 `eval_in_distribution`），`alf_dispatch.py --train 140 --split train` 发 `split=train`、`split_games=3553`；`test_alf_dispatch.py` 与 `eval/drivers/alfworld/test_cli.py` 钉住 2/1 的默认出现次数与空默认。
 
 **口径说明。** ① `eval_in_distribution` 在本 lane 从未被打分，其 `none` 对照（67/140）没有历史带可对照，同窗 `none` 是唯一对照（预注册 bounds ③）。② 训练 pass 是 `train` 3,553 局的前 140 局、非随机样本（bounds ①）；本轮结果只对这批 140 局的词汇负责。③ 头对头 trainbank vs `nonav` 的行记 `UNRESOLVED / resolved-null`（Δ 0.00pp < MDE 4.18pp）——「与默认打平」不是优效声明。
+
+
+## R470 · 发布就绪与关键路径重排（2026-12-29 01:40 GMT+8）
+
+**结论先行。** 本轮把「npm 可发布」从一句阻塞（「阻塞于 npm token」）变成一个可执行的、已被 CI 与
+真实工作流 dry-run 验证的状态；同时重排关键路径，停止 ALFWorld 同盘付费 sweep。本轮 **¥0**，零模型/
+嵌入/网络付费调用。
+
+**为什么说旧路径不是最优。** R465–R469 五轮合计 ¥44.74（约 31 万 calls）在 134 局盘上只产生
+1–2 局级别的块差（0.75–1.5pp），而该盘 MDE 2–4pp；默认成功率已在 98.51%（`noretry` 四次 134/134），
+对已发布 AutoManual 97.9% 同量级。继续压块/换块不会移动公开榜，也不产生可引用新结论。真正的三个
+阻塞（无安装产物 / 负效果未量化 / 公开榜空）由 `SOTA-PATH.md` 排序并给出验收与预算。
+
+**实现审计。**
+- 三个发布单元 NOT 私有（`private` 缺省）、版本同 0.3.0、`engines.node >=20.11.0`、`type: module`、
+  `sideEffects:false`；本轮增补 `repository.directory` / `homepage` / `bugs` /
+  `publishConfig.access=public` / `files` 排除 `dist/**/*.tsbuildinfo`（`npm pack --dry-run` 实测：
+  1,855 条目，含 `README.md`、`LICENSE`、`package.json`，无 `.tsbuildinfo`）。
+- `LICENSE` 为 MIT，根与三包逐字一致（测试断言）。包级 README 均写明包名、`npm install`、Node 20.11 /
+  CI 22、MIT 与仓库链接；SDK README 另写明 8th / 17th / 2nd 佐证算术、`taskId ?? run:${runId}`、
+  `reasonCodes` 与 0.3.0 发布说明。
+- `scripts/release-check.mjs`：纯函数 `manifestProblems` / `tarballProblems` / `versionProblems` 由
+  `--self-test` 以 16 个单缺陷变体验收（缺 publishConfig、受限访问、错目录、缺排除、非 semver、exports
+  出 dist、缺目标、tsbuildinfo、src、测试、workspace 依赖、内部版本失配、缺 README/不含包名/LICENSE
+  不一致、README 缺失、版本漂移）；实测命令输出 `release-check: 3 packages / 14 SDK subpaths imported /
+  tarballs, manifests and CLI ok`；三个 tarball `npm publish --dry-run` 均 exit 0（在沙箱默认 registry）。
+- `release.yml`：无 `push` 触发（测试断言）；`workflow_dispatch` 仅两个输入；`publish` 作业条件
+  `inputs.dry_run == 'false' && inputs.confirm == 'publish-0.3.0'` 且步骤内再次断言；token 仅以
+  `NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}` 注入发布步骤；无 `continue-on-error`；`id-token: write`
+  只在 publish 作业；pack 作业先验证同 commit `ci.yml` 有 success run。
+- **真实缺陷（被本轮门禁抓住）**：首派 dry-run `52344482270` 在 `npm publish "$tarball"` 失败——npm 把
+  相对路径 `release/agentix-e-microglia-0.3.0.tgz` 当作 `github:release/...`（exit 128）。改为
+  `./release/...` 后重派 `52348527756` success（pack 绿，publish 按设计 skipped）。这是「工作流缺省 dry-run
+  也是测试」的直接证据。
+
+**门禁结果。** 全量 `pnpm test` 622 files / 11,813 passed / 3 skipped，四维 lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67；`release-package.test.ts` 13；`release-units.test.ts`
+通过；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 21 文件；`audit:repo` ok；
+`eval:coupling-check` 12 checks / 465 模块 / core coupled=0；`docs-commands.test.ts` 与
+`readme-layers.test.ts` 通过；docs 仓 `check-docs.mjs` 通过。全量首跑 1 失败（`check-chain.test.ts` 要求
+check 链里每个命令被某个工作流命名，`release:check` 当时只在 ci.yml 直接调用脚本），改两步为
+`pnpm release:check` 后全绿。
+
+**诚实边界。** ① **没有执行 `npm publish`**（用户指令）：仓库状态是「可发布」，registry 上仍无 0.3.0；
+② P0 的验收是本地打包 + 干净消费端导入 + `npm publish --dry-run` + GitHub 工作流 dry-run，不是
+registry 端验证（真实发布需凭据）；③ 未新增任何 benchmark 读数，ALFWorld / nl2charts 位置不变；
+④ 文档中的后续步骤时间是估计（P1 15 分钟、P2 0.5–1 天、P3 1 天、P4 外部 1–2 周），不是承诺；
+⑤ 无 mock、无 skip、无 continue-on-error / || true；无字面 PAT / API Key；未引入 cortex 代码；未触碰
+nl2charts 仓库。

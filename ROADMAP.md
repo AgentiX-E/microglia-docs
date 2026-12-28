@@ -15899,3 +15899,35 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | ALFWorld 下一步：压缩 train bank（6 条 / 1,226 字符对打平的 2 条 / 456 字符默认） | 未动 | 0.5 天 | ¥2–8 |
 
 **成本。** 本轮实付 **¥7.3252**（$1.0174，19,372 calls），落在 7–9 预测带内、低于 ceiling ¥12；累计成功记录口径 **¥417.7890**；含 R434 失败派发现金 **¥420.6171**。nl2charts 探针为独立账本：¥0.4171 现金（¥0.1612 有读数、¥0.2559 因默认 ceiling 停机且零产物）。
+
+
+## R470 — 关键路径重排：0.3.0 发布就绪，冻结 ALFWorld 付费轮（29 Dec 01:40 GMT+8）
+
+**判断先行（回答「剩余步骤是不是最低成本最快路径」）。** 不是。R469 结束时的剩余候选是继续压
+train bank / nl2charts semantic / nl2charts warm-up；前两项都不触碰公开记分牌，第三项单价高。
+ALFWorld 134 局 lane 已饱和（默认 `nonav` 132/134 = 98.51%，`noretry` 四次 134/134；块间 1–2 局差
+0.75–1.5pp 低于该盘 2–4pp 的 MDE），R465–R469 五轮约 ¥44.74 买的是描述性最小集与跨 split 转移，
+不能移动任何记分牌。真正阻塞按成本/速度重排是：① 没有可安装产物（npm 未发、issue #1 挂 10 天、
+nl2charts 需 pinned 源码）；② 记忆负效果未量化（filler −8.96pp、wrongrules −17pp、poison 稀疏伤害已在
+记录里，但没有因子分解与可发布的门）；③ 公开榜提交为空（依赖 ①）。
+
+**重排后的关键路径**（详见新文档 `SOTA-PATH.md`）：P0 发布就绪（本轮，¥0）→ P1 发布（阻塞 npm
+凭据，凭据到位后 15 分钟，¥0）→ P1b nl2charts 去 pin（≤1 小时，¥0）→ P2 记忆负效果量化（0.5–1 天，¥0，
+可选确认 ≤¥4）→ P3 nl2charts semantic 512（~1 天，≤¥5.40）→ P4 公开榜提交（外部 1–2 周，¥0）。
+**停止** ALFWorld 同盘付费 sweep；官方协议全量复现仍永久排除；npm 实际发布本轮不做。
+
+**本轮交付（P0，¥0）。** 三个发布单元的 `LICENSE`（根与逐包一致）与包级 `README.md`（包名、安装、Node
+20.11/CI 22、入口、发布说明）；`CHANGELOG.md` 0.3.0 条目（稳定宿主面、`reasonCodes`、Node 范围）；
+三个 `package.json` 增补 `repository.directory` / `homepage` / `bugs` / `publishConfig.access=public` 与
+`files: ["dist", "!dist/**/*.tsbuildinfo"]`；`scripts/release-check.mjs`（自测 16 变异 + 真打包 3 包 /
+14 子路径干净导入 / CLI `--help`）；`.github/workflows/release.yml`（仅 dispatch，缺省 dry-run，
+发布需 `dry_run=false` + `confirm=publish-0.3.0`，同 commit `ci` 绿树门，sdk→ui→server
+`--provenance`）；`ci.yml` 在 build 后跑发布契约；`pnpm check` 尾接 `pnpm release:check`。
+tarball：SDK 1,855 条目 / 3,599,461 B（含 README/LICENSE，无 tsbuildinfo），server 75 / 75,294 B，
+ui 23 / 24,666 B；`workspace:*` 由 pnpm pack 改写为 0.3.0。测试：`release-package.test.ts` 13、
+`release-units.test.ts` 更新 `files` 断言；全量 `pnpm test` 622 files / 11,813 passed / 3 skipped，覆盖率 lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67。
+工作流实测：首版 dry-run run `52344482270` 暴露 `npm publish "release/x.tgz"` 被 npm 当作 GitHub 短名
+（exit 128）的真实缺陷，修复为 `./` 前缀并加同 commit `ci` 绿树门后重派 run `52348527756` success
+（01:34:00 GMT+8，详见门禁表）。
+**CI。** 回读推 `45fc8ed6` → ci `52344814790` success 01:32:56 GMT+8；docs 推 `pending` → `pending`
+success pending GMT+8。本轮 ¥0，累计成功记录口径 **¥417.7890**（含 R434 失败派发现金 ¥420.6171）。

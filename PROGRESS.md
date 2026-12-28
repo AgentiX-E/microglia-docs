@@ -37334,3 +37334,56 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r469-{seen,heldout,headtohead}-reading.json`；`eval/drivers/alfworld/banks/bank-52315326982-train.json`；`poc-public-matrix-r469.json`（9 arms / 62 contrasts / 57 cards / QCRI 71/71 / noise 47/8/7 / 60/63 维 / gaps 0 / $30.7419 = ¥221.3421 / 420,850 calls）；`measured-effects.json` 99 → 102 行（+3）；`REGISTRATION.md` R469 回读；四外部文档 R469 段（README / BENCHMARKS / ARCHITECTURE / GLOSSARY）；`public-matrix-bin.test.ts` **88/88**（+2）；Python 全量 909 测 + 430 子测；`pytest scripts/` 173。
 
 **成本。** 本轮 ALFWorld **¥7.3252**（$1.0174）；累计成功记录口径 **¥417.7890**；含失败派发现金 **¥420.6171**。nl2charts lane 独立：¥0.4171 现金（0.1612 + 0.2559）。
+
+
+## R470 更新（29 Dec 01:40 GMT+8）— 关键路径重排 + 0.3.0 发布就绪：三包 tarball 契约、14 子路径干净导入、release.yml 缺省 dry-run；本轮 ¥0
+
+**结论先行（回答挑战）。** 上一轮列的「剩余步骤」不是最低成本最快到 SOTA 的路径：ALFWorld 134 局
+lane 已到分辨极限（132–134/134，MDE 2–4pp，1–2 局差不可分辨），连续五轮 ¥44.74 不移动任何记分牌；
+真正挡住 SOTA 的是「没有可安装产物、负效果未量化、公开榜未提交」。重排后的关键路径写入
+`SOTA-PATH.md`：P0 发布就绪（本轮完成，¥0）→ P1 发布（阻塞 npm 凭据，≤15 分钟）→ P1b nl2charts
+去 pin（≤1 小时）→ P2 负效果量化（0.5–1 天，¥0，可选确认 ≤¥4）→ P3 nl2charts semantic 512（≤¥5.40）
+→ P4 公开榜提交（外部 1–2 周，¥0）；冻结 ALFWorld 付费 sweep。
+
+**P0 交付。**
+- 法律与落地页：`LICENSE`（MIT，根与三包逐字一致）；三包 `README.md`；`CHANGELOG.md` 0.3.0。
+- 清单：`repository.directory`、`homepage`、`bugs`、`publishConfig.access=public`、
+  `files: ["dist", "!dist/**/*.tsbuildinfo"]`；三包版本 0.3.0 对齐。
+- 发布契约门 `scripts/release-check.mjs`：清单字段、README/LICENSE、pnpm pack 回读（exports/main/types/bin
+  目标必须在 tarball 内，禁止 `.tsbuildinfo`/`src/`/测试/`node_modules/`，打包后无 `workspace:`，内部依赖
+  等于本包版本）、解包进干净 `node_modules` 导入 14 个子路径并跑 CLI `--help`；`--self-test` 16 变异被拒。
+- 工作流 `.github/workflows/release.yml`：仅 `workflow_dispatch`；缺省 `dry_run=true`（同 commit `ci`
+  绿树门 → build → release contract → pnpm pack → upload → 逐包 `npm publish --dry-run`）；真实发布需
+  `dry_run=false` + `confirm=publish-0.3.0`，`npm` environment + `id-token: write` + `secrets.NPM_TOKEN`，
+  sdk → ui → server `--provenance`；无 push 触发器。
+- 接线：`ci.yml` 在 `pnpm build` 后跑 `release-check.mjs --self-test` + `pnpm release:check`；根
+  `package.json` 新增 `release:check` 并接到 `pnpm check` 链尾。
+- 测试：`release-package.test.ts` 13 测试；`release-units.test.ts` 的 `files` 断言更新。
+- 文档：microglia 四份英文文档（README / ARCHITECTURE / USER-GUIDE / GLOSSARY）追加 R470；
+  `SOTA-PATH.md`（本仓）；ROADMAP / PROGRESS / AUDIT / COMPETITIVE / COST-OPTIMIZATION /
+  GATE-COVERAGE-MATRIX 同步。
+
+**实测。** SDK tarball 1,855 条目 / 3,599,461 B（README、LICENSE 在包内，tsbuildinfo 不在）；server 75 /
+75,294 B；ui 23 / 24,666 B；`pnpm pack` 把 `workspace:*` 改写为 0.3.0；三个 tarball
+`npm publish --dry-run` 均 exit 0。工作流首派 run `52344482270`（commit `4c36b98a`）在 Registry dry run
+失败：`npm publish "release/x.tgz"` 被 npm 解析成 `github:release/...`（exit 128）——真实缺陷；修复为
+`./release/...` 并在 pack 作业前加「同 commit `ci` 绿树」门，commit `45fc8ed6` 重派 run `52348527756`
+**success**（01:34:00 GMT+8，pack 作业通过、publish 作业按设计 skipped）。
+
+**门禁。** 全量 `pnpm test` 622 files / 11,813 passed / 3 skipped，覆盖率 lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67；`release-package.test.ts` 13/13；`release-units.test.ts`
+通过；`release-check.mjs --self-test` 16 变异被拒，真跑 `3 packages / 14 SDK subpaths imported /
+tarballs, manifests and CLI ok`；`typecheck` / `typecheck:tests` 通过；`check-workflows.py` 21 文件；
+`audit:repo` ok；`eval:coupling-check` 12 checks / 465 模块不变；`docs-commands` / `readme-layers` 通过；
+docs 仓 `check-docs.mjs` 12 文件通过。首轮全量测试 `621 passed / 1 failed`（`check-chain.test.ts`：
+`release:check` 未在工作流中命名），改 ci/release 两步为 `pnpm release:check` 后复跑全绿。
+
+**推送与 CI。** microglia `4c36b98a`（首提交）→ `52344407217`（被并发取消）；`45fc8ed6` → ci
+`52344814790` success 01:32:56 GMT+8；release dry-run `52348527756` success 01:34:00。microglia-docs
+`pending` → `pending` success pending GMT+8。
+
+**成本。** 本轮 ¥0（零模型/嵌入/网络付费调用）；累计成功记录口径 **¥417.7890**；含 R434 失败派发
+现金 **¥420.6171**；nl2charts lane 独立 ¥0.4171 不变。
+
+**下一步。** P1 发布（需要 npm 凭据或 npm trusted publisher；`release.yml` 已就绪并 dry-run 实测绿）→
+P1b nl2charts 去 pin → P2 负效果因子分解与门重放（零调用）→ P3 nl2charts semantic 512（≤¥5.40）→
+P4 公开榜提交（外部）。

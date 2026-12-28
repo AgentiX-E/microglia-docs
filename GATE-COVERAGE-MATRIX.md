@@ -2397,3 +2397,24 @@ held writes, memory restores, guard asserts one digest.
 | 预注册推 `f6688c22` → ci `52308737867` 失败 → 修复 `5932c359` → ci | `52311746638` success 22:25:20 GMT+8 |
 | 回读推 `5293825d` → ci | `52334582639` success 00:30:01 GMT+8 |
 | docs 推 `79bebb46` → ci | `52337488612` success 00:31:38 GMT+8 |
+
+
+## R470 门禁记录（29 Dec 01:40 GMT+8）
+
+| 门禁 | 结果 |
+|---|---|
+| `node scripts/release-check.mjs --self-test` | **16 mutations rejected** |
+| `pnpm release:check` | **3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok** |
+| `npm publish --dry-run` × 3 tarballs | 全部 exit 0（SDK 1,855 条目 / 3,599,461 B；server 75 / 75,294 B；ui 23 / 24,666 B） |
+| `pnpm vitest run packages/microglia/src/__tests__/release-package.test.ts` | **13/13** |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/check-chain.test.ts` | 通过（首跑失败 → 改 `pnpm release:check` 后通过） |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `pnpm test`（vitest v8 覆盖率，四维 ≥95） | 通过（**622 files / 11,813 passed / 3 skipped**；lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67） |
+| `python3 scripts/check-workflows.py` | 通过（**21 文件**，+release.yml） |
+| `node scripts/audit.mjs` | ok |
+| `pnpm eval:coupling-check` | 12 checks / 465 模块 / 7 adapter / 66 deferred / core coupled=0 |
+| `docs-commands.test.ts` / `readme-layers.test.ts` | 通过 |
+| `node scripts/check-docs.mjs`（docs 仓） | 通过（12 文件） |
+| release workflow dry-run（缺省输入） | run **`52348527756`** success 01:34:00 GMT+8（pack 绿 / publish skipped；首派 `52344482270` 因 `npm publish` 相对路径 exit 128 失败，修复后重派） |
+| 回读推 `45fc8ed6` → ci | **`52344814790`** success 01:32:56 GMT+8 |
+| docs 推 `pending` → docs | **`pending`** success pending GMT+8 |

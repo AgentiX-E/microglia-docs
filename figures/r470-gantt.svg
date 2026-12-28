@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="460" viewBox="0 0 1020 460" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1020" height="460" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R470 Gantt - release readiness at CNY 0: what was built, tested and caught by the workflow dry-run</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 0 this round; no model, embedding or network-paid call. Cumulative success-record spend CNY 417.7890.</text>
+<line x1="270.0" y1="62" x2="270.0" y2="400" stroke="#eef2f7"/>
+<text x="270.0" y="412" font-size="10" fill="#6b7280" text-anchor="middle">00:35</text>
+<line x1="417.9" y1="62" x2="417.9" y2="400" stroke="#eef2f7"/>
+<text x="417.9" y="412" font-size="10" fill="#6b7280" text-anchor="middle">00:50</text>
+<line x1="565.7" y1="62" x2="565.7" y2="400" stroke="#eef2f7"/>
+<text x="565.7" y="412" font-size="10" fill="#6b7280" text-anchor="middle">01:05</text>
+<line x1="713.6" y1="62" x2="713.6" y2="400" stroke="#eef2f7"/>
+<text x="713.6" y="412" font-size="10" fill="#6b7280" text-anchor="middle">01:20</text>
+<line x1="861.4" y1="62" x2="861.4" y2="400" stroke="#eef2f7"/>
+<text x="861.4" y="412" font-size="10" fill="#6b7280" text-anchor="middle">01:35</text>
+<text x="24" y="82" font-size="10.5" fill="#1f2937">challenge + critical-path rebase</text>
+<rect x="309.4" y="69" width="29.6" height="18" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="345.0" y="82" font-size="9.5" fill="#374151">answer: old remaining steps were not the lowest-cost path</text>
+<text x="24" y="112" font-size="10.5" fill="#1f2937">LICENSE + package READMEs + CHANGELOG</text>
+<rect x="339.0" y="99" width="19.7" height="18" rx="3" fill="#0e7490" opacity="0.9"/>
+<text x="364.7" y="112" font-size="9.5" fill="#374151">root + 3 units</text>
+<text x="24" y="142" font-size="10.5" fill="#1f2937">manifests + release-check + release.yml + tests</text>
+<rect x="358.7" y="129" width="29.6" height="18" rx="3" fill="#0e7490" opacity="0.9"/>
+<text x="394.3" y="142" font-size="9.5" fill="#374151">16 self-test mutations; pack 3 units</text>
+<text x="24" y="172" font-size="10.5" fill="#1f2937">external docs (README/ARCH/USER-GUIDE/GLOSSARY)</text>
+<rect x="388.3" y="159" width="29.6" height="18" rx="3" fill="#0e7490" opacity="0.9"/>
+<text x="423.9" y="172" font-size="9.5" fill="#374151">R470 sections</text>
+<text x="24" y="202" font-size="10.5" fill="#1f2937">full pnpm test #1 (1 failed: check-chain)</text>
+<rect x="383.7" y="189" width="110.6" height="18" rx="3" fill="#b91c1c" opacity="0.9"/>
+<text x="500.2" y="202" font-size="9.5" fill="#374151">release:check not named by a workflow</text>
+<text x="24" y="232" font-size="10.5" fill="#1f2937">fix ci/release to pnpm release:check</text>
+<rect x="496.7" y="219" width="6.6" height="18" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="509.3" y="232" font-size="9.5" fill="#374151">check-chain + release-package green</text>
+<text x="24" y="262" font-size="10.5" fill="#1f2937">full pnpm test #2 (622 files, 11,813 passed)</text>
+<rect x="501.6" y="249" width="106.3" height="18" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="613.9" y="262" font-size="9.5" fill="#374151">coverage 99.91 / 99.67 / 99.96 / 99.91</text>
+<text x="24" y="292" font-size="10.5" fill="#1f2937">push 4c36b98a + release dry-run #1</text>
+<rect x="615.0" y="279" width="9.9" height="18" rx="3" fill="#b91c1c" opacity="0.9"/>
+<text x="630.9" y="292" font-size="9.5" fill="#374151">failed: npm publish read the tarball path as GitHub shorthand</text>
+<text x="24" y="322" font-size="10.5" fill="#1f2937">fix ./ prefix + ci-green gate; push 45fc8ed6</text>
+<rect x="624.9" y="309" width="9.9" height="18" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="640.7" y="322" font-size="9.5" fill="#374151">release workflow now refuses a commit without green ci</text>
+<text x="24" y="352" font-size="10.5" fill="#1f2937">ci on 45fc8ed6</text>
+<rect x="637.3" y="339" width="203.7" height="18" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="847.1" y="352" font-size="9.5" fill="#374151">success 01:32:56 GMT+8</text>
+<text x="24" y="382" font-size="10.5" fill="#1f2937">release dry-run (default inputs)</text>
+<rect x="841.1" y="369" width="10.5" height="18" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="857.6" y="382" font-size="9.5" fill="#374151">success 01:34:00; publish job skipped by design</text>
+<text x="24" y="426" font-size="10" fill="#6b7280">Release contract: 16 self-test mutations rejected; 3 packages packed (SDK 1,855 entries / 3,599,461 B incl. README+LICENSE, no tsbuildinfo); 14 SDK subpaths imported from a clean node_modules; CLI --help ok.</text>
+<text x="24" y="442" font-size="10" fill="#6b7280">release.yml default dry_run=true; a real publish needs dry_run=false AND confirm=publish-0.3.0, with ci green on the same commit; nothing was published.</text>
+</svg>
