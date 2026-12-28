@@ -22880,3 +22880,16 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 | 预注册推 `289948d5` → ci `52202514593` | success 09:45:31 GMT+8 |
 | 回读推 `50e8f07b` → ci | `52250093075` success 15:57:02 GMT+8 |
 | docs 推 893762bd → ci | 52255078707 success 16:18:36 GMT+8 |
+
+
+## R467 审计（28 Dec 19:05 GMT+8）— 四 sweep 的算术、leave-one-out 的结构、同一局丢失的核对
+
+**核对对象。** 预注册 `39f84d88`（28 Dec 15:57:22 GMT+8）→ CI `52252197618` **success** 16:15:00 → 四个 2 臂 sweep（`52254822244` / `52254860784` / `52254903345` / `52254933758`，queued 16:15:09–16:15:49，paid 10:00 UTC 起，10:20:40 / 10:22:32 / 10:37:14 / 10:54:13 UTC 完成）→ 回读推 `c6525e44` → CI `52286643989` success 19:51:54 GMT+8。
+
+**算术核对。** ① 四 sweep 账单 $0.3333 + $0.4895 + $0.3437 + $0.3470 = **$1.5135**，×7.2 = **¥10.8972**；calls 6,897 + 9,494 + 7,015 + 7,070 = **30,476**。② 头对头 join 的 `bill`（$0.5373 / 11,023 calls）是同一批产物的子集重算，**不计入**实付。③ discordant 与 wins 自洽：`noretry` 134/79 → 55/0（134 − 55 = 79）；`noput` 81/66 → 27/12（81 − 27 = 54 = 66 − 12）；`nosearch` 133/73 → 60/0；`nonav` 133/66 → 67/0。头对头：134/81 → 53/0；134/133 → 1/0（133 = 133）；134/133 → 1/0。④ 四 sweep `bill.bands` 全为 `['off_peak']`：`not_before=10:00` 把付费步放在 06:00–10:00 UTC 峰值带之后。⑤ 处理臂 prompt token（134 局）：`noretry` 4,787,865、`nosearch` 4,725,932、`nonav` 4,596,070、`noput` 12,123,603；`nonav ÷ noretry` = 0.95994 → **−4.01%**。
+
+**结构核对。** ① 三个 leave-one-out bank 各自保留另外两条逐字节相同，`NoretryLeaveOneOutTest` 4 测钉住 entries / cap / 渲染字符 / digest / `dropped_position` / `dropped_votes` / `parent_sha256` / `registration: R467`；`test_banks.py` 全量通过。② 每个 cell 在 134/134 局携带其登记的条数与字符（3/719、2/629、2/546、2/456），零 guard、零 ledger。③ 两个 2 条 bank 的唯一失局都在 `puttwo` 类、50 步、预算耗尽，且位置相同（index 120）、开局命令相同（`go to drawer 1` … `take keychain 2 from sofa 1`），三元组在该局 50 步内获胜——即 R465 改写重试子句翻正的那一局。④ 两 bank 的 `pack` 只在 90 字符（第 2 条）或 263 字符（第 3 条）上不同，读数同为 133/134、同为 +0.75pp、同一 MDE 2.09pp。
+
+**方法核对。** ① `--relabel` 按输入路径把十六个 treatment 切片重标为 `always-in@noretry` / `always-in@noput` / `always-in@nosearch` / `always-in@nonav`，一次 `aggregate.py` 内按局配对，134 局/臂，bootstrap 10,000 轮 seed 20261120。② 最小候选规则逐字执行：`nosearch` 与 `nonav` 均满足「≥ 133/134 且 CI 下界 ≥ −2.24pp」，`noput` 两条均不满足；规则未写并列时如何取名，裁定按渲染字符取最短并显式记录 `nosearch` 为成本变体——这是一条**裁定**而非规则推论，已如此标注。③ `--check` 通过（66 对比、59 card、QCRI 75/75）；`noput` 的 `UNRESOLVED / unresolved` 与其 harm 9.45%、CI [2.24, 20.15] 一致（Δ 低于自身 MDE 13.06pp）。
+
+**操纵检查。** 四 sweep 自身 `none` 对照 79 / 66 / 73 / 66（漂 13 局），大于 R466 的 5 局；每单元比较均在本 sweep 内按局配对，故 cell 读数不受影响，但这是一个新的对照带宽事实，已记入 ROADMAP 与本文。

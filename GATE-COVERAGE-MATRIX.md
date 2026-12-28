@@ -2344,3 +2344,20 @@ held writes, memory restores, guard asserts one digest.
 | 预注册推 `289948d5` → ci `52202514593` | success 09:45:31 GMT+8 |
 | 回读推 `50e8f07b` → ci | `52250093075` success 15:57:02 GMT+8 |
 | docs 推 893762bd → ci | 52255078707 success 16:18:36 GMT+8 |
+
+
+## R467 门禁记录（28 Dec 19:05 GMT+8）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **84/84** |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `pnpm test`（vitest v8 覆盖率，四维 ≥95） | 通过（`lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`） |
+| `python3 scripts/check-workflows.py` | 通过 |
+| Python 全量（alfworld） | 通过 |
+| `pytest scripts/` | 通过（169） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r467` | 自洽（9 arms / 66 contrasts / 59 cards / QCRI 75/75） |
+| runs `52254822244` / `52254860784` / `52254903345` / `52254933758` | 全部 success（无失败作业，全 off-peak） |
+| 预注册推 `39f84d88` → ci `52252197618` | success 16:15:00 GMT+8 |
+| 回读推 `c6525e44` → ci | `52286643989` success 19:51:54 GMT+8 |
+| docs 推 `__DOCS_SHA__` → ci | `__DOCS_CI__` success（待回填） |

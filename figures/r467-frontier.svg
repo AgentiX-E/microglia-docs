@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="440" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R467: the leave-one-out on the noretry triple - entry 1 is the whole pack (noput 81/134, 9.45% harm); the other two cost one game each (133/134)</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, cap 50, off-peak. Four 2-arm sweeps in one dispatch window; paired by game in one join.</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="212.2" width="78" height="147.8" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="143.0" y="202.2" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">49.25%</text>
+<text x="143.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (noput)</text>
+<text x="143.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">66/134</text>
+<rect x="205.14285714285714" y="212.2" width="78" height="147.8" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="244.1" y="202.2" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">49.25%</text>
+<text x="244.1" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (nonav)</text>
+<text x="244.1" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">66/134</text>
+<rect x="306.2857142857143" y="196.6" width="78" height="163.4" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="345.3" y="186.6" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">54.48%</text>
+<text x="345.3" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (nosearch)</text>
+<text x="345.3" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">73/134</text>
+<rect x="407.42857142857144" y="183.1" width="78" height="176.9" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="446.4" y="173.1" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">58.96%</text>
+<text x="446.4" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (noretry)</text>
+<text x="446.4" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">79/134</text>
+<rect x="508.57142857142856" y="178.6" width="78" height="181.4" rx="3" fill="#b91c1c" opacity="0.92"/>
+<text x="547.6" y="168.6" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">60.45%</text>
+<text x="547.6" y="376" font-size="9.5" fill="#374151" text-anchor="middle">noput · 2 ch</text>
+<text x="547.6" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">81/134 · 629 ch</text>
+<rect x="609.7142857142857" y="62.2" width="78" height="297.8" rx="3" fill="#7c3aed" opacity="0.92"/>
+<text x="648.7" y="52.2" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="648.7" y="376" font-size="9.5" fill="#374151" text-anchor="middle">nosearch · 2 ch</text>
+<text x="648.7" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">133/134 · 546 ch</text>
+<rect x="710.8571428571429" y="62.2" width="78" height="297.8" rx="3" fill="#0891b2" opacity="0.92"/>
+<text x="749.9" y="52.2" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">99.25%</text>
+<text x="749.9" y="376" font-size="9.5" fill="#374151" text-anchor="middle">nonav · 2 ch</text>
+<text x="749.9" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">133/134 · 456 ch</text>
+<rect x="812.0" y="60.0" width="78" height="300.0" rx="3" fill="#15803d" opacity="0.92"/>
+<text x="851.0" y="50.0" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">100.00%</text>
+<text x="851.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">noretry · 3 ch</text>
+<text x="851.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">134/134 · 719 ch</text>
+<text x="24" y="410" font-size="10" fill="#6b7280">head-to-head: noretry vs noput +39.55pp [31.34, 47.76] p 0.0 (53:0, harm 9.45% for noput); noretry vs nosearch +0.75pp [0.00, 2.24] p 0.7272 (1:0)</text>
+<text x="24" y="424" font-size="10" fill="#6b7280">noretry vs nonav +0.75pp [0.00, 2.24] p 0.7272 (1:0) - the same puttwo game lost at the 50-step cap; nonav named the minimal candidate (2 entries, 456 chars; -4.01% prompt tokens vs the triple)</text>
+<text x="24" y="438" font-size="10" fill="#6b7280">30,476 calls, $1.5135 = CNY 10.8972 (not_before=10:00 held the paid steps off-peak); 5/5 predictions confirmed; poc-public-matrix-r467 (9 arms, 66 contrasts, QCRI 75/75)</text>
+</svg>

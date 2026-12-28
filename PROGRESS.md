@@ -37302,3 +37302,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r466-{noretry,minus2,seven,headtohead}-reading.json`；`poc-public-matrix-r466.json`（9 arms / 65 contrasts / 58 cards / QCRI 74/74 / noise 48/8/9 / 60/63 维 / gaps 0 / $31.1659 = ¥224.3949 / 430,250 calls）；`measured-effects.json` 80 → 86 行（+6）；`REGISTRATION.md` R466 预注册与回读（预注册标题时间改为实际提交 09:28 GMT+8）；四外部文档 R466 段；`public-matrix-bin.test.ts` **82/82**（+2）；Python 全量 902 测。
 
 **成本。** 本轮 **¥7.4995**（$1.0416）；累计成功记录口径 **¥392.2298**；含失败派发现金 **¥395.0579**。
+
+
+
+## R467 更新（28 Dec 19:05 GMT+8）— leave-one-out：第 1 条承重（`noput` 81/134、harm 9.45%），删第 2/3 条各只掉 1 局（133/134）；`nonav`（456 字符）为最小候选
+
+**结论先行。** 四个并行 2 臂 sweep（runs `52254822244` / `52254860784` / `52254903345` / `52254933758`，预注册 `39f84d88`，ci `52252197618` success 16:15:00；30,476 calls，$1.5135 = ¥10.8972，全 off-peak）：`noretry` 134/134（第三次满分）；`noput` 81/134 = 60.45%（harm 9.45%，12/127）；`nosearch` 133/134、`nonav` 133/134（均 99.25%）。头对头 `noretry` vs `noput` +39.55pp [31.34, 47.76]；`noretry` vs `nosearch` 与 vs `nonav` 各 +0.75pp [0.00, 2.24]（p=0.7272，1:0 分歧）。5/5 预测确认；两条 2 条 bank 均过最小候选规则，最短的 `nonav`（2 条 / 456 字符）被名为最小候选。
+
+**产物与校验。** `eval/results/history/alfworld-r467-{noretry,noput,nosearch,nonav,headtohead}-reading.json`；`poc-public-matrix-r467.json`（9 arms / 66 contrasts / 59 cards / QCRI 75/75 / noise 49/9/8 / 60/63 维 / gaps 0 / $31.8665 = ¥229.4393 / 443,811 calls）；`measured-effects.json` 86 → 93 行（+7）；`REGISTRATION.md` R467 预注册与回读；四外部文档 R467 段；`public-matrix-bin.test.ts` **84/84**（+2）。
+
+**成本。** 本轮 **¥10.8972**（$1.5135）；累计成功记录口径 **¥403.1270**；含失败派发现金 **¥405.9551**。
