@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="440" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R468: the default re-registration - nonav (2 entries, 456 chars) becomes the standing default: 132/134, non-inferior to the seven-rule block, 18.94% fewer prompt tokens</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Success@1 (%), 134 held-out games, deepseek-flash, any-line, cap 50, off-peak. Three 2-arm sweeps in one dispatch window; paired by game in one join.</text>
+<line x1="88" y1="60.0" x2="890" y2="60.0" stroke="#eef2f7"/>
+<text x="80" y="64.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="88" y1="120.0" x2="890" y2="120.0" stroke="#eef2f7"/>
+<text x="80" y="124.0" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="88" y1="180.0" x2="890" y2="180.0" stroke="#eef2f7"/>
+<text x="80" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="88" y1="240.0" x2="890" y2="240.0" stroke="#eef2f7"/>
+<text x="80" y="244.0" font-size="10" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="88" y1="300.0" x2="890" y2="300.0" stroke="#eef2f7"/>
+<text x="80" y="304.0" font-size="10" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="88" y1="360.0" x2="890" y2="360.0" stroke="#eef2f7"/>
+<text x="80" y="364.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<rect x="104.0" y="201.0" width="78" height="159.0" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="143.0" y="191.0" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">52.99%</text>
+<text x="143.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (incumbent)</text>
+<text x="143.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">71/134</text>
+<rect x="245.6" y="198.8" width="78" height="161.2" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="284.6" y="188.8" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">53.73%</text>
+<text x="284.6" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (noretry)</text>
+<text x="284.6" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">72/134</text>
+<rect x="387.2" y="194.3" width="78" height="165.7" rx="3" fill="#94a3b8" opacity="0.92"/>
+<text x="426.2" y="184.3" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">55.22%</text>
+<text x="426.2" y="376" font-size="9.5" fill="#374151" text-anchor="middle">none (nonav)</text>
+<text x="426.2" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">74/134</text>
+<rect x="528.8" y="66.7" width="78" height="293.3" rx="3" fill="#6b7280" opacity="0.92"/>
+<text x="567.8" y="56.7" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">97.76%</text>
+<text x="567.8" y="376" font-size="9.5" fill="#374151" text-anchor="middle">incumbent · 7 ch</text>
+<text x="567.8" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">131/134 · 1,962 ch</text>
+<rect x="670.4" y="64.5" width="78" height="295.5" rx="3" fill="#0891b2" opacity="0.92"/>
+<text x="709.4" y="54.5" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">98.51%</text>
+<text x="709.4" y="376" font-size="9.5" fill="#374151" text-anchor="middle">nonav · 2 ch (new default)</text>
+<text x="709.4" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">132/134 · 456 ch</text>
+<rect x="812.0" y="60.0" width="78" height="300.0" rx="3" fill="#15803d" opacity="0.92"/>
+<text x="851.0" y="50.0" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">100.00%</text>
+<text x="851.0" y="376" font-size="9.5" fill="#374151" text-anchor="middle">noretry · 3 ch</text>
+<text x="851.0" y="390" font-size="8.5" fill="#6b7280" text-anchor="middle">134/134 · 719 ch</text>
+<text x="24" y="410" font-size="10" fill="#6b7280">head-to-head: nonav vs incumbent +0.75pp [-1.49, 2.99] p 0.8022 (2:1) -> non-inferior, 18.94% fewer prompt tokens; noretry vs incumbent +2.24pp [0.00, 5.22] p 0.0894 (3:0)</text>
+<text x="24" y="424" font-size="10" fill="#6b7280">nonav vs noretry -1.49pp [-3.73, 0.00] p 0.2674 (0:2) - one puttwo game at the 50-step cap; both candidates clear all five clauses, nonav first in the lexicographic order</text>
+<text x="24" y="438" font-size="10" fill="#6b7280">20,850 calls, $1.0190 = CNY 7.3368 (off-peak); 4/5 predictions confirmed; poc-public-matrix-r468 (9 arms, 65 contrasts, QCRI 74/74)</text>
+</svg>

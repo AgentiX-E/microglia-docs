@@ -37312,3 +37312,13 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r467-{noretry,noput,nosearch,nonav,headtohead}-reading.json`；`poc-public-matrix-r467.json`（9 arms / 66 contrasts / 59 cards / QCRI 75/75 / noise 49/9/8 / 60/63 维 / gaps 0 / $31.8665 = ¥229.4393 / 443,811 calls）；`measured-effects.json` 86 → 93 行（+7）；`REGISTRATION.md` R467 预注册与回读；四外部文档 R467 段；`public-matrix-bin.test.ts` **84/84**（+2）。
 
 **成本。** 本轮 **¥10.8972**（$1.5135）；累计成功记录口径 **¥403.1270**；含失败派发现金 **¥405.9551**。
+
+
+
+## R468 更新（28 Dec 21:05 GMT+8）— 默认再注册：`nonav`（2 条 / 456 字符）成为常驻默认（132/134、harm 0.80%、对现任非劣且 prompt token −18.94%）；`noretry` 第四次 134/134（4/5 预测确认）
+
+**结论先行。** 三个并行 2 臂 sweep（runs `52291391648` / `52291429507` / `52291478404`，预注册 `fa179070`，ci `52289192512` success 20:05:56；20,850 calls，$1.0190 = ¥7.3368，全 off-peak）：`nonav` 132/134 = 98.51%、`noretry` **134/134**（第四次满分）、现任七条 131/134 = 97.76%。头对头 `nonav` vs 现任 +0.75pp [−1.49, 2.99]（p=0.8022，2:1 分歧），`noretry` vs 现任 +2.24pp [0.00, 5.22]（p=0.0894，3:0），`nonav` vs `noretry` −1.49pp [−3.73, 0.00]（0:2）。`nonav` 五条款全过（① 干净；② 132 ≥ 131；③ CI 下界 −1.49 ≥ −2.24；④ prompt token −18.94% ≥ 5%；⑤ harm 0.80% ≤ 1.5%），字典序先测 → **常驻默认由七条现任移到 `nonav`**；`noretry` 亦过五条，记为第二候选。预测 4/5 确认，④ 第二子句（`nonav` 比 `noretry` 低 ≥2%）被证伪（−0.28%；每调用 −2.4%，`nonav` 多 44 次调用）。
+
+**产物与校验。** `eval/results/history/alfworld-r468-{nonav,noretry,incumbent,headtohead}-reading.json`；`poc-public-matrix-r468.json`（9 arms / 65 contrasts / 58 cards / QCRI 74/74 / noise 48/8/9 / 60/63 维 / gaps 0 / $31.1285 = ¥224.1258 / 429,600 calls）；`measured-effects.json` 93 → 99 行（+6）；`REGISTRATION.md` R468 回读；四外部文档 R468 段（含常驻默认改记 `nonav`）；`public-matrix-bin.test.ts` **86/86**（+2）；Python 全量 906 测 + `pytest scripts/` 169。
+
+**成本。** 本轮 **¥7.3368**（$1.0190）；累计成功记录口径 **¥410.4638**；含失败派发现金 **¥413.2919**。
