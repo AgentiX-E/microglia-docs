@@ -37322,3 +37322,15 @@ parse failures：JudgeBench 18、RM-Bench 729、SWE 334、tau2 46、LME 0、LoCo
 **产物与校验。** `eval/results/history/alfworld-r468-{nonav,noretry,incumbent,headtohead}-reading.json`；`poc-public-matrix-r468.json`（9 arms / 65 contrasts / 58 cards / QCRI 74/74 / noise 48/8/9 / 60/63 维 / gaps 0 / $31.1285 = ¥224.1258 / 429,600 calls）；`measured-effects.json` 93 → 99 行（+6）；`REGISTRATION.md` R468 回读；四外部文档 R468 段（含常驻默认改记 `nonav`）；`public-matrix-bin.test.ts` **86/86**（+2）；Python 全量 906 测 + `pytest scripts/` 169。
 
 **成本。** 本轮 **¥7.3368**（$1.0190）；累计成功记录口径 **¥410.4638**；含失败派发现金 **¥413.2919**。
+
+
+
+## R469 更新（29 Dec 00:10 GMT+8）— 第二 split 泛化成立：`train` 蒸馏 6 条 / 1,226 字符 bank，seen 134/140（95.71%）、held-out 132/134（98.51%），与 `nonav` 打平（5/5 预测确认）；并行动 nl2charts 探针
+
+**结论先行。** 预注册 `f6688c22`（CI `52308737867` 失败 → 修复 `5932c359`，CI `52311746638` success 22:25:20）下三次付费派发（训练 pass `52315326982` 22:28:16→23:00:37；两并行 sweep `52324189517` 23:42:06、`52324278241` 23:52:54；全 off-peak；19,372 calls，$1.0174 = ¥7.3252）：训练 140 局 `train` 无 bank 76/140 = 54.29%；蒸馏 6 条 / 1,226 渲染字符 / `train_split = "train"`；`eval_in_distribution` 134/140 = 95.71%（对照 67/140，+47.86pp [40.00, 56.43]），held-out 132/134 = 98.51%（对照 73/134，+44.03pp [35.82, 52.99]）；held-out 头对头 trainbank vs `nonav` 132 vs 132（0.00pp [−2.99, 2.99]，2:2，p=1.0，MDE 4.18pp）。判定规则三条款全成立 → **跨 split 泛化成立**；预测 5/5 确认；常驻默认不动（`nonav`）。
+
+**并行项（nl2charts 独立 lane）。** microglia pin 刷新到 `f6688c22`（nl2charts `9cc7f52d`，CI success 14:28:59 UTC），`microglia-live` 探针两次：首跑 `52315501013`（默认 ceiling ¥0.25）在 warmup 后 ¥0.2559 > ¥0.2500 停机、零产物；以 `ceiling=0.40` 重派 `52316277155` success，control 3/24、memory 2/24、净胜 −1（−4.17pp，p=1.0）、6 packs、13 repairs、账单 ¥0.1612。结论：连接器在最新 pin 上端到端可用（6 包送达、13 次修复轮），但探针不含准确率结论。已写 nl2charts issue #2 读回、关闭重复频道 #1。
+
+**产物与校验。** `eval/results/history/alfworld-r469-{seen,heldout,headtohead}-reading.json`；`eval/drivers/alfworld/banks/bank-52315326982-train.json`；`poc-public-matrix-r469.json`（9 arms / 62 contrasts / 57 cards / QCRI 71/71 / noise 47/8/7 / 60/63 维 / gaps 0 / $30.7419 = ¥221.3421 / 420,850 calls）；`measured-effects.json` 99 → 102 行（+3）；`REGISTRATION.md` R469 回读；四外部文档 R469 段（README / BENCHMARKS / ARCHITECTURE / GLOSSARY）；`public-matrix-bin.test.ts` **88/88**（+2）；Python 全量 909 测 + 430 子测；`pytest scripts/` 173。
+
+**成本。** 本轮 ALFWorld **¥7.3252**（$1.0174）；累计成功记录口径 **¥417.7890**；含失败派发现金 **¥420.6171**。nl2charts lane 独立：¥0.4171 现金（0.1612 + 0.2559）。

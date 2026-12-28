@@ -22906,3 +22906,16 @@ R309 预注册初稿写的是「规则修订不改任何已提交读数」，理
 **方法核对。** ① `--relabel` 按输入路径把十二个 treatment 切片重标为 `always-in@nonav` / `always-in@noretry` / `always-in@incumbent`，一次 `aggregate.py` 内按局配对，134 局/臂，bootstrap 10,000 轮 seed 20261120。② 预测 ④ 的「≥2% 低于 `noretry`」写在 134 局总量上，实读 −0.28%，按预注册**记被证伪**；不改条款、不改阈值，只记录「每调用 −2.4%、`nonav` 多 44 次调用」这一机制事实。③ 矩阵对两候选对现任行均判 `UNRESOLVED / resolved-null`（Δ 0.75pp / 2.24pp < MDE 3.62pp），与「非劣、非优效」的登记口径一致；`--check` 通过（65 对比、58 card、QCRI 74/74）。④ 默认迁移只是记录级默认（评测夹具的常驻块），未改产品包、未改任何产品侧代码：`packages/microglia/src` 非评测路径零改动（除 `eval/bin/public-matrix.ts` 的记录接线）。
 
 **操纵检查。** 三 sweep 自身 `none` 对照 71 / 72 / 74，同窗口漂 **3 局**，是 R466（5 局）、R467（13 局）之后较窄的一窗；每单元比较均在本 sweep 内按局配对，cell 读数不受影响。
+
+
+## R469 审计（29 Dec 00:10 GMT+8）— 三条款的逐条核对、成本算术、工作流修复与两处口径说明
+
+**核对对象。** 预注册 `f6688c22`（28 Dec 21:50:54 GMT+8）→ CI `52308737867` failure 22:05:07 → `5932c359` → CI `52311746638` success 22:25:20 → 训练 pass `52315326982` 22:28:16 → 23:00:37 → bank 提交 `0807afd4` CI `52320390046` success 23:17:25 → 两 sweep `52324189517`（23:17:42 → 23:42:06）/ `52324278241`（23:18:12 → 23:52:54）→ 回读推 `5293825d` → CI `52334582639` success 00:30:01 GMT+8。
+
+**算术核对。** ① 账单 $0.2756 + $0.013689 + $0.3841 + $0.3440 = **$1.0174**，×7.2 = **¥7.3252**；calls 5,010 + 10 + 7,507 + 6,845 = **19,372**。② 蒸馏 55 次操作：ADD 6 + AGREE 48 + EDIT 1 + REMOVE 0 = 55 = parsed = applied，0 rejected，0 culled；bank 6 条 = ADD 6；votes [11,11,11,11,9,8]；渲染 1,226 字符（正文 1,009 + 渲染包装）。③ seen：134 − 67 = 67 = treatment_only，control_only 0（discordant 67/0 自洽）；held-out：132 − 60 = 72 = 73 − 1（60/1 自洽）；头对头 132 vs 132，2:2，一致。④ 头对头 join 的 `bill`（$0.1981 / 4,186 calls）为同一批产物子集重算，**不计入**实付。⑤ 三 run 的 `bill.bands` 全为 `['off_peak']`（训练 pass 22:28、seen 23:17、held-out 23:18 GMT+8；UTC 14:28 / 15:17 / 15:18，均在峰值带 01–04、06–10 UTC 外）。
+
+**三条款逐条核对。** ① 干净：训练 pass `the split is covered, terminates, and replays` 作业 success（140/140 局、4×35），bank `train_split = "train"`、`episodes = 76` = 胜局数 76；两 sweep `PASS the slices tile the split and the pairing is complete`（140/140、134/134）、cap 50、any-line、guard 0 fires、ledger 0 fires、每局携带 6 条 / 1,226 字符（`{6: 140}`、`{1226: 140}`、`{6: 134}`、`{1226: 134}`）。② seen +47.86pp，CI [40.00, 56.43]，下界 40.00pp ≥ 15pp。③ held-out 132/134 ≥ 110/134；+44.03pp，CI [35.82, 52.99]，下界 35.82pp ≥ 20pp。**三条款均成立。**
+
+**方法核对。** ① `--relabel` 按输入路径把 held-out 本轮 4 个 `always-in` 切片标 `always-in@trainbank`、R468 `nonav` 4 个切片标 `always-in@nonav`，一次 `aggregate.py` 内按局配对（134 局/臂，bootstrap 10,000 轮 seed 20261120）；`--expect 134 --expect-splits eval_out_of_distribution`。② 矩阵 r469 的 seen 记录用 140 局分母，需在 `SINGLE_SECTION` 中登记（否则与 R186/R188 的 274 分母冲突），并新增 `SEEN_SECTION` 让卡片写明 `eval_in_distribution valid_seen (140 games)`；held-out 与头对头沿用 `eval_out_of_distribution valid_unseen (134 games)`。③ 矩阵 `--check` 自洽（62 对比、57 cards、QCRI 71/71），并以 2 个新测试钉住（含 wins/rate 不一致时拒绝）。④ 工作流修复：`split` 输入默认值移入作业（校准/sweep 仍 `eval_out_of_distribution`、训练 `eval_in_distribution`），`alf_dispatch.py --train 140 --split train` 发 `split=train`、`split_games=3553`；`test_alf_dispatch.py` 与 `eval/drivers/alfworld/test_cli.py` 钉住 2/1 的默认出现次数与空默认。
+
+**口径说明。** ① `eval_in_distribution` 在本 lane 从未被打分，其 `none` 对照（67/140）没有历史带可对照，同窗 `none` 是唯一对照（预注册 bounds ③）。② 训练 pass 是 `train` 3,553 局的前 140 局、非随机样本（bounds ①）；本轮结果只对这批 140 局的词汇负责。③ 头对头 trainbank vs `nonav` 的行记 `UNRESOLVED / resolved-null`（Δ 0.00pp < MDE 4.18pp）——「与默认打平」不是优效声明。

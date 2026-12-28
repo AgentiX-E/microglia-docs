@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="446" viewBox="0 0 990 446" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="990" height="446" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R469 Gantt: a train-grown bank on both boards, 19,372 calls at CNY 7.3252</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8 (UTC+8). Paid CNY 7.3252; cumulative success-record spend CNY 417.7890 (cash incl. R434 failed dispatch CNY 420.6171).</text>
+<text x="24" y="84" font-size="10.5" fill="#1f2937">R469 pre-registration (no new bank)</text>
+<rect x="260.8" y="71" width="3.0" height="20" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="269.8" y="84" font-size="9.5" fill="#374151">commit f6688c22</text>
+<text x="24" y="114" font-size="10.5" fill="#1f2937">CI 52308737867 fails on the default split</text>
+<rect x="260.8" y="101" width="3.0" height="20" rx="3" fill="#b91c1c" opacity="0.9"/>
+<text x="269.8" y="114" font-size="9.5" fill="#374151">failure 22:05:07</text>
+<text x="24" y="144" font-size="10.5" fill="#1f2937">Fix the workflow test (per-job split defaults)</text>
+<rect x="251.4" y="131" width="3.0" height="20" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="260.4" y="144" font-size="9.5" fill="#374151">commit 5932c359</text>
+<text x="24" y="174" font-size="10.5" fill="#1f2937">CI 52311746638 success; alfworld 52311746772</text>
+<rect x="251.4" y="161" width="3.0" height="20" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="260.4" y="174" font-size="9.5" fill="#374151">success 22:25:20</text>
+<text x="24" y="204" font-size="10.5" fill="#1f2937">Training pass 52315326982 (140 train games, 76 wins)</text>
+<rect x="240.9" y="191" width="3.0" height="20" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="249.9" y="204" font-size="9.5" fill="#374151">76/140 · $0.2756 + distill $0.0137</text>
+<text x="24" y="234" font-size="10.5" fill="#1f2937">Bank commit 0807afd4 -> CI 52320390046</text>
+<rect x="225.5" y="221" width="3.0" height="20" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="234.5" y="234" font-size="9.5" fill="#374151">success 23:17:25</text>
+<text x="24" y="264" font-size="10.5" fill="#1f2937">Seen sweep 52324189517 (eval_in_distribution, 140)</text>
+<rect x="214.5" y="251" width="3.0" height="20" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="223.5" y="264" font-size="9.5" fill="#374151">134/140 · $0.3841</text>
+<text x="24" y="294" font-size="10.5" fill="#1f2937">Held-out sweep 52324278241 (134 games)</text>
+<rect x="214.2" y="281" width="3.0" height="20" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="223.2" y="294" font-size="9.5" fill="#374151">132/134 · $0.3440</text>
+<text x="24" y="324" font-size="10.5" fill="#1f2937">Readback, matrix r469, 88 tests, 4 docs</text>
+<rect x="195.7" y="311" width="757.7" height="20" rx="3" fill="#475569" opacity="0.9"/>
+<text x="189.7" y="324" font-size="9.5" fill="#374151" text-anchor="end">push at 00:15 GMT+8</text>
+<text x="24" y="354" font-size="10.5" fill="#1f2937">CI on the readback (green)</text>
+<rect x="953.4" y="341" width="3.0" height="20" rx="3" fill="#2563eb" opacity="0.9"/>
+<text x="947.4" y="354" font-size="9.5" fill="#374151" text-anchor="end">success</text>
+</svg>

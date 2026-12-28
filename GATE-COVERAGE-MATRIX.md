@@ -2379,3 +2379,21 @@ held writes, memory restores, guard asserts one digest.
 | 预注册推 `fa179070` → ci `52289192512` | success 20:05:56 GMT+8 |
 | 回读推 `dfd1e7c1` → ci | `52301711439` success 21:23:45 GMT+8 |
 | docs 推 `5feaeab5` → ci | `52304317000` success（待回填） |
+
+
+## R469 门禁记录（29 Dec 00:10 GMT+8）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm vitest run packages/microglia/src/eval/__tests__/public-matrix-bin.test.ts` | **88/88**（+2） |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `pnpm test`（vitest v8 覆盖率，四维 ≥95） | 通过（`lines 99.91 / statements 99.91 / functions 99.96 / branches 99.67`） |
+| `python3 scripts/check-workflows.py` | 通过（20 文件） |
+| Python 全量（alfworld） | 通过（909 测 + 430 子测） |
+| `pytest scripts/` | 通过（173） |
+| `pnpm eval:coupling-check` | 通过（12 checks / 465 模块 / 7 adapter / 66 deferred / core coupled=0） |
+| `pnpm eval:public-matrix -- --check --record poc-public-matrix-r469` | 自洽（9 arms / 62 contrasts / 57 cards / QCRI 71/71） |
+| runs `52315326982` / `52324189517` / `52324278241` | 全部 success（无失败作业，全 off-peak） |
+| 预注册推 `f6688c22` → ci `52308737867` 失败 → 修复 `5932c359` → ci | `52311746638` success 22:25:20 GMT+8 |
+| 回读推 `5293825d` → ci | `52334582639` success 00:30:01 GMT+8 |
+| docs 推 `__DOCS_SHA__` → ci | `__DOCS_CI__` success（见 docs 仓本次提交状态） |

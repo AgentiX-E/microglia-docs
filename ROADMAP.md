@@ -15854,3 +15854,48 @@ R426 用 `distill.py` 从 76 个 `valid_seen` 胜局蒸出 4 条规则（1,312 �
 | 第二 split 泛化（需 train 蒸馏 bank） | 结构性阻塞 | 2+ 天 | ¥50+ |
 
 **成本。** 本轮实付 **¥7.3368**（$1.0190，20,850 calls）；累计成功记录口径 **¥410.4638**；含失败派发现金 **¥413.2919**。
+
+
+
+## R469 回读（29 Dec 00:10 GMT+8）— 第二 split 泛化成立：`train` 140 局蒸馏出的 6 条 / 1,226 字符 bank，在 `eval_in_distribution`（valid_seen 140 局）读 134/140 = 95.71%（+47.86pp [40.00, 56.43]），在 held-out 134 读 132/134 = 98.51%（+44.03pp [35.82, 52.99]），与常驻默认 `nonav` 打平（132 vs 132，0.00pp [−2.99, 2.99]）；5/5 预测确认
+
+**结论先行。** 预注册 `f6688c22`（28 Dec 21:50:54 GMT+8 推；首个 CI `52308737867` 22:05:07 失败于仍钉旧默认 split 的工作流测试，`5932c359` 修复后 CI `52311746638` success 22:25:20；bank 提交 `0807afd4` CI `52320390046` success 23:17:25）下三次付费派发，全部 success、无失败作业、零 guard 零 ledger、全 off-peak，**19,372 calls，$1.0174 = ¥7.3252**：
+
+| 阶段 | run | 窗口（GMT+8） | calls | USD | CNY |
+|---|---|---|---:|---:|---:|
+| `train` 训练 pass（140 局，4×35） | `52315326982` | 22:28:16 → 23:00:37 | 5,010 | $0.2756 | ¥1.9843 |
+| 蒸馏（同 run，10 次 critique） | `52315326982` | 分片之后 | 10 | $0.013689 | ¥0.0986 |
+| sweep，`eval_in_distribution`（140 局） | `52324189517` | 23:17:42 → 23:42:06 | 7,507 | $0.3841 | ¥2.7655 |
+| sweep，held-out（134 局） | `52324278241` | 23:18:12 → 23:52:54 | 6,845 | $0.3440 | ¥2.4768 |
+
+训练 pass：无 bank 76/140 = 54.29%（分片 23/19/18/16），5,010 calls；蒸馏读 76 个胜局、10 次 critique（`--cap 20 --critique-num 8`，`all_success_existing_rules@LeapLabTHU/ExpeL`，无 kinds / seed / contrast），55 次操作全部应用（ADD 6、AGREE 48、EDIT 1、REMOVE 0、0 rejected、0 culled），prompt 82,469 / completion 2,198；bank 带 `source.train_split = "train"`、`source.episodes = 76`（= 胜局），**6 条、1,009 正文字符 / 1,226 渲染字符**、digest `26392372`（`eval/drivers/alfworld/banks/bank-52315326982-train.json`）。两 sweep 每局都携带这 6 条 / 1,226 字符（140/140、134/134）：
+
+| 单元 | 胜局 | 率 | 配对 Δ vs 自身 `none`（95% CI） | p / MDE | discordant | harm | calls / USD（CNY） |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `eval_in_distribution`，140 局 | 134/140 | 95.71% | +47.86pp [40.00, 56.43] | 0.0 / 16.38pp | 67/0 | 0.00%（0/125） | 7,507 / $0.3841（¥2.7655） |
+| held-out，134 局 | 132/134 | 98.51% | +44.03pp [35.82, 52.99] | 0.0 / 16.33pp | 60/1 | 0.80%（1/125） | 6,845 / $0.3440（¥2.4768） |
+
+自身 `none` 对照：67/140 = 47.86%（`eval_in_distribution` 在本 lane 的首次读数）与 73/134 = 54.48%（落在 R468 的 71–74 对照带内）。held-out 134 上一次 `aggregate.py` join（`--relabel` 按输入路径：本轮 `always-in` → `always-in@trainbank`，R468 `nonav` → `always-in@nonav`，4,186 calls / $0.1981 为子集重算）：
+
+| 头对头（同 134 局） | 包 | 胜局 | 配对 Δ（95% CI） | p / MDE | discordant | harm |
+|---|---|---:|---:|---:|---:|---:|
+| trainbank vs `nonav` | 6 条 / 1,226 字符 vs 2 / 456 | 132 vs 132 | 0.00pp [−2.99, 2.99] | 1.0 / 4.18pp | 2/2 | 2.60%（2/77） |
+
+按 kind（对自身 `none`）：`eval_in_distribution` put 33/35 vs 12/35、clean 27/27 vs 15/27、cool 23/25 vs 12/25、puttwo 22/24 vs 4/24、heat 16/16 vs 11/16、examine 13/13 vs 13/13；held-out clean 31/31 vs 12/31、put 24/24 vs 7/24、heat 23/23 vs 19/23、cool 19/21 vs 12/21、examine 18/18 vs 17/18、puttwo 17/17 vs 6/17。分层（hard / easy）：seen 67/73 vs 0/73、67/67 vs 67/67；held-out 60/61 vs 0/61、72/73 vs 73/73。预算耗尽 6/73、2/61；rumination 3.83（2 heavy）vs 12.55（25 heavy）、3.90（1 heavy）vs 11.42（14 heavy）；每调用 refusal 0.1045 vs 0.2211、0.0988 vs 0.2306；recovered 83 vs 224、55 vs 230。
+
+**预测评分（5/5 确认）。** ① 训练 pass 140/140（4×35、76 胜）、bank `train_split = "train"` 且 `episodes = 76`、两 sweep 140/140 与 134/134、cap 50、any-line、零 guard 零 ledger、每局携带 6 条 / 1,226 字符：**确认**；② `eval_in_distribution` ≥ +15pp 且 CI 不含零：**确认**（+47.86pp [40.00, 56.43]）；③ held-out ≥ 110/134 且 ≥ +20pp 且 CI 不含零：**确认**（132/134，+44.03pp [35.82, 52.99]）；④ 蒸馏 1–8 条、≤ 1,500 渲染字符：**确认**（6 条、1,226 字符）；⑤ ≤ ¥12、落在 7–9 预测带：**确认**（¥7.3252）。
+
+**裁定。** ① **判定规则三条款全成立：跨 split 泛化成立。** ① 干净：训练 140/140、`train_split = "train"`、`episodes = 76` = 胜局数、两 sweep 覆盖 140/140 与 134/134、cap 50、any-line、零 guard 零 ledger、每局带包；② `eval_in_distribution` +47.86pp，CI 下界 40.00pp ≥ +15pp；③ held-out 132/134 ≥ 110/134、+44.03pp，CI 下界 35.82pp ≥ +20pp。② **一次转移同时落到两面，不是新的默认。** held-out 上 train bank 与常驻默认 `nonav` 打平（132 vs 132，0.00pp [−2.99, 2.99]，2:2 分歧，p = 1.0，MDE 4.18pp），而渲染字符是它的 2.69 倍（1,226 vs 456，6 条 vs 2 条）；本轮问的是 `train` 长出的经验是否转移，不是哪块 bank 持有 held-out 盘，**常驻默认不动、规则文本未改**。③ **bank 复现的是已知机制词汇**（搜索顺序、先拿目标再找工具、take 失败重试一次、`move` 兜底、记工具位置、go-to 失败换近处位置）——与 valid_seen 蒸馏同形，但来自不相交的 split。④ **两个新的数字**：`eval_in_distribution` 在本 lane 从未被打分，67/140 = 47.86% 是其首个 `none` 基线、134/140 是首个处理臂读数；训练 pass 无 bank 76/140 = 54.29%，即 bank 把 76 个失败局不知情地抬到 134/140 的盘。⑤ **两面合计只有 1 局 harm**（held-out 1/125 = 0.80%，seen 0/125）；seen 的 6 个失局为 2 put、2 cool、2 puttwo。⑥ **工作流修复是本轮解锁点**：`alfworld.yml` 的 `split` 输入默认移入各作业（校准与 sweep 仍默认 held-out，训练作业 `TRAIN_SPLIT: ${{ inputs.split }}` + `--split "${TRAIN_SPLIT:-eval_in_distribution}"`），`alf_dispatch.py --train 140 --split train` 发送 `split=train` 与 `split_games=3553`，使 `train_split = "train"` 的 bank 过 provenance 守卫。
+
+| 步骤 | 状态 | 余量 | 金钱 |
+|---|---|---|---|
+| R469 预注册 `f6688c22` → ci `52308737867` 失败 22:05:07，修复 `5932c359` → ci `52311746638` success 22:25:20 GMT+8 | **完成** | — | ¥0 |
+| R469 训练 pass `52315326982`（140 局、76 胜）+ 蒸馏（6 条 / 1,226 字符） | **完成** 23:00:37 | — | ¥2.0829 |
+| R469 两并行 sweep（`52324189517` seen / `52324278241` held-out），全 off-peak | **完成** 23:52:54 | — | ¥5.2423 |
+| R469 回读 + 矩阵 r469（3 对比、88 测试）+ 门禁 + 四外部文档，推 `5293825d` → ci `52334582639` success 00:30:01 GMT+8 | **完成**（当前轮） | — | ¥0 |
+| P2 nl2charts 外部宿主探针（独立 lane，`9cc7f52d`） | **完成**（本轮并行） | — | ¥0.4171（0.1612 有读数 + 0.2559 ceiling 停机） |
+| nl2charts P1 semantic（512 题，ceiling ¥5.40，门槛净胜 ≥ 20 且 p < 0.05） | 未动（下一候选，需预注册） | 1 天 | ¥5.40 |
+| nl2charts P0 warm-up（`all` + `warmup=train`，ceiling ¥43.80） | 未动（需预注册） | 1–2 天 | ¥43.80 |
+| ALFWorld 下一步：压缩 train bank（6 条 / 1,226 字符对打平的 2 条 / 456 字符默认） | 未动 | 0.5 天 | ¥2–8 |
+
+**成本。** 本轮实付 **¥7.3252**（$1.0174，19,372 calls），落在 7–9 预测带内、低于 ceiling ¥12；累计成功记录口径 **¥417.7890**；含 R434 失败派发现金 **¥420.6171**。nl2charts 探针为独立账本：¥0.4171 现金（¥0.1612 有读数、¥0.2559 因默认 ceiling 停机且零产物）。
