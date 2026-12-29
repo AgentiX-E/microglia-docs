@@ -23239,3 +23239,41 @@ README 层表 eval 325 / 149,114；耦合账本 471 modules。
    零调用先读已提交 fold 的字段级子集；若无信号，需按 R481 功效表重定预算（≥5pp 需 669 对 ≈ ¥53，≥3pp 需 1,859 对 ≈ ¥149）。
 
 **CI。** microglia `d7c90114` → ci `52545463663` success（14:50:27Z→15:05:52Z，15m25s）；docs `6451c092` → docs ci `52545549725` success；issue #1 评论 `8189964960`。
+
+## R483 — 把「写什么」的整个形态格子走完并做搜索校正：最佳格在噪声的 63 百分位，用户在意的「只写字段级约束」两侧都为负（¥0）
+
+**做了什么。** 新增 `packages/microglia/src/eval/write-form-lattice.ts`、`bin/write-form-lattice.ts`、
+`eval/fixtures/write-form-lattice.json`、`eval/results/poc-write-form-lattice-r483.json`
+（schema `microglia.write-form-lattice/1`，metric `write-form-lattice@max-stat@committed-fold/1`），
+并把 `read-gate-power` 的确定性 RNG 导出复用。**0 调用、¥0。**
+
+1. **格子。** 写政策 = 对 item 已有三属性的合取：`kind`（constraint / procedure / lexicon / any）
+   × `field`（present / absent / any）× `status`（active / retired / any）= 36 条；13 个无元数据 id
+   不插补，每条政策按 `served` / `withheld` 两种口径各算一次 ⇒ **72 行**。
+2. **最佳格（带 status）**：`procedure × active / withheld`，8 items / 38 段 / 6 kept、1 broke，
+   **+1.7182pp，覆盖 13.06%，精确 McNemar p 0.125**。
+   **最佳格（不带 status）**：`procedure × 任意 field`，16 items / 65 段 / 8 kept、4 broke，
+   **+1.3746pp，覆盖 22.34%，p 0.387695**。
+3. **用户假设格（constraint × field）**：`served` 口径 **−4.4674pp**、`withheld` 口径 **−0.6873pp**，
+   两侧都为负 ⇒ 本语料**不支持**「只写字段级纠错」。
+4. **搜索校正（本轮核心）。** 62 个 discordant 事件下 72 个相关网的最大值不是发现而是最大值分布：
+   每个 item 保留自己的 discordant 数、把每个事件按公平硬币重抽，2,000 次（seed 483）后
+   全格 null 最大值均值 **6.575**、p95 **14**，观测 +5 的 **p = 0.630**；去 status 24 行 null 均值 6.1275、
+   p95 14，观测 +4 的 **p = 0.697**。→ 与 R482 的 Q=25.31/24 df 一致：**六 fold 里没有可被写政策捕捉的属性**。
+5. **两个方法论纠正（写进 record 与公开文档）。**
+   - `status` 不是可做政策的自变量：`decideStatus` 依 `applied`/`succeeded`（观测失败率）或置信度退役，
+     本快照是按 `support-floor` 退役；而 `Store.search` 已经跳过一切非 active 的 item。
+     48/72 行标 `usesStatus=true`，判定只在其余 24 行上再读一遍。
+   - 由此，**今天的读路径在本语料上只能给区间**：12 个 active item 51 段 6 kept/2 broke（+1.3746pp），
+     但 13 个 id 无 status，故区间 **[−2.4055, +1.3746]pp**。不再把它说成一个点。
+6. **语料分账**：active 12 items / 51 段 / 6k、2b；retired 18 items / 87 段 / 7k、10b；
+   recovered 30 / 138 段 / 13k、12b；unknown 13 / 153 段 / 13k、24b。
+7. **质量。** 26 测试、模块四维 **100/100/100/100**；`--check` 重哈希六 fold 并逐字复算；
+   `pnpm eval:write-form-lattice` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **328 / 150,777**；
+   耦合账本重扫 **474 modules**。
+8. **未做。** 未派发任何付费调用（新钱 ¥0）、未 npm publish、未做 P4。
+   **下一步 R484：** 零调用审计已到头（读门 R479–R482、写形态 R483 全 null 且无可用异质性）——
+   转为**预注册一次有功效的派发**：114 题 × 6 trial × 2 臂 = 684 对 / 1,368 trajectories，
+   按 R481 的 q=0.2131 得 80% 功效 MDE ≈ 4.94pp（5pp 处功效 0.81），价 **$7.63 ≈ ¥54.9**（ceiling + 429 退避）；
+   决策规则固定为「≥5pp 才发布」；若无信号，则承认当前记忆机制的边际价值在 ±5pp 内不可测，
+   并转 P0-A MCP `2026-07-28`（¥0，4 天）与 P0-A′ AG-UI 16 事件（¥0，3 天）补产品面。
