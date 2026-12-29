@@ -16030,3 +16030,17 @@ microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 
    三条 typecheck、audit:repo、audit:vocabulary、coupling ledger、example、pack:local 全过。
 7. 推送 microglia `13be438c` → ci `52461815513` success 14:27:03 GMT+8；按缺省 `dry_run=true` 派发 release.yml → run `52464470293` success 14:28:10 GMT+8（`build, check, pack` success，`publish (confirmed only)` skipped，产 artifact `release-tarballs` 含三个 `1.0.0` tarball，`release-check: 3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok`）。
 **下一步：** P1（npm 凭据）仍暂停（用户明确先不 npm 发布）；P4 按指令不做。
+
+## R477 — 文档-代码深度巡检与门禁加固（29 Dec 15:08 GMT+8）
+
+**判断先行。** 版本保持 1.0.0、`release.yml` 不变、未 npm 发布、未做 P4、**¥0**。本轮修复：
+① `docs/ARCHITECTURE.md` 的 `docs/benchmarks/anchors.svg` 真断链 → `benchmarks/anchors.svg`；
+② 37 处指向不存在 `figures/r*.png` 的幽灵图片引用（BENCHMARKS / USER-GUIDE / experiments）改写为记录表述；
+③ `docs/BENCHMARKS.md` 明写「in the docs repo」与 `docs/COST-OPTIMIZATION.md` → 中性化；41 处 `PROGRESS n` /
+`ROADMAP R` 引用改为「the recorded reading」/轮次号；`gate-matrix` 注释中不存在的 `docs/GATE-COVERAGE-MATRIX.md`
+与 CI 临时文件名改为 `gate-coverage-matrix.md`；
+④ `scripts/audit.mjs` 新增两条永久门禁：Markdown 相对链接必须解析、文档不得出现跨仓名称；
+⑤ README 层表同步 walker：core 24,199 / eval 148,392（readme-layers 门禁驱动）。
+全量 test 628 files / 11,895 passed / 3 skipped，覆盖率 99.91/99.66/99.96/99.91；三条 typecheck、audit:repo、
+audit:vocabulary、release:check、check-workflows（21 文件）、coupling ledger 全过。推送 `6473e2b2` → ci run `52470162627` success（build, test, audit, study；07:08:26Z→07:22:55Z，14m29s）；
+   release.yml dry-run `52472901426` success（build, check, pack 通过，publish 跳过，未发布 npm）。

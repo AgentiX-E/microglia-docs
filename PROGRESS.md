@@ -37652,3 +37652,32 @@ npm publish、未触碰 P4**：
    `pnpm pack:local`（三个 1.0.0 tarball）全部通过。
 7. **诚实边界。** 未执行 `npm publish`；未改运行时行为；方案 A 保持不变；P4 未做；无密钥/PAT 入库。
    推送 microglia `13be438c` → ci `52461815513` success 14:27:03 GMT+8；按缺省 `dry_run=true` 派发 release.yml → run `52464470293` success 14:28:10 GMT+8（`build, check, pack` success，`publish (confirmed only)` skipped，产 artifact `release-tarballs` 含三个 `1.0.0` tarball，`release-check: 3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok`）。
+
+## R477（29 Dec 15:08 GMT+8）— 文档-代码深度巡检：断链、幽灵图片、隐式外部引用与门禁加固
+
+**结论先行。** 继续逐项核对 microglia 仓文档与代码：本轮 **¥0、0 模型调用、未执行 npm publish、未做 P4**，
+版本保持 1.0.0、`release.yml` 不变。发现并修复的都是真实缺陷：
+
+1. **真实断链（1 处）。** `docs/ARCHITECTURE.md:5275` 的图片链接写成 `docs/benchmarks/anchors.svg`（相对 `docs/`
+   解析为不存在的 `docs/docs/...`）→ 改为 `benchmarks/anchors.svg`；`audit.mjs` 新增 Markdown 相对链接
+   解析检查，从此死链/断图是红色构建。
+2. **失效图片引用（37 处）。** `docs/BENCHMARKS.md`、`docs/USER-GUIDE.md` 引用的 `figures/r*.png` 在本仓不存在
+   （属另一仓内容）；统一改为「the committed record carries the panel」或三轮面板描述；`experiments/r294/README.md`
+   注释改为实际输出路径 `docs/benchmarks/r294-memory-composition.png`。
+3. **剩余隐式外部文档提及。** `docs/BENCHMARKS.md` 明写「`docs/COST-OPTIMIZATION.md` in the docs repo」→
+   改为「The R333 strategy note (summarized here)」；代码/文档/工作流中 41 处 `PROGRESS n.n`、`§PROGRESS`、
+   `ROADMAP R109`、`§ROADMAP R30` 统一中性化为「the recorded reading」/ 轮次号；补齐 `gate-matrix.ts`
+   注释里已不存在的 `docs/GATE-COVERAGE-MATRIX.md` 说明与 CI 临时文件名；`audit.mjs` 新增跨仓名称检查
+   （`microglia-docs` / `docs repo` / `docs repository` / `documentation repository`）。
+4. **文档字符串与代码一致。** `gate-matrix.ts` / `bin/gate-matrix.ts` 改为「渲染到 `--out` 或 stdout」；
+   `gate-matrix.test.ts`、`backflow.ts`、`lane-eval.ts`、`REGISTRATION.md` 去除 whitepaper / implementation plan
+   指向；`ci.yml` 的 pack-attribution 注释改为「the host-arms dispatch wrote」（同仓工作流）。
+5. **层表随代码行数同步。** 注释精简使 `core` 24,200→24,199、`eval` 148,391→148,392（readme-layers 门禁
+   发现并要求同步）；README 层表已更新。
+6. **验证（全部零成本）。** `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` 通过；全量 `pnpm test`：
+   **628 files / 11,895 passed / 3 skipped**，覆盖率 99.91 / 99.66 / 99.96 / 99.91；`audit:repo`（含新链接与
+   跨仓检查）、`audit:vocabulary`（16 files / 0 hits）、`release:check`（3 packages / 14 SDK subpaths）、
+   `check-workflows.py`（21 文件）、coupling ledger（12 checks / 469 modules / 7 adapter / 67 deferred /
+   core coupled=0）、`eval:gate-matrix` 与 `eval:conditional --draws` 全过。
+7. **推送与 CI（全绿）。** microglia 推 `6473e2b2` → ci run `52470162627` success（build, test, audit, study；07:08:26Z→07:22:55Z，14m29s）；
+   release.yml dry-run `52472901426` success（build, check, pack 通过，publish 跳过，未发布 npm）。

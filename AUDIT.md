@@ -23109,3 +23109,24 @@ tarballs ok）、`--self-test`（16 mutations rejected）、`check-workflows.py`
 `audit:vocabulary`（16 files / 0 hits）、coupling ledger（12 checks / 469 modules / 7 adapter /
 67 deferred / core coupled=0）、`pnpm example`、`pnpm pack:local`（三个 1.0.0 tarball）全过。
 **未执行 npm publish、未改运行时行为、未做 P4、未派发付费调用（¥0）**。推送：microglia `13be438c` → ci `52461815513` success 14:27:03 GMT+8；release dry-run `52464470293` success 14:28:10 GMT+8（publish job skipped）。
+
+## R477 · 审计：断链、幽灵 figures、隐式跨仓引用与 gate-matrix 注释漂移（29 Dec 15:08 GMT+8）
+
+**审计对象。** microglia 仓全部 Markdown 链接与图片、`figures/` 路径引用、跨仓措辞与 `PROGRESS`/`ROADMAP` 引用、
+`gate-matrix` 文档字符串与 CI 输出路径、README 层表与实际行数。
+
+**发现与修复。** ① 断链 1：`docs/ARCHITECTURE.md` 图片 `docs/benchmarks/anchors.svg` → `benchmarks/anchors.svg`。
+② 幽灵图片 37：`figures/r*.png` 不存在 → 改写为「the committed record carries the panel」/面板描述，r294 注释指向
+实际输出路径。③ 隐式跨仓：BENCHMARKS 的「`docs/COST-OPTIMIZATION.md` in the docs repo」删除；41 处 `PROGRESS n`
+与 `ROADMAP R` 引用中性化；`PROGRESS`/`ROADMAP`/`docs repo`/`figures/`/`COST-OPTIMIZATION`/`GATE-COVERAGE-MATRIX`
+全仓检索 0 残留（数据文件内模型文本除外）。④ `gate-matrix.ts`/bin 注释仍称写 `docs/GATE-COVERAGE-MATRIX.md`
+（本仓无此文件）→ 改为 `--out`/stdout；CI 临时文件名改 `gate-coverage-matrix.md`；`gate-matrix.test.ts` /
+`backflow.ts` / `lane-eval.ts` / REGISTRATION 去除 whitepaper、implementation plan 指向。⑤ README 层表随注释
+精简同步（core 24,200→24,199、eval 148,391→148,392）。
+**门禁加固。** `scripts/audit.mjs` 增加：Markdown 相对链接必须存在；文档不得出现跨仓名称（`microglia-docs`、
+`docs repo`、`docs repository`、`documentation repository`）。
+**验收与诚实边界。** 全量 `pnpm test` **628 files / 11,895 passed / 3 skipped**，覆盖率 **99.91 / 99.66 /
+99.96 / 99.91**；三条 typecheck、`audit:repo`、`audit:vocabulary`、`release:check`、`check-workflows.py`
+（21 文件）、coupling ledger、`eval:gate-matrix`、`eval:conditional --draws` 全过。**未 npm publish、未改运行时
+行为、未做 P4、¥0**；版本 1.0.0 与 `release.yml` 文件名保持不变。推送 microglia `6473e2b2` → ci run `52470162627` success（build, test, audit, study；07:08:26Z→07:22:55Z，14m29s）；
+   release.yml dry-run `52472901426` success（build, check, pack 通过，publish 跳过，未发布 npm）。
