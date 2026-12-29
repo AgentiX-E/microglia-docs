@@ -37543,3 +37543,23 @@ r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功
 9. **推送与 CI。** microglia `2eabe2a4` → ci `52431230990` success 10:27:22 GMT+8；同 head
    release 缺省 dry-run `52433310540` success 10:29:03 GMT+8（pack success / publish skipped）；
    本仓文档推 `82011781` → docs CI `52433560867` success 10:30:39 GMT+8。
+
+## R474c（29 Dec 11:35 GMT+8）— 三问更正：cortex 可同步、官方协议无需等待、microglia 不是 SOTA
+
+**结论先行。** 用户三问指出文档把 P4 写成「等 cortex 发布 + 等官方协议」不准确，已更正 `SOTA-PATH.md`
+与 `figures/r474-path.svg`（本轮 ¥0、0 模型调用、未执行 npm publish）：
+
+1. **cortex 最新代码从仓库同步即可，不需要等 cortex 发布。** `AgentiX-E/cortex` 是公开 MIT 仓库
+   （最后 push 2026-12-29 11:00 GMT+8）；microglia 已有 `.github/workflows/cortex.yml`（clone →
+   install → build → `scripts/cortex-conformance.mjs` 逐字段对账，`pnpm eval:cortex`）与
+   `eval/results/history/cortex-gain-r428.json`（`cortex_latest_checked` sha `db228a95`；在 cortex
+   storage+retrieval 上交付层 0.772 → 0.802，配对 +3.0pp，p=0.0059，n=500，harness 自评）。
+   `@agentix-e/cortex-*` npm 404（未发布），但测量不需要发布。「待 cortex 发布」表述删除。
+2. **不存在「要等待的官方协议」。** 文档所谓「官方协议全量复现（¥550 级）」指按上游 benchmark
+   官方评测流程（官方 harness / prompt / judge / 全量 split，均公开）跑全量的复现成本：中心 ~¥550
+   离峰，区间 ¥300–850，峰值 ¥900–1,600（R384 成本估算，此前按用户指令永久排除）。P4 的实际门槛
+   是（a）官方协议全量复现的预算批准（未批准）与（b）榜方接纳，不是等某个协议发布。
+3. **microglia 目前不是 SOTA。** 没有任何公开榜提交/条目；准确率侧 LongMemEval-S 为内部 harness
+   自评 0.772–0.802（低于 Synap 95.6% / Mem0 94.4% 厂商口径约 18pp），LoCoMo F1 0.4517–0.4971
+   （独立重评 Mem0 50.0% 同区间，距厂商 89–93% 差距大），ALFWorld 内部 132–134/134 与 AutoManual
+   97.9% 同量级但非榜位；自定位前沿是成本 × 三读者一致性 × 负效果门控 × 给 cortex 的净增益。
