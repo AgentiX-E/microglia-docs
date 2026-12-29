@@ -37465,3 +37465,34 @@ semantic 512（≤¥5.40）→ P4 公开榜提交（外部 1–2 周，¥0）；
 **文档与图。** `SOTA-PATH.md` 新增 §2.1「依赖方向」、更正 P1b 表行（宿主侧去 pin）与 P3 表行（与 P1 并行）
 及头注；新增 `figures/r472-path.svg`（P3 条与 P1 并行）与 `figures/r472-deps.svg`（三条边示意）；保留
 r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功记录 ¥417.7890（含 R434 现金 ¥420.6171）。
+
+
+## R473 更正（29 Dec 09:16 GMT+8）— 两处旧账错误：P3 早在 12-20 已执行且未过 bar；nl2charts lane 现金实为 ¥44.0236；head 上 release dry-run 复验 success
+
+**结论先行。** 复核 nl2charts `microglia-live` 六次派发的产物（四个 12-19/12-20 付费 + 两次 12-28 探针）后
+发现两处旧账错误必须更正；本轮零付费调用（¥0）：
+
+1. **`SOTA-PATH.md` 把 `P3 nl2charts semantic 512` 写成「尚未开始」是错的。** 它 2026-12-20 已执行
+   （run `50559985521`）：control 95 / memory 95、净胜 0、p=1.0、¥4.1548 / 上限 ¥5.40，预注册 bar
+   （净胜 ≥20 且 p<0.05）未达。同 lane 另有 12-19 三次：probe（24 题）¥0.1620/+2（p=0.625）；
+   all fresh-store（1,532 题）¥7.2103/−2（p=0.878）；all + train warm-up（1,532 题）¥32.0794/+13
+   （p=0.0984，bar ≥16 未达）。结论：nl2charts 宿主线 `accuracyLift: unproven`，无预注册新候选，
+   剩余新钱上限 **¥0**（旧写 ≤¥9.40）。
+2. **旧账「nl2charts 独立 lane ¥0.4171」只记了 12-28 两次探针**（¥0.2559 失败 + ¥0.1612 成功），
+   漏了 12-19/12-20 四次 ¥43.6065。补记后 nl2charts lane 现金 **¥44.0236**（成功记录 ¥43.7677）；
+   全项目成功记录口径 **¥461.5567**、含失败现金 **¥464.6407**。
+3. **semantic 512 产物零调用复看（描述性，非因果）。** 512 题中 478 题首答错进入修复；memory 臂
+   430 题收到 pack（90%）。pack 送达的 430 题：control 57 vs memory 54（净 −3，精确 McNemar
+   p=0.76）；未收 pack 的 48 题：11 vs 9（净 −2，p=0.625）；memory 臂无需修复的 34 题：27 vs 32
+   （净 +5，p=0.125）。按语义类：values 406 题净 −5、column-count 72 题净 0。
+4. **发布复验。** 在 master head `770b9889` 派发 `release.yml` 缺省 dry-run（`dry_run=true`，run
+   `52423451760`）→ **success** 09:14:58 GMT+8（`build, check, pack` success、
+   `publish (confirmed only)` skipped）。「可以 npm 发布」在最新 head 上成立，只缺 npm 凭据。
+5. **文献补扫（对齐 #8）**：MemGuard（2608.21867）、MemDev-Bench（2610.27524）、Anti-Persistence
+   （2610.27406）、DejaVuBench（2612.10884）、Tree-of-Experience（2606.06960）、Experience Rot
+   （2611.20922）、WikiTrace（2611.14320）、TEPA（2608.07429）；共同指向「准入/有效期/证据」而非
+   「记得更多」，与 R471 的 entry 佐证门一致。
+
+**文档。** `SOTA-PATH.md` 头注、§0 item 4、§1 表、§2 表、§2.1、§6 全部更正；新增 `figures/r473-path.svg`
+与 `figures/r473-gantt.svg`；本仓 PROGRESS/ROADMAP/AUDIT/COST-OPTIMIZATION/COMPETITIVE/GATE-COVERAGE-MATRIX
+同步。microglia 仓本轮零改动；未执行 `npm publish`。

@@ -23017,3 +23017,27 @@ lexical 三种门做确定性重放。7/7 findings 成立；胜者门 = entry �
 不能判定其有效或无效；④ lexical 门只检验 `task_kind` 词出现，不代表所有词法/语义准入；⑤ 本轮
 未做付费确认、未执行 `npm publish`、未改产品代码（因为胜者门已是默认）；⑥ 无 mock、无 skip、无
 continue-on-error / || true；无字面 PAT / API Key；未触碰 nl2charts 仓库。
+
+
+## R473 · 审计：两处旧账错误（P3 已执行、nl2charts lane 少记 ¥43.6065）与 head 发布复验（29 Dec 09:16 GMT+8）
+
+**审计对象。** `SOTA-PATH.md`（R470/R472 版）对剩余路径的陈述；`COST-OPTIMIZATION.md` 的 nl2charts
+独立 lane 记账；nl2charts `microglia-live` 六次派发产物（`50508298229` probe、`50508928416` all、
+`50509614761` all+train、`50559985521` semantic、`52315501013` failure probe、`52316277155` probe）。
+
+**发现的错误。** ① SOTA-PATH 把 `P3 nl2charts semantic 512` 写成「尚未开始（≤¥5.40）」并列为可并行候选，
+而该 run 12-20 已执行（95/95、净 0、p=1.0、¥4.1548/¥5.40，bar 未达）；② COST-OPTIMIZATION 的
+「nl2charts 独立 lane ¥0.4171」漏记 12-19/12-20 四次 ¥43.6065（0.16196 + 7.21031 + 32.07944 +
+4.15479）；实际现金 ¥44.0236（含 12-28 失败探针 ¥0.2559）；③ R472 的依赖方向澄清本身正确，但其中
+「P3 今天就能做」的结论随更正失效。
+
+**更正与复验。** ① SOTA-PATH 头注/§0/§1/§2/§2.1/§6 全部更正；新钱上限改为 ¥0；剩余路径 P1 → P1b →
+P4。② 成本：全项目成功记录 ¥461.5567（microglia 417.7890 + nl2charts 43.7677）；含失败现金
+¥464.6407（420.6171 + 44.0236）。③ 复验：head `770b9889` 的 release dry-run `52423451760`
+success 09:14:58 GMT+8（pack success、publish skipped）。④ semantic 产物零调用复算（描述性）：
+pack 送达 430 题 57 vs 54（净 −3，p=0.76）；未送达 48 题 11 vs 9（p=0.625）；无需修复 34 题 27 vs 32
+（p=0.125）；values 406 净 −5、column-count 72 净 0。
+
+**诚实边界。** ① 分组为事后变量（pack 是否送达与激活时间相关），只作描述不作因果；② 本轮为文档与
+账本更正 + 一次零成本 dry-run，无代码改动、无新证据；③ 未执行 npm publish、未派发付费 sweep；
+④ 无密钥/PAT 入库。

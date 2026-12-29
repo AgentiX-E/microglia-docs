@@ -15974,3 +15974,18 @@ P3 的 semantic slice）也住在 nl2charts 仓内、方向是 nl2charts → mic
 microglia 仓 `eval/` 只有 `domainPack: 'nl2charts'` 配置，无反向构建依赖。因此 **P3 与 P1 并行**，
 硬前置只有 `P1 → P1b`、`P1 → P4`。`SOTA-PATH.md` 增 §2.1 与 `figures/r472-path.svg` /
 `figures/r472-deps.svg`；本轮 ¥0、microglia 仓无改动。
+
+
+## R473 — 计划纠错与账本补记：P3 已在 12-20 执行未过 bar；nl2charts lane 现金 ¥44.0236；head 发布复验 success（29 Dec 09:16 GMT+8）
+
+**判断先行。** 复核 nl2charts `microglia-live` 六次派发产物后更正两处旧账：① `SOTA-PATH.md` 把
+`P3 nl2charts semantic 512` 写成「尚未开始」是错的——12-20 run `50559985521` 已跑：95 vs 95、净 0、
+p=1.0、¥4.1548/¥5.40，bar（≥20 且 p<0.05）未达；另三次 12-19：probe +2（¥0.1620）、all fresh-store
+−2（¥7.2103）、all+train +13（¥32.0794，bar ≥16 未达）；nl2charts 宿主线 `accuracyLift: unproven`，
+**没有预注册新候选、新钱上限 ¥0**。② 旧账只记 12-28 两次探针 ¥0.4171，漏记 12-19/12-20 四次
+¥43.6065；补记后 nl2charts lane 现金 ¥44.0236（成功记录 ¥43.7677），全项目成功记录 ¥461.5567 /
+含失败现金 ¥464.6407。**发布复验**：head `770b9889` 的 `release.yml` 缺省 dry-run（run
+`52423451760`）success 09:14:58 GMT+8（pack success / publish skipped）——「可以 npm 发布」在最新
+head 成立，只缺 npm 凭据。剩余路径：P1（凭据，15 分钟，¥0）→ P1b（≤1 小时，¥0）→ P4（外部 1–2 周，
+¥0）。文献补扫 8 篇（MemGuard/MemDev-Bench/Anti-Persistence/DejaVuBench/Tree-of-Experience/
+Experience Rot/WikiTrace/TEPA）。本轮 ¥0；microglia 仓零改动。

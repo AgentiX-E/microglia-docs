@@ -2437,3 +2437,14 @@ held writes, memory restores, guard asserts one digest.
 | `node scripts/check-docs.mjs`（docs 仓） | 通过 |
 | 回读推 `770b9889` → ci | **`52416102129`** success 08:42:26 GMT+8 |
 | docs 推 `bcc3d1ff` → docs | **`52419195582`** success 08:43:43 GMT+8 |
+
+
+## R473 门禁记录（29 Dec 09:16 GMT+8）
+
+| 门禁 | 结果 |
+|---|---|
+| microglia 仓代码/测试 | **本轮零改动**（无新模块、无测试变更） |
+| `node scripts/check-docs.mjs`（docs 仓） | 通过（12 文件） |
+| release workflow dry-run（缺省 `dry_run=true`，head `770b9889`） | run **`52423451760`** success 09:14:58 GMT+8（`build, check, pack` success / `publish (confirmed only)` skipped） |
+| nl2charts 产物复核（6 次派发 `live-pair.json`） | 账单与读数逐项等于本文表（semantic 512：95/95、p=1.0、¥4.154788；probe×2 等） |
+| 三仓 issues/PR/安全告警巡检 | microglia #1 OPEN（发布凭据，非缺陷）；microglia-docs 0；nl2charts #2 OPEN（readback 频道）；全仓 0 PR；Dependabot/secret-scanning 未启用（403/404）、code-scanning 未分析（404） |

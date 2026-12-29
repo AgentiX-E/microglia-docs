@@ -1,13 +1,12 @@
-# SOTA 关键路径（R470 重排，R471 更新 P2 结论，R472 澄清 P1b 的依赖方向）
+# SOTA 关键路径（R470 重排，R471 更新 P2 结论，R472 澄清 P1b 的依赖方向，R473 更正 P3 与账本）
 
-**写于 2026-12-29 00:50 GMT+8，Lambertyan；R471 更新于 2026-12-29 07:40 GMT+8；R472 澄清于 2026-12-29 08:54 GMT+8。**
+**写于 2026-12-29 00:50 GMT+8，Lambertyan；R471 更新于 2026-12-29 07:40 GMT+8；R472 澄清于 2026-12-29 08:54 GMT+8；R473 更正于 2026-12-29 09:16 GMT+8。**
 
 > **R471 更新一句话：** P2 的零调用部分已完成并回答——伤害由**未佐证的条目**主导而非剂量；胜者是
 > **entry 级佐证门**（`votes >= 1`），而它已经是产品默认（`minEvidence = 1`）。证据见
 > `eval/results/poc-alfworld-negative-effect-r471.json` 与本文 §5。因此 P2 不再是「待开始」的 0.5–1 天
 > 项目：**没有新的可付费确认候选被预注册**，剩余路径是 P1（npm 凭据，15 分钟，¥0）→ P1b（宿主侧去 pin，
-> ≤1 小时，¥0）→ P4（外部 1–2 周，¥0）；P3（≤¥5.40）与 P1 **并行**，不依赖 npm 产物。新钱上限不变
-> （≤ ¥9.40，其中 P3 5.40 + 条件性 P2b 4）。
+> ≤1 小时，¥0）→ P4（外部 1–2 周，¥0）。新钱上限见下方 R473 更正（¥0，无预注册候选）。
 >
 > **R472 澄清（依赖方向）：** P1b 不是「microglia 的测评依赖 nl2charts」。它是 **nl2charts 消费方去 pin**：
 > nl2charts 仓的 `ci.yml` / `release.yml` / `microglia-live.yml` 目前 `git clone` microglia 并 checkout
@@ -16,6 +15,15 @@
 > （`test/fixtures/microglia/*` 与 `eval/bird/microglia-live.ts`，P3 的 `semantic` slice 走同一条链路）
 > 也住在 nl2charts 仓内，方向是 **nl2charts(eval) → microglia(pinned source)**，不依赖 P1；microglia 本仓
 > 的 `eval/` 没有对 nl2charts 源码的构建期依赖（只有 `domainPack: 'nl2charts'` 的 pack 配置）。详见 §2.1。
+>
+> **R473 更正（P3 与账本，两处旧账错误）：** ① 本表旧版把 `P3 nl2charts semantic 512` 写成「尚未开始」——
+> 它 2026-12-20 就已在 nl2charts `microglia-live` 跑过（run `50559985521`，mode `semantic`，512 题）：
+> control 95 / memory 95、净胜 0、p=1.0、账单 **¥4.1548** / 上限 ¥5.40，预注册 bar（净胜 ≥20 且 p<0.05）
+> **未达到**。同 lane 还有 12-19/12-20 三次：probe 24 题（+2，p=0.625，¥0.1620）；fresh-store all 1,532 题
+> （−2，p=0.878，¥7.2103，构造上不可达 bar）；train-warm-up all 1,532 题（+13，p=0.0984，未达 bar ≥16，
+> ¥32.0794）。② 旧账「nl2charts 独立 lane ¥0.4171」只记了 12-28 两次探针（¥0.2559 失败 + ¥0.1612 成功），
+> 漏了前述四次 **¥43.6065**；nl2charts lane 实际现金 **¥44.0236**（成功记录 ¥43.7677）。更正后：**没有**
+> 预注册的新付费候选，剩余新钱上限 **¥0**；路径只剩 P1（npm 凭据）→ P1b → P4。详见 §6。
 
 这份文档回答一个问题：截至 R469，文档里写着的「剩余步骤」是不是以最低成本、最快速度拿到
 SOTA 的路径。**答案是不是。** 下文先给出为什么，再给出重排后的关键路径、每一步的验收标准、
@@ -33,7 +41,7 @@ SOTA 的路径。**答案是不是。** 下文先给出为什么，再给出重�
   被 nl2charts 使用（issue #1 2026-12-19 开，挂 10 天）；没有 npm 包，任何外部复现、宿主
   接入、公开榜提交都无法发生。而这件「发布就绪」工作 100% 是零调用、零费用工程，真正缺的
   只是最后一步的 npm 凭据。
-- **重排后的顺序（箭头是硬前置：P1 → P1b、P1 → P4；P3 与 P1 并行）：**
+- **重排后的顺序（箭头是硬前置：P1 → P1b、P1 → P4；P3 已执行未过 bar，见下）：**
   1. **P0 发布就绪（本轮 R470，¥0，~1.5 小时墙钟）**：许可证、包 README、清单元数据、发布
      契约门、`release.yml`（缺省 dry-run）、CI 接线、测试、四份外部文档与两仓文档。
   2. **P1 真正发布（阻塞于 npm 凭据；凭据到位后 15 分钟，¥0）**：`release.yml` 以
@@ -48,11 +56,13 @@ SOTA 的路径。**答案是不是。** 下文先给出为什么，再给出重�
      （132→89/92）且仍放 poison（p10 仍 5 harmed），scope 门无物可读（0 条带 scope 标签）。
      7/7 findings 成立。**产品已默认 `minEvidence = 1`**，即胜者门无需改产品即可发货；只有出现新的
      可检验候选才付一次 ≤¥4 的确认（当前无候选被预注册）。
-  4. **P3 nl2charts semantic 512 题（~1 天，ceiling ¥5.40；与 P1 并行，不依赖 P1）**：唯一低成本的
-     外部宿主准确率读数（门槛：净胜 ≥20 且 p<0.05）。它是「记忆放大器」证据，不是 microglia 所在
-     领域的公开榜；按第 7/8 问的边界，它只作宿主臂，不算领域排名。nl2charts 的 `microglia-live.yml`
-     在 CI 内 `git clone` microglia 并 checkout pinned commit `f6688c22`（R469）再 build，**不需要
-     npm 产物**，所以这条线在 P1 之前就能跑。
+  4. **P3 nl2charts semantic 512 —— 已于 2026-12-20 执行，未达 bar（R473 更正）**：run `50559985521`，
+     control 95 / memory 95、净胜 0、p=1.0、账单 ¥4.1548 / 上限 ¥5.40（预注册 bar：净胜 ≥20 且
+     p<0.05）。同 lane 的 12-19/12-20 另有：fresh-store all 1,532 题（−2，p=0.878，¥7.2103）、
+     train-warm-up all 1,532 题（+13，p=0.0984，未达 bar ≥16，¥32.0794）、probe 24 题（+2，p=0.625，
+     ¥0.1620）。结论：nl2charts 宿主线当前无准确率增益（`accuracyLift: unproven`），**再付费需要
+     新的设计与新的预注册**；当前没有候选，新的钱上限 **¥0**。这条链路由 nl2charts 仓内
+     `microglia-live.yml` 拉 pinned microglia 源码运行，不需要 npm 产物。
   5. **P4 公开榜提交（外部 1–2 周，¥0）**：依赖 P1 的 npm 产物、cortex 最新代码（记忆层，
      评估对象是对 cortex 的增益）与官方协议；不重做「官方协议全量复现（¥550 级）」。
 - **继续排除：** npm 实际发布动作（本轮只做到「可发布」，等凭据）；官方协议全量复现（太贵）。
@@ -66,12 +76,16 @@ SOTA 的路径。**答案是不是。** 下文先给出为什么，再给出重�
 | R467 | 10.8972 | 三元组 leave-one-out | noput 81、nosearch/nonav 133 | 否 |
 | R468 | 7.3368 | 默认再注册 | `nonav` 132/134 成为默认（token −18.94%） | 否（口径内默认变更） |
 | R469 | 7.3252 | train split 泛化 | seen 134/140、held-out 132/134，与 nonav 打平 | 否 |
-| nl2charts 探针 | 0.4171 | pin 刷新 + 24 例探针 | control 3 / memory 2（净 −1，p=1.0） | 否（诊断性质） |
+| nl2charts probe（12-19，24 题） | 0.1620 | 连接器端到端 | control 1 / memory 3（净 +2，p=0.625） | 否（诊断性质） |
+| nl2charts all fresh-store（12-19，1,532 题） | 7.2103 | P3 新库基线 | 996 / 994（净 −2，p=0.878） | 否（构造上不可达 bar） |
+| nl2charts all + train warm-up（12-19，1,532 题） | 32.0794 | P0 训练预热确认性 | 991→1,004（净 +13，p=0.0984，bar ≥16 未达） | 否 |
+| nl2charts semantic 512（12-20） | 4.1548 | P1 语义反馈确认性 | 95 / 95（净 0，p=1.0，bar ≥20 未达） | 否 |
+| nl2charts probe ×2（12-28；0.2559 失败 + 0.1612 成功） | 0.4171 | pin 刷新 + 24 例 | control 3 / memory 2（净 −1，p=1.0） | 否（诊断性质） |
 
-合计约 **¥45.16** 的付费读数，全部落在同一 134 局盘（或 24 例探针）上；其中最后五轮没有
-任何一轮能改变「一个记分牌能否引用这个数字」。旧「剩余步骤」列的下一候选是再压 train
-bank（¥2–8）、nl2charts semantic（¥5.40）、nl2charts warm-up（¥43.80）——前两项仍不触碰
-公开榜，第三项单价太高且不是最小路径。**真正挡住 SOTA 的是：没有可发布产物、没有解释负
+合计约 **¥88.76** 的付费读数（最近五轮 ALFWorld ¥44.74 + nl2charts lane ¥44.02），
+其中最后五轮没有任何一轮能改变「一个记分牌能否引用这个数字」。旧「剩余步骤」列的下一候选是再压 train
+bank（¥2–8）、nl2charts semantic（¥5.40）、nl2charts warm-up（¥43.80）——**R473 更正：后两项已执行且未过
+bar（见上表），不再作为候选**；前一项仍不触碰公开榜。**真正挡住 SOTA 的是：没有可发布产物、没有解释负
 效果、没有公开榜提交。**
 
 ### 1.1 「负效果」问题为什么排第 3 而不是更后
@@ -97,12 +111,13 @@ bank（¥2–8）、nl2charts semantic（¥5.40）、nl2charts warm-up（¥43.80
 | **P1 发布动作** | 阻塞：npm 凭据/trusted publisher | 15 分钟（凭据到位后） | 0 | release workflow dry-run dispatch 成功；真实发布后 `npm view @agentix-e/microglia versions` 含 0.3.0；三包依赖版本正确；tag `v0.3.0`；issue #1 关闭 |
 | **P1b nl2charts 消费方去 pin（宿主侧）** | 依赖 P1（定义性：没有 npm 0.3.0 就没有可换的包；nl2charts `ci.yml` / `release.yml` / `microglia-live.yml` 现为 `git clone` + `checkout f6688c22` + build） | 0.5–1 小时 | 0 | nl2charts CI 用 npm 包而非 pinned source checkout，测试全绿 |
 | **P2 负效果量化** | **零调用部分 R471 完成**（`eval/results/poc-alfworld-negative-effect-r471.json`，¥0，约 80 分钟墙钟含 CI 修复）；7/7 findings；无候选需付费确认 | 0（仅当出现可检验候选时 ≤40 分钟确认） | 0（+ 条件性确认 ≤4） | 零调用重放记录：因子分解表 + 三门重放（entry/store/lexical）+ 7 findings 全部 holds；胜者门 = 产品默认 `minEvidence = 1`；若有新候选，单次预注册确认（门槛：harm 下降且准确率非劣，MDE 内） |
-| **P3 nl2charts semantic 512** | 尚未开始；**与 P1 并行，不依赖 P1**（宿主侧夹具 clone 并 checkout pinned microglia 源码） | ~1 天（含等待窗口） | ≤5.40 | 预注册净胜 ≥20 且 p<0.05；ceiling 触发即停 |
+| **P3 nl2charts semantic 512** | **已执行，未达 bar（12-20 run `50559985521`；R473 更正）**：95 / 95、净 0、p=1.0、¥4.1548/¥5.40 | — | 已花 4.1548 | 预注册 bar 净胜 ≥20 且 p<0.05（已判未达；同设计不可重跑） |
 | **P4 公开榜提交** | 外部依赖（cortex 发布、官方评测） | 1–2 周+ | 0 | 公开榜可复现条目（带 harness card 与成本）；不把内部 harness 读数当榜位 |
 
-**甘特图：** `figures/r472-path.svg`（上表 6 个条目的相对时间与成本，R472 重算：P1b 标为依赖 P1，
-P3 标为与 P1 并行）；依赖方向示意：`figures/r472-deps.svg`；R471 实际时间线：`figures/r471-gantt.svg`；
-R471/R470 版本保留为 `figures/r471-path.svg`、`figures/r470-path.svg`、`figures/r470-gantt.svg`。
+**甘特图：** `figures/r473-path.svg`（R473 重算：P3 划掉为已执行未过 bar，剩余仅 P1 → P1b → P4，
+新钱上限 ¥0）；依赖方向示意：`figures/r472-deps.svg`；R473 实际时间线：`figures/r473-gantt.svg`；
+R472/R471/R470 版本保留为 `figures/r472-path.svg`、`figures/r471-path.svg`、`figures/r470-path.svg`、
+`figures/r470-gantt.svg`。
 
 ### 2.1 依赖方向（R472 澄清）
 
@@ -122,8 +137,8 @@ AgentiX-E/microglia  ──(3) 只读引用/口径──▶  nl2charts 是领域
   后 `pnpm build`，再以 `--package ../microglia/packages/microglia` 驱动
   `test/fixtures/microglia/{bridge.ts,connector.test.ts}` 与 `eval/bird/microglia-live.ts`。
   这是「nl2charts 仓里的宿主侧夹具拉 microglia 源码」，不是 microglia 依赖 nl2charts 的源码。
-  **P3 的 `semantic` slice 走同一条链路**（`CEILING=5.40` 对应本表 P3 的 ceiling ¥5.40），所以
-  P3 不需要 npm 产物、不依赖 P1。
+  **`semantic` slice 走同一条链路**（`CEILING=5.40` 就是 12-20 那次 `semantic` 派发的 ceiling）。
+  该链路不需要 npm 产物、不依赖 P1——这也是为什么它在 P1 之前就已执行过（R473 更正，见 §2 表）。
 - **(2) P1b 就是把这第 (1) 条边里的「pin 源码」换成「npm 0.3.0」**：没有 P1 的真实 `npm publish`，
   npm 上就不存在 `@agentix-e/microglia@0.3.0`，nl2charts 无包可换——所以 P1b 对 P1 的依赖是
   **定义性的**，不是时序巧合。P1b 的验收也因此是「nl2charts CI 用 npm 包而非 pinned source checkout，
@@ -133,8 +148,8 @@ AgentiX-E/microglia  ──(3) 只读引用/口径──▶  nl2charts 是领域
   不 import nl2charts 代码；microglia 的 CI 也不 clone nl2charts。因此「microglia 的测评夹具依赖
   nl2charts」在工程上不成立——真正测宿主增益的夹具住在 **nl2charts 仓内**，由它拉 microglia 的 pin。
 
-**顺序结论：** `P1 → P1b`、`P1 → P4` 是硬前置；`P3 ∥ P1`（可并行），`P3` 与 `P1b` 互不阻塞。
-今天就能做的是：等 npm 凭据做 P1/P1b；或者先做 P3（≤¥5.40，需预注册）。
+**顺序结论：** `P1 → P1b`、`P1 → P4` 是硬前置。P3 已在 12-20 执行且未过 bar（R473 更正），没有可并行的
+付费项；今天能做的只有等 npm 凭据做 P1/P1b，或设计一条**新的**确认性臂并重新预注册（当前无候选）。
 
 ## 3. 本轮 P0 的具体闭环（对「可发布」的可执行定义）
 
@@ -218,3 +233,36 @@ MeClear（arXiv 2609.09115，任务条件化清除 + 留一 / Shapley）、MemDr
 单个 benchmark（ALFWorld held-out，134 局），外推到其他宿主是假设；③ scope 标签为空，scope 门
 「无物可读」而非「已证明无效」；④ lexical 门只检验 `task_kind` 词出现，不代表所有词法/语义门；
 ⑤ 本轮未做任何付费确认，未执行 `npm publish`。
+
+## 6. R473：计划纠错、账本补记与发布复验（¥0）
+
+**这一轮只做了一件必要的事：把旧账里的两处错误改对，并再次证明「现在可以 npm 发布」。**
+
+1. **P3 早已执行（12-20），不是「尚未开始」。** nl2charts `microglia-live` 在 12-19 与 12-20 共四次付费
+   派发（`live-pair.json` 产物均已下载复核）：probe（12-19）¥0.1620 / +2（p=0.625）；all fresh-store
+   ¥7.2103 / −2（p=0.878）；all + train warm-up ¥32.0794 / +13（p=0.0984，bar ≥16 未达）；semantic 512
+   ¥4.1548 / 0（p=1.0，bar ≥20 未达）。加 12-28 两次 probe（¥0.2559 失败 + ¥0.1612 成功），
+   **nl2charts lane 现金 ¥44.0236**（成功记录 ¥43.7677）。
+2. **旧账只记了 12-28 两次探针的 ¥0.4171。** 更正后全项目：microglia lane 成功记录 ¥417.7890 /
+   含 R434 失败 ¥420.6171；nl2charts lane 成功记录 ¥43.7677 / 含失败探针 ¥44.0236；
+   **合计成功记录 ¥461.5567，含失败现金 ¥464.6407**。
+3. **semantic 512 产物零调用复看（描述性，非因果）：** 512 题里 478 题首答错进入修复轮；memory 臂
+   430 题收到 pack（90%）。pack 送达的 430 题：control 57 胜 vs memory 54 胜（净 −3，精确 McNemar
+   p=0.76）；未收 pack 的 48 题：11 vs 9（净 −2，p=0.625）；memory 臂无需修复的 34 题：27 vs 32
+   （净 +5，p=0.125）。按语义类：values 406 题净 −5，column-count 72 题净 0。即「送达了 pack 的
+   多数题里，pack 没有带来净胜」——与 guide 78 的 `accuracyLift: unproven` 一致；分组是事后变量，
+   不作因果解释。
+4. **发布复验：** 当前 master head `770b9889` 上再派一次 `release.yml` 缺省 dry-run（`dry_run=true`，
+   run `52423451760`）→ **success**（09:14:58 GMT+8；`build, check, pack` success、
+   `publish (confirmed only)` skipped）。所以「可以 npm 发布」在最新 head 上成立，只缺 npm 凭据。
+5. **文献补扫（对齐 #8）：** MemGuard（arXiv 2608.21867，验证器信号作为持久生命周期元数据）、
+   MemDev-Bench（arXiv 2610.27524，无关历史增加「原本可解任务」的失败，主因是复用时不重评适用性）、
+   Anti-Persistence（arXiv 2610.27406，把合成指导当临时对象、用后即弃：59.9% vs 53.5%）、
+   DejaVuBench（arXiv 2612.10884，有记忆时种子间通过率标准差最高 41 点 vs 无记忆 5 点）、
+   Tree-of-Experience（arXiv 2606.06960，低重复环境下 mem0 比无记忆低 37%）、
+   Experience Rot（arXiv 2611.20922，工具静默变更后经验反而 23% vs 新手 63%）、
+   WikiTrace（arXiv 2611.14320，证据链可追问的记忆降低 memory-induced degradation）、
+   TEPA（arXiv 2608.07429，记忆污染使 append-only 在反转期 0.210 低于无记忆 0.309）。
+   共同结论：**修复点在准入/有效期/证据，而非「记得更多」**，与本仓 R471 的 entry 佐证门一致。
+6. **本轮未做（明确）：** 未执行任何 `npm publish`；未派发任何付费 sweep；未改 nl2charts 代码；
+   ALFWorld 同盘付费 sweep 继续冻结；官方协议全量复现仍排除。本轮 ¥0。
