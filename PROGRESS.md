@@ -37814,3 +37814,34 @@ kept 5 / broke 2），`external gate valid` 为 **false**。**0 模型调用、�
    扩到更多行；若不行，再按功效表重定预算（≥3pp 需要 ~¥149 或改设计）。
 
 **CI。** microglia `60cfc4f9` → ci `52538415423` success（14:11:49Z→14:28:17Z，16m28s；631 files / 11,972 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `f7550ccf` → docs ci `52538495095` success；issue #1 评论 `8188821063`。
+
+## R482 — 特征池化不能救回读侧门：item rung 仍是最优，异质性 Q=25.31/24 df（permutation p=0.393）（¥0）
+
+**做了什么。** 新增 `packages/microglia/src/eval/read-gate-pool.ts`、`bin/read-gate-pool.ts`、
+`eval/fixtures/read-gate-pool.json`、`eval/fixtures/read-gate-pool-features.json`、
+`eval/results/poc-read-gate-pool-r482.json`（schema `microglia.read-gate-pool/1`，metric
+`read-gate-pool@coarsening-ladder@committed-fold/1`）。**0 调用、¥0。**
+
+1. **特征回收（覆盖）。** 从 r152 / r152c 缓存臂 artefact 的 `storeItems.items` 回收 item 元数据
+   （kind / scope.field / status）：43 个 id 中 30 个有特征，覆盖 291 对中的 **138 对（47.42%）**；
+   其余 12 个 id 在各属性 rung 一律归入 `unknown`，不插补。来源 artefact 的 sha256 记在 features 夹具的 provenance 里。
+2. **粗化阶梯（五级，样本内 + 留一 fold）。**
+   - `item`：43 组，样本内 10 行准入 +3.0928pp（9 kept / 0 broke，p 0.003906），**LOFO covered 24 行、准入 7 行、+1.0309pp（p 0.453125）**；
+   - `kind`：4 组，LOFO covered 56 行但**准入 0**（池化证据为负，全拒，0.00pp）；
+   - `kind+field`：13 组，LOFO 52 行、准入 6、**−1.0309pp**（kept 1 / broke 4）；
+   - `kind+field+status`：17 组，样本内 10 行 +1.7182pp，LOFO 49 行、准入 9、**+0.3436pp**；
+   - `global`：1 组，准入 0（0.00pp）。
+   即：池化确实把覆盖从 24 行扩到 49–56 行，但把负的语料效应一并池进来，**没有一级超过 item 的 +1.0309pp**。
+3. **异质性检验（Cochran Q + 置换）。** 单一率 p = 26/62 = 0.419355；43 item 中 25 个有 discordant 事件；
+   **Q = 25.3123，df = 24**，2,000 次置换（seed 482，固定每个 item 的 discordant 数、只打乱哪些是 repair）
+   超越率 **0.393**；DerSimonian–Laird **τ² = 0.0233**。→ 观察到的 item 间差异就是单一率抽样出来的，
+   **没有可供门控捕捉的异质性**（比 R481「证据稀疏」更强的一句结论）。
+4. **判定。** featurePoolingBeatsItemLofo=false、bestLevelTurnsPositive=true（仅 item 级 +1.03pp）、
+   bestLevelSignificant=false、heterogeneityDetected=false、**dispatchRecommended=false**。
+5. **质量。** 39 测试、模块四维 **100/100/100/100**；`--check` 重新哈希六个 fold 并重算记录；
+   `pnpm eval:read-gate-pool` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **327 / 150,238**；
+   耦合账本重扫 **473 modules**。
+6. **未做。** 未派发任何付费调用（新钱 ¥0）、未 npm publish、未做 P4。
+   **下一步 R483：** 读侧准入在 43 item / 62 discordant 上已被证伪；机制杠杆转到「写什么」——
+   以 `kind=constraint` + `scope.field` 的字段级纠错为唯一写入形式（procedure 一律不写），
+   零调用先读已提交 fold 的字段级子集；若无信号，需按 R481 功效表重定预算（≥5pp 需 669 对 ≈ ¥53，≥3pp 需 1,859 对 ≈ ¥149）。
