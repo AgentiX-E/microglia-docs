@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1020" height="320" viewBox="0 0 1020 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <rect width="1020" height="320" fill="#ffffff"/>
-<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R474 path to SOTA - host lane moved into microglia; P1b removed; new-spend ceiling CNY 0</text>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R474b path to SOTA - P1 is not a hard prerequisite for P4; host lane in microglia; new-spend ceiling CNY 0</text>
 <text x="24" y="47" font-size="11.5" fill="#6b7280">Relative schedule from 29 Dec 09:50 GMT+8. Host lane uses published @agentix-e/nl2charts-ai@1.0.0 + workspace microglia: no publish needed for measurement. No npm publish performed.</text>
 <line x1="280.0" y1="62" x2="280.0" y2="238" stroke="#eef2f7"/>
 <text x="280.0" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Dec 29</text>
@@ -42,10 +42,10 @@
 <text x="24" y="180" font-size="10.2" fill="#1f2937">P2 negative-effect gate replay (R471) - done</text>
 <rect x="280.0" y="167" width="4.0" height="18" rx="3" fill="#15803d" opacity="0.9"/>
 <text x="290.0" y="180" font-size="9.3" fill="#374151">CNY 0 / 7/7 findings</text>
-<text x="24" y="212" font-size="10.2" fill="#1f2937">P4 leaderboard entry (after P1)</text>
+<text x="24" y="212" font-size="10.2" fill="#1f2937">P4 leaderboard entry (external; not blocked by P1)</text>
 <rect x="283.3" y="199" width="676.7" height="18" rx="3" fill="#0891b2" opacity="0.9"/>
 <text x="277.3" y="212" font-size="9.3" fill="#374151" text-anchor="end">CNY 0 / external 1-2 weeks</text>
 <text x="24" y="270" font-size="9.8" fill="#6b7280">Correction: the evaluation subject is microglia. The nl2charts scenario lane now lives in the microglia repo, pins the published @agentix-e/nl2charts-ai@1.0.0 exactly, resolves microglia from the workspace,</text>
 <text x="24" y="285" font-size="9.8" fill="#6b7280">and needs no npm publish. The seam record (scripted provider, zero calls) reads control 0/8 vs memory 8/8, +100.00pp, exact McNemar p=0.0078125, CNY 0 - wiring verification, not an accuracy claim.</text>
-<text x="24" y="300" font-size="9.8" fill="#6b7280">P1b (nl2charts drops its own pin) leaves this path. Remaining: P1 (npm credential) -&gt; P4. New-spend ceiling CNY 0; any new paid host-lane arm needs a fresh pre-registered design.</text>
+<text x="24" y="300" font-size="9.8" fill="#6b7280">P1b leaves this path. P1 (npm credential) and P4 (external) have no technical hard prerequisite between them: P1 only provides an optional npm pin; P4 waits on cortex and the official protocol. New-spend ceiling CNY 0.</text>
 </svg>
