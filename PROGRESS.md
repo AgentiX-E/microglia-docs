@@ -37585,3 +37585,5 @@ r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功
 4. **固化。** 新增 `packages/microglia/src/__tests__/cortex-dependency-direction.test.ts`（4 测）：
    manifest 无 cortex 依赖、生产源码无 cortex import、dist JS 无 cortex 运行时 import、结构存储契约
    作为注入缝存在；`typecheck:tests` 通过。
+5. **推送与 CI。** microglia 推 `d40ba030` → ci **`52445260405`** success 12:20 GMT+8；
+   docs 推 `c3476499` → docs CI **`52445289466`** success 12:02 GMT+8。

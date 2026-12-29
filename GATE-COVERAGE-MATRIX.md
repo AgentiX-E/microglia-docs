@@ -2472,3 +2472,6 @@ held writes, memory restores, guard asserts one digest.
 | docs 推 `82011781` → docs | **`52433560867`** success 10:30:39 GMT+8 |
 
 | docs 推 `d83e67ef`（R474c） → docs | **`52440825756`** success 11:28 GMT+8 |
+
+| microglia 推 `d40ba030`（R474d） → ci | **`52445260405`** success 12:20 GMT+8 |
+| docs 推 `c3476499`（R474d） → docs | **`52445289466`** success 12:02 GMT+8 |
