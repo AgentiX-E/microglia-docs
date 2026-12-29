@@ -37745,7 +37745,12 @@ harm **8 → 0**、help **9 → 7（77.8%，preserve 地板 0.75）**，六条�
 6. **公开侧同步。** `docs/BENCHMARKS.md` 新增 **R479: the same sentence as arithmetic, at zero calls**（三臂表 +
    四条候选落位 + 六判定 + 范围声明），`docs/USER-GUIDE.md` 新增 **§35 Testing a read-side admission rule before
    paying for a run**（含命令与如何换成自己的对比）。英文、无 CJK、无相对链接、不触 README 层表、不涉任何内部仓。
-7. **本轮未做（明确）。** 未 npm publish；未派发任何付费调用；未跑 retail 114×4；未做 P4。
+7. **推送与 CI。** microglia 推 `efb88d23`（代码/夹具/文档）→ ci `52518981141` **failure**：step 51
+   `coupling ledger failed: the committed snapshot still describes the tree it was taken from`（新模块使快照过期）；
+   重扫 `eval/results/poc-coupling.json` 后推 `0cad8896` → ci `52521323697` **success**（12:32:33Z→12:54:25Z，
+   21m52s，629 files / 11,920 passed / 3 skipped，覆盖 99.91 / 99.67 / 99.96 / 99.91）。docs 推 `eeecf698` →
+   docs ci `52519040135` success。
+8. **本轮未做（明确）。** 未 npm publish；未派发任何付费调用；未跑 retail 114×4；未做 P4。
    **下一步（R480）：把这套规则接到已 committed 的 fold 上（不是教学夹具）：用现有 arm 逐题的 (without, served)
    重放算真实读侧 treatment effect 与 harmRate，看 −3.44pp 能否被准入规则拉正；仍是 ¥0 的离线重放，出正信号
    后再决定是否花 ¥36–72 跑 retail 114×4。**

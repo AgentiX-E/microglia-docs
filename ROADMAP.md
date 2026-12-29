@@ -16064,3 +16064,5 @@ entry corroboration gate 零调用清零 harm，lexical gate 赔 20% clean。五
 `reference` 且换掉不变；25 测试、四维 100%；已接 `pnpm check` 与 `ci.yml`；公开侧 BENCHMARKS 新增 R479 节、
 USER-GUIDE 新增 §35。**下一步 R480：** 把同一规则接到已 committed 的 fold（离线重放逐题 (without, served)），
 看 −3.44pp 能否被拉正，再决定是否花 ¥36–72 跑 retail 114×4。
+
+**CI。** `efb88d23` ci `52518981141` failure（耦合快照过期）→ 重扫账本 `0cad8896` ci `52521323697` success（21m52s）。

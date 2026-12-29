@@ -23157,4 +23157,6 @@ lexical kind gate 赔 clean ≥20%。五篇文献 2611.36401 / 2606.06054 / 2609
 **范围声明。** dimensions 三条（within-fixture comparable / published not-comparable / leaderboard not-comparable）。
 **门禁。** 四维覆盖 100/100/100/100；`pnpm check` + `ci.yml` 双接；`--check` 无记录即失败、篡改即失败。
 **公开侧。** BENCHMARKS 新增 R479 节、USER-GUIDE §35；英文、无 CJK、无跨仓引用。
+**CI。** `efb88d23` 失败（`coupling ledger failed`，新模块使快照过期）→ 重扫 `eval/results/poc-coupling.json`
+推 `0cad8896` → ci `52521323697` success（629 files / 11,920 passed / 3 skipped；99.91/99.67/99.96/99.91）。
 **下一轮。** R480 把规则接到已 committed fold 的离线重放。
