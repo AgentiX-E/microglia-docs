@@ -2470,3 +2470,5 @@ held writes, memory restores, guard asserts one digest.
 | release workflow dry-run（缺省 `dry_run=true`，head `2eabe2a4`） | run **`52433310540`** success 10:29:03 GMT+8（`build, check, pack` success / `publish (confirmed only)` skipped） |
 | 三仓 issues/PR/安全告警巡检 | microglia #1 OPEN（发布凭据，非缺陷）；microglia-docs 0；nl2charts #2 OPEN（readback 频道）；全仓 0 PR；Dependabot/secret-scanning 未启用（403/404） |
 | docs 推 `82011781` → docs | **`52433560867`** success 10:30:39 GMT+8 |
+
+| docs 推 `d83e67ef`（R474c） → docs | **`52440825756`** success 11:28 GMT+8 |
