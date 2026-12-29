@@ -4,41 +4,37 @@
 <text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8. Paid this round: CNY 0. No npm publish. Cumulative: CNY 461.5567 success-record (CNY 464.6407 cash incl. failed dispatches).</text>
 <line x1="280.0" y1="62" x2="280.0" y2="224" stroke="#eef2f7"/>
 <text x="280.0" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:09</text>
-<line x1="370.7" y1="62" x2="370.7" y2="224" stroke="#eef2f7"/>
-<text x="370.7" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:11</text>
-<line x1="461.3" y1="62" x2="461.3" y2="224" stroke="#eef2f7"/>
-<text x="461.3" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:13</text>
-<line x1="552.0" y1="62" x2="552.0" y2="224" stroke="#eef2f7"/>
-<text x="552.0" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:15</text>
-<line x1="642.7" y1="62" x2="642.7" y2="224" stroke="#eef2f7"/>
-<text x="642.7" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:17</text>
-<line x1="733.3" y1="62" x2="733.3" y2="224" stroke="#eef2f7"/>
-<text x="733.3" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:19</text>
-<line x1="824.0" y1="62" x2="824.0" y2="224" stroke="#eef2f7"/>
-<text x="824.0" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:21</text>
-<line x1="914.7" y1="62" x2="914.7" y2="224" stroke="#eef2f7"/>
-<text x="914.7" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:23</text>
+<line x1="410.4" y1="62" x2="410.4" y2="224" stroke="#eef2f7"/>
+<text x="410.4" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:11</text>
+<line x1="540.7" y1="62" x2="540.7" y2="224" stroke="#eef2f7"/>
+<text x="540.7" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:13</text>
+<line x1="671.1" y1="62" x2="671.1" y2="224" stroke="#eef2f7"/>
+<text x="671.1" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:15</text>
+<line x1="801.4" y1="62" x2="801.4" y2="224" stroke="#eef2f7"/>
+<text x="801.4" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:17</text>
+<line x1="931.8" y1="62" x2="931.8" y2="224" stroke="#eef2f7"/>
+<text x="931.8" y="236" font-size="10" fill="#6b7280" text-anchor="middle">09:19</text>
 <text x="24" y="80" font-size="10" fill="#1f2937">read 6 nl2charts live artifacts + bills</text>
-<rect x="280.0" y="69" width="136.0" height="16" rx="3" fill="#0891b2" opacity="0.9"/>
-<text x="422.0" y="80" font-size="9.2" fill="#374151">found semantic 512 already ran 12-20 (net 0, p=1.0)</text>
+<rect x="280.0" y="69" width="195.5" height="16" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="481.5" y="80" font-size="9.2" fill="#374151">found semantic 512 already ran 12-20 (net 0, p=1.0)</text>
 <text x="24" y="102" font-size="10" fill="#1f2937">zero-call re-read of semantic cases</text>
-<rect x="416.0" y="91" width="60.4" height="16" rx="3" fill="#0e7490" opacity="0.9"/>
-<text x="482.4" y="102" font-size="9.2" fill="#374151">430 packs: 57 vs 54 (net -3, p=0.76)</text>
+<rect x="475.5" y="91" width="86.9" height="16" rx="3" fill="#0e7490" opacity="0.9"/>
+<text x="568.4" y="102" font-size="9.2" fill="#374151">430 packs: 57 vs 54 (net -3, p=0.76)</text>
 <text x="24" y="124" font-size="10" fill="#1f2937">dispatch release dry-run on head 770b9889</text>
-<rect x="522.5" y="113" width="28.0" height="16" rx="3" fill="#15803d" opacity="0.9"/>
-<text x="556.5" y="124" font-size="9.2" fill="#374151">run 52423451760 success (publish skipped)</text>
+<rect x="628.7" y="113" width="40.2" height="16" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="674.9" y="124" font-size="9.2" fill="#374151">run 52423451760 success (publish skipped)</text>
 <text x="24" y="146" font-size="10" fill="#1f2937">correct SOTA-PATH (P3 done+missed, ledger, sec 6)</text>
-<rect x="552.0" y="135" width="75.6" height="16" rx="3" fill="#b45309" opacity="0.9"/>
-<text x="633.6" y="146" font-size="9.2" fill="#374151">new ceiling CNY 0; path P1 -&gt; P1b -&gt; P4</text>
+<rect x="671.1" y="135" width="86.9" height="16" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="764.0" y="146" font-size="9.2" fill="#374151">new ceiling CNY 0; path P1 -&gt; P1b -&gt; P4</text>
 <text x="24" y="168" font-size="10" fill="#1f2937">append 6 internal docs (PROGRESS/ROADMAP/...)</text>
-<rect x="627.6" y="157" width="60.4" height="16" rx="3" fill="#0e7490" opacity="0.9"/>
-<text x="694.0" y="168" font-size="9.2" fill="#374151">ledger: total CNY 464.6407 cash</text>
+<rect x="758.0" y="157" width="38.0" height="16" rx="3" fill="#0e7490" opacity="0.9"/>
+<text x="802.0" y="168" font-size="9.2" fill="#374151">ledger: total CNY 464.6407 cash</text>
 <text x="24" y="190" font-size="10" fill="#1f2937">figures r473-path + r473-gantt + check-docs</text>
-<rect x="688.0" y="179" width="68.0" height="16" rx="3" fill="#0e7490" opacity="0.9"/>
-<text x="762.0" y="190" font-size="9.2" fill="#374151">docs gates 12 files passed</text>
-<text x="24" y="212" font-size="10" fill="#1f2937">push microglia-docs (main) + docs ci</text>
-<rect x="869.3" y="201" width="45.3" height="16" rx="3" fill="#15803d" opacity="0.9"/>
-<text x="863.3" y="212" font-size="9.2" fill="#374151" text-anchor="end">success 09:23:00 GMT+8</text>
+<rect x="796.0" y="179" width="21.7" height="16" rx="3" fill="#0e7490" opacity="0.9"/>
+<text x="823.7" y="190" font-size="9.2" fill="#374151">docs gates 12 files passed</text>
+<text x="24" y="212" font-size="10" fill="#1f2937">push microglia-docs 5e172eff + docs ci 52423904198</text>
+<rect x="817.7" y="201" width="77.1" height="16" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="811.7" y="212" font-size="9.2" fill="#374151" text-anchor="end">success 09:18:26 GMT+8</text>
 <text x="24" y="250" font-size="9.8" fill="#6b7280">Two old-ledger errors corrected: P3 semantic 512 was already executed on 12-20 (95 vs 95, net 0, p=1.0, CNY 4.1548 / 5.40, bar missed), and the nl2charts lane had</text>
 <text x="24" y="265" font-size="9.8" fill="#6b7280">spent CNY 44.0236 cash (success-record 43.7677), of which the ledger recorded only the 12-28 probes (CNY 0.4171); CNY 43.6065 was missing. Head 770b9889 release dry-run is green.</text>
 <text x="24" y="280" font-size="9.8" fill="#6b7280">Consequence: no pre-registered paid candidate remains; new-spend ceiling is CNY 0 and the path is P1 (npm credential) -&gt; P1b (host drops pin) -&gt; P4 (public entry).</text>

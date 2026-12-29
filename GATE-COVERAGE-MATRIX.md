@@ -2448,3 +2448,4 @@ held writes, memory restores, guard asserts one digest.
 | release workflow dry-run（缺省 `dry_run=true`，head `770b9889`） | run **`52423451760`** success 09:14:58 GMT+8（`build, check, pack` success / `publish (confirmed only)` skipped） |
 | nl2charts 产物复核（6 次派发 `live-pair.json`） | 账单与读数逐项等于本文表（semantic 512：95/95、p=1.0、¥4.154788；probe×2 等） |
 | 三仓 issues/PR/安全告警巡检 | microglia #1 OPEN（发布凭据，非缺陷）；microglia-docs 0；nl2charts #2 OPEN（readback 频道）；全仓 0 PR；Dependabot/secret-scanning 未启用（403/404）、code-scanning 未分析（404） |
+| docs 推 `5e172eff` → docs | **`52423904198`** success 09:18:26 GMT+8 |
