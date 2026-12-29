@@ -37720,3 +37720,32 @@ npm publish、未触碰 P4**：
 8. **本轮未做（明确）。** 未执行 npm publish；未派发任何付费调用；未跑 retail 114×4（下一步）；未做 P4。
    **下一步（R479）：读侧 causal gate 的零调用夹具（CMTE 最小版），先量化「准入/清除」在已 committed 的
    fold 上能否把 −3.44pp 拉正，再决定是否花 ¥36–72 跑 retail 114×4。**
+
+
+## R479（29 Dec 19:50 GMT+8）— 读侧反事实准入门的零调用算术：135 行规则把 harm 从 8 清零、留 77.8% help
+
+**结论先行。** R478 把「读边界准入」定为第一瓶颈，R479 把它落成可复算的算术：`counterfactual-read-gate`
+（schema `microglia.counterfactual-read-gate/1`，metric `counterfactual-read-gate@cmte@fixture@1`）在 4 个教学候选
+记录、40 对 held-out 对比上给出三臂读数 **never 0.625 (25/40) → always 0.650 (26/40) → gate 0.800 (32/40)**，
+harm **8 → 0**、help **9 → 7（77.8%，preserve 地板 0.75）**，六条判定全真。**0 模型调用、¥0**。
+
+1. **规则只有三行。** `treatmentEffect = mean(served) − mean(without)`；`harmRate = 由成功变失败的对数占比`；
+   `admit iff treatmentEffect > minTreatmentEffect 且 harmRate <= harmTolerance`。四个候选落位符合规则预期：
+   `useful-rule` 准入、`harmful-rule` 以 harmRate 0.40 拒绝、`inert-rule` 零效应拒绝、`mixed-rule` 正 harm 拒绝。
+2. **判定不来自常量。** 六条（gateBeatsNever / gateBeatsAlways / harmDrops / helpPreserved / noHarmAdmitted /
+   gateValid）全是夹具对比的算术；测试构造了降级夹具（全拒、全收、help 崩、准入了仍 harm）逐个把 `gateValid`
+   翻成 false，证明判定确实随数据走而非随常量走。
+3. **论文数字被隔离。** ConMem 75.16%、MeClear 82.3%、MemGate 27.0%→3.5% 只存在于夹具 `reference` 字段，
+   测试断言「换掉 reference 后三臂与判定逐字段不变」。
+4. **范围声明写在记录里。** `dimensions` 三条：within-fixture arbitration = comparable；published ConMem/MeClear
+   = not-comparable；leaderboard pass@k = not-comparable。`limitations` 三条同义重申：非 MeClear/ConMem 实跑、
+   夹具是教学对比而非实测轨迹、无 LLM/embedding/网络调用。
+5. **质量门。** 25 个测试，模块四维覆盖率 **100/100/100/100**；接入 `pnpm check` 链与 `ci.yml` 的 gate 列表；
+   `--check` 强制「无记录不算通过」（先写后校），篡改任一臂、schema、sha256 均报错。
+6. **公开侧同步。** `docs/BENCHMARKS.md` 新增 **R479: the same sentence as arithmetic, at zero calls**（三臂表 +
+   四条候选落位 + 六判定 + 范围声明），`docs/USER-GUIDE.md` 新增 **§35 Testing a read-side admission rule before
+   paying for a run**（含命令与如何换成自己的对比）。英文、无 CJK、无相对链接、不触 README 层表、不涉任何内部仓。
+7. **本轮未做（明确）。** 未 npm publish；未派发任何付费调用；未跑 retail 114×4；未做 P4。
+   **下一步（R480）：把这套规则接到已 committed 的 fold 上（不是教学夹具）：用现有 arm 逐题的 (without, served)
+   重放算真实读侧 treatment effect 与 harmRate，看 −3.44pp 能否被准入规则拉正；仍是 ¥0 的离线重放，出正信号
+   后再决定是否花 ¥36–72 跑 retail 114×4。**

@@ -23145,3 +23145,16 @@ IBM 67.5；82.5%（40 题 pass@1）与 pass^4/114 题不可同轴。
 lexical kind gate 赔 clean ≥20%。五篇文献 2611.36401 / 2606.06054 / 2609.09115 / 2610.33432 / 2607.06595
 共指「读边界准入」；`docs/BENCHMARKS.md` 新增 The negative-effect literature 一节（英文、无跨仓引用）。
 **下一轮。** 读侧 causal gate 零调用夹具。
+
+
+## R479 — 读侧反事实准入门的零调用算术（29 Dec 19:50 GMT+8）
+
+**范围。** 新增 `packages/microglia/src/eval/counterfactual-read-gate.ts` + bin + 夹具 + 25 测试；**¥0、0 调用、
+未 npm publish、未做 P4**。
+**读数。** never 0.625 (25/40)、always 0.650 (26/40)、gate 0.800 (32/40)；harm 8→0；help 9→7（77.8%，地板 0.75）；
+准入 `useful-rule`，拒绝 `harmful-rule`(harm 0.40)/`inert-rule`(零效应)/`mixed-rule`(正 harm)。
+**判定。** 六条全为夹具算术；降级夹具逐个翻 false；`reference` 换掉后三臂与判定不变（测试断言）。
+**范围声明。** dimensions 三条（within-fixture comparable / published not-comparable / leaderboard not-comparable）。
+**门禁。** 四维覆盖 100/100/100/100；`pnpm check` + `ci.yml` 双接；`--check` 无记录即失败、篡改即失败。
+**公开侧。** BENCHMARKS 新增 R479 节、USER-GUIDE §35；英文、无 CJK、无跨仓引用。
+**下一轮。** R480 把规则接到已 committed fold 的离线重放。

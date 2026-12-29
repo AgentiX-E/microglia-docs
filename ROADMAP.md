@@ -16055,3 +16055,12 @@ audit:vocabulary、release:check、check-workflows（21 文件）、coupling led
 entry corroboration gate 零调用清零 harm，lexical gate 赔 20% clean。五篇 2026 文献
 （2611.36401 / 2606.06054 / 2609.09115 / 2610.33432 / 2607.06595）指向读边界准入。
 **下一步 R479：** 读侧 causal gate 零调用夹具，再决定是否花 ¥36–72 跑 retail 114×4。
+
+
+## R479 — 读侧反事实准入门（29 Dec 19:50 GMT+8）
+
+**¥0、0 调用。** `counterfactual-read-gate`（`microglia.counterfactual-read-gate/1`）在 4 候选 / 40 held-out 对上：
+**never 0.625 → always 0.650 → gate 0.800**，harm **8→0**，help **9→7（77.8%）**，六判定全真；论文数字隔离在
+`reference` 且换掉不变；25 测试、四维 100%；已接 `pnpm check` 与 `ci.yml`；公开侧 BENCHMARKS 新增 R479 节、
+USER-GUIDE 新增 §35。**下一步 R480：** 把同一规则接到已 committed 的 fold（离线重放逐题 (without, served)），
+看 −3.44pp 能否被拉正，再决定是否花 ¥36–72 跑 retail 114×4。

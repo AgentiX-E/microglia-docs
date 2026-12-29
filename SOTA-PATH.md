@@ -368,3 +368,17 @@ coupling ledger 全过。**¥0、0 模型调用、未执行 npm publish、未做
    2609.09115 *MeClear*；2610.33432 *ConMem*；2607.06595 *AM-Sentry*。
 5. **下一步 R479。** 读侧 causal gate 的零调用夹具（CMTE 最小版），先看能否把 −3.44pp 拉正，再决定是否
    花 ¥36–72 跑 retail 114×4。
+
+
+## 10. R479：读侧反事实准入门作为零调用算术（三臂 0.625/0.650/0.800，harm 8→0）
+
+1. **做了什么。** 把 R478 的「读边界准入」落成 `counterfactual-read-gate`：每候选 `treatmentEffect = mean(served)
+   − mean(without)`、`harmRate`，`admit iff effect > 0.05 且 harmRate <= 0.05`；三臂 never/always/gate 在同一
+   held-out 对集上比。
+2. **读数。** never 0.625 (25/40)、always 0.650 (26/40)、gate 0.800 (32/40)；harm 8→0；help 9→7 = 77.8%（地板
+   75%）。四候选：准入 1、拒绝 3（harm 0.40 / 零效应 / 正 harm）。
+3. **判定与隔离。** 六条判定为夹具算术、降级夹具可翻；论文数字只在 `reference`，换掉后三臂不变。
+4. **边界。** 这是仲裁规则的算术，不是 MeClear/ConMem 实跑、不是榜上读数，教学夹具不是实测轨迹。
+5. **成本。** 0 调用、¥0、25 测试、四维 100%。
+6. **下一步。** R480 离线重放已 committed fold 的逐题 (without, served)，先看 −3.44pp 能否拉正，再决定
+   ¥36–72 的 retail 114×4。
