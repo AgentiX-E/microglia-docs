@@ -16002,3 +16002,15 @@ workspace，内部依赖可 resolve，不需要等 SDK 发布；发布要三包�
 8 例 control 0/8 vs memory 8/8、+100.00pp、精确 McNemar p=0.0078125、¥0（**接线验证，非准确率声明**）。
 ③ `release.yml` publish 改为校验三个 tarball 版本一致后并发 `npm publish`，无 sdk → ui → server 顺序。
 ④ 剩余路径只剩 **P1（npm 凭据，15 分钟，¥0）→ P4**；P1b 移出本路线。本轮未执行 `npm publish`，¥0。
+
+## R475 — microglia 仓文档-代码统一与 QUICKSTART（29 Dec 13:05 GMT+8）
+
+**判断先行。** 用户要求保持方案 A 并先不 npm 发布。本轮只做仓内文档与一致性加固，**¥0、0 模型调用**：
+清除 microglia 仓中对 microglia-docs 仓的全部引用（代码/注释/测试/文档/eval 结果/工作流/脚本/实验目录，
+全仓检索 0 命中）；新增 `docs/QUICKSTART.md` + `examples/quickstart.mjs` + `bootstrap`/`example`/`pack:local`
+脚本，重写 `USER-GUIDE.md` 导航与完整目录（176 锚点 0 缺失、260 编号标题无重复、47 节引用 0 缺失）；
+修正 `JsonlJournal` 导入、错位小节与 14–16 / 33–34 重编号、bench 十年臂与 README 层表/覆盖率数字；
+`audit.mjs` boundary 改白名单并纳入 `QUICKSTART.md`。全量 `pnpm test` 628 files / 11,895 passed /
+3 skipped，覆盖率 99.91/99.66/99.96/99.91；typecheck 三链、audit:repo、audit:vocabulary、check-workflows、
+release:check、bench（10 arms / 17 gates）、coupling ledger 与受影响 eval `--check` 全过。
+microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 的 note 措辞改动后，引用它的 `telecom-asks.json` 源摘要未更新）→ 更新摘要 `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8。方案 A 与「不 npm 发布」保持不变。

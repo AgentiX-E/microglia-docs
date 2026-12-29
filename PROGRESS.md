@@ -37587,3 +37587,36 @@ r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功
    作为注入缝存在；`typecheck:tests` 通过。
 5. **推送与 CI。** microglia 推 `d40ba030` → ci **`52445260405`** success 12:20 GMT+8；
    docs 推 `c3476499` → docs CI **`52445289466`** success 12:02 GMT+8。
+
+## R475（29 Dec 13:05 GMT+8）— microglia 仓文档与代码完全统一：清除跨仓引用、内置 QUICKSTART 与可运行示例
+
+**结论先行。** 用户要求保持方案 A（cortex 结构契约 type-only + 宿主注入存储，不改 npm 运行时依赖）、
+深入核对文档与代码并保持完全一致、microglia 仓内提供详尽用户指南以降至最低使用门槛、microglia 仓
+代码与文档不得提及 microglia-docs 仓，且先不执行 npm 发布。本轮 **¥0、0 模型调用、未执行 npm publish**：
+
+1. **跨仓引用清零。** microglia 仓全量检索 `microglia-docs` / `docs repository` 等为 0；代码注释、
+   eval 驱动与记录、工作流、脚本、实验目录统一改为中性措辞（`the audit record` / `the design record` /
+   `the registration log` 等）；`registered` 字段改为 `R30 (pre-registered)` 等并同步
+   `eval/results/poc-*.json`；删除依赖 sibling 仓的 `experiments/r293/consistency/`；`audit.mjs` 的
+   `boundary` 规则改为白名单（根只允许 `README.md` / `CHANGELOG.md`，`docs/` 只允许 6 份外部文档）。
+2. **用户指南（降低门槛）。** 新增 `docs/QUICKSTART.md`（8 节：需求 → 构建与示例 → 接入自己的应用 →
+   存储选择 → 教自己的域 → HTTP/browser/MCP → 零成本验证命令 → 排错 → 延伸阅读）与可运行零模型示例
+   `examples/quickstart.mjs`；新增脚本 `bootstrap` / `example` / `pack:local`，`.gitignore` 忽略
+   `dist-packages/`；`USER-GUIDE.md` 重写开头与完整生成目录（176 个锚点全部可解析、260 个编号标题无重复、
+   47 个节引用全部命中），并明确节号为稳定交叉引用键。
+3. **文档-代码一致性。** 修正 `JsonlJournal` 导入为 `@agentix-e/microglia/memory/node`（README /
+   USER-GUIDE / 子包 README）；修正错位小节 `13.23–13.28` 并重编号（14→15、15→16、15→33、16→34）；
+   把孤立段落并入 §12 第 14 条；bench 统一为十年臂（`README` / `ARCHITECTURE` / `QUICKSTART`）；
+   README 层表更新为 eval 323 modules / 148,391 lines / 63、覆盖率与用例数
+   **99.91 / 99.66 / 99.96 / 99.91 / 11,895 tests**。
+4. **修复批量替换缺陷。** 三个 `eval/bin` 与四个测试里被误替换成裸词的 `the audit record` 常量恢复为
+   `AUDIT_PATH`；全仓语法/类型检查回到零错误。
+5. **验证（全部零成本）。** `pnpm typecheck`、`typecheck:tests`、`typecheck:lanes` 通过；全量
+   `pnpm test`：**628 files / 11,895 passed / 3 skipped**，覆盖率 99.91 / 99.66 / 99.96 / 99.91；
+   `pnpm audit:repo`、`audit:vocabulary`（16 files / 0 hits）、`check-workflows.py`（21 文件）、
+   `release:check`（3 packages / 14 subpaths / tarballs ok）、`pnpm example`、`pnpm bench`（10 arms /
+   17 gates）、`check-coupling-ledger`（12 checks / 469 modules / 7 adapter / 67 deferred / core coupled=0）、
+   `eval:nl2charts-host-lane -- --check` 以及 13 个受影响 eval 的 `--check` 全部通过。
+6. **诚实边界。** 本轮不改运行时行为、不改依赖方向（方案 A 保持）、未执行 npm publish、未派发付费调用；
+   新增示例为确定性零模型规则回放；§12 第 14 条内容来自已记录的 R471 零调用读数（未新测）。
+7. **推送与 CI。** microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 源摘要随 note 措辞改动失配）→ 更新摘要 `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8。

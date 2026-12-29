@@ -23064,3 +23064,25 @@ cost `{0, 0}`；`--check` 字节级重算。③ `release.yml` 校验 `tarballs d
 **诚实边界。** ① seam 读数是脚本化 provider 的接线验证，**不代表任何模型的准确率**；② 真实模型下
 宿主线是否增益仍是开放问题，需新预注册设计才付费（当前新钱上限 ¥0）；③ 未执行 `npm publish`；
 ④ 无密钥/PAT 入库；无 mock/skip/continue-on-error。
+
+## R475 · 审计：microglia 仓外泄引用、文档-代码漂移与批量替换缺陷（29 Dec 13:05 GMT+8）
+
+**审计对象。** microglia 仓全部 Markdown / TS / Python / JSON / 工作流 / 脚本中的跨仓引用；README、
+USER-GUIDE、ARCHITECTURE、BENCHMARKS、GLOSSARY 与代码事实的一致性；用户指南的可导航性与最小上手路径。
+
+**发现与修复。** ① 跨仓引用（microglia-docs 及 docs repository 等）在代码、注释、测试、eval 结果、
+工作流、脚本、实验目录中大量存在 → 全部中性化，删除依赖 sibling 仓的 `experiments/r293/consistency/`，
+`registered` 字段与 `poc-*.json` 同步；全仓检索 0 命中。② README/USER-GUIDE/子包 README 的
+`JsonlJournal` 导入指向不存在入口 → 改为 `@agentix-e/microglia/memory/node`。③ USER-GUIDE 小节编号
+错位（13.23–13.28 位于 14 之后）与 14/15/16 节重号 → 修正并重编号，新增稳定节号约定与生成目录
+（176 锚点全部解析）。④ bench 臂数在 ARCHITECTURE/QUICKSTART 仍写 nine → 统一 ten；README 层表
+eval 行数 148,390 → 148,391（readme-layers 门禁发现）；覆盖率/用例数更新为 11,895。
+⑤ 批量替换把测试与 bin 中的字符串常量写成裸词导致 TS 语法错误 → 统一恢复为 `AUDIT_PATH` 常量。
+⑥ `audit.mjs` boundary 规则易误伤新文档 → 改白名单并纳入 QUICKSTART。
+
+**验收与诚实边界。** 全量 `pnpm test` 628 files / 11,895 passed / 3 skipped，覆盖率 99.91 / 99.66 /
+99.96 / 99.91（四维 ≥95）；typecheck、typecheck:tests、typecheck:lanes、audit:repo、audit:vocabulary、
+check-workflows（21 文件）、release:check（3 packages / 14 subpaths）、bench（10 arms / 17 gates）、
+coupling ledger（12 checks / 469 modules / 67 deferred / core coupled=0）、host-lane 及 13 个受影响
+eval `--check` 全过。**未执行 npm publish、未派发付费调用、未改运行时行为与依赖方向（方案 A）**；
+无密钥/PAT 入库；无 mock/skip/continue-on-error。推送：microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 的 note 措辞改动导致 `telecom-asks.json` 记的源 sha256 失配，本地 python 门禁复现并更新摘要后 `--check-asks`/`--verify-asks` 通过）→ `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8。
