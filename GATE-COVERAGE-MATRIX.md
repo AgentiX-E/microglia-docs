@@ -2436,4 +2436,4 @@ held writes, memory restores, guard asserts one digest.
 | `check-chain.test.ts` / `docs-commands.test.ts` / `readme-layers.test.ts` | 通过 |
 | `node scripts/check-docs.mjs`（docs 仓） | 通过 |
 | 回读推 `770b9889` → ci | **`52416102129`** success 08:42:26 GMT+8 |
-| docs 推 `pending` → docs | **`pending`** success pending GMT+8 |
+| docs 推 `bcc3d1ff` → docs | **`52419195582`** success 08:43:43 GMT+8 |

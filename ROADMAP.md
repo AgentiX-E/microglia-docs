@@ -15960,5 +15960,5 @@ findings=7/7`。全量 `pnpm test` 623 files / 11,858 passed / 3 skipped，覆�
 checks / 466 模块（eval 层 320 文件 / 147,875 行）。CI：首推 `625a1a34` → `52413432449` failure
 （`eval:resolution` V69 把新记录的 `arms` 当已发布臂，18/127 dropped）→ `bin/resolution.ts` 按 schema
 显式跳过（重生 `poc-resolution.json` 逐字不变，23 artefacts / 109 rows）→ 复推 `770b9889` → `52416102129`
-success 08:42:26 GMT+8；docs 推 `pending` → `pending` success pending GMT+8。本轮 ¥0，累计成功
+success 08:42:26 GMT+8；docs 推 `bcc3d1ff` → `52419195582` success 08:43:43 GMT+8。本轮 ¥0，累计成功
 记录口径 **¥417.7890**（含 R434 失败派发现金 ¥420.6171）。

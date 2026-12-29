@@ -37436,7 +37436,7 @@ core coupled 0；`check-chain` / `docs-commands` / `readme-layers` 通过。
 （与 `public-matrix` / `alfworld-submission` 同类，附注释）；`POC_RESULT_DIR` 重生与已提交
 `poc-resolution.json` 逐字相同（23 artefacts / 109 rows / 18 decided，V69–V71 全 pass），`pnpm check` 链
 `eval:resolution` 之后到 `release:check` 全段本地复跑 EXIT=0 → 复推 `770b9889` → ci `52416102129` success
-08:42:26 GMT+8；microglia-docs `pending` → docs `pending` success pending GMT+8；回填引用后再次
+08:42:26 GMT+8；microglia-docs `bcc3d1ff` → docs `52419195582` success 08:43:43 GMT+8；回填引用后再次
 推送。
 
 **成本。** 本轮 ¥0；累计成功记录口径 **¥417.7890**；含 R434 失败派发现金 **¥420.6171**；nl2charts
