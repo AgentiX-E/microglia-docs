@@ -37715,6 +37715,8 @@ npm publish、未触碰 P4**：
 6. **公开侧同步。** `AgentiX-E/microglia` 的 `docs/BENCHMARKS.md` 新增
    **The negative-effect literature, read in December 2026**（五篇对照表 + 「R471 证了便宜的一半，paid half
    还没有 committed reading」）。未提及任何内部仓；新文本无 CJK、无相对链接、行数不触 README 层表。
-7. **本轮未做（明确）。** 未执行 npm publish；未派发任何付费调用；未跑 retail 114×4（下一步）；未做 P4。
+7. **推送与 CI。** microglia 推 `b0f1a405` → ci run `52507202484` **success**（11:06:08Z→11:26:56Z，20m48s）；
+   docs 推 `161a81a8` → docs run `52507252395` success。
+8. **本轮未做（明确）。** 未执行 npm publish；未派发任何付费调用；未跑 retail 114×4（下一步）；未做 P4。
    **下一步（R479）：读侧 causal gate 的零调用夹具（CMTE 最小版），先量化「准入/清除」在已 committed 的
    fold 上能否把 −3.44pp 拉正，再决定是否花 ¥36–72 跑 retail 114×4。**
