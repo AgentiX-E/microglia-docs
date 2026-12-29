@@ -23174,4 +23174,6 @@ lofo +1.0309pp（7 行、kept 5、broke 2）；grid 180 点 LOFO 最大 +1.3746p
 **门禁。** 28 测试、四维 100/100/100/100；`--check` 重哈希六个 fold 记录；`pnpm check` + `ci.yml` 双接；
 README 层表 eval 325 / 149,114；耦合账本 471 modules。
 **公开侧。** BENCHMARKS R480 节、USER-GUIDE §36；英文、无 CJK、无跨仓引用。
+**CI。** `d7b1744d` ci `52530916406` success（13:29:14Z→13:44:34Z，15m20s；630 files / 11,948 passed / 3 skipped；
+覆盖 99.91 / 99.67 / 99.96 / 99.91）。
 **下一轮。** R481：零调用测 negative-evidence gate 与跨 fold shrink；否则花 ¥36–72 跑 retail 114×4 三臂。

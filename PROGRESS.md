@@ -37779,6 +37779,9 @@ kept 5 / broke 2），`external gate valid` 为 **false**。**0 模型调用、�
    `--check` 重哈希六个 fold 记录（fold 改动会报 re-derive 而不是静默通过）；接 `pnpm check` 与 `ci.yml`；
    README 层表同步（eval 325 / 149,114）；耦合账本重扫（471 modules）。
 8. **公开侧。** `docs/BENCHMARKS.md` 新增 R480 节（三臂表 + 网格上界 + 集中度），`docs/USER-GUIDE.md` §36。
-9. **未做（明确）。** 未 npm publish；未派发付费调用；未跑 retail 114×4；未做 P4。
+9. **推送与 CI。** microglia 推 `d7b1744d` → ci run `52530916406` **success**（13:29:14Z→13:44:34Z，15m20s；
+   630 files / 11,948 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs 推 `99a883b9` → docs run
+   `52530972001` success。
+10. **未做（明确）。** 未 npm publish；未派发付费调用；未跑 retail 114×4；未做 P4。
    **下一步（R481）：** 缺口是证据密度。先零调用测两个可算策略（negative-evidence gate：其它 fold 曾 break
    才拒；以及跨 fold 证据 shrink），若仍 ≤ ~1.4pp，再花 ¥36–72 跑 retail 114×4 三臂（control / always / gate）。

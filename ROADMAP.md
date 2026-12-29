@@ -16076,3 +16076,5 @@ external gate valid = **false**；grid 180 点 LOFO 上界 +1.3746pp；伤害集
 top10 72.2%；43 item 中 32 只在单 fold 出现。28 测试、四维 100%；`--check` 重哈希六 fold；接 `pnpm check` 与
 `ci.yml`；BENCHMARKS R480 节、USER-GUIDE §36；README 层表 eval 325/149,114；耦合账本 471 modules。
 **下一步 R481：** 零调用先测 negative-evidence gate 与跨 fold shrink；若仍 ≤ ~1.4pp，花 ¥36–72 跑 retail 114×4 三臂。
+
+**CI。** `d7b1744d` ci `52530916406` success（13:29:14Z→13:44:34Z，15m20s；630 files / 11,948 passed）。
