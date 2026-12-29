@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1020" height="320" viewBox="0 0 1020 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <rect width="1020" height="320" fill="#ffffff"/>
-<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R474c path to SOTA - P4 waits on a budget approval (~CNY 550 official-protocol run), not on cortex or an unpublished protocol; new-spend ceiling CNY 0</text>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R474c path to SOTA - P4 is paused by user; microglia publishes independently of cortex (zero cortex package dependency); new-spend ceiling CNY 0</text>
 <text x="24" y="47" font-size="11.5" fill="#6b7280">Relative schedule from 29 Dec 09:50 GMT+8. Host lane uses published @agentix-e/nl2charts-ai@1.0.0 + workspace microglia: no publish needed for measurement. No npm publish performed.</text>
 <line x1="280.0" y1="62" x2="280.0" y2="238" stroke="#eef2f7"/>
 <text x="280.0" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Dec 29</text>
@@ -42,7 +42,7 @@
 <text x="24" y="180" font-size="10.2" fill="#1f2937">P2 negative-effect gate replay (R471) - done</text>
 <rect x="280.0" y="167" width="4.0" height="18" rx="3" fill="#15803d" opacity="0.9"/>
 <text x="290.0" y="180" font-size="9.3" fill="#374151">CNY 0 / 7/7 findings</text>
-<text x="24" y="212" font-size="10.2" fill="#1f2937">P4 leaderboard entry (official-protocol full run ~CNY 550, budget not approved)</text>
+<text x="24" y="212" font-size="10.2" fill="#1f2937">P4 leaderboard entry (PAUSED by user 2026-12-29; budget not approved)</text>
 <rect x="283.3" y="199" width="676.7" height="18" rx="3" fill="#0891b2" opacity="0.9"/>
 <text x="277.3" y="212" font-size="9.3" fill="#374151" text-anchor="end">CNY 0 / external 1-2 weeks</text>
 <text x="24" y="270" font-size="9.8" fill="#6b7280">Correction: the evaluation subject is microglia. The nl2charts scenario lane now lives in the microglia repo, pins the published @agentix-e/nl2charts-ai@1.0.0 exactly, resolves microglia from the workspace,</text>

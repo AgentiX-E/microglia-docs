@@ -1,6 +1,6 @@
-# SOTA 关键路径（R470 重排，R471 更新 P2 结论，R472 澄清 P1b 的依赖方向，R473 更正 P3 与账本，R474 更正依赖方向与并发发布，R474b 更正 P1 不是 P4 硬前置，R474c 更正 cortex 可同步、官方协议无需等待）
+# SOTA 关键路径（R470 重排，R471 更新 P2 结论，R472 澄清 P1b 的依赖方向，R473 更正 P3 与账本，R474 更正依赖方向与并发发布，R474b 更正 P1 不是 P4 硬前置，R474c 更正 cortex 可同步、官方协议无需等待，R474d P4 暂停 + cortex 为运行时端口）
 
-**写于 2026-12-29 00:50 GMT+8，Lambertyan；R471 更新于 2026-12-29 07:40 GMT+8；R472 澄清于 2026-12-29 08:54 GMT+8；R473 更正于 2026-12-29 09:16 GMT+8；R474 更正于 2026-12-29 09:53 GMT+8；R474b 更正于 2026-12-29 11:20 GMT+8；R474c 更正于 2026-12-29 11:35 GMT+8。**
+**写于 2026-12-29 00:50 GMT+8，Lambertyan；R471 更新于 2026-12-29 07:40 GMT+8；R472 澄清于 2026-12-29 08:54 GMT+8；R473 更正于 2026-12-29 09:16 GMT+8；R474 更正于 2026-12-29 09:53 GMT+8；R474b 更正于 2026-12-29 11:20 GMT+8；R474c 更正于 2026-12-29 11:35 GMT+8；R474d 记录于 2026-12-29 11:58 GMT+8。**
 
 > **R474 更正（依赖方向与发布，取代 R472 的 §2.1）：** 测评对象是 **microglia**，不是 nl2charts。
 > 宿主线（nl2charts 场景）的 Eval 夹具已搬进 microglia 仓：根 `devDependencies` 以**精确版本
@@ -25,6 +25,17 @@
 > 公开；它指按官方评测流程跑全量 split 的复现成本（中心 ~¥550 离峰，区间 ¥300–850，峰值
 > ¥900–1,600），此前按用户指令永久排除。P4 的公开榜提交因此不是「等外部依赖」，而是两个可执行
 > 但未获批准的动作：(a) 按官方协议跑全量复现（需预算批准），(b) 向榜方提交可复现条目并获接纳。
+>
+> **R474d 记录（P4 暂停 + cortex 是运行时端口，不是包依赖）：** 用户指令（2026-12-29 11:58）
+> **P4 暂时不做**。同时澄清依赖事实：microglia 生产侧**不依赖任何 `@agentix-e/cortex-*` 包**——
+> 三个可发布包（`@agentix-e/microglia`、`-ui`、`-server`）的 `dependencies` / `peerDependencies` /
+> `optionalDependencies` 均为空/无 cortex，生产源码与构建后 dist JS 中没有任何 cortex import；
+> cortex 以「结构存储契约（type-only）+ 宿主注入 `CortexStorage` 对象」的方式在运行时接入，
+> `toCortexMemory` / `toCortexFact` / `CortexJournal` 是 microglia 自己的纯函数；`.github/workflows/
+> cortex.yml` + `scripts/cortex-conformance.mjs` 只是 dev CI 的 clone+build 契约对账，不进发布产物。
+> **结论：microglia 可独立发布，不需要等 cortex 发布；也不应把 cortex 改成 npm 运行时依赖**（那会把
+> 发布顺序重新耦合到 cortex，且运行时并不需要 cortex 的代码）；cortex 发布后至多把契约副本换成
+> `import type`（可选清洁化，非前置）。由 `cortex-dependency-direction.test.ts`（4 测）固化。
 >
 > **R471 更新一句话：** P2 的零调用部分已完成并回答——伤害由**未佐证的条目**主导而非剂量；胜者是
 > **entry 级佐证门**（`votes >= 1`），而它已经是产品默认（`minEvidence = 1`）。证据见
@@ -140,7 +151,7 @@ bar（见上表），不再作为候选**；前一项仍不触碰公开榜。**�
 | **P1b nl2charts 消费方去 pin（宿主侧）** | **R474 更正：已移出 microglia 路线**（nl2charts 仓自己的清理；microglia 的宿主线测评改住本仓、依赖已发布 `@agentix-e/nl2charts-ai@1.0.0` + workspace microglia，见 §7） | — | — | 不再作为 microglia 的验收前置 |
 | **P2 负效果量化** | **零调用部分 R471 完成**（`eval/results/poc-alfworld-negative-effect-r471.json`，¥0，约 80 分钟墙钟含 CI 修复）；7/7 findings；无候选需付费确认 | 0（仅当出现可检验候选时 ≤40 分钟确认） | 0（+ 条件性确认 ≤4） | 零调用重放记录：因子分解表 + 三门重放（entry/store/lexical）+ 7 findings 全部 holds；胜者门 = 产品默认 `minEvidence = 1`；若有新候选，单次预注册确认（门槛：harm 下降且准确率非劣，MDE 内） |
 | **P3 nl2charts semantic 512** | **已执行，未达 bar（12-20 run `50559985521`；R473 更正）**：95 / 95、净 0、p=1.0、¥4.1548/¥5.40 | — | 已花 4.1548 | 预注册 bar 净胜 ≥20 且 p<0.05（已判未达；同设计不可重跑） |
-| **P4 公开榜提交** | 未启动：需官方协议全量复现预算批准（¥550 级，此前永久排除）与榜方接纳；cortex 代码可同步，不需等发布 | 1–2 周+（预算批准后） | 0（批准后约 550 级） | 公开榜可复现条目（带 harness card 与成本）；不把内部 harness 读数当榜位 |
+| **P4 公开榜提交** | **暂停（用户指令 2026-12-29 11:58）**；需官方协议全量复现预算批准（¥550 级，此前永久排除）与榜方接纳；cortex 代码可同步，不需等发布 | —（暂停） | 0 | 公开榜可复现条目（带 harness card 与成本）；不把内部 harness 读数当榜位 |
 
 **甘特图：** `figures/r474-path.svg`（R474 重算：路径只剩 P1 → P4，P1b 移出，新钱上限 ¥0）、
 `figures/r474-gantt.svg`（R474 实际时间线）、`figures/r474-deps.svg`（R474 更正后的依赖方向）；
@@ -325,6 +336,7 @@ microglia 在 nl2charts 场景下的增益——**测试对象是 microglia，�
 6. **本轮未做：** 未执行 `npm publish`；未派发任何付费调用（本轮 ¥0，累计口径不变：成功记录
    ¥461.5567 / 含失败现金 ¥464.6407；microglia lane ¥417.7890 / ¥420.6171）；未改 nl2charts 仓。
 
-**下一步：** P1（npm 凭据，15 分钟，¥0）可随时做（只是可选 npm 复现 pin）；P4 需要预算批准
-（官方协议全量复现 ~¥550 级）与榜方接纳，cortex 代码同步不是障碍。宿主线的真实模型准确率
-只有在有新的、预注册的确认性设计后才付费（当前 ¥0 上限）。
+**下一步：** P4 已按用户指令（2026-12-29 11:58）**暂停**；P1（npm 凭据，15 分钟，¥0）可随时做
+（只是可选 npm 复现 pin，目前用户明确先不发布 npm 包）。cortex 代码同步不是障碍，microglia
+生产侧零 cortex 包依赖、可独立发布（`cortex-dependency-direction.test.ts` 固化）。宿主线的真实
+模型准确率只有在有新的、预注册的确认性设计后才付费（当前 ¥0 上限）。

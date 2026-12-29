@@ -37564,3 +37564,24 @@ r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功
    （独立重评 Mem0 50.0% 同区间，距厂商 89–93% 差距大），ALFWorld 内部 132–134/134 与 AutoManual
    97.9% 同量级但非榜位；自定位前沿是成本 × 三读者一致性 × 负效果门控 × 给 cortex 的净增益。
 4. **推送与 CI。** docs 推 `d83e67ef` → docs CI **`52440825756`** success 11:28 GMT+8（12 文件检查全过）。
+
+## R474d（29 Dec 11:58 GMT+8）— P4 暂停；确认生产侧零 cortex 包依赖（运行时端口 + 结构契约），可独立发布
+
+**结论先行。** 用户指令 P4 暂时不做。追问「生产侧是否直接依赖 cortex 包、是否应解耦为运行时依赖」的
+核实结果：**不依赖，已经是运行时解耦**，本轮 ¥0，未执行 npm 发布：
+
+1. **零包依赖。** `packages/microglia` / `ui` / `server` 的 `dependencies` 分别为 `{}`、`@agentix-e/microglia`、
+   `@agentix-e/microglia` + `ui` + `hono` 等，`peerDependencies` / `optionalDependencies` 均无 cortex；
+   生产源码（排除 `__tests__` / `eval` / `dist`）与构建后 dist JS 中没有任何 `@agentix-e/cortex*` import
+   （仅注释提及）；`pnpm release:check` 已在无 cortex 包时通过（3 packages / 14 subpaths / tarball dry-run）。
+2. **运行时接入方式。** `packages/microglia/src/memory/cortex-contract.ts` 只保存 cortex 的存储契约
+   结构副本（type-only：`CortexStorage` / `CortexMemoryValue` / `CortexFact`）与纯映射函数；
+   `CortexJournal` 与 `server/stores` 的 `cortexStore` / `CortexProjection` 都只接收宿主注入的
+   `CortexStorage` 对象（依赖注入/duck typing）。`cortex.yml` + `scripts/cortex-conformance.mjs` 为
+   dev-only 的 clone+build 契约对账（每周一），不进发布产物。
+3. **设计判断。** 不应改为 npm 运行时依赖（dependencies / optional peer + import）：cortex 目前在
+   npm 404（声明了会解析失败）、SDK 用户被迫安装对方、且把独立发布重新耦合到 cortex 节奏；运行时也
+   不需要 cortex 的代码。cortex 发布后至多把结构副本换成 `import type`（可选清洁化，非发布前置）。
+4. **固化。** 新增 `packages/microglia/src/__tests__/cortex-dependency-direction.test.ts`（4 测）：
+   manifest 无 cortex 依赖、生产源码无 cortex import、dist JS 无 cortex 运行时 import、结构存储契约
+   作为注入缝存在；`typecheck:tests` 通过。
