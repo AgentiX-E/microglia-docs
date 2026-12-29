@@ -23130,3 +23130,18 @@ tarballs ok）、`--self-test`（16 mutations rejected）、`check-workflows.py`
 （21 文件）、coupling ledger、`eval:gate-matrix`、`eval:conditional --draws` 全过。**未 npm publish、未改运行时
 行为、未做 P4、¥0**；版本 1.0.0 与 `release.yml` 文件名保持不变。推送 microglia `6473e2b2` → ci run `52470162627` success（build, test, audit, study；07:08:26Z→07:22:55Z，14m29s）；
    release.yml dry-run `52472901426` success（build, check, pack 通过，publish 跳过，未发布 npm）。
+
+
+## R478 — 一手榜面与三本账（29 Dec 19:20 GMT+8）
+
+**范围。** 竞品/榜单一手核对 + 成本口径重算 + 负效应文献核对；**¥0、0 模型调用、未 npm publish、未做 P4**。
+**修正。** 上轮所称「airline 46.0 子榜第一」作废：榜上 airline pass^4 为 82.0（IBM）/72.0（SapientAI），
+本仓 46.0 是 reference 臂、memory 臂 36.0 为 void（空 store）；retail pass^4 榜首 72.8（SapientAI）、
+IBM 67.5；82.5%（40 题 pass@1）与 pass^4/114 题不可同轴。
+**口径。** token 锚 ¥0.000924/call（r316 26,895 calls = ¥24.843）、$0.00558/trajectory、flash ¥0.000326/call；
+机时锚 14.5 机分/gate（tests 9.3 min）；人 3–6 h/轮。再压：API ¥360–1,000 → ¥0–72；标注 60 人时 → 0
+（τ² 二值 reward）；runs 45 → 2 arm；墙钟 15 天 → 3 天。
+**负效应。** 本仓自述 −3.44pp pooled / 78.7% pack inert；R471 entry corroboration gate 零调用清零 harm，
+lexical kind gate 赔 clean ≥20%。五篇文献 2611.36401 / 2606.06054 / 2609.09115 / 2610.33432 / 2607.06595
+共指「读边界准入」；`docs/BENCHMARKS.md` 新增 The negative-effect literature 一节（英文、无跨仓引用）。
+**下一轮。** 读侧 causal gate 零调用夹具。

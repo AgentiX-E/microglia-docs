@@ -16044,3 +16044,14 @@ microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 
 全量 test 628 files / 11,895 passed / 3 skipped，覆盖率 99.91/99.66/99.96/99.91；三条 typecheck、audit:repo、
 audit:vocabulary、release:check、check-workflows（21 文件）、coupling ledger 全过。推送 `6473e2b2` → ci run `52470162627` success（build, test, audit, study；07:08:26Z→07:22:55Z，14m29s）；
    release.yml dry-run `52472901426` success（build, check, pack 通过，publish 跳过，未发布 npm）。
+
+
+## R478 — 靶标修正（72.8）、三本账与负效应第一瓶颈（29 Dec 19:20 GMT+8）
+
+**¥0、0 调用。** 一手核对：τ² retail pass^4 榜首 **72.8（SapientAI）**（IBM 67.5）；airline 本仓 46.0 对
+榜上 82.0/72.0，且 memory 臂 36.0 为 **void（空 store）** —— 「airline 子榜第一」作废。成本拆三本账
+（token ¥0.000924/call、$0.00558/trajectory；机时 14.5 机分/次 gate；人 3–6h/轮），再压后 API ¥0–72、
+0 标注人时、2 arm、3 天、3 轮。负效应锁为第一瓶颈：本仓 −3.44pp pooled、78.7% pack inert；R471 已证
+entry corroboration gate 零调用清零 harm，lexical gate 赔 20% clean。五篇 2026 文献
+（2611.36401 / 2606.06054 / 2609.09115 / 2610.33432 / 2607.06595）指向读边界准入。
+**下一步 R479：** 读侧 causal gate 零调用夹具，再决定是否花 ¥36–72 跑 retail 114×4。

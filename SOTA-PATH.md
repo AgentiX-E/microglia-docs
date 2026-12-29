@@ -352,3 +352,19 @@ active），确认令牌统一 `publish-1.0.0`，`release:check` 与 `--self-tes
 dispatch `52464470293` success 14:28:10 GMT+8（publish job skipped）。全量 `pnpm test` 628 files / 11,895 passed / 3 skipped，覆盖率
 99.91 / 99.66 / 99.96 / 99.91；三条 typecheck、audit:repo、audit:vocabulary、check-workflows（21 文件）、
 coupling ledger 全过。**¥0、0 模型调用、未执行 npm publish、未做 P4**；方案 A 保持不变。
+
+
+## 9. R478：靶标修正（72.8）、三本账成本口径、负效应为第一瓶颈
+
+1. **靶标。** τ²-bench retail pass^4（114 题）榜首 **72.8（SapientAI）**；IBM 67.5（披露 train/base 重叠）。
+   airline pass^4（50 题）本仓 46.0（reference）对 82.0（IBM）/72.0（SapientAI），且本仓 memory 臂 36.0
+   为 void（空 store）→ **「airline 子榜第一」不成立**，上轮说法作废。82.5%（40 题 pass@1）与 pass^4 不可同轴。
+2. **成本三本账。** token ¥0.000924/call（r316 26,895 calls=¥24.843）、$0.00558/trajectory、flash
+   ¥0.000326/call；机时 14.5 机分/次全量 gate；人 3–6h/轮。再压：砍 MCP/AG-UI 前置、砍 60 人时标注
+   （换 τ² 二值 reward）、砍 45 runs → 2 arm ⇒ **API ¥0–72、0 标注、2 臂、3 天、3 轮**。
+3. **第一瓶颈是负效应，不是记性。** 本仓 −3.44pp pooled、78.7% pack inert。R471：entry corroboration
+   gate 零调用清零 harm；lexical kind gate 赔 clean ≥20%。
+4. **文献（五篇同指读边界准入）**：2611.36401 *Ask, Forget, Repair*；2606.06054 *MemGate*；
+   2609.09115 *MeClear*；2610.33432 *ConMem*；2607.06595 *AM-Sentry*。
+5. **下一步 R479。** 读侧 causal gate 的零调用夹具（CMTE 最小版），先看能否把 −3.44pp 拉正，再决定是否
+   花 ¥36–72 跑 retail 114×4。

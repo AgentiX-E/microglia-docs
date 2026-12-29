@@ -37681,3 +37681,40 @@ npm publish、未触碰 P4**：
    core coupled=0）、`eval:gate-matrix` 与 `eval:conditional --draws` 全过。
 7. **推送与 CI（全绿）。** microglia 推 `6473e2b2` → ci run `52470162627` success（build, test, audit, study；07:08:26Z→07:22:55Z，14m29s）；
    release.yml dry-run `52472901426` success（build, check, pack 通过，publish 跳过，未发布 npm）。
+
+
+## R478（29 Dec 19:20 GMT+8）— 竞品与榜单一手核对：靶标修正、三本账成本口径、负效应锁定为第一瓶颈
+
+**结论先行。** 本轮做了三件事并把结论写进公开侧：把「夺榜」的靶标从二手转述改成一手榜面；把成本从一张
+总价表拆成三本账并锚到本仓成交记录；把「记忆负效应」定成第一瓶颈（本仓自述的 −3.44pp 与 78.7% inert）。
+本轮 **¥0、0 模型调用**。
+
+1. **靶标修正（推翻上轮口径）。** `docs/BENCHMARKS.md` 的表里已写明：τ²-bench **retail pass^4 (114 tasks)**
+   榜首是 **72.8（SapientAI）**，IBM 为 **67.5**（有披露的 train/base 重叠）；**airline pass^4 (50 tasks)** 本仓
+   **46.0** 对榜上 **82.0（IBM）/72.0（SapientAI）**，且本仓 memory 臂的 36.0 是 **void（空 store）**，
+   `−36pp` 出现在任何处理之前。所以「airline 46.0 拿个子榜第一」不成立 —— 上轮那句话已作废；
+   72.8 才是 retail 的靶，且 82.5%（40 题 pass@1）与它不可同轴（榜要 pass^4、114 题）。
+2. **三本账，各自有锚。** token：`poc-public-matrix-r316` 的 26,895 calls = ¥24.843 → **¥0.000924/call**；
+   `BENCHMARKS` 的 retail 114 题 **$0.00558/trajectory**；flash 级 ¥0.000326/call（R333 的 4,605 calls = ¥1.50）。
+   机时：一次完整 gate = **14.5 机分**（ci 的 `Tests with coverage gates` 9.3 min + 其余 5.2 min）。
+   人·日：本仓一轮墙钟 3–6 h。上一版把三者混成「总现金 ≤¥3,200」，且漏了**标注**与**agent 自身 token**。
+3. **再压后的路径。** 砍掉不产出排名的前置（MCP 2026-07-28、AG-UI 16 事件，各 3/2 天）；砍掉自建偏好集的
+   60 人时标注（改用 τ² 自带的二值 reward 当标签，0 元 0 人时）；砍 45 runs（tau2 的 4 trials 自带重复度）→
+   2 arm。API 现金从 **¥360–1,000 压到 ¥0–72**（456 episodes × $0.00558 × 2 臂），墙钟 15 天 → 3 天，轮次 10 → 3。
+4. **负效应锁定为第一瓶颈。** 本仓 `docs/BENCHMARKS.md` 自述：memory 边际效应 **−3.44pp pooled**（六个
+   fold）、**78.7% 的送达 pack 是 inert**。R471 的零调用读数已证：**entry corroboration gate** 在 filler 与
+   all-wrong 两块上把 harm 清零（0–1 局），而 **lexical kind gate** 每个 clean 臂赔掉至少五分之一。缺的不是
+   写侧门，是**读侧因果门**。
+5. **文献一手核对（五篇，2026-12 落地）。** arXiv **2611.36401** *Ask, Forget, Repair*（provenance 由 runtime
+   强制，植入项致错率 2–93% → 0；代价是 3–14 点 unprompted 完成率）、**2606.06054** *MemGate*（9M 参数
+   query-conditioned gate；跨域泄漏 27.0%→3.5%，LoCoMo F1 38.9→40.8）、**2609.09115** *MeClear*（LOO +
+   sampled Shapley + verified minimal clearance；task recovery 82.3%，比 LOO +25.5pp）、**2610.33432**
+   *ConMem*（CMTE 三分支反事实探针；75.16% acc，Macro-F1 比 A-MAC +15.40pp）、**2607.06595** *AM-Sentry*
+   （memory-saving policy + retrieval screen 四条判据）。五篇同一句：**修的是读边界上「这条记录对该查询
+   是否可准入」的决定** —— 不是记得更多、也不是换更好的 embedding。
+6. **公开侧同步。** `AgentiX-E/microglia` 的 `docs/BENCHMARKS.md` 新增
+   **The negative-effect literature, read in December 2026**（五篇对照表 + 「R471 证了便宜的一半，paid half
+   还没有 committed reading」）。未提及任何内部仓；新文本无 CJK、无相对链接、行数不触 README 层表。
+7. **本轮未做（明确）。** 未执行 npm publish；未派发任何付费调用；未跑 retail 114×4（下一步）；未做 P4。
+   **下一步（R479）：读侧 causal gate 的零调用夹具（CMTE 最小版），先量化「准入/清除」在已 committed 的
+   fold 上能否把 −3.44pp 拉正，再决定是否花 ¥36–72 跑 retail 114×4。**
