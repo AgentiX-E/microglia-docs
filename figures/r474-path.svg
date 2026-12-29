@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="320" viewBox="0 0 1020 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1020" height="320" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R474 path to SOTA - host lane moved into microglia; P1b removed; new-spend ceiling CNY 0</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">Relative schedule from 29 Dec 09:50 GMT+8. Host lane uses published @agentix-e/nl2charts-ai@1.0.0 + workspace microglia: no publish needed for measurement. No npm publish performed.</text>
+<line x1="280.0" y1="62" x2="280.0" y2="238" stroke="#eef2f7"/>
+<text x="280.0" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Dec 29</text>
+<line x1="334.3" y1="62" x2="334.3" y2="238" stroke="#eef2f7"/>
+<text x="334.3" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Dec 30</text>
+<line x1="388.6" y1="62" x2="388.6" y2="238" stroke="#eef2f7"/>
+<text x="388.6" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Dec 31</text>
+<line x1="442.9" y1="62" x2="442.9" y2="238" stroke="#eef2f7"/>
+<text x="442.9" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 01</text>
+<line x1="497.1" y1="62" x2="497.1" y2="238" stroke="#eef2f7"/>
+<text x="497.1" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 02</text>
+<line x1="551.4" y1="62" x2="551.4" y2="238" stroke="#eef2f7"/>
+<text x="551.4" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 03</text>
+<line x1="605.7" y1="62" x2="605.7" y2="238" stroke="#eef2f7"/>
+<text x="605.7" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 04</text>
+<line x1="660.0" y1="62" x2="660.0" y2="238" stroke="#eef2f7"/>
+<text x="660.0" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 05</text>
+<line x1="714.3" y1="62" x2="714.3" y2="238" stroke="#eef2f7"/>
+<text x="714.3" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 06</text>
+<line x1="768.6" y1="62" x2="768.6" y2="238" stroke="#eef2f7"/>
+<text x="768.6" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 07</text>
+<line x1="822.9" y1="62" x2="822.9" y2="238" stroke="#eef2f7"/>
+<text x="822.9" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 08</text>
+<line x1="877.1" y1="62" x2="877.1" y2="238" stroke="#eef2f7"/>
+<text x="877.1" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 09</text>
+<line x1="931.4" y1="62" x2="931.4" y2="238" stroke="#eef2f7"/>
+<text x="931.4" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 10</text>
+<line x1="985.7" y1="62" x2="985.7" y2="238" stroke="#eef2f7"/>
+<text x="985.7" y="250" font-size="9.5" fill="#6b7280" text-anchor="middle">Jan 11</text>
+<text x="24" y="84" font-size="10.2" fill="#1f2937">P0 release-ready (R470) - done</text>
+<rect x="280.0" y="71" width="4.0" height="18" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="290.0" y="84" font-size="9.3" fill="#374151">CNY 0</text>
+<text x="24" y="116" font-size="10.2" fill="#1f2937">Host lane in microglia (R474) - done, seam check</text>
+<rect x="280.0" y="103" width="4.0" height="18" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="290.0" y="116" font-size="9.3" fill="#374151">CNY 0 / 8/8 vs 0/8 / 0 calls</text>
+<text x="24" y="148" font-size="10.2" fill="#1f2937">P1 publish action: 3 packages, one version, concurrent</text>
+<rect x="280.8" y="135" width="4.0" height="18" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="290.8" y="148" font-size="9.3" fill="#374151">CNY 0 / 15 min once credential arrives</text>
+<text x="24" y="180" font-size="10.2" fill="#1f2937">P2 negative-effect gate replay (R471) - done</text>
+<rect x="280.0" y="167" width="4.0" height="18" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="290.0" y="180" font-size="9.3" fill="#374151">CNY 0 / 7/7 findings</text>
+<text x="24" y="212" font-size="10.2" fill="#1f2937">P4 leaderboard entry (after P1)</text>
+<rect x="283.3" y="199" width="676.7" height="18" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="277.3" y="212" font-size="9.3" fill="#374151" text-anchor="end">CNY 0 / external 1-2 weeks</text>
+<text x="24" y="270" font-size="9.8" fill="#6b7280">Correction: the evaluation subject is microglia. The nl2charts scenario lane now lives in the microglia repo, pins the published @agentix-e/nl2charts-ai@1.0.0 exactly, resolves microglia from the workspace,</text>
+<text x="24" y="285" font-size="9.8" fill="#6b7280">and needs no npm publish. The seam record (scripted provider, zero calls) reads control 0/8 vs memory 8/8, +100.00pp, exact McNemar p=0.0078125, CNY 0 - wiring verification, not an accuracy claim.</text>
+<text x="24" y="300" font-size="9.8" fill="#6b7280">P1b (nl2charts drops its own pin) leaves this path. Remaining: P1 (npm credential) -&gt; P4. New-spend ceiling CNY 0; any new paid host-lane arm needs a fresh pre-registered design.</text>
+</svg>

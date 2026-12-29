@@ -14966,3 +14966,12 @@ held-out 132–134/134（内部 harness，不宣称榜位）。
 | Experience Rot（arXiv 2611.20922） | 工具静默变更后「有经验」23% vs 新手 63% | stale 记忆的代价 |
 | WikiTrace（arXiv 2611.14320） | 证据链可追问降低 memory-induced degradation；Gain/Regression 分报 | 与 helped/harmed 分报同构 |
 | TEPA（arXiv 2608.07429） | append-only 在反转期 0.210 < 无记忆 0.309 | 需显式撤销/有效期 |
+
+## R474 竞品/位置更新（29 Dec 09:53 GMT+8）— 宿主线 Eval 移入 microglia 仓；seam 验证 0 调用 +100pp（非准确率）
+
+**位置不变（仍无公开榜条目）。** 更正定位：宿主线测评属于 **microglia**（测试对象），依赖已发布的
+`@agentix-e/nl2charts-ai@1.0.0` 并以 workspace 解析 `@agentix-e/microglia@0.3.0`，不需要发布即可测量。
+本轮 `pnpm eval:nl2charts-host-lane -- --check` 为 `mode: "seam"` 的接线验证：8 例 control 0/8 vs
+memory 8/8、+100.00pp、精确 McNemar p=0.0078125、0 模型调用、¥0——证明 connector/recall/repair
+链路闭合，**不是**模型准确率增益；历史上 nl2charts 真实模型 6 次派发（现金 ¥44.0236）仍为
+`accuracyLift: unproven`。发布改为三包同版本并发（`release.yml`）。剩余路径：P1（¥0，15 分钟）→ P4。

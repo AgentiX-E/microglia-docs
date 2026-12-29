@@ -2449,3 +2449,23 @@ held writes, memory restores, guard asserts one digest.
 | nl2charts 产物复核（6 次派发 `live-pair.json`） | 账单与读数逐项等于本文表（semantic 512：95/95、p=1.0、¥4.154788；probe×2 等） |
 | 三仓 issues/PR/安全告警巡检 | microglia #1 OPEN（发布凭据，非缺陷）；microglia-docs 0；nl2charts #2 OPEN（readback 频道）；全仓 0 PR；Dependabot/secret-scanning 未启用（403/404）、code-scanning 未分析（404） |
 | docs 推 `5e172eff` → docs | **`52423904198`** success 09:18:26 GMT+8 |
+
+## R474 门禁记录（29 Dec 09:53 GMT+8）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm eval:nl2charts-host-lane -- --check` | 通过（摘要行 `mode=seam host=@agentix-e/nl2charts-ai@1.0.0 microglia=@agentix-e/microglia@0.3.0(workspace) cases=8 control=0/8 memory=8/8 helped=8 harmed=0 delta=+100.00pp p=0.0078125 calls=0 cny=0.00`；`the record recomputes to itself`） |
+| 新增单测 | **33/33**（`host-lane.test.ts` 14、`nl2charts-host-pack.test.ts` 8、`nl2charts-host-connector.test.ts` 5、`host-lane-direction.test.ts` 6） |
+| 新模块覆盖率 | `host-lane.ts` 100/100/100/100；`nl2charts-host-pack.ts` 100/100/100/100；`nl2charts-host-connector.ts` 100/96.29/100/100 |
+| `pnpm test`（vitest v8 覆盖率，四维 ≥95） | 通过（**627 files / 11,891 passed / 3 skipped**；statements 99.91 / branches 99.66 / functions 99.96 / lines 99.91） |
+| `pnpm typecheck` / `pnpm typecheck:tests` / `pnpm typecheck:lanes` | 通过 |
+| `pnpm release:check` | 通过（`3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok`） |
+| `pnpm audit:repo` / `pnpm audit:vocabulary` | ok / 16 files, 0 hits |
+| `python3 scripts/check-workflows.py` | 通过（**21 文件**） |
+| `pnpm eval:coupling` + `node scripts/check-coupling-ledger.mjs` | 12 checks pass / 469 modules / 7 adapter / 67 deferred / core coupled=0；eval 层 323 modules / 148,390 lines / 63 deferred |
+| `pnpm eval:resolution` | 23 artefacts / 109 rows / 18 decided；输出与 master 逐字一致（`poc-resolution.json` 无变化） |
+| `check-chain.test.ts` / `docs-commands.test.ts` / `readme-layers.test.ts` / `coupling.test.ts` | 通过 |
+| `node scripts/check-docs.mjs`（docs 仓） | 通过（12 文件） |
+| 推送 microglia `2eabe2a4` → ci | **`52431230990`** success 10:27:22 GMT+8（build, test, audit, study 全绿） |
+| release workflow dry-run（缺省 `dry_run=true`，head `2eabe2a4`） | run **`52433310540`** success 10:29:03 GMT+8（`build, check, pack` success / `publish (confirmed only)` skipped） |
+| 三仓 issues/PR/安全告警巡检 | microglia #1 OPEN（发布凭据，非缺陷）；microglia-docs 0；nl2charts #2 OPEN（readback 频道）；全仓 0 PR；Dependabot/secret-scanning 未启用（403/404） |

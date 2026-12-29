@@ -37496,3 +37496,50 @@ r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功
 **文档。** `SOTA-PATH.md` 头注、§0 item 4、§1 表、§2 表、§2.1、§6 全部更正；新增 `figures/r473-path.svg`
 与 `figures/r473-gantt.svg`；本仓 PROGRESS/ROADMAP/AUDIT/COST-OPTIMIZATION/COMPETITIVE/GATE-COVERAGE-MATRIX
 同步。microglia 仓本轮零改动；未执行 `npm publish`。
+
+## R474（29 Dec 09:53 GMT+8）— 依赖方向反转：宿主线 Eval 入住 microglia 仓（已发布 nl2charts + workspace microglia）；三包同版本并发发布；seam 验证 0 调用 +100pp
+
+**结论先行。** 按用户纠正重做依赖方向与发布方式，本轮 **¥0、0 模型调用、未执行 `npm publish`**：
+
+1. **测试对象是 microglia，不是 nl2charts。** microglia 根 `devDependencies` 精确 pin 已发布的
+   `@agentix-e/nl2charts-ai@1.0.0`（registry 安装，非 `^`），记忆侧从 workspace 解析
+   `@agentix-e/microglia@0.3.0`（不需要 npm publish）；`ui` / `server` 零 nl2charts 依赖；所有工作流
+   不 clone `AgentiX-E/nl2charts`。`host-lane-direction.test.ts`（6 测）固化方向与三包同版本 0.3.0。
+2. **宿主线 Eval 在 microglia 仓内。** 新增 `host-lane.ts`（记录形状/配对算术/摘要）、
+   `nl2charts-host-pack.ts`（宿主规则 interpreter：revenue 查询加 `status = 'paid'` → scoped
+   constraint）、`nl2charts-host-connector.ts`（通用 connector：attempt 生命周期、失败评级、按原因
+   召回、record/edit/rate）、CLI `bin/nl2charts-host-lane.ts`（`--write`/`--check`）；fixture
+   `eval/fixtures/nl2charts-host-lane.json`（12 行 `orders`、2 条教学、8 个留出问题）。
+3. **Seam 读数（记录自带 claim，非准确率声明）。** `eval/results/poc-nl2charts-host-lane-r474.json`：
+   `schema: microglia.nl2charts-host-lane/1`、`mode: "seam"`、claim "seam verification with a scripted
+   provider; zero model calls; no accuracy claim"；8 例、control 0/8、memory 8/8、helped 8、harmed 0、
+   **+100.00pp**、精确 McNemar **p = 0.0078125**、每例 repairs 1 / packs 1、cost `{modelCalls: 0, cny: 0}`。
+   摘要行：`[nl2charts-host-lane] mode=seam host=@agentix-e/nl2charts-ai@1.0.0
+   microglia=@agentix-e/microglia@0.3.0(workspace) cases=8 control=0/8 memory=8/8 helped=8 harmed=0
+   delta=+100.00pp p=0.0078125 calls=0 cny=0.00`；`--check` 输出 record recomputes to itself。
+   已接入 `pnpm check` 与 `ci.yml`。
+4. **三包同版本并发发布。** `release.yml` publish 步骤改为校验三个 tarball 版本一致（否则
+   `tarballs disagree on version`）后同时启动三个 `npm publish` 并一起 `wait`，删除 sdk → ui →
+   server 的顺序循环；`release-package.test.ts` 断言更新。
+5. **测试与门禁。** 新增 33 测（host-lane 14、host-pack 8、host-connector 5、direction 6），全绿；
+   全量 `pnpm test`：**627 files / 11,891 passed / 3 skipped**，覆盖率 statements 99.91 /
+   branches 99.66 / functions 99.96 / lines 99.91；新模块：host-lane 100/100/100/100，
+   host-pack 100/100/100/100，host-connector 100/96.29/100/100。`pnpm typecheck`、
+   `typecheck:tests`、`typecheck:lanes`、`audit:repo`、`audit:vocabulary`、`check-workflows.py`（21 文件）、
+   `release:check`（3 packages / 14 subpaths / tarballs ok）、`check-chain.test.ts`、
+   `docs-commands.test.ts` 全过。耦合：`nl2charts-host-pack` 入 DEFERRALS 写明理由；
+   `eval:coupling` 12 checks / 469 modules / 7 adapter / 67 deferred / core coupled=0；eval 层
+   323 modules / 148,390 lines / 63 deferred；README 层表与计数（67 modules / 68th）同步；
+   `eval:resolution` 重算与 master 逐字一致（新增 host-lane 记录无 `arms`，不入 ledger）。
+6. **文档。** microglia 英文外部文档（README / ARCHITECTURE / USER-GUIDE / GLOSSARY）追加 R474；
+   本仓 SOTA-PATH（头注、§0、§2 表、§2.1 重写、§3 item 4、§7）、PROGRESS / ROADMAP / AUDIT /
+   COST-OPTIMIZATION / COMPETITIVE / GATE-COVERAGE-MATRIX 同步；新增 `figures/r474-path.svg`、
+   `r474-gantt.svg`、`r474-deps.svg`；`node scripts/check-docs.mjs` 通过（12 文件）。
+7. **路径更正。** P1b 移出 microglia 路线（nl2charts 仓自己的去 pin 清理，不依赖 P1 作为本仓测评
+   前置）；剩余 **P1（npm 凭据，15 分钟，¥0）→ P4（外部 1–2 周，¥0）**；新钱上限 ¥0。
+8. **诚实边界。** seam 读数是脚本化 provider 的接线验证，**不是**任何模型的准确率；真实模型宿主线
+   是否增益仍是开放问题（历史 nl2charts 6 次付费派发现金 ¥44.0236，`accuracyLift: unproven`）；
+   本轮未执行 `npm publish`、未派发付费调用、未改 nl2charts 仓。
+9. **推送与 CI。** microglia `2eabe2a4` → ci `52431230990` success 10:27:22 GMT+8；同 head
+   release 缺省 dry-run `52433310540` success 10:29:03 GMT+8（pack success / publish skipped）；
+   本仓文档同步推送并等 docs CI 绿。

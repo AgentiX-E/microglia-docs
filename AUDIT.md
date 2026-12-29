@@ -23041,3 +23041,26 @@ pack 送达 430 题 57 vs 54（净 −3，p=0.76）；未送达 48 题 11 vs 9�
 **诚实边界。** ① 分组为事后变量（pack 是否送达与激活时间相关），只作描述不作因果；② 本轮为文档与
 账本更正 + 一次零成本 dry-run，无代码改动、无新证据；③ 未执行 npm publish、未派发付费 sweep；
 ④ 无密钥/PAT 入库。
+
+## R474 · 审计：依赖方向反转、宿主线 Eval 与并发发布（29 Dec 09:53 GMT+8）
+
+**审计对象。** `SOTA-PATH.md`（R472/R473 版 §2.1 依赖方向与三包发布顺序）；microglia 仓 R474 新增
+宿主线模块、fixture、记录与 `release.yml`；R474 测试与门禁。
+
+**旧口径错误（用户纠正）。** ① R472 把「测宿主增益的夹具在 nl2charts 仓、拉 microglia pinned 源码」
+写成唯一定位，并把 P1b 写成定义性依赖 P1、纳入 microglia 路线；② R470 的 `release.yml` publish
+按 sdk → ui → server 串行（依赖顺序），与「同一 workspace、同版本同时发」矛盾；③ 旧文宣称
+microglia `eval/` 对 nl2charts 无任何依赖，而正确做法是反向依赖**已发布**宿主包。
+
+**更正与验收。** ① 依赖方向：根 devDep 精确 `@agentix-e/nl2charts-ai@1.0.0`（registry）+ workspace
+`@agentix-e/microglia@0.3.0`；产品子包零 nl2charts；工作流零 clone（6 测）。② 宿主线记录
+`eval/results/poc-nl2charts-host-lane-r474.json`：schema `microglia.nl2charts-host-lane/1`、`mode: seam`、
+claim 明示零模型调用/非准确率；8 例、0/8 vs 8/8、+100.00pp、p=0.0078125、每例 repairs 1 / packs 1、
+cost `{0, 0}`；`--check` 字节级重算。③ `release.yml` 校验 `tarballs disagree on version` 后并发发布
+（`wait "$pid"`），无 dependency order 串行；`pnpm release:check` 通过（3 packages / 14 subpaths）。
+④ 耦合：`nl2charts-host-pack` 在 DEFERRALS 有书面理由；`eval:coupling` 12 checks / 469 modules /
+7 adapter / 67 deferred / core coupled=0；eval 层 323 modules / 148,390 lines / 63 deferred。
+
+**诚实边界。** ① seam 读数是脚本化 provider 的接线验证，**不代表任何模型的准确率**；② 真实模型下
+宿主线是否增益仍是开放问题，需新预注册设计才付费（当前新钱上限 ¥0）；③ 未执行 `npm publish`；
+④ 无密钥/PAT 入库；无 mock/skip/continue-on-error。

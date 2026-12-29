@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" viewBox="0 0 1100 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1100" height="440" fill="#ffffff"/>
+<defs><marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#111827"/></marker><marker id="ag2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#15803d"/></marker></defs>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R474 dependency direction: microglia is the subject, the host package is an input</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">The host lane lives in the microglia repo, pins the published host package by exact version and resolves microglia from the workspace; no publish needed to measure.</text>
+<rect x="20" y="80" width="300" height="104" rx="8" fill="#eef6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="32" y="102" font-size="12.5" font-weight="600" fill="#111827">@agentix-e/nl2charts-ai@1.0.0</text>
+<text x="32" y="122" font-size="9.6" fill="#374151">npm registry, published 1.0.0</text>
+<text x="32" y="137" font-size="9.6" fill="#374151">exports createPipeline, buildAskMessages, readStatement</text>
+<text x="32" y="152" font-size="9.6" fill="#374151">seam hooks: observability / onTraceStart / recallOnFailure</text>
+<text x="32" y="167" font-size="9.6" fill="#374151">exact devDependency pin (not ^), installed from registry</text>
+<rect x="390" y="80" width="320" height="104" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+<text x="402" y="102" font-size="12.5" font-weight="600" fill="#111827">AgentiX-E/microglia (workspace)</text>
+<text x="402" y="122" font-size="9.6" fill="#374151">eval/nl2charts-host-lane.ts (CLI) + host-lane.ts record</text>
+<text x="402" y="137" font-size="9.6" fill="#374151">nl2charts-host-pack.ts (host rule interpreter)</text>
+<text x="402" y="152" font-size="9.6" fill="#374151">nl2charts-host-connector.ts (connector state machine)</text>
+<text x="402" y="167" font-size="9.6" fill="#374151">fixture: 12 rows, 2 teaching traces, 8 cases</text>
+<rect x="770" y="80" width="310" height="104" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+<text x="782" y="102" font-size="12.5" font-weight="600" fill="#111827">@agentix-e/microglia@0.3.0</text>
+<text x="782" y="122" font-size="9.6" fill="#374151">workspace:* resolution inside the monorepo</text>
+<text x="782" y="137" font-size="9.6" fill="#374151">no npm publish required for measurement</text>
+<text x="782" y="152" font-size="9.6" fill="#374151">products: SDK, ui, server publish at one version</text>
+<text x="782" y="167" font-size="9.6" fill="#374151">ui/server declare zero nl2charts dependencies</text>
+<line x1="320" y1="110" x2="382" y2="110" stroke="#111827" stroke-width="1.8" marker-end="url(#ag)"/>
+<text x="351" y="102" font-size="10" font-weight="600" fill="#111827" text-anchor="middle">1</text>
+<line x1="710" y1="148" x2="762" y2="148" stroke="#15803d" stroke-width="1.8" marker-end="url(#ag2)"/>
+<text x="736" y="140" font-size="10" font-weight="600" fill="#15803d" text-anchor="middle">2</text>
+<text x="24" y="222" font-size="10.2" fill="#374151">1  The eval fixture consumes the published host package by exact version: direction host package -&gt; microglia eval. No workflow clones AgentiX-E/nl2charts.</text>
+<text x="24" y="240" font-size="10.2" fill="#374151">2  The memory side resolves from the workspace; product subpackages need no npm publish to be measured. host-lane-direction.test.ts holds all three facts.</text>
+<text x="24" y="258" font-size="10.2" fill="#374151">3  release.yml: pnpm pack rewrites workspace:* to 0.3.0; the publish step refuses tarballs that disagree on version and starts the three npm publish calls concurrently.</text>
+<text x="24" y="276" font-size="10.2" fill="#374151">There is no sequential sdk -&gt; ui -&gt; server publish edge and no P1 prerequisite for the host lane. Seam record: 8/8 vs 0/8, +100.00pp, p=0.0078125, 0 calls, CNY 0.</text>
+<text x="24" y="310" font-size="10" font-weight="600" fill="#111827">Recorded seam reading (seam verification, not an accuracy claim):</text>
+<rect x="24" y="324" width="1020" height="48" rx="6" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="36" y="344" font-size="9.8" font-family="monospace" fill="#374151">[nl2charts-host-lane] mode=seam host=@agentix-e/nl2charts-ai@1.0.0 microglia=@agentix-e/microglia@0.3.0(workspace)</text>
+<text x="36" y="361" font-size="9.8" font-family="monospace" fill="#374151">cases=8 control=0/8 memory=8/8 helped=8 harmed=0 delta=+100.00pp p=0.0078125 calls=0 cny=0.00</text>
+<text x="24" y="400" font-size="9.6" fill="#6b7280">P1 (real npm publish) remains blocked only on the registry credential: 3 packages at 0.3.0, one version, concurrent publish. No npm publish was performed in R474.</text>
+</svg>

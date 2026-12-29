@@ -1,7 +1,17 @@
-# SOTA 关键路径（R470 重排，R471 更新 P2 结论，R472 澄清 P1b 的依赖方向，R473 更正 P3 与账本）
+# SOTA 关键路径（R470 重排，R471 更新 P2 结论，R472 澄清 P1b 的依赖方向，R473 更正 P3 与账本，R474 更正依赖方向与并发发布）
 
-**写于 2026-12-29 00:50 GMT+8，Lambertyan；R471 更新于 2026-12-29 07:40 GMT+8；R472 澄清于 2026-12-29 08:54 GMT+8；R473 更正于 2026-12-29 09:16 GMT+8。**
+**写于 2026-12-29 00:50 GMT+8，Lambertyan；R471 更新于 2026-12-29 07:40 GMT+8；R472 澄清于 2026-12-29 08:54 GMT+8；R473 更正于 2026-12-29 09:16 GMT+8；R474 更正于 2026-12-29 09:53 GMT+8。**
 
+> **R474 更正（依赖方向与发布，取代 R472 的 §2.1）：** 测评对象是 **microglia**，不是 nl2charts。
+> 宿主线（nl2charts 场景）的 Eval 夹具已搬进 microglia 仓：根 `devDependencies` 以**精确版本
+> `1.0.0`** 依赖**已发布**的 `@agentix-e/nl2charts-ai`，记忆侧从 **workspace** 解析
+> `@agentix-e/microglia@0.3.0`（**不需要 npm publish**），`pnpm eval:nl2charts-host-lane -- --check`
+> 以脚本化 provider 验证接线：8/8 对 0/8、+100.00pp、p=0.0078125、0 次模型调用、¥0（`mode: "seam"`，
+> 非准确率声明）。产品三包零 nl2charts 依赖、任何工作流都不 clone `AgentiX-E/nl2charts`。
+> **P1b 不再是 microglia 路线的硬前置，也不依赖 P1**：nl2charts 仓自己的去 pin 只是该仓维护；
+> 发布动作改为三包**同版本并发**（`release.yml` 校验版本一致后并行 `npm publish`，无顺序依赖）。
+> 当前路径只剩 **P1（npm 凭据，15 分钟，¥0）→ P4**；本轮 ¥0，未执行任何 `npm publish`。详见 §7。
+>
 > **R471 更新一句话：** P2 的零调用部分已完成并回答——伤害由**未佐证的条目**主导而非剂量；胜者是
 > **entry 级佐证门**（`votes >= 1`），而它已经是产品默认（`minEvidence = 1`）。证据见
 > `eval/results/poc-alfworld-negative-effect-r471.json` 与本文 §5。因此 P2 不再是「待开始」的 0.5–1 天
@@ -41,12 +51,13 @@ SOTA 的路径。**答案是不是。** 下文先给出为什么，再给出重�
   被 nl2charts 使用（issue #1 2026-12-19 开，挂 10 天）；没有 npm 包，任何外部复现、宿主
   接入、公开榜提交都无法发生。而这件「发布就绪」工作 100% 是零调用、零费用工程，真正缺的
   只是最后一步的 npm 凭据。
-- **重排后的顺序（箭头是硬前置：P1 → P1b、P1 → P4；P3 已执行未过 bar，见下）：**
+- **重排后的顺序（箭头是硬前置：P1 → P4；P1b 已移出本路线，P3 已执行未过 bar，见下）：**
   1. **P0 发布就绪（本轮 R470，¥0，~1.5 小时墙钟）**：许可证、包 README、清单元数据、发布
      契约门、`release.yml`（缺省 dry-run）、CI 接线、测试、四份外部文档与两仓文档。
   2. **P1 真正发布（阻塞于 npm 凭据；凭据到位后 15 分钟，¥0）**：`release.yml` 以
-     `dry_run=false` + `confirm=publish-0.3.0` 派发 → npm 上三包 → 打 tag → 关 issue #1；
-     之后才是 P1b（nl2charts 消费方去 pin，宿主侧 ≤1 小时，¥0）。
+     `dry_run=false` + `confirm=publish-0.3.0` 派发 → npm 上三包（同版本并发发布）→ 打 tag →
+     关 issue #1。P1b（nl2charts 消费方去 pin）是 nl2charts 仓自己的清理，不属于本路线，也不依赖
+     本仓的发布基线就能做本仓的宿主线测评（R474 更正）。
   3. **P2 记忆负效果量化 —— 零调用部分 R471 已完成（¥0，约 80 分钟墙钟，含一次 CI 修复；数据到记录 9 分钟）**：这是用户反复指出的核心问题
      ——「记忆的东西和使用记忆的方式不正确导致负效果」。R471 用已记录的 18 臂 / 3,376 臂-局
      做了因子分解与三门重放，结论（§5）：伤害由**内容正确性**主导（filler 17.16% / wrongrules
@@ -109,47 +120,45 @@ bar（见上表），不再作为候选**；前一项仍不触碰公开榜。**�
 |---|---|---|---|---|
 | **P0 发布就绪（R470）** | **本轮完成**（CI `52344814790` success 01:32:56；release dry-run `52348527756` success 01:34:00） | ~55 分钟墙钟 | **0** | `release-check.mjs` 自测 16 变体被拒；真实打包 `3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok`；三个 tarball `npm publish --dry-run` exit 0；tarball 含 README/LICENSE、无 `.tsbuildinfo`；`release.yml` 缺省 dry-run 且发布需 `dry_run=false` + `confirm=publish-0.3.0`；CI 全绿 |
 | **P1 发布动作** | 阻塞：npm 凭据/trusted publisher | 15 分钟（凭据到位后） | 0 | release workflow dry-run dispatch 成功；真实发布后 `npm view @agentix-e/microglia versions` 含 0.3.0；三包依赖版本正确；tag `v0.3.0`；issue #1 关闭 |
-| **P1b nl2charts 消费方去 pin（宿主侧）** | 依赖 P1（定义性：没有 npm 0.3.0 就没有可换的包；nl2charts `ci.yml` / `release.yml` / `microglia-live.yml` 现为 `git clone` + `checkout f6688c22` + build） | 0.5–1 小时 | 0 | nl2charts CI 用 npm 包而非 pinned source checkout，测试全绿 |
+| **P1b nl2charts 消费方去 pin（宿主侧）** | **R474 更正：已移出 microglia 路线**（nl2charts 仓自己的清理；microglia 的宿主线测评改住本仓、依赖已发布 `@agentix-e/nl2charts-ai@1.0.0` + workspace microglia，见 §7） | — | — | 不再作为 microglia 的验收前置 |
 | **P2 负效果量化** | **零调用部分 R471 完成**（`eval/results/poc-alfworld-negative-effect-r471.json`，¥0，约 80 分钟墙钟含 CI 修复）；7/7 findings；无候选需付费确认 | 0（仅当出现可检验候选时 ≤40 分钟确认） | 0（+ 条件性确认 ≤4） | 零调用重放记录：因子分解表 + 三门重放（entry/store/lexical）+ 7 findings 全部 holds；胜者门 = 产品默认 `minEvidence = 1`；若有新候选，单次预注册确认（门槛：harm 下降且准确率非劣，MDE 内） |
 | **P3 nl2charts semantic 512** | **已执行，未达 bar（12-20 run `50559985521`；R473 更正）**：95 / 95、净 0、p=1.0、¥4.1548/¥5.40 | — | 已花 4.1548 | 预注册 bar 净胜 ≥20 且 p<0.05（已判未达；同设计不可重跑） |
 | **P4 公开榜提交** | 外部依赖（cortex 发布、官方评测） | 1–2 周+ | 0 | 公开榜可复现条目（带 harness card 与成本）；不把内部 harness 读数当榜位 |
 
-**甘特图：** `figures/r473-path.svg`（R473 重算：P3 划掉为已执行未过 bar，剩余仅 P1 → P1b → P4，
-新钱上限 ¥0）；依赖方向示意：`figures/r472-deps.svg`；R473 实际时间线：`figures/r473-gantt.svg`；
-R472/R471/R470 版本保留为 `figures/r472-path.svg`、`figures/r471-path.svg`、`figures/r470-path.svg`、
+**甘特图：** `figures/r474-path.svg`（R474 重算：路径只剩 P1 → P4，P1b 移出，新钱上限 ¥0）、
+`figures/r474-gantt.svg`（R474 实际时间线）、`figures/r474-deps.svg`（R474 更正后的依赖方向）；
+R473/R472/R471/R470 版本保留为 `figures/r473-path.svg`、`figures/r473-gantt.svg`、
+`figures/r472-path.svg`、`figures/r472-deps.svg`、`figures/r471-path.svg`、`figures/r470-path.svg`、
 `figures/r470-gantt.svg`。
 
-### 2.1 依赖方向（R472 澄清）
+### 2.1 依赖方向（R474 更正，取代 R472 的版本）
 
-问：P1b 为什么依赖 P1？不应该是「我们的测评夹具依赖 nl2charts」吗？
+问：microglia 的测评要不要等 npm 发布？要不要 nl2charts 去 pin？
 
-答：**两条边都存在，但方向相反，且不是同一条边。** 全部依赖只有这三条：
+答：**都不要。测试对象是 microglia；宿主包是输入。** 依赖方向已改为：
 
 ```
-AgentiX-E/nl2charts  ──(1) 宿主侧夹具/工作流──▶  AgentiX-E/microglia（源码 pin f6688c22）
-AgentiX-E/nl2charts  ──(2) 产品/发布消费──▶  @agentix-e/microglia@0.3.0（npm，P1 之后）
-AgentiX-E/microglia  ──(3) 只读引用/口径──▶  nl2charts 是领域边界与 pack 配置（无构建期依赖）
+@agentix-e/nl2charts-ai@1.0.0（npm，已发布）  ──(1) 精确版本 devDependency──▶  microglia 仓的宿主线 Eval
+@agentix-e/microglia@0.3.0（workspace，本仓源码）──(2) workspace 解析──▶  同一份 Eval（无需 publish）
+microglia 产品包（SDK / ui / server） ──(3) 零 nl2charts 依赖、零 clone──▶  无反向边
 ```
 
-- **(1) 反事实方向是「nl2charts → microglia」**：`nl2charts/.github/workflows/{ci.yml,release.yml,microglia-live.yml}`
-  都是先 `git clone https://github.com/AgentiX-E/microglia.git ../microglia`，
-  `checkout f6688c22bd46f2ac7729d35ea70dd3a0c2574563`（R469 的 commit），`pnpm install --frozen-lockfile`
-  后 `pnpm build`，再以 `--package ../microglia/packages/microglia` 驱动
-  `test/fixtures/microglia/{bridge.ts,connector.test.ts}` 与 `eval/bird/microglia-live.ts`。
-  这是「nl2charts 仓里的宿主侧夹具拉 microglia 源码」，不是 microglia 依赖 nl2charts 的源码。
-  **`semantic` slice 走同一条链路**（`CEILING=5.40` 就是 12-20 那次 `semantic` 派发的 ceiling）。
-  该链路不需要 npm 产物、不依赖 P1——这也是为什么它在 P1 之前就已执行过（R473 更正，见 §2 表）。
-- **(2) P1b 就是把这第 (1) 条边里的「pin 源码」换成「npm 0.3.0」**：没有 P1 的真实 `npm publish`，
-  npm 上就不存在 `@agentix-e/microglia@0.3.0`，nl2charts 无包可换——所以 P1b 对 P1 的依赖是
-  **定义性的**，不是时序巧合。P1b 的验收也因此是「nl2charts CI 用 npm 包而非 pinned source checkout，
-  测试全绿」。
-- **(3) microglia 本仓没有任何构建期依赖反向指向 nl2charts**：`packages/microglia/src/eval/lanes/pairs.ts`
-  里的 `domainPack: 'nl2charts'` 是 pack 配置/分域判定口径（README 与 ARCHITECTURE 的领域边界），
-  不 import nl2charts 代码；microglia 的 CI 也不 clone nl2charts。因此「microglia 的测评夹具依赖
-  nl2charts」在工程上不成立——真正测宿主增益的夹具住在 **nl2charts 仓内**，由它拉 microglia 的 pin。
+- **(1) 夹具依赖已发布的宿主包，而不是宿主仓拉 microglia 源码。** 根 `devDependencies` 写
+  `"@agentix-e/nl2charts-ai": "1.0.0"`（精确版本，非 `^`），通过 pnpm 从 registry 安装；
+  `@agentix-e/nl2charts-ai@1.0.0` 已含 `observability` / `onTraceStart` / `recallOnFailure` /
+  `traceId` 等 seam（本机以真实 registry 安装验证）。
+- **(2) 记忆侧从 workspace 解析。** `@agentix-e/microglia@0.3.0` 直接取本仓源码，**不需要先
+  npm publish**；工作流里不出现 `AgentiX-E/nl2charts` clone。`host-lane-direction.test.ts` 固化
+  这三条方向与「三包同一版本 0.3.0」。
+- **(3) 产品子包零宿主依赖。** `@agentix-e/microglia-ui` 与 `@agentix-e/microglia-server` 的
+  `dependencies` / `peerDependencies` 都不含 `nl2charts`；`host-lane-direction.test.ts` 断言。
+- **(4) 三包同版本并发发布。** `release.yml` 的 pack job 生成三个 tarball 并校验版本一致
+  （`tarballs disagree on version` 则失败）；publish job 并发启动三个 `npm publish` 并一起等待，
+  不再有 sdk → ui → server 的顺序依赖（`pnpm pack` 已把 `workspace:*` 改写为该版本号）。
 
-**顺序结论：** `P1 → P1b`、`P1 → P4` 是硬前置。P3 已在 12-20 执行且未过 bar（R473 更正），没有可并行的
-付费项；今天能做的只有等 npm 凭据做 P1/P1b，或设计一条**新的**确认性臂并重新预注册（当前无候选）。
+**顺序结论：** 硬前置只剩 `P1 → P4`。P1b 是 nl2charts 仓自己的去 pin 维护，**不是** microglia
+路线的阻塞项，也**不再**与 P1 构成顺序依赖；今天能做的只剩等 npm 凭据做 P1，或设计一条新的
+确认性臂并重新预注册（当前无候选）。
 
 ## 3. 本轮 P0 的具体闭环（对「可发布」的可执行定义）
 
@@ -169,7 +178,8 @@ AgentiX-E/microglia  ──(3) 只读引用/口径──▶  nl2charts 是领域
 4. **发布工作流**：`.github/workflows/release.yml` 仅 `workflow_dispatch`；缺省 `dry_run=true`
    （要求同 commit 的 `ci` 已绿→构建→契约→pnpm pack→上传 tarball→逐包 `npm publish --dry-run`）；真实发布同时要求
    `dry_run=false` 与 `confirm=publish-0.3.0`，在 `npm` environment 下用 `id-token: write` 与
-   `secrets.NPM_TOKEN`，按 sdk → ui → server 顺序 `--provenance` 发布；无 push 触发器。首版派的
+   `secrets.NPM_TOKEN`，`--provenance` 发布；无 push 触发器（R474 更正：三包**同版本并发**发布，
+   不再按 sdk → ui → server 顺序，见 §7）。首版派的
    真实 dry-run（run `52344482270`）曾因相对路径被 npm 当作 GitHub 短名而失败（exit 128），修复为
    `./` 前缀并加「同 commit `ci` 绿树」门后，重派 run `52348527756` **success**（01:34:00 GMT+8，
    pack 绿 / publish 按设计 skipped）——这是工作流缺省 dry-run 也是测试的实例。
@@ -266,3 +276,36 @@ MeClear（arXiv 2609.09115，任务条件化清除 + 留一 / Shapley）、MemDr
    共同结论：**修复点在准入/有效期/证据，而非「记得更多」**，与本仓 R471 的 entry 佐证门一致。
 6. **本轮未做（明确）：** 未执行任何 `npm publish`；未派发任何付费 sweep；未改 nl2charts 代码；
    ALFWorld 同盘付费 sweep 继续冻结；官方协议全量复现仍排除。本轮 ¥0。
+
+## 7. R474：依赖方向反转、宿主线入住 microglia 仓、三包同版本并发发布（¥0）
+
+**用户纠正：** microglia 产品子包与 ui/server 都在同一 workspace，内部依赖可解析，不需要等 SDK 发布；
+要发布就三包同版本同时发布，不应有顺序依赖；nl2charts 去 pin 也不应依赖 P1；Eval 夹具应反过来依赖
+**已发布**的 nl2charts 包并在 **workspace** 依赖 microglia 产品侧子包（无需 publish），以此量化
+microglia 在 nl2charts 场景下的增益——**测试对象是 microglia，不是 nl2charts**。
+
+**落地与验收：**
+1. **依赖方向反转。** `microglia` 根 `devDependencies` 精确 pin `@agentix-e/nl2charts-ai@1.0.0`
+   （registry 安装，非 `^`）；记忆侧为 workspace `@agentix-e/microglia@0.3.0`；ui/server 零
+   `nl2charts` 依赖；所有工作流无 `AgentiX-E/nl2charts` clone。`host-lane-direction.test.ts`（6 测）固化。
+2. **宿主线 Eval（`microglia.nl2charts-host-lane/1`）。** 新增 `host-lane.ts`（纯记录算术/形状）、
+   `nl2charts-host-pack.ts`（宿主规则 interpreter：revenue 查询加 `status = 'paid'` → scoped
+   constraint）、`nl2charts-host-connector.ts`（通用 connector：attempt 生命周期、失败评级、按原因
+   召回、记录与反馈）、CLI `bin/nl2charts-host-lane.ts`（`--write` / `--check`）。
+   fixture `eval/fixtures/nl2charts-host-lane.json`：12 行 `orders`、2 条教学、8 个留出问题。
+3. **Seam 读数（无准确率声明）。** `eval/results/poc-nl2charts-host-lane-r474.json`：`mode: "seam"`，
+   claim "seam verification with a scripted provider; zero model calls; no accuracy claim"；
+   cases 8、control 0/8、memory 8/8、helped 8、harmed 0、**+100.00pp**、精确 McNemar
+   **p = 0.0078125**、每例 1 次 repair / 1 个 pack、**0 次模型调用、¥0**。`--check` 字节级重算；
+   `pnpm check` 与 `ci.yml` 均已接线。
+4. **三包同版本并发发布。** `release.yml` pack job 的版本一致性校验保留；publish job 改为校验
+   三个 tarball 版本一致（否则 `tarballs disagree on version`）后同时启动三个 `npm publish`
+   并一起 `wait`，无顺序依赖。`pnpm release:check` 通过（3 packages / 14 subpaths / tarballs ok）。
+5. **耦合台账。** 新增模块计入 `eval` 层：`nl2charts-host-pack` 进入 DEFERRALS 并书面说明；
+   `pnpm eval:coupling` 12 checks 通过（469 modules / 7 adapter / 67 deferred / core coupled=0）；
+   eval 层 323 modules / 148,390 lines / 63 deferred；README 层表已同步。
+6. **本轮未做：** 未执行 `npm publish`；未派发任何付费调用（本轮 ¥0，累计口径不变：成功记录
+   ¥461.5567 / 含失败现金 ¥464.6407；microglia lane ¥417.7890 / ¥420.6171）；未改 nl2charts 仓。
+
+**下一步：** 只剩 P1（npm 凭据，15 分钟，¥0）→ P4（外部 1–2 周，¥0）；宿主线的真实模型准确率
+只有在有新的、预注册的确认性设计后才付费（当前 ¥0 上限）。

@@ -15989,3 +15989,16 @@ p=1.0、¥4.1548/¥5.40，bar（≥20 且 p<0.05）未达；另三次 12-19：pr
 head 成立，只缺 npm 凭据。剩余路径：P1（凭据，15 分钟，¥0）→ P1b（≤1 小时，¥0）→ P4（外部 1–2 周，
 ¥0）。文献补扫 8 篇（MemGuard/MemDev-Bench/Anti-Persistence/DejaVuBench/Tree-of-Experience/
 Experience Rot/WikiTrace/TEPA）。本轮 ¥0；microglia 仓零改动。
+
+## R474 — 依赖方向反转：宿主线 Eval 入住 microglia（已发布 nl2charts + workspace microglia）；三包同版本并发发布（29 Dec 09:53 GMT+8）
+
+**判断先行。** 用户纠正 R472 的口径：测试对象是 **microglia**，不是 nl2charts；产品子包都在同一
+workspace，内部依赖可 resolve，不需要等 SDK 发布；发布要三包同版本同时发、无顺序依赖；nl2charts 去 pin
+不应依赖 P1。落地：① microglia 根 `devDependencies` 精确 pin 已发布的 `@agentix-e/nl2charts-ai@1.0.0`，
+记忆侧从 workspace 解析 `@agentix-e/microglia@0.3.0`（无需 publish）；ui/server 零 nl2charts 依赖；
+无任何工作流 clone `AgentiX-E/nl2charts`（`host-lane-direction.test.ts` 固化）。② 新增宿主线
+`pnpm eval:nl2charts-host-lane -- --check`（`host-lane.ts` / `nl2charts-host-pack.ts` /
+`nl2charts-host-connector.ts` / CLI / fixture），`mode: "seam"`、脚本化 provider、**0 模型调用**：
+8 例 control 0/8 vs memory 8/8、+100.00pp、精确 McNemar p=0.0078125、¥0（**接线验证，非准确率声明**）。
+③ `release.yml` publish 改为校验三个 tarball 版本一致后并发 `npm publish`，无 sdk → ui → server 顺序。
+④ 剩余路径只剩 **P1（npm 凭据，15 分钟，¥0）→ P4**；P1b 移出本路线。本轮未执行 `npm publish`，¥0。

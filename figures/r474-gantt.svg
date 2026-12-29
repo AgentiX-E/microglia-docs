@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="290" viewBox="0 0 1020 290" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1020" height="290" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R474 Gantt - reversing the dependency direction and publishing three packages at one version</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times GMT+8. Paid this round: CNY 0 (scripted provider, zero model calls). No npm publish. Cumulative: CNY 461.5567 success-record (CNY 464.6407 cash incl. failed dispatches).</text>
+<line x1="280.0" y1="62" x2="280.0" y2="216" stroke="#eef2f7"/>
+<text x="280.0" y="228" font-size="10" fill="#6b7280" text-anchor="middle">09:00</text>
+<line x1="503.3" y1="62" x2="503.3" y2="216" stroke="#eef2f7"/>
+<text x="503.3" y="228" font-size="10" fill="#6b7280" text-anchor="middle">09:20</text>
+<line x1="726.7" y1="62" x2="726.7" y2="216" stroke="#eef2f7"/>
+<text x="726.7" y="228" font-size="10" fill="#6b7280" text-anchor="middle">09:40</text>
+<line x1="950.0" y1="62" x2="950.0" y2="216" stroke="#eef2f7"/>
+<text x="950.0" y="228" font-size="10" fill="#6b7280" text-anchor="middle">10:00</text>
+<text x="24" y="80" font-size="10" fill="#1f2937">pin published nl2charts-ai@1.0.0 + workspace microglia</text>
+<rect x="280.0" y="69" width="96.0" height="16" rx="3" fill="#0891b2" opacity="0.9"/>
+<text x="382.0" y="80" font-size="9.2" fill="#374151">root devDep exact 1.0.0; lock updated</text>
+<text x="24" y="102" font-size="10" fill="#1f2937">build host-lane modules + fixture + CLI</text>
+<rect x="376.0" y="91" width="168.0" height="16" rx="3" fill="#0e7490" opacity="0.9"/>
+<text x="550.0" y="102" font-size="9.2" fill="#374151">host-lane / host-pack / host-connector / bin, 33 tests</text>
+<text x="24" y="124" font-size="10" fill="#1f2937">seam check: 8 cases, 0 calls, CNY 0</text>
+<rect x="544.0" y="113" width="64.0" height="16" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="614.0" y="124" font-size="9.2" fill="#374151">control 0/8, memory 8/8, +100pp, p=0.0078125</text>
+<text x="24" y="146" font-size="10" fill="#1f2937">release.yml: 3 tarballs, one version, concurrent publish</text>
+<rect x="608.0" y="135" width="72.0" height="16" rx="3" fill="#b45309" opacity="0.9"/>
+<text x="686.0" y="146" font-size="9.2" fill="#374151">no dependency order; wait on PIDs</text>
+<text x="24" y="168" font-size="10" fill="#1f2937">coupling ledger + README layer table + docs</text>
+<rect x="680.0" y="157" width="88.0" height="16" rx="3" fill="#0e7490" opacity="0.9"/>
+<text x="774.0" y="168" font-size="9.2" fill="#374151">469 modules / 67 deferred / core coupled=0</text>
+<text x="24" y="190" font-size="10" fill="#1f2937">full pnpm test + gates + push microglia + docs</text>
+<rect x="768.0" y="179" width="150.0" height="16" rx="3" fill="#15803d" opacity="0.9"/>
+<text x="762.0" y="190" font-size="9.2" fill="#374151" text-anchor="end">CI green on pushed head</text>
+<text x="24" y="246" font-size="9.8" fill="#6b7280">Direction reversed: microglia eval depends on the already-published @agentix-e/nl2charts-ai@1.0.0 (exact) and on the workspace product packages; neither ui nor server names nl2charts and no workflow clones the host repo.</text>
+<text x="24" y="261" font-size="9.8" fill="#6b7280">The three packages publish at one version concurrently (tarballs disagree on version otherwise). P1b leaves the microglia path; remaining steps are P1 (npm credential, CNY 0, 15 min) -&gt; P4 (external, CNY 0).</text>
+<text x="24" y="276" font-size="9.8" fill="#6b7280">The seam record verifies the connector wire only and is not an accuracy claim; real-model host accuracy remains a separately pre-registered question with a CNY 0 ceiling today.</text>
+</svg>
