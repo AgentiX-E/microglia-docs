@@ -37444,3 +37444,24 @@ lane 独立 ¥0.4171 不变。
 
 **下一步。** P1 发布（等 npm 凭据，15 分钟，¥0）→ P1b nl2charts 去 pin（≤1 小时，¥0）→ P3 nl2charts
 semantic 512（≤¥5.40）→ P4 公开榜提交（外部 1–2 周，¥0）；P2 关闭（仅保留条件性 ≤¥4 确认）。
+
+
+## R472 澄清（29 Dec 08:58 GMT+8）— P1b 的依赖方向：宿主侧去 pin；P3 与 P1 并行（文档澄清，代码未改）
+
+**问题。** 「P1b 为什么依赖 P1？不应该是我们的测评夹具依赖 nl2charts 吗？」
+
+**答案（读代码为证）。** 三条边方向不同，不矛盾：
+- 宿主侧夹具与工作流住在 **nl2charts 仓**：`ci.yml` / `release.yml` / `microglia-live.yml` 均先
+  `git clone AgentiX-E/microglia` → `checkout f6688c22`（R469 的 commit）→ `pnpm install --frozen-lockfile`
+  → `pnpm build`，再以 `--package ../microglia/packages/microglia` 驱动 `test/fixtures/microglia/{bridge.ts,connector.test.ts}`
+  与 `eval/bird/microglia-live.ts`（P3 的 `semantic` slice，`CEILING=5.40`）。方向是
+  **nl2charts → microglia（源码 pin）**；因为 `@agentix-e/microglia` 未上 npm 才只能拉源码。该链路不需要
+  npm 产物，**P3 与 P1 并行**。
+- **P1b** 是把上面这段 pin 换成 `@agentix-e/microglia@0.3.0`，所以**定义性地**依赖 P1——没有真实
+  npm publish 就没有可换的包。
+- microglia 仓 `eval/` 内只有 `domainPack: 'nl2charts'` 的 pack 配置（`eval/lanes/pairs.ts`），不 import、
+  不 clone nl2charts 源码；不存在「microglia 测评夹具 → nl2charts」的构建期依赖。
+
+**文档与图。** `SOTA-PATH.md` 新增 §2.1「依赖方向」、更正 P1b 表行（宿主侧去 pin）与 P3 表行（与 P1 并行）
+及头注；新增 `figures/r472-path.svg`（P3 条与 P1 并行）与 `figures/r472-deps.svg`（三条边示意）；保留
+r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功记录 ¥417.7890（含 R434 现金 ¥420.6171）。

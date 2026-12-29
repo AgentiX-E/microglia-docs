@@ -15962,3 +15962,15 @@ checks / 466 模块（eval 层 320 文件 / 147,875 行）。CI：首推 `625a1a
 显式跳过（重生 `poc-resolution.json` 逐字不变，23 artefacts / 109 rows）→ 复推 `770b9889` → `52416102129`
 success 08:42:26 GMT+8；docs 推 `bcc3d1ff` → `52419195582` success 08:43:43 GMT+8。本轮 ¥0，累计成功
 记录口径 **¥417.7890**（含 R434 失败派发现金 ¥420.6171）。
+
+
+## R472 — 依赖方向澄清：P1b 是 nl2charts 宿主侧去 pin；P3 与 P1 并行（29 Dec 08:58 GMT+8）
+
+**判断先行。** P1b 不是「microglia 的测评依赖 nl2charts」，而是 **nl2charts 消费方把 pinned source
+checkout 换成 npm 包**：nl2charts 的 `ci.yml` / `release.yml` / `microglia-live.yml` 目前
+`git clone AgentiX-E/microglia` + `checkout f6688c22` + `pnpm build`，没有 npm 0.3.0 就没有可换的包，
+故 P1b **定义性依赖 P1**。宿主侧评价夹具（`test/fixtures/microglia/*`、`eval/bird/microglia-live.ts`，
+P3 的 semantic slice）也住在 nl2charts 仓内、方向是 nl2charts → microglia(源码 pin)，不需要 npm；
+microglia 仓 `eval/` 只有 `domainPack: 'nl2charts'` 配置，无反向构建依赖。因此 **P3 与 P1 并行**，
+硬前置只有 `P1 → P1b`、`P1 → P4`。`SOTA-PATH.md` 增 §2.1 与 `figures/r472-path.svg` /
+`figures/r472-deps.svg`；本轮 ¥0、microglia 仓无改动。
