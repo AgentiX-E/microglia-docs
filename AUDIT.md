@@ -23160,3 +23160,18 @@ lexical kind gate 赔 clean ≥20%。五篇文献 2611.36401 / 2606.06054 / 2609
 **CI。** `efb88d23` 失败（`coupling ledger failed`，新模块使快照过期）→ 重扫 `eval/results/poc-coupling.json`
 推 `0cad8896` → ci `52521323697` success（629 files / 11,920 passed / 3 skipped；99.91/99.67/99.96/99.91）。
 **下一轮。** R480 把规则接到已 committed fold 的离线重放。
+
+
+## R480 — 读侧准入门在六个已提交 fold 上的样本内 / 跨 fold 回放（29 Dec 21:20 GMT+8）
+
+**范围。** 新增 `read-gate-replay.ts` + bin + `eval/fixtures/read-gate-replay.json` + `eval/results/poc-read-gate-replay-r480.json`；
+**¥0、0 调用、未 npm publish、未做 P4**。
+**读数。** baseline −3.4364pp（291 对、26 repairs、36 breaks）｜insample +4.1237pp（10 行、kept 12、broke 0）｜
+lofo +1.0309pp（7 行、kept 5、broke 2）；grid 180 点 LOFO 最大 +1.3746pp（effect>0.20、harm≤0、episodes≥1）。
+**不变量。** fold 行和 = summary、重算 delta = stored delta；pooled 重算 = −3.4364pp 与登记一致。
+**集中度。** top1 22.2%、top3 41.7%、top5 52.8%、top10 72.2%；20/56 行带 break。
+**判定。** `externalGateValid` = false（lofo 有 2 个 break 漏过）；`invariantsHold` = true。
+**门禁。** 28 测试、四维 100/100/100/100；`--check` 重哈希六个 fold 记录；`pnpm check` + `ci.yml` 双接；
+README 层表 eval 325 / 149,114；耦合账本 471 modules。
+**公开侧。** BENCHMARKS R480 节、USER-GUIDE §36；英文、无 CJK、无跨仓引用。
+**下一轮。** R481：零调用测 negative-evidence gate 与跨 fold shrink；否则花 ¥36–72 跑 retail 114×4 三臂。

@@ -16066,3 +16066,13 @@ USER-GUIDE 新增 §35。**下一步 R480：** 把同一规则接到已 committe
 看 −3.44pp 能否被拉正，再决定是否花 ¥36–72 跑 retail 114×4。
 
 **CI。** `efb88d23` ci `52518981141` failure（耦合快照过期）→ 重扫账本 `0cad8896` ci `52521323697` success（21m52s）。
+
+
+## R480 — 读侧准入门回放六个 fold（29 Dec 21:20 GMT+8）
+
+**¥0、0 调用。** `read-gate-replay`（`microglia.read-gate-replay/1`）：baseline −3.4364pp（291 对 / 56 行）→
+insample **+4.1237pp**（10 行，kept 12 / broke 0）→ lofo **+1.0309pp**（7 行，kept 5 / broke 2），
+external gate valid = **false**；grid 180 点 LOFO 上界 +1.3746pp；伤害集中度 top1 22.2% / top3 41.7% /
+top10 72.2%；43 item 中 32 只在单 fold 出现。28 测试、四维 100%；`--check` 重哈希六 fold；接 `pnpm check` 与
+`ci.yml`；BENCHMARKS R480 节、USER-GUIDE §36；README 层表 eval 325/149,114；耦合账本 471 modules。
+**下一步 R481：** 零调用先测 negative-evidence gate 与跨 fold shrink；若仍 ≤ ~1.4pp，花 ¥36–72 跑 retail 114×4 三臂。

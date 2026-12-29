@@ -382,3 +382,15 @@ coupling ledger 全过。**¥0、0 模型调用、未执行 npm publish、未做
 5. **成本。** 0 调用、¥0、25 测试、四维 100%。
 6. **下一步。** R480 离线重放已 committed fold 的逐题 (without, served)，先看 −3.44pp 能否拉正，再决定
    ¥36–72 的 retail 114×4。
+
+
+## 11. R480：读侧准入门在真实 fold 上的外推特检（样本内 +4.12pp → 外推 +1.03pp）
+
+1. **做了什么。** 把 R479 的三行规则接到六个 `poc-l4-pair*` fold 的 `attribution.items`（56 行、43 item、291 对）。
+2. **三臂。** baseline −3.4364pp｜insample +4.1237pp（10 行、kept12/broke0）｜lofo +1.0309pp（7 行、kept5/broke2）。
+   external gate valid = false。
+3. **上界。** grid 180 点 LOFO 最大 +1.3746pp；伤害长尾（top3 41.7%）；32/43 item 单 fold 出现。
+4. **含义。** 规则本身有效但证据密度不足：缺的不是阈值而是「同一 item 的重复证据」。
+5. **成本。** 0 调用、¥0、28 测试、四维 100%。
+6. **下一步 R481。** 零调用先测 negative-evidence gate / 跨 fold shrink；否则花 ¥36–72 跑 retail 114×4 三臂，
+   把 pass^4 读数（control / always / gate）放上桌，对冲 72.8（SapientAI）。

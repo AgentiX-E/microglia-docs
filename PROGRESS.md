@@ -37754,3 +37754,31 @@ harm **8 → 0**、help **9 → 7（77.8%，preserve 地板 0.75）**，六条�
    **下一步（R480）：把这套规则接到已 committed 的 fold 上（不是教学夹具）：用现有 arm 逐题的 (without, served)
    重放算真实读侧 treatment effect 与 harmRate，看 −3.44pp 能否被准入规则拉正；仍是 ¥0 的离线重放，出正信号
    后再决定是否花 ¥36–72 跑 retail 114×4。**
+
+
+## R480（29 Dec 21:20 GMT+8）— 读侧准入门接到六个已提交 fold：样本内 +4.12pp（0 harm），跨 fold 外推只有 +1.03pp
+
+**结论先行。** R479 的三行规则被放到真实 fold 上：pooled −3.44pp（291 对、26 repair、36 break）在**样本内**被
+拉到 **+4.12pp**（10 行准入，kept 12 / broke 0，harm 清零）；**留一 fold 外推**只剩 **+1.03pp**（7 行准入，
+kept 5 / broke 2），`external gate valid` 为 **false**。**0 模型调用、¥0**。
+
+1. **数据。** 六个 `poc-l4-pair*` fold 的 `attribution.items`：56 行、43 个 item、其中 **32 个 item 只在一个
+   fold 出现**；Σepisodes = renders = paired = 291、Σkept = 26、Σbroke = 36，重算 pooled = **−3.4364pp**
+   与已登记值一致；每个 fold 的行和等于其 summary、重算 delta 等于 stored delta（不变量全真）。
+2. **规则等价。** `treatmentEffect = (kept − broke) / episodes`、`harmRate = broke / episodes`，与 R479 的
+   `(without, served)` 对比在数学上等价：inert 对贡献 0、无需拆分，因此规则可以不加假设地搬到 fold 上。
+3. **三臂（同一分母 291 对）**：`baseline` −3.44pp（56 行）｜`insample` +4.12pp（10 行，kept 12 / broke 0）｜
+   `lofo` +1.03pp（7 行，kept 5 / broke 2）。
+4. **网格 180 点（9 effect × 4 harm × 5 episodes）。** LOFO 最好 **+1.37pp**（effect>0.20、harm≤0、
+   episodes≥1）；没有阈值能补回样本内数字。
+5. **伤害是长尾。** top1 22.2%、top3 41.7%、top5 52.8%、top10 72.2%，20/56 行带 break ⇒ 「删掉几个坏 item」
+   不成立。
+6. **外推为何塌。** 32/43 个 item 只出现一次 ⇒ LOFO 对它们无证据 ⇒ 拒（= 不服务 = 对照），样本内 12 个
+   repair 只收回 5 个。
+7. **质量。** `packages/microglia/src/eval/read-gate-replay.ts` + bin：28 个测试、四维 **100/100/100/100**；
+   `--check` 重哈希六个 fold 记录（fold 改动会报 re-derive 而不是静默通过）；接 `pnpm check` 与 `ci.yml`；
+   README 层表同步（eval 325 / 149,114）；耦合账本重扫（471 modules）。
+8. **公开侧。** `docs/BENCHMARKS.md` 新增 R480 节（三臂表 + 网格上界 + 集中度），`docs/USER-GUIDE.md` §36。
+9. **未做（明确）。** 未 npm publish；未派发付费调用；未跑 retail 114×4；未做 P4。
+   **下一步（R481）：** 缺口是证据密度。先零调用测两个可算策略（negative-evidence gate：其它 fold 曾 break
+   才拒；以及跨 fold 证据 shrink），若仍 ≤ ~1.4pp，再花 ¥36–72 跑 retail 114×4 三臂（control / always / gate）。
