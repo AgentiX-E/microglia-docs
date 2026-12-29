@@ -37542,4 +37542,4 @@ r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功
    本轮未执行 `npm publish`、未派发付费调用、未改 nl2charts 仓。
 9. **推送与 CI。** microglia `2eabe2a4` → ci `52431230990` success 10:27:22 GMT+8；同 head
    release 缺省 dry-run `52433310540` success 10:29:03 GMT+8（pack success / publish skipped）；
-   本仓文档同步推送并等 docs CI 绿。
+   本仓文档推 `82011781` → docs CI `52433560867` success 10:30:39 GMT+8。
