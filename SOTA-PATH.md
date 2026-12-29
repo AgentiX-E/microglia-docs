@@ -30,7 +30,7 @@ SOTA 的路径。**答案是不是。** 下文先给出为什么，再给出重�
   2. **P1 真正发布（阻塞于 npm 凭据；凭据到位后 15 分钟，¥0）**：`release.yml` 以
      `dry_run=false` + `confirm=publish-0.3.0` 派发 → npm 上三包 → 打 tag → 关 issue #1 →
      nl2charts 去掉 pinned source checkout（宿主侧 1 小时内，¥0）。
-  3. **P2 记忆负效果量化 —— 零调用部分 R471 已完成（¥0，约 1 小时墙钟，含一次 CI 修复；数据到记录 9 分钟）**：这是用户反复指出的核心问题
+  3. **P2 记忆负效果量化 —— 零调用部分 R471 已完成（¥0，约 80 分钟墙钟，含一次 CI 修复；数据到记录 9 分钟）**：这是用户反复指出的核心问题
      ——「记忆的东西和使用记忆的方式不正确导致负效果」。R471 用已记录的 18 臂 / 3,376 臂-局
      做了因子分解与三门重放，结论（§5）：伤害由**内容正确性**主导（filler 17.16% / wrongrules
      21.64% 的局被伤，clean 仅 0.37%；poison 最坏单臂 6/134，剂量曲线 9→10→13 为 3.73% / 3.73%
@@ -85,7 +85,7 @@ bank（¥2–8）、nl2charts semantic（¥5.40）、nl2charts warm-up（¥43.80
 | **P0 发布就绪（R470）** | **本轮完成**（CI `52344814790` success 01:32:56；release dry-run `52348527756` success 01:34:00） | ~55 分钟墙钟 | **0** | `release-check.mjs` 自测 16 变体被拒；真实打包 `3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok`；三个 tarball `npm publish --dry-run` exit 0；tarball 含 README/LICENSE、无 `.tsbuildinfo`；`release.yml` 缺省 dry-run 且发布需 `dry_run=false` + `confirm=publish-0.3.0`；CI 全绿 |
 | **P1 发布动作** | 阻塞：npm 凭据/trusted publisher | 15 分钟（凭据到位后） | 0 | release workflow dry-run dispatch 成功；真实发布后 `npm view @agentix-e/microglia versions` 含 0.3.0；三包依赖版本正确；tag `v0.3.0`；issue #1 关闭 |
 | **P1b nl2charts 去 pin** | 依赖 P1 | 0.5–1 小时 | 0 | nl2charts CI 用 npm 包而非 pinned source checkout，测试全绿 |
-| **P2 负效果量化** | **零调用部分 R471 完成**（`eval/results/poc-alfworld-negative-effect-r471.json`，¥0，约 1 小时墙钟含 CI 修复）；7/7 findings；无候选需付费确认 | 0（仅当出现可检验候选时 ≤40 分钟确认） | 0（+ 条件性确认 ≤4） | 零调用重放记录：因子分解表 + 三门重放（entry/store/lexical）+ 7 findings 全部 holds；胜者门 = 产品默认 `minEvidence = 1`；若有新候选，单次预注册确认（门槛：harm 下降且准确率非劣，MDE 内） |
+| **P2 负效果量化** | **零调用部分 R471 完成**（`eval/results/poc-alfworld-negative-effect-r471.json`，¥0，约 80 分钟墙钟含 CI 修复）；7/7 findings；无候选需付费确认 | 0（仅当出现可检验候选时 ≤40 分钟确认） | 0（+ 条件性确认 ≤4） | 零调用重放记录：因子分解表 + 三门重放（entry/store/lexical）+ 7 findings 全部 holds；胜者门 = 产品默认 `minEvidence = 1`；若有新候选，单次预注册确认（门槛：harm 下降且准确率非劣，MDE 内） |
 | **P3 nl2charts semantic 512** | 尚未开始 | ~1 天（含等待窗口） | ≤5.40 | 预注册净胜 ≥20 且 p<0.05；ceiling 触发即停 |
 | **P4 公开榜提交** | 外部依赖（cortex 发布、官方评测） | 1–2 周+ | 0 | 公开榜可复现条目（带 harness card 与成本）；不把内部 harness 读数当榜位 |
 
