@@ -394,3 +394,30 @@ coupling ledger 全过。**¥0、0 模型调用、未执行 npm publish、未做
 5. **成本。** 0 调用、¥0、28 测试、四维 100%。
 6. **下一步 R481。** 零调用先测 negative-evidence gate / 跨 fold shrink；否则花 ¥36–72 跑 retail 114×4 三臂，
    把 pass^4 读数（control / always / gate）放上桌，对冲 72.8（SapientAI）。
+
+## R481 — 下一笔钱先定价：−3.44pp 在抛硬币区间内，456 对只能看见 6.06pp（¥0）
+
+**做了什么。** 新增 `packages/microglia/src/eval/read-gate-power.ts`、`bin/read-gate-power.ts`、
+`eval/fixtures/read-gate-power.json`、`eval/results/poc-read-gate-power-r481.json`
+（schema `microglia.read-gate-power/1`，metric `read-gate-power@mcnemar-exact@committed-fold/1`）：
+在派发 ¥36–72 的 retail 114×4 三臂之前，先对已提交的六个 fold 做精确检验、零假设校准与功效计算。**0 调用、¥0。**
+
+1. **精确检验（三臂、同一 291 对）。** baseline 26 kept / 36 broke，net −3.4364pp，精确双侧 McNemar
+   **p = 0.252854**，95% CI **[−8.3188, +1.847]**（跨 0）；insample 12/0，+4.1237pp，p = 0.000488，
+   CI [+2.1238, +4.1237]；lofo 5/2，+1.0309pp，**p = 0.453125**，CI [−0.6787, +2.0099]。
+   即「−3.44pp 负效应」本身在 5% 水平不显著；R479/R480 的样本内 +4.12pp 显著但属于选择。
+2. **零假设校准（1000 次、seed 481、按 item 重抽 kept~Bin(k+b,0.5) 后整套重放）。** insample 零分布均值
+   **+4.9605pp**、sd 1.3698、p95 **+7.2165**、观察值 +4.1237 的超越率 **0.76**（纯噪声常给出同样大的样本内收益）；
+   lofo 零分布均值 +0.0072、sd 0.8206、p95 +1.3746、超越率 **0.116**（与网格上界 +1.3746pp 吻合）。
+3. **功效（discordance q=62/291=0.2131，配对二值正态近似）。** 计划 114 题×4 trial×2 臂 = 912 trajectories
+   / 456 对/臂，$5.089 = **CNY 36.6408**；对 1/2/3/5pp 的功效仅 **0.0749 / 0.1524 / 0.284 / 0.638**，
+   80% 功效 MDE = **6.0559pp**。要达到 80% 功效：观察到 lofo 效应 1.03pp 需 **15,736 对（¥1264.42）**，
+   3pp 需 1,859 对（¥149），5pp 需 669 对（¥53）。
+4. **判定。** baselineHarmSignificant=false、plannedRunAdequate=false、dispatchRecommended=false ⇒
+   **暂不派发** 计划中的 ¥36.64 三臂；把同样的钱花在一个只有 7.6% 功效看得见现有效应的运行上不可接受。
+5. **质量。** 24 测试、模块四维 **100/100/100/100**；`--check` 重新哈希六个 fold 并重算记录；
+   `pnpm eval:read-gate-power` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **326 / 149,679**；
+   耦合账本重扫 **472 modules**。
+6. **未做。** 未派发任何付费调用、未 npm publish、未做 P4。
+   **下一步 R482：** 缺口不是阈值而是证据密度；零调用先试「跨 item 特征池化」能否把 LOFO 证据从 11/43 item
+   扩到更多行；若不行，再按功效表重定预算（≥3pp 需要 ~¥149 或改设计）。
