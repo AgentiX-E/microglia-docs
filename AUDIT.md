@@ -23085,4 +23085,4 @@ eval 行数 148,390 → 148,391（readme-layers 门禁发现）；覆盖率/用�
 check-workflows（21 文件）、release:check（3 packages / 14 subpaths）、bench（10 arms / 17 gates）、
 coupling ledger（12 checks / 469 modules / 67 deferred / core coupled=0）、host-lane 及 13 个受影响
 eval `--check` 全过。**未执行 npm publish、未派发付费调用、未改运行时行为与依赖方向（方案 A）**；
-无密钥/PAT 入库；无 mock/skip/continue-on-error。推送：microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 的 note 措辞改动导致 `telecom-asks.json` 记的源 sha256 失配，本地 python 门禁复现并更新摘要后 `--check-asks`/`--verify-asks` 通过）→ `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8。
+无密钥/PAT 入库；无 mock/skip/continue-on-error。推送：microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 的 note 措辞改动导致 `telecom-asks.json` 记的源 sha256 失配，本地 python 门禁复现并更新摘要后 `--check-asks`/`--verify-asks` 通过）→ `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8；docs 推 `8181aeab` → docs CI `52458988286` success 13:46:27 GMT+8。

@@ -37619,4 +37619,4 @@ r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功
    `eval:nl2charts-host-lane -- --check` 以及 13 个受影响 eval 的 `--check` 全部通过。
 6. **诚实边界。** 本轮不改运行时行为、不改依赖方向（方案 A 保持）、未执行 npm publish、未派发付费调用；
    新增示例为确定性零模型规则回放；§12 第 14 条内容来自已记录的 R471 零调用读数（未新测）。
-7. **推送与 CI。** microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 源摘要随 note 措辞改动失配）→ 更新摘要 `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8。
+7. **推送与 CI。** microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 源摘要随 note 措辞改动失配）→ 更新摘要 `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8；docs 推 `8181aeab` → docs CI `52458988286` success 13:46:27 GMT+8。

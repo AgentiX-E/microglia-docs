@@ -16013,4 +16013,4 @@ workspace，内部依赖可 resolve，不需要等 SDK 发布；发布要三包�
 `audit.mjs` boundary 改白名单并纳入 `QUICKSTART.md`。全量 `pnpm test` 628 files / 11,895 passed /
 3 skipped，覆盖率 99.91/99.66/99.96/99.91；typecheck 三链、audit:repo、audit:vocabulary、check-workflows、
 release:check、bench（10 arms / 17 gates）、coupling ledger 与受影响 eval `--check` 全过。
-microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 的 note 措辞改动后，引用它的 `telecom-asks.json` 源摘要未更新）→ 更新摘要 `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8。方案 A 与「不 npm 发布」保持不变。
+microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 的 note 措辞改动后，引用它的 `telecom-asks.json` 源摘要未更新）→ 更新摘要 `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8；docs 推 `8181aeab` → docs CI `52458988286` success 13:46:27 GMT+8。方案 A 与「不 npm 发布」保持不变。
