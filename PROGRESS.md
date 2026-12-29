@@ -37620,3 +37620,35 @@ r471 图。microglia 仓本轮无代码/文档改动；本轮 ¥0；累计成功
 6. **诚实边界。** 本轮不改运行时行为、不改依赖方向（方案 A 保持）、未执行 npm publish、未派发付费调用；
    新增示例为确定性零模型规则回放；§12 第 14 条内容来自已记录的 R471 零调用读数（未新测）。
 7. **推送与 CI。** microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 源摘要随 note 措辞改动失配）→ 更新摘要 `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8；docs 推 `8181aeab` → docs CI `52458988286` success 13:46:27 GMT+8。
+
+## R476（29 Dec 14:08 GMT+8）— 三个发布单元升到 1.0.0，发布工作流与文档逐项对齐
+
+**结论先行。** 用户要求：所有 microglia 子包版本为 `1.0.0`、验证发布工作流并确认文件名是
+`release.yml`；继续文档-代码统一；不做 P4；先不执行 npm 发布。本轮 **¥0、0 模型调用、未执行
+npm publish、未触碰 P4**：
+
+1. **全仓统一到 1.0.0。** 三个发布单元 `@agentix-e/microglia` / `@agentix-e/microglia-ui` /
+   `@agentix-e/microglia-server` 与根 `package.json` 全部改为 `1.0.0`；`release.yml` 的确认令牌
+   改为 `publish-1.0.0`（注释、input 描述、summary 提示、job if、guard 五处一致）。
+   `scripts/release-check.mjs` 自测夹具同步 `1.0.0`（版本漂移用例改为 `2.0.0`）。
+2. **发布说明重写。** `CHANGELOG.md` 顶部改为 `## 1.0.0 — first release`（三条单元 1.0.0、
+   `workspace:*` 改写为 `1.0.0`、14/4/2 入口、稳定结构宿主面、`reasonCodes`、佐证算术、
+   Node 范围、tarball 组成、`confirm=publish-1.0.0`、明确尚未 npm 发布）；注明历史 0.3.0 候选从未发布。
+3. **文档逐处对齐。** README、USER-GUIDE、ARCHITECTURE、GLOSSARY、QUICKSTART、子包 README 中
+   全部 `0.3.0` → `1.0.0`；`across 0.x` 改为 `from 1.0.0 onward`；同时修掉 README / ARCHITECTURE
+   中 R470 段仍写「sdk -> ui -> server 发布顺序」的旧句（与 `release.yml` 并发发布矛盾），
+   并删除 R474 段「R470 仍写顺序」的补丁式免责句。
+4. **宿主线记录重算。** `eval/results/poc-nl2charts-host-lane-r474.json` 的 microglia 版本随
+   workspace 变为 `1.0.0`；`--write` 重生成、`--check` 逐字节自洽（seam 8/8 vs 0/8，+100.00pp，
+   p = 0.0078125，0 call，¥0）。
+5. **发布工作流确认。** GitHub API 列出 workflow id **471853777**，name `release`，path
+   **`.github/workflows/release.yml`**，state `active`；`check-workflows.py` 21 文件解析通过；
+   `release:check` 通过（3 packages / 14 SDK subpaths / tarballs, manifests and CLI ok）；
+   `--self-test` 16 种缺陷全部拒绝。dry-run dispatch `52464470293` success 14:28:10 GMT+8（`publish (confirmed only)` skipped，artifact 三个 1.0.0 tarball）。
+6. **验证（全部零成本）。** `pnpm typecheck` / `typecheck:tests` / `typecheck:lanes` 通过；全量
+   `pnpm test`：**628 files / 11,895 passed / 3 skipped**，覆盖率 99.91 / 99.66 / 99.96 / 99.91；
+   `pnpm audit:repo`、`audit:vocabulary`（16 files / 0 hits）、`check-coupling-ledger`（12 checks /
+   469 modules / 7 adapter / 67 deferred / core coupled=0）、`pnpm example`（103 estimated tokens）、
+   `pnpm pack:local`（三个 1.0.0 tarball）全部通过。
+7. **诚实边界。** 未执行 `npm publish`；未改运行时行为；方案 A 保持不变；P4 未做；无密钥/PAT 入库。
+   推送 microglia `13be438c` → ci `52461815513` success 14:27:03 GMT+8；按缺省 `dry_run=true` 派发 release.yml → run `52464470293` success 14:28:10 GMT+8（`build, check, pack` success，`publish (confirmed only)` skipped，产 artifact `release-tarballs` 含三个 `1.0.0` tarball，`release-check: 3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok`）。

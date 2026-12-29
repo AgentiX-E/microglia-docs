@@ -23086,3 +23086,26 @@ check-workflows（21 文件）、release:check（3 packages / 14 subpaths）、b
 coupling ledger（12 checks / 469 modules / 67 deferred / core coupled=0）、host-lane 及 13 个受影响
 eval `--check` 全过。**未执行 npm publish、未派发付费调用、未改运行时行为与依赖方向（方案 A）**；
 无密钥/PAT 入库；无 mock/skip/continue-on-error。推送：microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 的 note 措辞改动导致 `telecom-asks.json` 记的源 sha256 失配，本地 python 门禁复现并更新摘要后 `--check-asks`/`--verify-asks` 通过）→ `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8；docs 推 `8181aeab` → docs CI `52458988286` success 13:46:27 GMT+8。
+
+## R476 · 审计：版本 1.0.0 统一、发布工作流令牌与文档残留矛盾（29 Dec 14:08 GMT+8）
+
+**审计对象。** 三个子包与根 `package.json` 版本；`release.yml` 文件名与确认令牌；CHANGELOG / README /
+USER-GUIDE / ARCHITECTURE / GLOSSARY / QUICKSTART / 子包 README 中版本与发布顺序表述；宿主线记录中的
+依赖版本。
+
+**发现与修复。** ① 三个发布单元与根包版本仍为 `0.3.0`（root `0.1.0`）→ 全部统一 `1.0.0`；
+`release.yml` 五处 `publish-0.3.0` → `publish-1.0.0`；`release-check` 自测夹具同步，版本漂移用例
+改为 `2.0.0`。② `CHANGELOG.md` 仍以 `0.3.0 — release candidate` 为题、正文称 0.3.0 → 改为
+`## 1.0.0 — first release` 并注明 0.3.0 候选从未发布。③ README / ARCHITECTURE 的 R470 段仍写
+「publishes sdk -> ui -> server」与 `release.yml` 并发发布矛盾，R474 段又有一句免责 → 两处统一改为
+并发发布并删除免责句。④ USER-GUIDE 仍写「across 0.x」→ 改为「from 1.0.0 onward」。⑤ 宿主线记录
+`poc-nl2charts-host-lane-r474.json` 的 microglia 版本随 manifest 变化 → 重生成并 `--check` 自洽。
+⑥ 发布工作流文件名经 GitHub API 确认：id `471853777`，path `.github/workflows/release.yml`，
+state `active`。
+
+**验收与诚实边界。** `pnpm typecheck` 三链通过；全量 `pnpm test` **628 files / 11,895 passed /
+3 skipped**，覆盖率 **99.91 / 99.66 / 99.96 / 99.91**；`release:check`（3 packages / 14 SDK subpaths /
+tarballs ok）、`--self-test`（16 mutations rejected）、`check-workflows.py`（21 files）、`audit:repo`、
+`audit:vocabulary`（16 files / 0 hits）、coupling ledger（12 checks / 469 modules / 7 adapter /
+67 deferred / core coupled=0）、`pnpm example`、`pnpm pack:local`（三个 1.0.0 tarball）全过。
+**未执行 npm publish、未改运行时行为、未做 P4、未派发付费调用（¥0）**。推送：microglia `13be438c` → ci `52461815513` success 14:27:03 GMT+8；release dry-run `52464470293` success 14:28:10 GMT+8（publish job skipped）。

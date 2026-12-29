@@ -340,3 +340,15 @@ microglia 在 nl2charts 场景下的增益——**测试对象是 microglia，�
 （只是可选 npm 复现 pin，目前用户明确先不发布 npm 包）。cortex 代码同步不是障碍，microglia
 生产侧零 cortex 包依赖、可独立发布（`cortex-dependency-direction.test.ts` 固化）。宿主线的真实
 模型准确率只有在有新的、预注册的确认性设计后才付费（当前 ¥0 上限）。
+
+## 8. R476：三个发布单元统一 1.0.0，发布工作流验证（¥0）
+
+按用户指令（不做 P4、先不 npm 发布）：三子包与根包版本统一 `1.0.0`；`CHANGELOG.md` 改为
+`## 1.0.0 — first release`（历史 0.3.0 候选从未发布）；README / USER-GUIDE / ARCHITECTURE /
+GLOSSARY / QUICKSTART / 子包 README 全部对齐 1.0.0，并修掉 R470 段残留的「sdk -> ui -> server」
+发布顺序旧句；宿主线记录随 workspace 重写为 `@agentix-e/microglia@1.0.0` 且 `--check` 自洽。
+发布工作流经 GitHub API 确认文件名为 **`.github/workflows/release.yml`**（workflow id 471853777，
+active），确认令牌统一 `publish-1.0.0`，`release:check` 与 `--self-test`（16 变异）通过，dry-run
+dispatch `52464470293` success 14:28:10 GMT+8（publish job skipped）。全量 `pnpm test` 628 files / 11,895 passed / 3 skipped，覆盖率
+99.91 / 99.66 / 99.96 / 99.91；三条 typecheck、audit:repo、audit:vocabulary、check-workflows（21 文件）、
+coupling ledger 全过。**¥0、0 模型调用、未执行 npm publish、未做 P4**；方案 A 保持不变。

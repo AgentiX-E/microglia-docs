@@ -16014,3 +16014,19 @@ workspace，内部依赖可 resolve，不需要等 SDK 发布；发布要三包�
 3 skipped，覆盖率 99.91/99.66/99.96/99.91；typecheck 三链、audit:repo、audit:vocabulary、check-workflows、
 release:check、bench（10 arms / 17 gates）、coupling ledger 与受影响 eval `--check` 全过。
 microglia 首推 `908b1adb` → ci `52453831611` failure（`airline-goals.json` 的 note 措辞改动后，引用它的 `telecom-asks.json` 源摘要未更新）→ 更新摘要 `cdf4ed5f` → ci `52456370516` success 13:44:59 GMT+8；docs 推 `8181aeab` → docs CI `52458988286` success 13:46:27 GMT+8。方案 A 与「不 npm 发布」保持不变。
+
+## R476 — 版本统一 1.0.0 与发布工作流验证（29 Dec 14:08 GMT+8）
+
+**判断先行。** 按用户指令（不做 P4、先不 npm 发布），本轮把三个发布单元与根包统一到 `1.0.0`，
+确认发布工作流文件名为 `.github/workflows/release.yml` 并验证，同时继续文档-代码统一。**¥0**：
+1. 版本：三子包 + root `1.0.0`；`release.yml` 五处确认令牌统一 `publish-1.0.0`；发布自测夹具同步。
+2. 发布说明：`CHANGELOG.md` 改为 `## 1.0.0 — first release`（历史 0.3.0 候选从未发布）。
+3. 文档：README / USER-GUIDE / ARCHITECTURE / GLOSSARY / QUICKSTART / 子包 README 全量改 1.0.0；
+   修掉 R470 段残留的「sdk -> ui -> server 依赖顺序」旧句，删除 R474 的补丁式免责句。
+4. 宿主线记录随 workspace 版本重写为 1.0.0，`--check` 自洽。
+5. 工作流确认：workflow id `471853777`，path `.github/workflows/release.yml`，active；
+   `release:check` 3 packages / 14 subpaths ok；`--self-test` 16 变异全拒绝；`check-workflows.py` 21 文件通过。
+6. 全量 `pnpm test` 628 files / 11,895 passed / 3 skipped，覆盖率 99.91/99.66/99.96/99.91；
+   三条 typecheck、audit:repo、audit:vocabulary、coupling ledger、example、pack:local 全过。
+7. 推送 microglia `13be438c` → ci `52461815513` success 14:27:03 GMT+8；按缺省 `dry_run=true` 派发 release.yml → run `52464470293` success 14:28:10 GMT+8（`build, check, pack` success，`publish (confirmed only)` skipped，产 artifact `release-tarballs` 含三个 `1.0.0` tarball，`release-check: 3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok`）。
+**下一步：** P1（npm 凭据）仍暂停（用户明确先不 npm 发布）；P4 按指令不做。
