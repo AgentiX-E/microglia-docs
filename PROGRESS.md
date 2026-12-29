@@ -37387,3 +37387,60 @@ docs 仓 `check-docs.mjs` 12 文件通过。首轮全量测试 `621 passed / 1 f
 **下一步。** P1 发布（需要 npm 凭据或 npm trusted publisher；`release.yml` 已就绪并 dry-run 实测绿）→
 P1b nl2charts 去 pin → P2 负效果因子分解与门重放（零调用）→ P3 nl2charts semantic 512（≤¥5.40）→
 P4 公开榜提交（外部）。
+
+
+## R471 更新（29 Dec 08:42:26 GMT+8）— 负效果因子分解 + 三门重放：内容主导、entry 佐证门胜出；本轮 ¥0
+
+**结论先行。** 用户反复指出的「记忆的东西和使用记忆的方式不正确导致了负面效果」现在有了一份
+可重算的零调用回答：**东西**比**多少**重要得多（错误/无关块的 harmed 率 17–22%，clean 0.37%，
+poison 最坏单臂 4.48% 且剂量曲线平台）；**用法**上正确的门是 **entry 级佐证准入**（`votes >= 1`
+才注入），而它已经是产品默认。数据：18 臂 / 134 局 / 3,376 臂-局，模型调用 0、¥0、约 1 小时墙钟（含一次 CI 修复）。
+
+**因子分解（harmed 率，配对于同局 none）。**
+- clean 2 臂 268 局：helped 125 / harmed 1（0.37%）；filler 134 局：11 / 23（17.16%）；
+  wrongrules 134 局：6 / 29（21.64%）；poison 14 臂 1,876 局：800 / 30（1.60%），最坏单臂 6/134。
+- 剂量曲线（1,2,4,5,6,7,8,9,10,11,12,13 条零票错规则）：0,0,0,1,0,2,0,10/268,10/268,4,0,3——
+  非单调平台；9 = 10 = 3.73%，13 = 2.24%。
+- 佐证份额：clean 0/14 零票；filler 7/7、wrong 7/7 零票；poison 107/205 = 52.2% 零票；scoped 0 条。
+
+**三门重放（确定性）。**
+- **entry**（删 `votes < 1`，保留块与 clean 锚相同则重放锚）：clean 132/133 unchanged；filler 75、
+  wrong 66（empty-bank，回到 none：+12 / +23 胜，去掉 23 / 29 harmed）；poison 每臂 132/134、1
+  harmed，对 treatment 净 0..+9 胜。
+- **store**（任一条未佐证整库静默）：poison 塌回 none 65–81 胜（丢 clean 的 47pp 收益）。
+- **lexical**（`task_kind` 词出现才准入）：clean 89 / 92（丢 43 / 41 胜），wrong 64（仍 5 harmed），
+  p10 113/134（仍 5 harmed）。
+- **7/7 findings**：`content-dominates-dose`、`dose-stalls`、`entry-gate-clears-harm`、
+  `entry-gate-beats-store`、`lexical-gate-costs-clean`、`lexical-gate-leaves-poison-harm`、
+  `scope-gate-is-blind`。
+
+**产品对应。** 胜者门 = `packages/microglia/src/apply/pack.ts` 的 `minEvidence = 1`（默认），无需改
+代码；store 级 `corroborationFloor` 是另一种（静默）策略，语义在产品里早已分开（`uncorroborated-store`
+/ `nothing-corroborated`），记录说明它不该当默认。
+
+**交付与门禁。** 模块 `eval/alfworld-negative-effect.ts`、CLI `bin/alfworld-negative-effect.ts`
+（`--write` / `--check`）、44 测试（Stmts 100 / Funcs 100 / Lines 100 / Branch 98.9）、`host-arms.yml`
+三步、`package.json` 的 `eval:alfworld-negative-effect` 与 `pnpm check` 链、`eval/index.ts` 导出、
+facts 与记录两文件、`poc-coupling.json` 重生成；英文文档 README / ARCHITECTURE / USER-GUIDE /
+GLOSSARY 追加 R471；`SOTA-PATH.md` 更新 P2 完成；本仓六份内部文档同步。
+
+**门禁结果。** 全量 `pnpm test` 623 files / 11,858 passed / 3 skipped，覆盖率 statements 99.91 / branches 99.67 / functions 99.96 / lines 99.91；
+`pnpm eval:alfworld-negative-effect -- --check` 通过（摘要行 7/7 + 记录自重算）；
+`typecheck` / `typecheck:tests` 通过；`audit:repo` ok；`audit:vocabulary` 16 文件 0 命中；
+`check-workflows.py` 21 文件；`eval:coupling-check` 12 checks / 466 模块 / 7 adapter / 66 deferred /
+core coupled 0；`check-chain` / `docs-commands` / `readme-layers` 通过。
+
+**推送与 CI。** microglia 首推 `625a1a34` → ci `52413432449` **failure**（`eval:resolution` 步
+`V69-every-arm-is-a-row` FAIL：新记录 `poc-alfworld-negative-effect-r471.json` 的 `arms` 数组被 ledger
+扫描当作已发布臂，18 行无配对 `n` 被算作 dropped，18/127）→ 在 `bin/resolution.ts` 按 schema 显式跳过
+（与 `public-matrix` / `alfworld-submission` 同类，附注释）；`POC_RESULT_DIR` 重生与已提交
+`poc-resolution.json` 逐字相同（23 artefacts / 109 rows / 18 decided，V69–V71 全 pass），`pnpm check` 链
+`eval:resolution` 之后到 `release:check` 全段本地复跑 EXIT=0 → 复推 `770b9889` → ci `52416102129` success
+08:42:26 GMT+8；microglia-docs `pending` → docs `pending` success pending GMT+8；回填引用后再次
+推送。
+
+**成本。** 本轮 ¥0；累计成功记录口径 **¥417.7890**；含 R434 失败派发现金 **¥420.6171**；nl2charts
+lane 独立 ¥0.4171 不变。
+
+**下一步。** P1 发布（等 npm 凭据，15 分钟，¥0）→ P1b nl2charts 去 pin（≤1 小时，¥0）→ P3 nl2charts
+semantic 512（≤¥5.40）→ P4 公开榜提交（外部 1–2 周，¥0）；P2 关闭（仅保留条件性 ≤¥4 确认）。

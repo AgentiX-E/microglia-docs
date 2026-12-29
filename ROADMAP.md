@@ -15931,3 +15931,34 @@ ui 23 / 24,666 B；`workspace:*` 由 pnpm pack 改写为 0.3.0。测试：`relea
 （01:34:00 GMT+8，详见门禁表）。
 **CI。** 回读推 `45fc8ed6` → ci `52344814790` success 01:32:56 GMT+8；docs 推 `3225bfd1` → docs `52348846370`
 success 01:35:11 GMT+8。本轮 ¥0，累计成功记录口径 **¥417.7890**（含 R434 失败派发现金 ¥420.6171）。
+
+
+## R471 — 记忆负效果零调用闭环：内容主导、entry 佐证门胜出（29 Dec 08:42:26 GMT+8）
+
+**判断先行。** R470 把 P2（负效果量化）列为下一个最高信息量的零调用步骤。本轮完成它的零调用部分，
+**¥0、约 1 小时墙钟（含一次 CI 修复；数据到记录 9 分钟）**：读 18 个已记录 ALFWorld held-out 臂（134 局、3,376 臂-局），做因子分解与三门重放，
+7/7 findings 成立。结论：**伤害由内容正确性主导（filler 17.16%、wrong 21.64% would-be harmed vs
+clean 0.37%），不由剂量主导（poison 最坏单臂 6/134，剂量 9/10/13 为 3.73% / 3.73% / 2.24% 平台）**；
+**entry 级佐证门**（`votes >= 1`）把每个 poison 臂塌回 clean 锚（132/134、1 harmed，对 treatment 净
+0..+9 胜），**store 级整库静默**丢收益（塌回 none 65–81 胜），**lexical 门**伤 clean（132→89/92）且
+仍放 poison（p10 仍 5 harmed），scope 门无物可读（0 条带 scope 标签）。胜者门已经是产品默认
+（`packages/microglia/src/apply/pack.ts` 的 `minEvidence = 1`）——**不需要改产品，也没有新的付费确认
+候选被预注册**；P2 关闭，P2b 仅作条件项（≤¥4）。剩余路径不变：P1（npm 凭据，15 分钟，¥0）→ P1b
+（≤1 小时，¥0）→ P3（≤¥5.40）→ P4（外部 1–2 周，¥0）。
+
+**交付。** 纯模块 `packages/microglia/src/eval/alfworld-negative-effect.ts`（因子、7 findings、
+`parseBits` / `armReading` / `gateReading` / `blockProblems` 校验）；CLI `eval:alfworld-negative-effect`
+（`--write` / `--check` 字节级重算）；门禁接入 `host-arms.yml`（`--check` + 摘要行 + 记录重算两 grep）；
+`eval/results/history/alfworld-negative-effect-facts-r471.json`（sha256
+`7150432671ddfc6b36ef6de1b56e954c6298bbf7e6ca64a670112131b183ff92`）与
+`eval/results/poc-alfworld-negative-effect-r471.json`；44 测试；四份英文外部文档与两仓文档同步。
+
+**实测。** 摘要行 `arms=18 harm=clean:1,filler:23,wrong:29,poison:30 entry=clean:1,filler:0,wrong:0,
+poison:14 store=clean:1,filler:0,wrong:0,poison:0 lexical=clean:0,filler:0,wrong:5,poison:16
+findings=7/7`。全量 `pnpm test` 623 files / 11,858 passed / 3 skipped，覆盖率 statements 99.91 / branches 99.67 / functions 99.96 / lines 99.91；
+`eval:alfworld-negative-effect -- --check` 输出记录 `recomputes to itself`；`eval:coupling-check` 12
+checks / 466 模块（eval 层 320 文件 / 147,875 行）。CI：首推 `625a1a34` → `52413432449` failure
+（`eval:resolution` V69 把新记录的 `arms` 当已发布臂，18/127 dropped）→ `bin/resolution.ts` 按 schema
+显式跳过（重生 `poc-resolution.json` 逐字不变，23 artefacts / 109 rows）→ 复推 `770b9889` → `52416102129`
+success 08:42:26 GMT+8；docs 推 `pending` → `pending` success pending GMT+8。本轮 ¥0，累计成功
+记录口径 **¥417.7890**（含 R434 失败派发现金 ¥420.6171）。

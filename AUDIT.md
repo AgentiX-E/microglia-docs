@@ -22967,3 +22967,53 @@ registry 端验证（真实发布需凭据）；③ 未新增任何 benchmark �
 ④ 文档中的后续步骤时间是估计（P1 15 分钟、P2 0.5–1 天、P3 1 天、P4 外部 1–2 周），不是承诺；
 ⑤ 无 mock、无 skip、无 continue-on-error / || true；无字面 PAT / API Key；未引入 cortex 代码；未触碰
 nl2charts 仓库。
+
+
+## R471 · 负效果因子分解与三门重放（2026-12-29 08:42:26 GMT+8）
+
+**结论先行。** 本轮零调用（¥0、模型 0、嵌入 0）读 18 个已记录 ALFWorld held-out 臂（134 局、
+3,376 臂-局），把「记忆负效果」分解为内容 / 剂量 / 佐证 / 作用域四个因子，并对 entry、store、
+lexical 三种门做确定性重放。7/7 findings 成立；胜者门 = entry 级佐证准入，且已是产品默认
+`minEvidence = 1`；无新付费候选被预注册。
+
+**实现审计。**
+- 模块 `packages/microglia/src/eval/alfworld-negative-effect.ts`：`parseBits`（长度与 0|1 校验）、
+  `armReading`（配对 2×2、deltaPp、精确 McNemar 6 位科学记数、harmShare）、`gateReading`（三种
+  basis：unchanged / empty-bank / anchor / silenced / per-game）、`buildNegativeEffect`、
+  `negativeEffectLine`、`blockWords`、`blockProblems`（条目数、votes、scoped、lexical kinds、锚存在
+  性与逐字+votes 一致性）。所有 finding 由数字直接推导，`dose-stalls` 用「最坏 poison 臂 ≤ 局数
+  5% 且末剂量 ≤ 剂量 10」，`lexical-gate-costs-clean` 用相对阈值「损失 ≥ max(1, ⌈20% 局数⌉)」。
+- CLI `packages/microglia/src/eval/bin/alfworld-negative-effect.ts`：18 个 spec（clean-anchor /
+  clean-443 / filler / wrongrules / p1..p13 / p9rep / p10rep），`guardFacts` 逐臂用 `blockProblems`
+  对照真实 bank（filler 另钉 entries 7、votes 全 0、lexicalKinds []）；`--check` 字节级重算两文件。
+- 工件：`eval/results/history/alfworld-negative-effect-facts-r471.json`（35,822 B，sha256
+  `7150432671ddfc6b36ef6de1b56e954c6298bbf7e6ca64a670112131b183ff92`）、
+  `eval/results/poc-alfworld-negative-effect-r471.json`（24,317 B，`cost: { modelCalls: 0, cny: 0 }`）。
+- 门禁接入：`host-arms.yml` 在 harm-census 之后跑 `--check | tee` 并 grep 摘要行与记录自重算行；
+  `package.json` 增 `eval:alfworld-negative-effect` 并接入 `pnpm check`；`eval/index.ts` 导出；
+  `eval/results/poc-coupling.json` 重生成（466 模块 / eval 320 文件 / 147,875 行）。
+- 测试 44：合成夹具覆盖 7 findings 的正反（每 finding 一个变异使其翻 false）、schema/空表/未知
+  内容类拒绝、`gateReading` 全部 basis 与四类锚点拒绝、`blockProblems` 对真实 p9 bank 的验收与
+  六类失配消息、committed record 自重算与 7/7。覆盖 Stmts 100 / Funcs 100 / Lines 100 / Branch 98.9。
+- 真实缺陷被本轮测试抓住：初版 `--write` 只 6/7（`dose-stalls` 误把 10/268 聚合行当单臂比较，
+  改为最坏单臂 ≤5% 局数）；`lexical-gate-costs-clean` 绝对阈值改相对阈值；模块测试首跑锚点条数
+  不匹配（合成 poison 只留 1 条 vs 锚 2 条）改夹具；lexical 期望 27 胜实为 26（`put` 出现 6 次）。
+- 真实缺陷被 CI 抓住（vitest 看不到）：首派 `52413432449` 在 `eval:resolution` 步
+  `V69-every-arm-is-a-row` FAIL——新记录带 `arms` 数组，被 ledger 扫描当作已发布臂，18 行无配对
+  `n` 被算作 18/127 dropped。修复：`bin/resolution.ts` 对 `microglia.alfworld-negative-effect/1`
+  按 schema 显式跳过（与 `public-matrix` / `alfworld-submission` 同列，注释说明该记录是已扫描
+  记录之上的派生读数，扫描会双计）；`POC_RESULT_DIR` 重生与已提交 `poc-resolution.json` 逐字
+  相同（23 artefacts / 109 rows / 18 decided，V69–V71 pass）；`pnpm check` 自 resolution 起的
+  全尾段本地复跑 EXIT=0；复推后 CI 绿。
+
+**门禁结果。** 全量 `pnpm test` 623 files / 11,858 passed / 3 skipped，四维 statements 99.91 / branches 99.67 / functions 99.96 / lines 99.91；
+`pnpm eval:alfworld-negative-effect -- --check` 通过；`typecheck` / `typecheck:tests` 通过；
+`audit:repo` ok；`audit:vocabulary` 16 文件 0 命中；`check-workflows.py` 21 文件；
+`eval:coupling-check` 12 checks / 466 模块 / core coupled=0；`check-chain` / `docs-commands` /
+`readme-layers` 通过；docs 仓 `check-docs.mjs` 通过。
+
+**诚实边界。** ① 重放是给定已记录 bank 的确定性算术，不是重新派发模型调用的反事实实验；② 18 臂
+全部来自 ALFWorld held-out（134 局），外推是假设；③ scope 门因 0 条带 scope 标签而「无物可读」，
+不能判定其有效或无效；④ lexical 门只检验 `task_kind` 词出现，不代表所有词法/语义准入；⑤ 本轮
+未做付费确认、未执行 `npm publish`、未改产品代码（因为胜者门已是默认）；⑥ 无 mock、无 skip、无
+continue-on-error / || true；无字面 PAT / API Key；未触碰 nl2charts 仓库。

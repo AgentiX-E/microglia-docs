@@ -2418,3 +2418,22 @@ held writes, memory restores, guard asserts one digest.
 | release workflow dry-run（缺省输入） | run **`52348527756`** success 01:34:00 GMT+8（pack 绿 / publish skipped；首派 `52344482270` 因 `npm publish` 相对路径 exit 128 失败，修复后重派） |
 | 回读推 `45fc8ed6` → ci | **`52344814790`** success 01:32:56 GMT+8 |
 | docs 推 `3225bfd1` → docs | **`52348846370`** success 01:35:11 GMT+8 |
+
+
+## R471 门禁记录（29 Dec 08:42:26 GMT+8）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm eval:alfworld-negative-effect -- --check` | 通过（摘要行 `arms=18 harm=clean:1,filler:23,wrong:29,poison:30 entry=clean:1,filler:0,wrong:0,poison:14 store=clean:1,filler:0,wrong:0,poison:0 lexical=clean:0,filler:0,wrong:5,poison:16 findings=7/7`；记录 `recomputes to itself`） |
+| `pnpm vitest run packages/microglia/src/eval/__tests__/alfworld-negative-effect.test.ts` | **44/44**；Stmts 100 / Funcs 100 / Lines 100 / Branch 98.9 |
+| `pnpm test`（vitest v8 覆盖率，四维 ≥95） | 通过（**623 files / 11,858 passed / 3 skipped**；statements 99.91 / branches 99.67 / functions 99.96 / lines 99.91） |
+| `pnpm typecheck` / `pnpm typecheck:tests` | 通过 |
+| `node scripts/audit.mjs` | ok |
+| `node scripts/audit-vocabulary.mjs` | 16 files, 0 hits |
+| `python3 scripts/check-workflows.py` | 通过（**21 文件**） |
+| `pnpm eval:coupling-check` | 12 checks / 466 模块 / 7 adapter / 66 deferred / core coupled=0（eval 320 文件 / 147,875 行） |
+| `POC_RESULT_DIR=… pnpm eval:resolution` | 23 artefacts / 109 rows / 18 decided；`poc-resolution.json` 逐字不变（首派 CI `52413432449` 在 V69 失败：新记录被当 arm ledger 18/127 dropped → 按 schema 显式跳过） |
+| `check-chain.test.ts` / `docs-commands.test.ts` / `readme-layers.test.ts` | 通过 |
+| `node scripts/check-docs.mjs`（docs 仓） | 通过 |
+| 回读推 `770b9889` → ci | **`52416102129`** success 08:42:26 GMT+8 |
+| docs 推 `pending` → docs | **`pending`** success pending GMT+8 |

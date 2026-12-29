@@ -1,6 +1,12 @@
-# SOTA 关键路径（R470 重排）
+# SOTA 关键路径（R470 重排，R471 更新 P2 结论）
 
-**写于 2026-12-29 00:50 GMT+8，Lambertyan。**
+**写于 2026-12-29 00:50 GMT+8，Lambertyan；R471 更新于 2026-12-29 07:40 GMT+8。**
+
+> **R471 更新一句话：** P2 的零调用部分已完成并回答——伤害由**未佐证的条目**主导而非剂量；胜者是
+> **entry 级佐证门**（`votes >= 1`），而它已经是产品默认（`minEvidence = 1`）。证据见
+> `eval/results/poc-alfworld-negative-effect-r471.json` 与本文 §5。因此 P2 不再是「待开始」的 0.5–1 天
+> 项目：**没有新的可付费确认候选被预注册**，剩余路径仍是 P1（npm 凭据，15 分钟，¥0）→ P1b（≤1 小时，
+> ¥0）→ P3（≤¥5.40）→ P4（外部 1–2 周，¥0），新钱上限不变（≤ ¥9.40，其中 P3 5.40 + 条件性 P2b 4）。
 
 这份文档回答一个问题：截至 R469，文档里写着的「剩余步骤」是不是以最低成本、最快速度拿到
 SOTA 的路径。**答案是不是。** 下文先给出为什么，再给出重排后的关键路径、每一步的验收标准、
@@ -24,12 +30,15 @@ SOTA 的路径。**答案是不是。** 下文先给出为什么，再给出重�
   2. **P1 真正发布（阻塞于 npm 凭据；凭据到位后 15 分钟，¥0）**：`release.yml` 以
      `dry_run=false` + `confirm=publish-0.3.0` 派发 → npm 上三包 → 打 tag → 关 issue #1 →
      nl2charts 去掉 pinned source checkout（宿主侧 1 小时内，¥0）。
-  3. **P2 记忆负效果量化（0.5–1 天，¥0；可选一次确认 ≤¥4）**：这是用户反复指出的核心问题
-     ——「记忆的东西和使用记忆的方式不正确导致负效果」。已有已付记录里可见：filler（7 条
-     与任务无关的文本）−8.96pp（R453：75→63/134）；全错 on-task 块 43/134 = 32.09%
-     （R455，−17pp vs none）；poison 伤害稀疏但非零；注入剂量曲线非单调。先零调用重放这些
-     记录，把 harm 分解为错误内容、无关内容、剂量、检索匹配四个因子，并检验「无匹配/未佐证
-     就不注入」的门能否把 harm 归零而不损准确率；只有出现可检验候选才付一次 ≤¥4 的确认。
+  3. **P2 记忆负效果量化 —— 零调用部分 R471 已完成（¥0，约 1 小时墙钟，含一次 CI 修复；数据到记录 9 分钟）**：这是用户反复指出的核心问题
+     ——「记忆的东西和使用记忆的方式不正确导致负效果」。R471 用已记录的 18 臂 / 3,376 臂-局
+     做了因子分解与三门重放，结论（§5）：伤害由**内容正确性**主导（filler 17.16% / wrongrules
+     21.64% 的局被伤，clean 仅 0.37%；poison 最坏单臂 6/134，剂量曲线 9→10→13 为 3.73% / 3.73%
+     / 2.24% 平台）；**entry 级佐证门**（`votes >= 1`）把 poison 臂塌回 clean 锚（132/134、1 harmed，
+     对 treatment 净 0 至 +9 胜），**store 级静默**丢收益（塌回 none 65–81 胜），**lexical 门**伤 clean
+     （132→89/92）且仍放 poison（p10 仍 5 harmed），scope 门无物可读（0 条带 scope 标签）。
+     7/7 findings 成立。**产品已默认 `minEvidence = 1`**，即胜者门无需改产品即可发货；只有出现新的
+     可检验候选才付一次 ≤¥4 的确认（当前无候选被预注册）。
   4. **P3 nl2charts semantic 512 题（~1 天，ceiling ¥5.40）**：唯一低成本的外部宿主准确率
      读数（门槛：净胜 ≥20 且 p<0.05）。它是「记忆放大器」证据，不是 microglia 所在领域的
      公开榜；按第 7/8 问的边界，它只作宿主臂，不算领域排名。
@@ -76,12 +85,12 @@ bank（¥2–8）、nl2charts semantic（¥5.40）、nl2charts warm-up（¥43.80
 | **P0 发布就绪（R470）** | **本轮完成**（CI `52344814790` success 01:32:56；release dry-run `52348527756` success 01:34:00） | ~55 分钟墙钟 | **0** | `release-check.mjs` 自测 16 变体被拒；真实打包 `3 packages / 14 SDK subpaths imported / tarballs, manifests and CLI ok`；三个 tarball `npm publish --dry-run` exit 0；tarball 含 README/LICENSE、无 `.tsbuildinfo`；`release.yml` 缺省 dry-run 且发布需 `dry_run=false` + `confirm=publish-0.3.0`；CI 全绿 |
 | **P1 发布动作** | 阻塞：npm 凭据/trusted publisher | 15 分钟（凭据到位后） | 0 | release workflow dry-run dispatch 成功；真实发布后 `npm view @agentix-e/microglia versions` 含 0.3.0；三包依赖版本正确；tag `v0.3.0`；issue #1 关闭 |
 | **P1b nl2charts 去 pin** | 依赖 P1 | 0.5–1 小时 | 0 | nl2charts CI 用 npm 包而非 pinned source checkout，测试全绿 |
-| **P2 负效果量化** | 尚未开始 | 0.5–1 天 | 0（+ 可选确认 ≤4） | 零调用重放记录：因子分解表 + 候选门重放；若有候选，单次预注册确认（门槛：harm 下降且准确率非劣，MDE 内） |
+| **P2 负效果量化** | **零调用部分 R471 完成**（`eval/results/poc-alfworld-negative-effect-r471.json`，¥0，约 1 小时墙钟含 CI 修复）；7/7 findings；无候选需付费确认 | 0（仅当出现可检验候选时 ≤40 分钟确认） | 0（+ 条件性确认 ≤4） | 零调用重放记录：因子分解表 + 三门重放（entry/store/lexical）+ 7 findings 全部 holds；胜者门 = 产品默认 `minEvidence = 1`；若有新候选，单次预注册确认（门槛：harm 下降且准确率非劣，MDE 内） |
 | **P3 nl2charts semantic 512** | 尚未开始 | ~1 天（含等待窗口） | ≤5.40 | 预注册净胜 ≥20 且 p<0.05；ceiling 触发即停 |
 | **P4 公开榜提交** | 外部依赖（cortex 发布、官方评测） | 1–2 周+ | 0 | 公开榜可复现条目（带 harness card 与成本）；不把内部 harness 读数当榜位 |
 
-**甘特图：** `figures/r470-path.svg`（上表 6 个条目的相对时间与成本）；本轮实际时间线：
-`figures/r470-gantt.svg`。
+**甘特图：** `figures/r471-path.svg`（上表 6 个条目的相对时间与成本，R471 重算）；R471 实际时间线：
+`figures/r471-gantt.svg`；R470 版本保留为 `figures/r470-path.svg` / `figures/r470-gantt.svg`。
 
 ## 3. 本轮 P0 的具体闭环（对「可发布」的可执行定义）
 
@@ -114,3 +123,54 @@ bank（¥2–8）、nl2charts semantic（¥5.40）、nl2charts warm-up（¥43.80
 - 不发新的付费 sweep；不重跑 ALFWorld 任何盘；不碰 nl2charts 代码（P3 之前）；不执行
   `npm publish`（用户明确先不发布）；不做官方协议全量复现（永久排除）；不在 microglia 里引入
   任何 nl2charts / text2charts / SQL 领域词。
+
+## 5. R471：P2 零调用闭环（负效果因子分解 + 三门重放）
+
+**输入与成本。** 18 个已记录的 ALFWorld held-out 臂（134 局，3,376 臂-局；来源 R443 / R453 /
+R455 / R457 / R459 / R461 / R466 等 run 目录的 `arm-*.json` 与对应 bank），本轮 **0 模型调用、0 嵌入
+调用、¥0**。facts 记录 `eval/results/history/alfworld-negative-effect-facts-r471.json`（sha256
+`7150432671ddfc6b36ef6de1b56e954c6298bbf7e6ca64a670112131b183ff92`）；结论记录
+`eval/results/poc-alfworld-negative-effect-r471.json`；`pnpm eval:alfworld-negative-effect -- --check`
+做字节级重算。
+
+**因子 1：内容正确性主导，剂量不主导。**
+
+| 内容类 | 臂 | 局 | helped | harmed | harmed 率 |
+|---|---:|---:|---:|---:|---:|
+| clean（7 条佐证规则） | 2 | 268 | 125 | 1 | 0.37% |
+| filler（7 条无关文本、零任务词） | 1 | 134 | 11 | 23 | 17.16% |
+| wrong（7 条全错 on-task 规则） | 1 | 134 | 6 | 29 | 21.64% |
+| poison（clean 7 条 + N 条零票错规则） | 14 | 1,876 | 800 | 30 | 1.60% |
+
+剂量（N 条零票错规则）harmed 曲线：1:0、2:0、4:0、5:1、6:0、7:2、8:0、9:10/268（3.73%）、
+10:10/268（3.73%）、11:4、12:0、13:3——**平台且非单调**，最坏单臂 6/134。佐证构成：clean 14 条
+全 `votes ≥ 1`；filler 7/7 零票、wrong 7/7 零票；poison 205 条里 107 条（52.2%）零票；18 臂中
+**0 条**带 scope 标签。
+
+**因子 2：三种门重放（确定性，非反事实派发）。** 给定该臂已记录 bank，逐条删除 / 整库静默 /
+按局按词表准入，再重放已记录逐局胜负：
+
+| 门 | clean（132 / 133 为锚） | filler（none 75） | wrong（none 66） | poison（14 臂） |
+|---|---|---|---|---|
+| **entry**（删 `votes < 1`；保留块与 clean 锚相同则重放锚） | 132、133（unchanged） | 75（empty-bank） | 66（empty-bank，−29 harmed） | **每臂 132/134、1 harmed**，对 treatment 净 0..+9 胜 |
+| **store**（任一条未佐证则整库静默） | 132、133 | 75 | 66 | 塌回 none 65–81 胜（丢 clean 的 47pp 收益） |
+| **lexical**（`task_kind` 作为单词出现在块中才准入） | 89、92（丢 43 / 41 胜） | 75 | 64（−1.49pp，仍 5 harmed） | p10 113/134 仍 5 harmed |
+
+**7/7 findings（全部 `holds:true`）**：`content-dominates-dose`、`dose-stalls`、
+`entry-gate-clears-harm`、`entry-gate-beats-store`、`lexical-gate-costs-clean`、
+`lexical-gate-leaves-poison-harm`、`scope-gate-is-blind`。
+
+**对产品与路径的影响。** ① 胜者门是 **entry 级佐证门**，而它已经是产品默认（`minEvidence = 1`，
+`packages/microglia/src/apply/pack.ts`）；store 级 `corroborationFloor` 静默不是好默认（会把
+佐证条目的收益一起丢掉），两者在产品里并存且语义早已区分（`uncorroborated-store` /
+`nothing-corroborated`）。② **无需改产品、无新付费确认候选**；P2 关闭，仅保留「出现可检验候选时
+≤¥4 单次预注册确认」这一条件项。③ 文献方向一致：MemGate（arXiv 2606.06054，查询条件化检索期准入）、
+MeClear（arXiv 2609.09115，任务条件化清除 + 留一 / Shapley）、MemDrift（arXiv 2605.24941，记忆导致的
+工具漂移）、The Memory Trap（arXiv 2611.07554，良性记忆越界泛化）、MemUse（arXiv 2611.01718，逐条
+交付记忆的使用/危害归因）——共同指向「**准入**而不是全量静默」才是修伤害的位置，本仓结果用已付记录
+独立复现了这一点。
+
+**诚实边界。** ① 重放是确定性的「给定这些 bank 会怎样」，不是重新派发新模型调用；② 18 臂全部来自
+单个 benchmark（ALFWorld held-out，134 局），外推到其他宿主是假设；③ scope 标签为空，scope 门
+「无物可读」而非「已证明无效」；④ lexical 门只检验 `task_kind` 词出现，不代表所有词法/语义门；
+⑤ 本轮未做任何付费确认，未执行 `npm publish`。
