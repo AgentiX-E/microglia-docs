@@ -37845,3 +37845,5 @@ kept 5 / broke 2），`external gate valid` 为 **false**。**0 模型调用、�
    **下一步 R483：** 读侧准入在 43 item / 62 discordant 上已被证伪；机制杠杆转到「写什么」——
    以 `kind=constraint` + `scope.field` 的字段级纠错为唯一写入形式（procedure 一律不写），
    零调用先读已提交 fold 的字段级子集；若无信号，需按 R481 功效表重定预算（≥5pp 需 669 对 ≈ ¥53，≥3pp 需 1,859 对 ≈ ¥149）。
+
+**CI。** microglia `d7c90114` → ci `52545463663` success（14:50:27Z→15:05:52Z，15m25s）；docs `6451c092` → docs ci `52545549725` success；issue #1 评论 `8189964960`。
