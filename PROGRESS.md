@@ -37824,7 +37824,7 @@ kept 5 / broke 2），`external gate valid` 为 **false**。**0 模型调用、�
 
 1. **特征回收（覆盖）。** 从 r152 / r152c 缓存臂 artefact 的 `storeItems.items` 回收 item 元数据
    （kind / scope.field / status）：43 个 id 中 30 个有特征，覆盖 291 对中的 **138 对（47.42%）**；
-   其余 12 个 id 在各属性 rung 一律归入 `unknown`，不插补。来源 artefact 的 sha256 记在 features 夹具的 provenance 里。
+   其余 13 个 id 在各属性 rung 一律归入 `unknown`，不插补。来源 artefact 的 sha256 记在 features 夹具的 provenance 里。
 2. **粗化阶梯（五级，样本内 + 留一 fold）。**
    - `item`：43 组，样本内 10 行准入 +3.0928pp（9 kept / 0 broke，p 0.003906），**LOFO covered 24 行、准入 7 行、+1.0309pp（p 0.453125）**；
    - `kind`：4 组，LOFO covered 56 行但**准入 0**（池化证据为负，全拒，0.00pp）；
@@ -37885,3 +37885,5 @@ kept 5 / broke 2），`external gate valid` 为 **false**。**0 模型调用、�
    按 R481 的 q=0.2131 得 80% 功效 MDE ≈ 4.94pp（5pp 处功效 0.81），价 **$7.63 ≈ ¥54.9**（ceiling + 429 退避）；
    决策规则固定为「≥5pp 才发布」；若无信号，则承认当前记忆机制的边际价值在 ±5pp 内不可测，
    并转 P0-A MCP `2026-07-28`（¥0，4 天）与 P0-A′ AG-UI 16 事件（¥0，3 天）补产品面。
+
+**CI。** microglia `ff3f81c6` → ci `52553409442` success（15:32:44Z→15:48:11Z，15m27s；633 files / 12,037 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `ba163914` → docs ci `52553477443` success；issue #1 评论 `8191129441`。
