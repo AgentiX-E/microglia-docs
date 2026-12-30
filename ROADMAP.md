@@ -16253,3 +16253,5 @@ top10 72.2%；43 item 中 32 只在单 fold 出现。28 测试、四维 100%；`
    ¥3.2 / 1,100 calls、`concurrency=1`）派发预注册对照 `r391 默认 vs r395 polarity`，总 ceiling **¥5.86**，
    回来按「双侧精确 McNemar p < 0.05 且 Δ > 0」判定；并行 P0-A MCP `2026-07-28`（¥0，4 天）与
    P0-A′ AG-UI 16 事件（¥0，3 天）。
+
+**CI。** microglia `dd543611` → ci `52665949587` success（02:49:40Z→03:06:43Z，17m03s；635 files / 12,084 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `2eb842f9` → docs ci `52665992198` success；issue #1 评论 `8207845660`。
