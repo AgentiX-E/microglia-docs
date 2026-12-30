@@ -535,3 +535,5 @@ coupling ledger 全过。**¥0、0 模型调用、未执行 npm publish、未做
 7. **未做。** 未派发任何付费调用（新钱 ¥0）、未 npm publish、未做 P4。
    **下一步 R485：** 把决定性检验移到 n 足够的 lane（LongMemEval n=500 已有 +3.0pp p=0.0059 读数，先核定
    其 5pp 功效与预注册规则）；并行产品面 P0-A MCP `2026-07-28`（¥0，4 天）与 P0-A′ AG-UI 16 事件（¥0，3 天）。
+
+**CI。** microglia `a35fb50d` → ci `52660475204` success（02:09:47Z→02:30:07Z，20m20s；634 files / 12,064 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `b4f5ab06` → docs ci `52660546828` success；issue #1 评论 `8207427303`。
