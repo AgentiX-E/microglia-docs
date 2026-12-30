@@ -537,3 +537,35 @@ coupling ledger 全过。**¥0、0 模型调用、未执行 npm publish、未做
    其 5pp 功效与预注册规则）；并行产品面 P0-A MCP `2026-07-28`（¥0，4 天）与 P0-A′ AG-UI 16 事件（¥0，3 天）。
 
 **CI。** microglia `a35fb50d` → ci `52660475204` success（02:09:47Z→02:30:07Z，20m20s；634 files / 12,064 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `b4f5ab06` → docs ci `52660546828` success；issue #1 评论 `8207427303`。
+
+## R485 — 决定性赛道的 +3.0pp 是 15 对里选出来的：派发前先重读 LongMemEval（¥0）
+
+**做了什么。** 新增 `packages/microglia/src/eval/longmemeval-preflight.ts`、`bin/longmemeval-preflight.ts`、
+`eval/fixtures/longmemeval-preflight.json`、`eval/results/poc-longmemeval-preflight-r485.json`
+（schema `microglia.longmemeval-preflight/1`，metric `longmemeval-preflight@arm-family@committed-record/1`），
+在花 R484 建议的确认运行之前，把 LongMemEval-S 六个已提交臂重读一遍。**0 调用、¥0。**
+
+1. **六个臂 × 500 题 = 15 对。** R391 默认、R394 hybrid-pre32、R395 polarity、R397 tail、R407 hybrid+polarity、
+   R410 validity。每对由记录里的逐题对错重算；cortex-gain 记录点名的六对必须逐字段复现（`r391→r395` 21/6、
+   p 0.0059246123 等），否则构建直接拒绝。最佳对 `r391→r395`：**+3.0pp、21 胜 6 负、p 0.005925**、
+   95% 区间 **[1.00, 4.25]pp**、discordance **0.054**。
+2. **搜索校正：15 对里取最小 p 是最大值，不是 p 值。** 可交换零假设（每题内打乱六个臂标签，保留该题难度与
+   答对数、抹掉臂身份）重算整个家族，4,000 次、seed 485：观测最大 |net| **15**、零假设均值 **10.1845**、
+   p95 **16**、**置换 p = 0.10725**；Bonferroni 15 × 0.005925 = **0.088875**。
+   `familySurvives = false`、`claimAvailable = false` —— 已提交记录不能承载这条声明。
+3. **一次预注册对照的价钱与功效**（n=500、q=0.054）：MDE80 **2.9115pp**；1/2/3/5pp 功效
+   **0.1609 / 0.4859 / 0.823 / 0.9978**；观测效应处 0.823，区间下界（1.00pp）处 0.1606；
+   2pp 需 1,060 对、3pp 需 471 对。确认运行**两臂都重抽**（不拿缓存基线，否则跨 run 漂移会算进处理臂）：
+   ¥2.4588 + ¥2.8649 = **¥5.3237**（ceiling **¥5.8561**，10% 裕度），1,997 calls（ceiling **2,197**）。
+4. **增益不只在目标层。** knowledge-update 78 题：7 胜 1 负、**+7.69pp**、p 0.070；其余 422 题：14 胜 5 负、
+   **+2.13pp**、p 0.064 ⇒ 确认跑**全量 split**；该层只作描述、不作第二次检验（事后挑层正是 `ceiling.ts` 拒绝的做法）。
+5. **判定。** `familySurvives = false`、`claimAvailable = false`、**`dispatchRecommended = true`**
+   （一次预注册对照、两臂重抽、¥5.32、观测效应处功效 0.823）。
+6. **质量。** 20 测试、模块四维 **100/100/100/100**；`--check` 重哈希六条记录并逐字复算；
+   `pnpm eval:longmemeval-preflight` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **330 / 151,803**；
+   耦合账本重扫 **476 modules**。
+7. **未做。** 未派发任何付费调用（新钱 ¥0）、未 npm publish、未做 P4。
+   **下一步 R486：** 用 `memory-lanes.yml`（`workflow_dispatch`，`fixture=full`、`judge=true`、逐臂 ceiling
+   ¥3.2 / 1,100 calls、`concurrency=1`）派发预注册对照 `r391 默认 vs r395 polarity`，总 ceiling **¥5.86**，
+   回来按「双侧精确 McNemar p < 0.05 且 Δ > 0」判定；并行 P0-A MCP `2026-07-28`（¥0，4 天）与
+   P0-A′ AG-UI 16 事件（¥0，3 天）。

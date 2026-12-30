@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="312" viewBox="0 0 680 312" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="312" fill="#ffffff"/>
+<text x="16" y="26" font-size="13.5" font-weight="600" fill="#111827">R485 — the +3.0 pp is the best of 15: LongMemEval re-read before the confirm run</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R485 start (GMT+8). Paid this round: CNY 0. Next paid step: one pre-registered contrast, CNY 5.32.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="272" stroke="#eef2f7"/>
+<text x="300.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="358.3" y1="58" x2="358.3" y2="272" stroke="#eef2f7"/>
+<text x="358.3" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="416.7" y1="58" x2="416.7" y2="272" stroke="#eef2f7"/>
+<text x="416.7" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="475.0" y1="58" x2="475.0" y2="272" stroke="#eef2f7"/>
+<text x="475.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="533.3" y1="58" x2="533.3" y2="272" stroke="#eef2f7"/>
+<text x="533.3" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="591.7" y1="58" x2="591.7" y2="272" stroke="#eef2f7"/>
+<text x="591.7" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="650.0" y1="58" x2="650.0" y2="272" stroke="#eef2f7"/>
+<text x="650.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<text x="16" y="75" font-size="10.5" fill="#111827">R485 preflight module + 20 tests (done)</text>
+<rect x="300.0" y="64" width="29.2" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="105" font-size="10.5" fill="#111827">R485 docs + ledgers</text>
+<rect x="329.2" y="94" width="23.3" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="135" font-size="10.5" fill="#111827">R485 CI green + issue comment</text>
+<rect x="352.5" y="124" width="29.2" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="165" font-size="10.5" fill="#111827">R486 pre-registered contrast dispatch (CNY 5.32)</text>
+<rect x="381.7" y="154" width="14.6" height="16" rx="3" fill="#f59e0b" opacity="0.88"/>
+<text x="16" y="195" font-size="10.5" fill="#111827">R486 readout + docs (CNY 0)</text>
+<rect x="396.2" y="184" width="20.4" height="16" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="16" y="225" font-size="10.5" fill="#111827">P0-A MCP 2026-07-28 stateless (CNY 0, 4d)</text>
+<rect x="381.7" y="214" width="233.3" height="16" rx="3" fill="#10b981" opacity="0.88"/>
+<text x="16" y="255" font-size="10.5" fill="#111827">P0-A-prime AG-UI 16 events (CNY 0, 3d)</text>
+<rect x="405.0" y="244" width="175.0" height="16" rx="3" fill="#10b981" opacity="0.88"/>
+</svg>
