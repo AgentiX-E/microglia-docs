@@ -23279,3 +23279,42 @@ README 层表 eval 325 / 149,114；耦合账本 471 modules。
    并转 P0-A MCP `2026-07-28`（¥0，4 天）与 P0-A′ AG-UI 16 事件（¥0，3 天）补产品面。
 
 **CI。** microglia `ff3f81c6` → ci `52553409442` success（15:32:44Z→15:48:11Z，15m27s；633 files / 12,037 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `ba163914` → docs ci `52553477443` success；issue #1 评论 `8191129441`。
+
+## R484 — 赛道配对的单位是题不是 trial：¥54.9 的 684 对买不到（¥0）
+
+**做了什么。** 新增 `packages/microglia/src/eval/pair-unit-power.ts`、`bin/pair-unit-power.ts`、
+`eval/fixtures/pair-unit-power.json`、`eval/results/poc-pair-unit-power-r484.json`
+（schema `microglia.pair-unit-power/1`，metric `pair-unit-power@task-clustered@committed-fold/1`），
+在花掉 R483 建议的 ¥54.9 之前重读六个已提交 fold。**0 调用、¥0。**
+
+1. **配对单位是 task。** R481/R483 把 `114 题 × 6 trial` 记成 684 对；lane 写出的 pair 产物是按
+   task id 连接两臂、比较 `passed_all`（pass^k），所以 `comparison.paired` 是**题数**：官方 split 40、
+   swapped 74，与 `TAU_TRIALS` 无关。记录自己带 split 的 5 个 fold 中 **5/5** 的 `paired == evaluated`；
+   六个 fold 中 `k > 1` 的有 **0** 个。
+2. **291 对只有 114 道题。** 官方四个 fold 打的是同一组 40 题（每题出现 4 次），swapped 打另外 74 题，
+   重复系数 **291/114 = 2.5526**。重复是否虚增压回配对检验：由带 `per_task` 的 r152/r152c 两 fold
+   （同 40 题、80 对）直测——naive McNemar **p = 0.803619**（7 胜 9 负），按 task 聚类的符号翻转置换
+   （4,000 次、seed 484）**p = 0.812047**；discordant 符号跨 fold 相关 **0.0102**（task 结局本身相关
+   0.3394 / 0.2157），设计效应 1.0102 ⇒ **池化 p 值站得住**。
+3. **按真实单位重定价（q=0.2131）。**
+
+| 设计 | task 对 | episodes | trajectories | USD | CNY | MDE80(task) | MDE80(episode) | 5pp 功效(task) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| official 40×1（已提交配置） | 40 | 40 | 80 | 0.4464 | 3.2141 | 20.449 | 20.449 | 0.1052 |
+| official 40×6 | 40 | 240 | 480 | 2.6784 | 19.2845 | 20.449 | 11.8062 | 0.1052 |
+| cross-fit 114×1 | 114 | 114 | 228 | 1.2722 | 9.1598 | 12.1129 | 12.1129 | 0.2117 |
+| **cross-fit 114×6（R483 计划）** | **114** | **684** | **1,368** | **7.6334** | **54.9605** | **12.1129** | 4.9451 | **0.2117** |
+| 同上 ρ=0.2 / ρ=0.3 | 114 | 684 | 1,368 | 7.6334 | 54.9605 | 12.1129 | 6.9934 / 7.8189 | 0.2117 |
+
+  4.95pp 只在 within-task 相关为 **0** 时成立；已提交 fold 全为 k=1，无法估计该相关。**task 级 114 对只能
+   看见 12.11pp**，要 5pp 需 **670 对 = 唯一语料的 5.88 倍** —— trials 买不到 n。
+4. **换成能承载 5pp 的 lane。** LongMemEval 已提交 500 题（R391→R395：21 胜 6 负，discordance 0.054）：
+   MDE80 **2.9115pp**、5pp 只需 170 对、5pp 处功效 **0.9978**。
+5. **判定。** `unitMatchesPlan = false`（684 计划对 = 114 task 对）、`clusteredAgreesWithNaive = true`、
+   **`dispatchRecommended = false`**、`recommendedLane = longmemeval` ⇒ 撤回 R483 的 ¥54.9 派发，新钱 **¥0**。
+6. **质量。** 27 测试、模块四维 **100/100/100/100**；`--check` 重哈希六 fold 并逐字复算；
+   `pnpm eval:pair-unit-power` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **329 / 151,280**；
+   耦合账本重扫 **475 modules**。
+7. **未做。** 未派发任何付费调用（新钱 ¥0）、未 npm publish、未做 P4。
+   **下一步 R485：** 把决定性检验移到 n 足够的 lane（LongMemEval n=500 已有 +3.0pp p=0.0059 读数，先核定
+   其 5pp 功效与预注册规则）；并行产品面 P0-A MCP `2026-07-28`（¥0，4 天）与 P0-A′ AG-UI 16 事件（¥0，3 天）。

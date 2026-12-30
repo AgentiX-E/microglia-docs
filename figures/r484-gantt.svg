@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="312" viewBox="0 0 1020 312" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1020" height="312" fill="#ffffff"/>
+<text x="24" y="28" font-size="16" font-weight="600" fill="#111827">R484 Gantt — the lane pairs tasks: the 684-pair design is withdrawn, the decisive test moves to LongMemEval</text>
+<text x="24" y="47" font-size="11.5" fill="#6b7280">All times are relative days from R484 start (GMT+8). Paid this round: CNY 0 (zero model calls). No npm publish, no P4.</text>
+<line x1="470.0" y1="62" x2="470.0" y2="272" stroke="#eef2f7"/>
+<text x="470.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="550.0" y1="62" x2="550.0" y2="272" stroke="#eef2f7"/>
+<text x="550.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="630.0" y1="62" x2="630.0" y2="272" stroke="#eef2f7"/>
+<text x="630.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="710.0" y1="62" x2="710.0" y2="272" stroke="#eef2f7"/>
+<text x="710.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="790.0" y1="62" x2="790.0" y2="272" stroke="#eef2f7"/>
+<text x="790.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="870.0" y1="62" x2="870.0" y2="272" stroke="#eef2f7"/>
+<text x="870.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="950.0" y1="62" x2="950.0" y2="272" stroke="#eef2f7"/>
+<text x="950.0" y="292" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<text x="24" y="79" font-size="11.5" fill="#111827">R484 unit audit + 27 tests (done)</text>
+<rect x="486.0" y="68" width="48.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="24" y="109" font-size="11.5" fill="#111827">R484 docs (microglia + docs) + ledgers</text>
+<rect x="534.0" y="98" width="32.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="24" y="139" font-size="11.5" fill="#111827">R484 CI green + issue #1 comment</text>
+<rect x="566.0" y="128" width="40.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="24" y="169" font-size="11.5" fill="#111827">R485 LongMemEval decisive-lane preflight (CNY 0)</text>
+<rect x="606.0" y="158" width="120.0" height="16" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="24" y="199" font-size="11.5" fill="#111827">P0-A MCP 2026-07-28 stateless + server/discover (CNY 0)</text>
+<rect x="606.0" y="188" width="320.0" height="16" rx="3" fill="#10b981" opacity="0.88"/>
+<text x="24" y="229" font-size="11.5" fill="#111827">P0-A-prime AG-UI 16 events + A2UI JSON (CNY 0)</text>
+<rect x="646.0" y="218" width="240.0" height="16" rx="3" fill="#10b981" opacity="0.88"/>
+<text x="24" y="259" font-size="11.5" fill="#111827">Conditional paid LME confirm run (CNY ~3, only if pre-registered)</text>
+<rect x="726.0" y="248" width="40.0" height="16" rx="3" fill="#f59e0b" opacity="0.88"/>
+</svg>
