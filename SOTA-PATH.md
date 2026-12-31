@@ -970,3 +970,5 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 5. **质量。** 新模块 20 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-budget-confirm -- --check --record poc-longmemeval-budget-confirm-r496` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **339 → 340 / 156,088 → 156,767**；耦合账本 **488 → 489 modules**；`eval:protocol`、`eval:resolution`（109 行不变）、`eval:claim-check`、`eval:arm-coverage`、`eval:coupling-check`、`audit:repo`、`audit:vocabulary` 全部通过；外部文档更新 README R496 段、`docs/BENCHMARKS.md` R496 节、`docs/USER-GUIDE.md` §52。
 6. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
    **下一步 R498：** 依据 R497 的两个机制类别设计下一轮零调用归因/设计（numeric 的可见证据计算整形；unretGold 的检索深度），并评估是否需要新的付费配对。
+
+**CI。** microglia `2e17b818` → ci `52950397220` success（10:45:00Z→11:06:49Z，21m49s；647 files / 12,288 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `31f273f2` → docs ci `52950455583` success；issue #1 评论 `8251757672`。
