@@ -905,3 +905,38 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    或继续 ¥0 只读。
 
 **CI。** microglia `81b843bb` → ci `52918146430` success（06:45:25Z→07:06:47Z，21m22s；644 files / 12,246 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `1cfd408e` → docs ci `52918185319` success；issue #1 评论 `8247210974`。
+
+## R495 — 预算臂按 token 分量计价：决定账单的是缓存命中机制，不是峰谷时段（¥0）
+
+**做了什么。** 先在 `prereg/R495-longmemeval-budget-arm.md` 固定「25 条分量账单 + 五种已验证缓存机制 × 两档时段 ×
+固定/随长度缩放两种缓存假设」的投影与四条门禁（Amendment 声明分量复算先于门禁写定，读数仅描述、不授权购买），再把候选臂
+`cortex-notes-window-stem-time-budget32k` 注册进 `CORTEX_ARM_PRESETS`（与基线 `cortex-notes-window-stem-time` 仅差
+`limit` 16→32 与 `maxChars` 16000→32000），新增 `packages/microglia/src/eval/longmemeval-budget-arm.ts`（555 行）、
+`bin/longmemeval-budget-arm.ts` 与记录 `eval/results/poc-longmemeval-budget-arm-r495.json`（schema
+`microglia.longmemeval-budget-arm/1`，metric `longmemeval-budget-arm@price-under-cache-regimes/1`）。**0 调用、¥0。**
+
+1. **账单可分量复现。** 五条已提交 14.8–15.5k 字符窗口族运行（R391/R395/R397/R410/R486）的 `usd` 全部由
+   `(prompt − cached, cached, completion)` 在已提交费率卡上逐条精确复现（容差 1e-4 USD）：4 条 off-peak、1 条 peak；
+   `billsReproduce = true`、`bandsDetected = true`。
+2. **缓存机制主导账单。** 同一 prompt 规模下 `cached/prompt` 跨度 **0.41%（R395）–86.34%（R397）**，off-peak 账单
+   **CNY 1.13–2.95**，跨度 2.6×（超过峰谷本身的 2×）→ `cacheSwampsBand = true`。
+3. **预算臂价格是一个分布。** 固定缓存命中（命中来自固定指令前缀）下 off-peak 投影 **CNY 3.21–5.24（中位 4.59）**，
+   随长度缩放 1.42–5.07；peak 固定 6.42–10.47、缩放 2.84–10.15。**R494 的 CNY 4.46 落在 off-peak 区间内
+   （中位 4.59），但不覆盖最差机制**（`r494WithinRange = true`、`r494CoversWorst = false`）。
+4. **候选臂可按名派发。** `specExecutable = true`（预设已注册，与基线只差两个字段）。
+5. **配对价格与上限。** 预算臂 + 新鲜基线（均 off-peak）：最好 **CNY 4.29** / 中位 **7.05** / 最差 **8.19**，
+   **每投影点（+1.72pp）CNY 4.10**；每次调用最坏界 0.1038 / 0.0712，上限 **臂 5.40 / 基线 3.10 / 配对 8.50**
+   （headroom 0.0562）；`ceilingCoversWorst = false`（off-peak 上限不覆盖 peak 派发，peak 会在成本上限处停止）。
+6. **判定。** `dispatchRecommended = false`——配对仅在用户确认 CNY 8.50 上限后按 off-peak 窗口购买；
+   不买任何其他臂。
+7. **质量。** 新模块 555 行、15 测试、四维 **100/100/100/100**；
+   `pnpm eval:longmemeval-budget-arm -- --check --record poc-longmemeval-budget-arm-r495` 接入 `pnpm check` 与
+   `ci.yml`；README 层表 eval **337 → 338 / 155,145 → 155,702**；耦合账本 **487 modules**；
+   `eval:protocol`（prereg-pack 0 problem）、`eval:resolution`（109 行不变）、`eval:claim-check`（321 artefact）、
+   `eval:arm-coverage`（23/23）、`eval:coupling-check`（12 checks / 487 modules）、`audit:repo`、`audit:vocabulary`
+   全部通过；外部文档更新 README、`docs/BENCHMARKS.md` R495 节、`docs/USER-GUIDE.md` §50。
+8. **未做。** 未派发任何付费调用（新钱 ¥0）、**未发布 npm 包**（用户明确暂缓）、未做 P4。
+   **下一步 R496：** 用户确认 off-peak 配对上限 **CNY 8.50**（预期 CNY 7.05，投影 +1.72pp）后派发预算臂 + 新鲜基线，
+   做配对精确 McNemar 读回；否则继续 ¥0 只读（`numeric` 42 题、`unretGold` 9 题仍待归因）。
+
+**CI。** 待回填。
