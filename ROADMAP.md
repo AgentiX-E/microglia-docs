@@ -16307,3 +16307,62 @@ metric `longmemeval-confirm@preregistered-contrast@fresh-pair/1`），并把两�
 
 **CI。** 预注册提交 `edf34385` → ci `52668329044` **failure**（`prereg-pack`：R486 预注册缺 header 三键 + 占位符）；
 修复后 microglia `99e3c6b1` → ci `52871830464` success（00:36:52Z→00:57:24Z，20m32s；636 files / 12,105 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `912b4fce` → docs ci `52874814691` success（00:58:32Z→00:59:10Z）；issue #1 评论 `8239977812`。
+
+## R487 — 产品面补上 MCP `2026-07-28` 无状态传输 + `server/discover`、AG-UI 16 事件与 A2UI v0.9（¥0）
+
+**做了什么。** 12-31 这一轮把产品面缺的两块协议补齐，**0 模型调用、¥0**；没有 benchmark 读数变化，
+不上新付费臂。
+
+1. **MCP `2026-07-28`（无状态）。** 新增 `packages/server/src/mcp-tools.ts`（recall/feedback 两个工具
+   的共享实现，legacy 与 modern 两套 envelope 各自渲染同一份 outcome）、`packages/server/src/mcp-modern.ts`
+   （`2026-07-28` 处理器：`params._meta` 三键 `protocolVersion`/`clientInfo`/`clientCapabilities`、
+     头镜像 `MCP-Protocol-Version`/`Mcp-Method`/`Mcp-Name`、`server/discover`（`resultType`、
+     `supportedVersions`、`capabilities`、`ttlMs 0`、`cacheScope private`、`serverInfo`、`instructions`）、
+     `tools/list` 带 `ttlMs`/`cacheScope` 且按名排序固定、拒绝顺序按规范 conformance 夹具：
+     `Accept` 双媒体类型（406）→ 解析（-32700）→ 信封（-32600）→ params（-32602）→ 协议头（-32020）→
+     `_meta` 三键（-32602）→ 头体版本一致（-32020）→ 版本受支持（-32022 带 `data.supported`/`requested`）→
+     `Mcp-Method`/`Mcp-Name`（-32020）→ `initialize`/未知方法（404 + -32601）、通知（202））。
+     `app.ts` 的 `POST /v1/mcp` 按 era 路由：头为 `2026-07-28` 走 modern，缺头但 `_meta` 为 `2026-07-28`
+     也走 modern（返回 `-32020` 而不是 legacy 的 `-32601`，避免客户端探测走错分支），其余走 legacy；
+     `index.ts` 导出新常量与处理器；legacy 路径逐字节保持（既有 `mcp.test.ts` 21 测试全绿）。
+2. **AG-UI 16 事件。** `packages/ui/src/agui.ts` 事件词表 10 → **16**：在 cycle 报告发出的十个之外新增
+     `RUN_ERROR`、`MESSAGES_SNAPSHOT` 与 `TOOL_CALL_START` / `TOOL_CALL_ARGS` / `TOOL_CALL_END` /
+     `TOOL_CALL_RESULT`。解码器补齐工具调用装配（args 分片拼接、result、未结束、重复 start、未见 start
+     的 args/end/result）、`MESSAGES_SNAPSHOT`（第二份报 problem）、`RUN_ERROR`（终态、`decoded.error`、
+     终态之后的终态事件报 problem）；新增 `toolCallEvents` 把一次工具调用写成四事件；顺手删掉 `readKey`
+     里一个任何输入都到不了的分支（`hasKey` 已经保证对象/数组）。cycle 报告生产者**不动**：仍 13 events /
+     10 types，`eval:agui` 重算通过。
+3. **A2UI v0.9 JSON。** 新增 `packages/ui/src/a2ui.ts`：`toA2ui` / `toA2uiJsonl` 把屏幕写成两条 v0.9 消息
+     （`createSurface` + `updateComponents`，flat props、root 统一命名 `root`、children 用 id 列表、
+     `catalogId` 用 `urn:microglia:catalog:1` 而不是指向不存在文件的 URL），`fromA2ui` 解码回 `UiNode`
+     树并按**同一份 catalogue**（`bindProps` + `describeProblem`）逐组件绑定：未知组件、缺/多/类型错 prop、
+     children 规则、缺 root、未定义 child、重复 id、环、错 surface 都给出 problem；编码端拒绝空树、重复 id、
+     保留 prop 名（`id`/`component`/`children`）、未命名 child。新增 `@agentix-e/microglia-ui/a2ui` 子路径导出
+     （manifest + tsconfig paths + vitest alias 三处同读，`release-units` 发布面 4 → 5 entry）。
+4. **记录与门禁。** 新增 `packages/server/src/bin/surface-protocols.ts`、`eval/results/poc-surface-protocols-r487.json`
+     （schema `microglia.surface-protocols/1`），`--check` 重算；新增 `pnpm eval:surface-protocols` 并接入
+     `pnpm check` 与 `ci.yml`。
+
+**读数（全部从真实处理器读回，`eval/results/poc-surface-protocols-r487.json`）：**
+
+- **MCP：** `server/discover` 200（`resultType complete`、`supportedVersions ["2026-07-28"]`、`ttlMs 0`、
+  `cacheScope private`、serverInfo 在位）；`tools/list` 200（`microglia_feedback`、`microglia_recall`）；
+  `tools/call microglia_recall` 200（`resultType complete`、`isError false`、`_meta` 带版本与 pack 数字）。
+  9 个拒绝例逐一对码：缺协议头 / 头与 `_meta` 不一致 / 缺 `Mcp-Method` / 缺 `Mcp-Name` → **400 `-32020`**；
+  缺 `clientInfo` → **400 `-32602`**；modern `initialize` → **404 `-32601`**（提示改用 `server/discover`）；
+  未知方法 → **404 `-32601`**；`Accept` 缺 `text/event-stream` → **406**；不支持的版本 → **400 `-32022`**
+  （`data.supported`/`data.requested`）；legacy `initialize` 仍 **200 / `2025-06-18`**。
+- **AG-UI：** 词表 **16**，成功流（15 类）+ 失败流（`RUN_ERROR`）合计覆盖 **16/16**，解码 0 problem，
+  工具调用还原 args `{"taskType":"chart.recommend"}` 与 result `{"ids":[]}`。
+- **A2UI：** 2 条消息 / 2 行 JSONL / 4 组件，往返 `sameTree = true`，0 problem。
+- **质量：** 新增 `mcp-modern.test.ts` 24 测试、`a2ui.test.ts` 10 测试、`agui.test.ts` 29 → 34；模块覆盖
+  `mcp-modern.ts` / `mcp-tools.ts` / `mcp.ts` / `a2ui.ts` / `agui.ts` 均 **100/100/100/100**；全量测试与
+  覆盖率见 CI 行；README 层表 `ui` **4 → 5 / 989 → 1,352**、`node` **14 → 16 / 3,185 → 3,608**；耦合账本
+  重扫 **480 modules**；`audit:repo` / `audit:vocabulary` 通过；外部文档更新 README、`docs/BENCHMARKS.md`
+  R487 节、`docs/USER-GUIDE.md` §43、`docs/ARCHITECTURE.md`、`docs/GLOSSARY.md`。
+- **成本：** 本轮新增付费 **¥0**（0 模型调用）；未 npm publish、未做 P4。
+  **下一步 R488：** 以「读侧准入」作为下一条可排名主张，先在已提交 fold 上做 ¥0 预注册读数（1 天），
+  只有预检给出可复算正信号才提下一笔付费（估 ¥36–72、2 天）；并行推进 R490 submission + HF dataset card。
+  MCP `2026-07-28` 与 AG-UI/A2UI 两块 P0 产品面到此关闭（原计划 4 天 + 3 天）。
+
+**CI。** microglia `73215f74` → ci `52881368149` success（01:48:00Z→02:09:20Z，21m20s；638 files / 12,144 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs 推送见下方回填；issue #1 评论见回填。
