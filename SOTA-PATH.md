@@ -1012,3 +1012,5 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 7. **质量。** 新模块 20 测试、四维 100/100/100/100；`eval:longmemeval-budget-rung -- --check --record poc-longmemeval-budget-rung-r500` 接入 `pnpm check` 与 `ci.yml`；层表 eval 343 / 158,418 行；耦合账本 492 modules / 200,292 lines（12 检查通过）；`eval:protocol`、`eval:resolution`（109 行/23 产物 V69/V70/V71 pass）、`eval:claim-check`（330 产物）、耦合比对通过；外部文档 README R500 段、`docs/BENCHMARKS.md` R500 节、`docs/USER-GUIDE.md` §55。
 8. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
    **下一步 R501：** 下一杠杆的影子评估（64k 阶影子投影仅 ~+0.6pp；读侧/检索侧杠杆与 64k 的成本效益比较）——先离线影子、再按预注册申请付费配对。
+
+**CI 回填（R500）。** microglia `e5cf4b76` → ci `52975532769` **success**（13:45:07Z→14:06:59Z，21m52s；650 files / 12,334 passed / 3 skipped，覆盖率 99.91 / 99.69 / 99.96 / 99.91）；前一提交 `eb868e1e` → ci `52968101864` 仅因 README 层表滞后（157,726 对 157,752）失败，已修复。docs `703e909e` → docs ci `52974197440` success；issue #1 评论 `8255656048`（R500 读数与判定）。
