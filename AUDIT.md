@@ -23755,3 +23755,15 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    **下一步 R498：** 依据 R497 的两个机制类别设计下一轮零调用归因/设计（numeric 的可见证据计算整形；unretGold 的检索深度），并评估是否需要新的付费配对。
 
 **CI。** microglia `2e17b818` → ci `52950397220` success（10:45:00Z→11:06:49Z，21m49s；647 files / 12,288 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `31f273f2` → docs ci `52950455583` success；issue #1 评论 `8251757672`。
+
+## R498 — 已认领臂的 85 个错误解剖：judge 尾 7/500 与 harm 账本 14/396（¥0）
+
+**做了什么。** 预注册 `prereg/R498-longmemeval-error-audit.md`（先固定七门禁与阈值，再建记录）；新增 `packages/microglia/src/eval/longmemeval-error-audit.ts`（415 行）、`bin/longmemeval-error-audit.ts`、夹具 `eval/fixtures/longmemeval-error-audit.json` 与记录 `eval/results/poc-longmemeval-error-audit-r498.json`（schema `microglia.longmemeval-error-audit/1`，metric `longmemeval-error-audit@claimed-arm-error-anatomy@committed-arm/1`）。输入为十条已提交 500 题记录（R493 八臂 + R496 新鲜配对）与 R493 哈希 locus 夹具。**0 调用、¥0。**
+
+1. **judge 尾。** judge 调用沿用端点默认 thinking 与 512 completion 上限；thinking 吃满上限时回复为空，`parseJudgeVerdict` 记 `unparsed`，harness 存 `correct: false`。十臂 5,000 arm-tasks：**49 个 judge-tail（0.98%）全部为空回复且 completion 恰为 512**，另有 13 个 answer-unparsed（候选未解析，未调 judge）。各臂 judge-tail 10 / 4 / 6 / 3 / 5 / 6 / 3 / 4 / 1 / **7**；已认领 `r496-budget32k` 的 **7/500 = 1.4%** 为最大份额 → 存储值 415/500 = 83.0% 是下界，尾项全判 yes 时 **422/500 = 84.4%**。
+2. **harm 账本。** R496 配对：+33（baseline-wrong 的 31.73%）对 −14（baseline-correct 的 **3.54%**），净 +19。收益按题型 multi-session 16 / temporal 8 / ku 5 / preference 4；损失按题型 temporal 4 / preference 3 / single-session-user 3 / multi-session 2 / ku 1 / assistant 1。损失按基线类 unscored 7 / full 5 / truncated 2；收益按基线类 full 11 / unscored 10 / numeric 6 / truncated 5 / unretGold 1。**14 个损失中 3 个本身是 judge-tail 项**（非答案错误）。
+3. **界与残差。** 配对 1 个基线尾项、7 个处理尾项在极端方向解析下 delta ∈ **+3.6 .. +5.2pp**（记录 +3.8pp，仍为正）。已认领臂 85 个错误 = **7 judge-tail + 78 判定错**：full 24 / unscored 28 / truncated 18 / numeric 12 / unretGold 2 / unretOther 1；7 个尾项为 6 个 single-session-preference + 1 个 single-session-assistant（偏好题 12 错里 6 个是测量伪影）。
+4. **判定。** 七门禁全 true（tailExists / tailAtCap / tailMaterial / tailHarmedPair / harmSparse / deltaStaysPositive / repairRecommended），`dispatchRecommended = false`（本轮不买付费臂）。下一步 R499：按预注册重判 49 个尾项（thinking off 与 cap+headroom 两法 + 控制样本一致性）以确定 judge 修复口径，再评估下一预算阶（maxChars 64k 影子投影约 +2pp、约 CNY 6–9）。
+5. **质量。** 新模块 415 行、8 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-error-audit -- --check --record poc-longmemeval-error-audit-r498` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **340 → 341 / 156,767 → 157,183**；耦合账本 **489 → 490 modules**（199,057 行）；`eval:protocol`、`eval:resolution`（109 行不变）、`eval:claim-check`、`eval:arm-coverage`、`eval:coupling-check`、`audit:repo`、`audit:vocabulary` 全部通过；外部文档更新 README R498 段、`docs/BENCHMARKS.md` R498 节、`docs/USER-GUIDE.md` §53。
+6. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
+   **下一步 R499：** judge-tail 修复的预注册与重判（≤ CNY 0.20）；并行做下一预算阶（maxChars 64k）的影子与配对申请。
