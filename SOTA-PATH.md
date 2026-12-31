@@ -866,4 +866,4 @@ metric `longmemeval-fact-locus@source-session-visibility@committed-arm/1`）；`
 8. **未做。** 未派发任何付费调用（新钱 ¥0）、**未发布 npm 包**（用户明确暂缓）、未做 P4。
    **下一步 R494：** 写形式臂规格（整段可见会话 / 扩大窗口）与付费确认（CNY 5.3237），或继续 ¥0 只读。
 
-**CI。** 待回填。
+**CI。** microglia `d0e101fa` → ci `52909453176` success（05:34:17Z→05:54:01Z，19m44s；643 files / 12,229 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `fa0d0223` → docs ci `52909502055` success；issue #1 评论 `8245788058`。
