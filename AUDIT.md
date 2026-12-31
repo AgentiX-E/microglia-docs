@@ -23687,4 +23687,4 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    **下一步 R495：** 预算臂（window 1600 / limit 32 / maxChars 32000）规格与付费确认（预估 CNY 6.63），
    或继续 ¥0 只读。
 
-**CI。** 待回填。
+**CI。** microglia `81b843bb` → ci `52918146430` success（06:45:25Z→07:06:47Z，21m22s；644 files / 12,246 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `1cfd408e` → docs ci `52918185319` success；issue #1 评论 `8247210974`。
