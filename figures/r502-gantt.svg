@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="300" viewBox="0 0 680 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="300" fill="#ffffff"/>
+<text x="16" y="26" font-size="13.5" font-weight="600" fill="#111827">R502 - residual ledger of the claimed 48k arm: 60 misses in three mechanisms, 2 of 5 losses overturn a refusal (CNY 0)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R502 start (GMT+8). Paid: CNY 0 (0 calls). Both R500 records re-derived from committed packs; no model or embedder call.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="256" stroke="#eef2f7"/>
+<text x="300.0" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="343.8" y1="58" x2="343.8" y2="256" stroke="#eef2f7"/>
+<text x="343.8" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="387.5" y1="58" x2="387.5" y2="256" stroke="#eef2f7"/>
+<text x="387.5" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="431.2" y1="58" x2="431.2" y2="256" stroke="#eef2f7"/>
+<text x="431.2" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="475.0" y1="58" x2="475.0" y2="256" stroke="#eef2f7"/>
+<text x="475.0" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="518.8" y1="58" x2="518.8" y2="256" stroke="#eef2f7"/>
+<text x="518.8" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="562.5" y1="58" x2="562.5" y2="256" stroke="#eef2f7"/>
+<text x="562.5" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<line x1="606.2" y1="58" x2="606.2" y2="256" stroke="#eef2f7"/>
+<text x="606.2" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+7</text>
+<line x1="650.0" y1="58" x2="650.0" y2="256" stroke="#eef2f7"/>
+<text x="650.0" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+8</text>
+<text x="16" y="70" font-size="10.5" fill="#111827">R502 prereg + residual-ledger module + bin + 22 tests 100/100/100/100 (done)</text>
+<rect x="300.0" y="58" width="43.8" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="98" font-size="10.5" fill="#111827">Fixture derive from committed record packs (seconds, 0 calls); record + verdict (done)</text>
+<rect x="300.0" y="86" width="43.8" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="126" font-size="10.5" fill="#111827">check + CI wiring; coupling ledger 494 modules; README/BENCHMARKS/USER-GUIDE; push + CI green (done)</text>
+<rect x="300.0" y="114" width="43.8" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="154" font-size="10.5" fill="#111827">R503 prereg read-rehearsal on the claimed 48k arm with an abstention-loss guard (ceiling 5.8 pp) (planned)</text>
+<rect x="343.8" y="142" width="43.8" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="182" font-size="10.5" fill="#111827">R503 paid pair, off-peak, judge thinking off at 512, pair ceiling CNY 9.40 (projected about CNY 4-5) (planned)</text>
+<rect x="387.5" y="170" width="87.5" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+<text x="16" y="210" font-size="10.5" fill="#111827">R503 readback, claim or retire, default and docs, CI green (planned)</text>
+<rect x="475.0" y="198" width="87.5" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+</svg>
