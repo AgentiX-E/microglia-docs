@@ -23650,3 +23650,41 @@ metric `longmemeval-fact-locus@source-session-visibility@committed-arm/1`）；`
    **下一步 R494：** 写形式臂规格（整段可见会话 / 扩大窗口）与付费确认（CNY 5.3237），或继续 ¥0 只读。
 
 **CI。** microglia `d0e101fa` → ci `52909453176` success（05:34:17Z→05:54:01Z，19m44s；643 files / 12,229 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `fa0d0223` → docs ci `52909502055` success；issue #1 评论 `8245788058`。
+
+## R494 — 整段会话写形式能否救回被截断的事实？零调用 LongMemEval-S 影子（¥0）
+
+**做了什么。** 先在 `prereg/R494-longmemeval-write-shadow.md` 固定八种写形式配置与四条门禁（Amendment 声明
+配置表与 0.15 回收门禁在五配置探索性影子后写定，读数仅描述、不授权购买），再新增
+`packages/microglia/src/eval/longmemeval-write-shadow.ts`（747 行）、`bin/longmemeval-write-shadow.ts`、
+派生夹具 `eval/fixtures/longmemeval-write-shadow.json`（500 题 × 8 配置，每题仅存 R493 token 分类计数、
+pack 字符数、hits、bullets 与金会话可见标志，无原文）与
+`eval/results/poc-longmemeval-write-shadow-r494.json`（schema `microglia.longmemeval-write-shadow/1`，
+metric `longmemeval-write-shadow@write-form-coverage@zero-call/1`）。**0 调用、¥0**：离线在每题独立内存
+cortex store 重放 `ingestion → lexical search → renderPackHits`，不调用模型与嵌入器、不生成答案。
+
+1. **影子基线复现。** 与已提交 R486 基线任务类一致率 **96.8 pp**（500 题中 16 题不同；影子 246 full /
+   66 truncated，已提交 244 / 64），平均 pack 14,842.6 字符、10.48 bullets，`baselineReproduces = true`。
+2. **整段会话写形式是回归。** `session-4`（会话粒度、limit 4、16000 字符预算）每 pack 只装 1.04 bullets，
+   金会话可见从 485 降到 **342/500**，9 个空 pack，`full` **246 → 154（−92）**，`unretGold` 7 → 132，
+   投影准确率 **−27.66 pp**；`session-4-budget32k` 仍 −22 full、−8.12 pp。
+3. **更大窗口同样丢广度，更小单元基本持平。** `window-3200` −17 full（−2.94 pp）、`window-6400` −28 full
+   （−6.08 pp）；`window-800-32` 与 `turn-32` 各救回 2/66 truncated、+2 full（+0.20 / +0.14 pp）。
+4. **唯一有效杠杆是 pack 预算翻倍。** `window-1600-budget32k`（window 1600, limit 32, budget 32000）：
+   **12/66 truncated → full**，`full` **246 → 265（+19）**，保留全部基线 full，投影 **+1.72 pp**，
+   prompt **×2.0608**（30,587.1 字符、20.33 bullets），按基线臂 CNY 2.1665 × 2.0608 投射臂价 **CNY 4.46**
+   （新配对 ≈ CNY 6.63）。
+5. **判定。** `baselineReproduces = true`、`writeFormRecovers = false`、`writeFormLosesBreadth = true`、
+   `widerWindowRecovers = false`、`smallerChunksRecover = false`、`budgetRecovers = true`、
+   `budgetDoublesPrompt = true`、**`dispatchRecommended = false`**（next pair CNY 5.3237）：不买写形式臂，
+   预算臂先写成规格再提 CNY 6.63 付费确认。
+6. **质量。** 新模块 747 行、17 测试、四维 **100/100/100/100**；
+   `pnpm eval:longmemeval-write-shadow -- --check --record poc-longmemeval-write-shadow-r494` 接入
+   `pnpm check` 与 `ci.yml`；README 层表 eval **336 → 337 / 154,396 → 155,144**；耦合账本 **486 modules**；
+   `eval:protocol`（prereg-pack 0 problem）、`eval:resolution`（109 行不变）、`eval:claim-check`（320
+   artefact）、`eval:arm-coverage`（23/23）、`eval:coupling-check`（12 checks / 486 modules）、`audit:repo`、
+   `audit:vocabulary` 全部通过；外部文档更新 README、`docs/BENCHMARKS.md` R494 节、`docs/USER-GUIDE.md` §49。
+7. **未做。** 未派发任何付费调用（新钱 ¥0）、**未发布 npm 包**（用户明确暂缓）、未做 P4。
+   **下一步 R495：** 预算臂（window 1600 / limit 32 / maxChars 32000）规格与付费确认（预估 CNY 6.63），
+   或继续 ¥0 只读。
+
+**CI。** 待回填。

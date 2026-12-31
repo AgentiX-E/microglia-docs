@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="232" viewBox="0 0 680 232" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="232" fill="#ffffff"/>
+<text x="16" y="26" font-size="13.5" font-weight="600" fill="#111827">R494 - whole-session write form shadow: write form loses 92 full tasks, only budget x2 recovers (CNY 0)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R494 start (GMT+8). Paid: CNY 0. Baseline agreement 96.8 pp. session-4: full 246-&gt;154 (-92), projected -27.66 pp. budget32k: 12/66 recovered, full 246-&gt;265, prompt x2.06, arm CNY 4.46.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="192" stroke="#eef2f7"/>
+<text x="300.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="370.0" y1="58" x2="370.0" y2="192" stroke="#eef2f7"/>
+<text x="370.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="440.0" y1="58" x2="440.0" y2="192" stroke="#eef2f7"/>
+<text x="440.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="510.0" y1="58" x2="510.0" y2="192" stroke="#eef2f7"/>
+<text x="510.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="580.0" y1="58" x2="580.0" y2="192" stroke="#eef2f7"/>
+<text x="580.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="650.0" y1="58" x2="650.0" y2="192" stroke="#eef2f7"/>
+<text x="650.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<text x="16" y="70" font-size="10.5" fill="#111827">R494 prereg + write-shadow module + 17 tests (done, CNY 0)</text>
+<rect x="300.0" y="58" width="84.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="98" font-size="10.5" fill="#111827">R494 derive 500-task fixture + record + gates + docs + CI</text>
+<rect x="384.0" y="86" width="56.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="126" font-size="10.5" fill="#111827">R495 budget-arm spec (window 1600 / limit 32 / 32k) + confirmation (CNY 0)</text>
+<rect x="440.0" y="114" width="77.0" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+<text x="16" y="154" font-size="10.5" fill="#111827">next paid pair: budget arm vs fresh baseline (CNY 6.63, 2d)</text>
+<rect x="517.0" y="142" width="119.0" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="182" font-size="10.5" fill="#111827">P1 npm publish — explicitly deferred by the user</text>
+<rect x="594.0" y="170" width="126.0" height="16" rx="3" fill="#9ca3af" opacity="0.88"/>
+</svg>
