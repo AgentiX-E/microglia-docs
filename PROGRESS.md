@@ -38389,3 +38389,17 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    **下一步 R500：** 下一预算阶（maxChars 64k / limit 48，影子投影 +~1–1.5pp，预计 CNY 6–9）的预注册与配对申请；此后所有付费臂把 judge 固定为 thinking off@512 以消除尾项。
 
 **CI 回填（R498/R499）。** microglia `4eff52ff`（R498）→ ci `52958464656` cancelled（同 ref 上后续推送触发 `cancel-in-progress`），由 `46022431` 的 ci `52960404409` **success**（11:58:03Z→12:20:12Z，22m09s；649 files / 12,314 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）覆盖全部提交内容；docs `eb07a6fe`（R498）→ docs ci `52958507517` success；docs `faac511d`（R499）→ docs ci `52960285842` success；issue #1 评论 `8253016317`（R498）与 `8253323919`（R499）。
+
+## R500 — 背包预算阶梯第二阶：budget48k 对全新 budget32k 基线，440/500 = 88.0% 对 426/500 = 85.2%，+2.8pp，p=0.006611（CNY 4.0205）
+
+**做了什么。** 预注册 `prereg/R500-longmemeval-budget48k-pair.md`（先把门禁写死：McNemar p<0.05 且 delta>0 才认领、漂移 2.5pp 上限、discordance 0.15 上限、机制门 ≥5/≥5）；新增预设 `cortex-notes-window-stem-time-budget48k`（window、stemming、time、limit 48、maxChars 48,000）；在 `memory-lane-dispatch.ts` 把 judge 调用固定为 **thinking off @512**（`MEMORY_LANE_JUDGE_THINKING='off'`，按 R499 结论，双题臂同口径）；新增 `longmemeval-budget-rung.ts` 模块（20 测试，四维 100/100/100/100）、`bin/longmemeval-budget-rung.ts`、预注册、夹具与记录。提交 `eb868e1e` 上 off-peak 派发两臂（基线 run 52968181473、处理臂 run 52968229839，均 success，各约 26 分钟）；下载产物得两臂记录并派生 `eval/fixtures/longmemeval-budget-rung-r500.json`、写入 `eval/results/poc-longmemeval-budget-rung-r500.json`；按规则把 longmemeval-s 默认臂提升为 `cortex-notes-window-stem-time-budget48k`（`memory-lane-defaults.ts`、`eval/manifests/memory-lane-defaults.json`、测试同步）。
+
+1. **两臂读数。** 基线（全新 budget32k）：**426/500 = 85.2%**，CNY 1.0253，998 调用，2 个答案解析失败；处理臂（budget48k）：**440/500 = 88.0%**，CNY 2.9952，999 调用，1 个答案解析失败。judge 均 thinking off@512：基线 426 yes / 72 no / 2 unparsed（均为答案解析失败）、处理臂 440 yes / 59 no / 1 unparsed（答案解析失败），**judge completion 最大 1 token，尾项为零**。
+2. **配对。** 19 收益、5 损失、净 +14 题 = **+2.8pp**（95% CI +0.9148..+3.9125pp），精确双侧 McNemar **p = 0.006611**，discordance 0.048；诊断块（剔除 3 个 unscored）：497 对、+2.8169pp、p=0.006611。
+3. **漂移。** 全新基线 85.2% 对 R499 修复后看板 421/500 = 84.2%（R496 存储 415/500 = 83.0%）：+1.0pp，在 2.5pp 限内。
+4. **机制。** R493 类转移：`truncated` 57→42、`full` 264→278、`computed` 12→20、`numeric` 41→39、`unretOther` 14→9、`unretGold` 2→2、`unscored` 110→110；`truncated→full` **11**（门 5）、`full` 净 **+14**（门 5），无 mismatch、未 refute。
+5. **成本与时段。** CNY 1.0253 + 2.9952 = **CNY 4.0205**（1,997 调用，全部 off-peak），对 CNY 9.40 配对上限、每臂 1,100 调用上限均未触顶；无 embedding；前缀缓存命中：基线 3,421,531/3,613,268 prompt token、处理臂 3,441,024/5,392,581。
+6. **判定。** 五门禁全真；规则 **claim 48k 臂**：LongMemEval-S 默认臂迁至 `cortex-notes-window-stem-time-budget48k`；64k 阶未购买。
+7. **质量。** 新模块 20 测试、四维 100/100/100/100；`eval:longmemeval-budget-rung -- --check --record poc-longmemeval-budget-rung-r500` 接入 `pnpm check` 与 `ci.yml`；层表 eval 343 / 158,418 行；耦合账本 492 modules / 200,292 lines（12 检查通过）；`eval:protocol`、`eval:resolution`（109 行/23 产物 V69/V70/V71 pass）、`eval:claim-check`（330 产物）、耦合比对通过；外部文档 README R500 段、`docs/BENCHMARKS.md` R500 节、`docs/USER-GUIDE.md` §55。
+8. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
+   **下一步 R501：** 下一杠杆的影子评估（64k 阶影子投影仅 ~+0.6pp；读侧/检索侧杠杆与 64k 的成本效益比较）——先离线影子、再按预注册申请付费配对。
