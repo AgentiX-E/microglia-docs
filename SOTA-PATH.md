@@ -826,3 +826,44 @@ metric `longmemeval-fact-coverage@lexical-gold-coverage@committed-arm/1`）；`-
    各占多少，从而为下一笔付费（CNY 5.3237）写出具体臂规格或继续 ¥0 只读。
 
 **CI。** microglia `12194506` → ci `52905239173` success（04:59:54Z→05:14:00Z，14m06s；642 files / 12,213 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `574952e0` → docs ci `52905312629` success；issue #1 评论 `8245191153`。
+
+## R493 — 丢失的事实落在哪里：源会话可见性把缺失 token 分为截断 / 未召回 / 其他会话 / 计算（¥0）
+
+**做了什么。** 先在 `prereg/R493-longmemeval-fact-locus.md` 固定六类 token 分类、六类 task 分类与五条判定
+（Amendment 声明阈值在探索性 tally 后写定，概率仅描述、不授权购买），再新增
+`packages/microglia/src/eval/longmemeval-fact-locus.ts`（489 行）、`bin/longmemeval-fact-locus.ts`、
+派生夹具 `eval/fixtures/longmemeval-fact-locus.json`（500 题：每个金答案内容 token 只存 SHA-256 哈希、
+`numeric` 标志与官方 haystack 中包含该 token 的 session id 列表，不存 token 原文与 session 原文，来自
+官方 release sha256 `fbad039f…`，`--derive --full-fixture` 重建）与
+`eval/results/poc-longmemeval-fact-locus-r493.json`（schema `microglia.longmemeval-fact-locus/1`，
+metric `longmemeval-fact-locus@source-session-visibility@committed-arm/1`）；`--check` 重哈希八臂、
+逐题重算并逐字节比对。**0 调用、¥0。**
+
+1. **缺失事实的 task 分类（fresh R486 基线，104 个含非数字缺失 token 的 answerable 题）：**
+   `truncated`（携带 token 的会话已在 pack 可见，但 1600 字符窗口把 token 截掉）**64（61.54%）**、
+   `unretOther` 26（25.00%）、`unretGold`（金会话从未进入 pack）9（8.65%）、
+   `computed`（官方 haystack 任何会话都无此 token，答案靠计算 / 改写）5（4.81%）；
+   另有 42 题缺失 token 全为数字（`numeric`），244 题 `full`。
+2. **268 个非数字缺失 token 的分层：** truncated 39.18%、unretOther 29.48%、unretGold 17.16%、
+   computed 14.18%。
+3. **准确率：** `full` **218/244 = 89.34%**、`truncated` 45/64 = 70.31%
+   （**gap 19.03pp，精确双侧 Fisher p = 0.000482**）、`unretOther` 24/26 = 92.31%、
+   `computed` 5/5 = 100%、`unretGold` 0/9 = 0%、`numeric` 22/42 = 52.38%。
+4. **answerable 头部错（剂量 0，57 个）：** full 24、numeric 18、truncated 11、unretOther 2、
+   unretGold 2、computed 0；**15 个含非数字缺失 token 的头部错中 11 个（73.33%）是 `truncated`**。
+5. **判定。** `truncationDominant = true`、`truncationCostly = true`、`goldUnseenRare = true`、
+   `headErrorsTruncated = true`、`replicated = true`（7/7 其他臂 `truncated` 都是最大的缺失 task 类）、
+   **`dispatchRecommended = false`**：点名的杠杆是**写形式**（把可见会话整段存储，而非 1600 字符窗口），
+   先写臂规格再提 CNY 5.3237 付费确认；不买检索深度臂（`unretGold` 仅 0.0865）。
+6. **结构读数。** task 向量在两个 hybrid 臂（63/6/28/5/44/244）与其余六臂（64/9/26/5/42/244）不同
+   （`identical = false`）——hybrid 检索集合略有差异，但 R492 覆盖类在八臂仍一致。
+7. **质量。** 新模块 489 行、16 测试、四维 **100/100/100/100**；
+   `pnpm eval:longmemeval-fact-locus -- --check --record poc-longmemeval-fact-locus-r493` 接入
+   `pnpm check` 与 `ci.yml`；README 层表 eval **335 → 336 / 153,906 → 154,396**；耦合账本重扫
+   **485 modules**；`eval:protocol`（prereg-pack 0 problem）、`eval:resolution`（109 行不变）、
+   `eval:claim-check`（319 artefact）、`eval:arm-coverage`、`audit:repo`、`audit:vocabulary` 全部通过；
+   外部文档更新 README、`docs/BENCHMARKS.md` R493 节、`docs/USER-GUIDE.md` §48。
+8. **未做。** 未派发任何付费调用（新钱 ¥0）、**未发布 npm 包**（用户明确暂缓）、未做 P4。
+   **下一步 R494：** 写形式臂规格（整段可见会话 / 扩大窗口）与付费确认（CNY 5.3237），或继续 ¥0 只读。
+
+**CI。** 待回填。

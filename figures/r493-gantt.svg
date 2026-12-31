@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="232" viewBox="0 0 680 232" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="232" fill="#ffffff"/>
+<text x="16" y="26" font-size="13.5" font-weight="600" fill="#111827">R493 - where the missing facts live: source-session visibility (CNY 0)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R493 start (GMT+8). Paid: CNY 0. truncated 64/104 missing-fact tasks; 11/15 missing head errors truncated; full 89.34% vs truncated 70.31% (p=0.000482).</text>
+<line x1="300.0" y1="58" x2="300.0" y2="192" stroke="#eef2f7"/>
+<text x="300.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="370.0" y1="58" x2="370.0" y2="192" stroke="#eef2f7"/>
+<text x="370.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="440.0" y1="58" x2="440.0" y2="192" stroke="#eef2f7"/>
+<text x="440.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="510.0" y1="58" x2="510.0" y2="192" stroke="#eef2f7"/>
+<text x="510.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="580.0" y1="58" x2="580.0" y2="192" stroke="#eef2f7"/>
+<text x="580.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="650.0" y1="58" x2="650.0" y2="192" stroke="#eef2f7"/>
+<text x="650.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<text x="16" y="69" font-size="10.5" fill="#111827">R493 prereg + hash-only locus fixture + locus module (done, CNY 0)</text>
+<rect x="300.0" y="58" width="77.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="97" font-size="10.5" fill="#111827">R493 record + check wiring + docs + CI green</text>
+<rect x="377.0" y="86" width="49.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="125" font-size="10.5" fill="#111827">R494 write-form arm spec (store a visible session whole) + confirmation (CNY 0, 1d)</text>
+<rect x="440.0" y="114" width="70.0" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+<text x="16" y="153" font-size="10.5" fill="#111827">next paid pair: write-form arm vs baseline (CNY 5.32, 2d)</text>
+<rect x="510.0" y="142" width="112.0" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="181" font-size="10.5" fill="#111827">P1 npm publish — explicitly deferred by the user</text>
+<rect x="580.0" y="170" width="126.0" height="16" rx="3" fill="#9ca3af" opacity="0.88"/>
+</svg>
