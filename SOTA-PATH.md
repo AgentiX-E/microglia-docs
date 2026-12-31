@@ -681,4 +681,4 @@ metric `longmemeval-confirm@preregistered-contrast@fresh-pair/1`），并把两�
   只有预检给出可复算正信号才提下一笔付费（估 ¥36–72、2 天）；并行推进 R490 submission + HF dataset card。
   MCP `2026-07-28` 与 AG-UI/A2UI 两块 P0 产品面到此关闭（原计划 4 天 + 3 天）。
 
-**CI。** microglia `73215f74` → ci `52881368149` success（01:48:00Z→02:09:20Z，21m20s；638 files / 12,144 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs 推送见下方回填；issue #1 评论见回填。
+**CI。** microglia `73215f74` → ci `52881368149` success（01:48:00Z→02:09:20Z，21m20s；638 files / 12,144 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `d0634c53` → docs ci `52884155768` success（02:10:01Z→02:10:34Z）；issue #1 评论 `8241489250`。
