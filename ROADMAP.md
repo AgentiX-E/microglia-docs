@@ -16625,6 +16625,10 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 
 **CI。** microglia `ec618a70` → ci `52923021511` success（07:23:28Z→07:41:10Z，17m42s；645 files / 12,261 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `319414f8` → docs ci `52924383004` success；issue #1 评论 `8247889799`。
 
+## R496 预注册 — LongMemEval-S 预算臂配对（先注册后花钱，¥0）
+
+在花钱之前固定配对与决策规则（`prereg/R496-longmemeval-budget-pair.md`，microglia `e8876f79`）：两臂经 `memory-lanes.yml` 在 off-peak 窗口新鲜派发（10:00 UTC 之后启动，每一调用按 off-peak 计费），各 500 题、judge on、concurrency 1、deadline 200 min。基线 `cortex-notes-window-stem-time`（记录 `poc-memory-lane-full-lme-window-r496`，上限 1,100 calls / CNY 3.10）；处理臂 `cortex-notes-window-stem-time-budget32k`（记录 `poc-memory-lane-full-lme-window-budget32k-r496`，上限 1,100 calls / CNY 5.40）；配对上限 **CNY 8.50**，预期中位 **CNY 7.05**。判定：仅在 exact two-sided McNemar p < 0.05 且 delta > 0 时 claim，否则 retire；新鲜基线漂移 >2.5 pp（对照 R486 394/500）记 drift，discordance >0.15 记 variance，replay/ceiling 失败记 unreadable，`truncated→full` ≤1 则机理被证伪（即使总 delta 为正）。
+
 ## R497 — 残差普查：numeric 是「推导答案」类，unretGold 是「检索深度」类（¥0）
 
 **做了什么。** 在 `prereg/R497-longmemeval-residuals.md` 固定对 R493 两类残差题（`numeric` 42 题、`unretGold` 9 题）的零调用普查与八条门禁（Amendment 声明阈值在探索性读数后写定，全部为描述性计数，不声称概率）；新增 `packages/microglia/src/eval/longmemeval-residuals.ts`（385 行）、`bin/longmemeval-residuals.ts`、夹具 `eval/fixtures/longmemeval-residuals.json` 与记录 `eval/results/poc-longmemeval-residuals-r497.json`（schema `microglia.longmemeval-residuals/1`，metric `longmemeval-residuals@residual-class-mechanism@committed-arm/1`）。**0 调用、¥0。**
@@ -16636,3 +16640,5 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 5. **质量。** 新模块 385 行、7 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-residuals -- --check --record poc-longmemeval-residuals-r497` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **338 → 339 / 155,702 → 156,088**；耦合账本 **487 → 488 modules**；`eval:protocol`、`eval:resolution`（109 行不变）、`eval:claim-check`（322 artefact）、`eval:arm-coverage`（23/23）、`eval:coupling-check`（12 checks / 488 modules）、`audit:repo`、`audit:vocabulary` 全部通过；外部文档更新 README、`docs/BENCHMARKS.md` R497 节、`docs/USER-GUIDE.md` §51。
 6. **未做。** 未派发任何付费调用（新钱 ¥0）、**未发布 npm 包**（用户明确暂缓）、未做 P4。
    **下一步 R496：** 用户已批准 off-peak 配对（预算臂 `cortex-notes-window-stem-time-budget32k` + 新鲜基线，各 500 题，上限 CNY 8.50、预期中位 CNY 7.05），在 18:00 GMT+8（10:00 UTC）off-peak 窗口开启后派发并做配对精确 McNemar 读回。
+
+**CI。** microglia `882c0c4a` → ci `52928312190` success（08:05:28Z→08:18:40Z，13m12s；646 files / 12,268 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `c597bb14` → docs ci `52928421664` success；issue #1 评论 `8248501432`。
