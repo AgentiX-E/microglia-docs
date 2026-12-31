@@ -753,4 +753,4 @@ poc-longmemeval-submission-r490` 重算记录与卡片，任一漂移即拒。**
    绝对准确率与账单，没有配对 discordant 计数，扫它会把同一条臂算两次）；修复提交 `9ae29ec8`，重生成
    `poc-resolution.json` 与修复前逐字节一致（109 行 / 23 artefacts / 15/15 checks 通过，self-test 8 变异逐个命中）。
 
-**CI。** 修复后 microglia `9ae29ec8` → ci `52890473189` success（03:00:11Z→03:15:16Z，15m05s；640 files / 12,191 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `9d4c73ae` → docs ci `52887874051` success。
+**CI。** 修复后 microglia `9ae29ec8` → ci `52890473189` success（03:00:11Z→03:15:16Z，15m05s；640 files / 12,191 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `9d4c73ae` → docs ci `52887874051` success；回填 docs `f8e6ab65` → docs ci `52892621245` success；issue #1 评论 `8242812521`。
