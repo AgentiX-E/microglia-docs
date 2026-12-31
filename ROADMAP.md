@@ -16366,3 +16366,68 @@ metric `longmemeval-confirm@preregistered-contrast@fresh-pair/1`），并把两�
   MCP `2026-07-28` 与 AG-UI/A2UI 两块 P0 产品面到此关闭（原计划 4 天 + 3 天）。
 
 **CI。** microglia `73215f74` → ci `52881368149` success（01:48:00Z→02:09:20Z，21m20s；638 files / 12,144 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `d0634c53` → docs ci `52884155768` success（02:10:01Z→02:10:34Z）；issue #1 评论 `8241489250`。
+
+## R488 — 读侧准入预注册读数：证据已经在 pack 里（96.8%–98.0%），位置是检索的症状而不是门控的杠杆（¥0）
+
+**做了什么。** 先在 `prereg/R488-longmemeval-read-admission.md` 固定读侧准入的三条判定规则，再新增
+`packages/microglia/src/eval/longmemeval-read-admission.ts`、`bin/longmemeval-read-admission.ts`、
+`eval/fixtures/longmemeval-read-admission.json`（500 题元数据：题号 / 题型 / 官方 `answer_session_ids`，
+由官方 LongMemEval-S full fixture sha256 `fbad039f…` 经 `--derive --full-fixture` 派生）、
+`eval/results/poc-longmemeval-read-admission-r488.json`（schema `microglia.longmemeval-read-admission/1`，
+metric `longmemeval-read-admission@evidence-placement@committed-arm/1`）；`--check` 重新哈希八条臂记录、
+从渲染后的 pack 逐题重算准入与位置、重建记录逐字节比对。**0 调用、¥0。**
+
+1. **准入饱和（覆盖不是瓶颈）。** 八条已提交 500 题臂的渲染 pack 拆成窗口单元 bullet（`- [` 开头的行），
+   只要任一官方 `answer_session_ids` 的标记 `(<session>)` 出现在某个 bullet 里就算该题「准入」：
+   六条臂 **484/500（96.8%）**、两条 hybrid 臂 **490/500（98.0%）**。fresh R486 基线 106 个错误里
+   **91 个是读侧错（85.9%，证据已入 pack 仍答错）**，只有 15 个是覆盖错；`P(对|准入) = 0.812` 对
+   `P(对|未准入) = 0.0625`。
+2. **位置分离，而且 7/7 复现。** 在准入题里取「首个带标记 bullet 的相对位置（序号/总 bullet 数）」，
+   按各臂中位数切早/晚两半：fresh R486 基线 **246/276（89.1%）早 vs 147/208（70.7%）晚，18.46pp，
+   精确双侧 Fisher p = 3.282e-7**；其余七臂同号 **7/7**（gap 5.71–20.62pp）。
+3. **唯一 fresh 对照不支持位置是「杠杆」。** 在 R486 fresh 对的 25 道不一致题（12 胜 13 负）上，
+   按预注册方向（胜=证据前移、负=证据后移）只有 **8/25（32%）** 符合，单侧精确符号检验 p = 0.978。
+   → 位置标记的是「检索是否把正确 session 排到了前面」，不是读侧门控能拧的旋钮。
+4. **判定（按预注册规则逐项）。** `admissionSaturated = true`、`placementStrong = true`、
+   `replicated = true`、`mechanismConsistent = false` ⇒ **`dispatchRecommended = false`**，下一对
+   LongMemEval 付费（R485 定价 CNY 5.3237）**不买**。按题型看准入错的位置（仅描述，不作第二次检验）：
+   multi-session 133 题里 53 个读侧错（77/133，57.9%）、temporal-reasoning 17（108/133，81.2%）、
+   knowledge-update 10（68/78，87.2%）、single-session-preference 7（19/30，63.3%）、
+   single-session-user 3（67/70，95.7%）、single-session-assistant 1（55/56，98.2%）。
+5. **质量。** 新模块 623 行、38 测试、四维 **100/100/100/100**；`--derive` 校验官方 full fixture 的
+   sha256 与 500 题、逐臂核对记录哈希与臂名；`pnpm eval:longmemeval-read-admission -- --check --record
+   poc-longmemeval-read-admission-r488` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **331 → 332 /
+   152,299 → 152,923**；耦合账本重扫 **481 modules**；`audit:repo` / `audit:vocabulary` 通过；
+   `eval:protocol` 校验新预注册（prereg-pack 0 problem）；外部文档更新 README（R488 问答段）、
+   `docs/BENCHMARKS.md` R488 节、`docs/USER-GUIDE.md` §44。
+6. **未做。** 未派发任何付费调用（新钱 ¥0）、未 npm publish、未做 P4。
+   **下一步 R490：** 公开可复现提交包（Harness Card + 结果摘要 + HuggingFace dataset card，¥0，2 天），
+   产品面不引入任何测评逻辑；读侧准入在 LME 上的零调用结论已关闭（位置=检索症状），下一条可排名主张
+   回到「写什么」/ 写侧字段级纠错与 LoCoMo 读侧策略（R483/R416 残余分类）。
+
+**CI。** （待回填）
+
+## R490 — 公开可复现提交包：Harness Card + HF dataset card，`officialSubmission: false`、`claimed: false`（¥0）
+
+**做了什么。** 新增 `packages/microglia/src/eval/longmemeval-submission.ts`、`bin/longmemeval-submission.ts`、
+`eval/results/poc-longmemeval-submission-r490.json`（schema `microglia.longmemeval-submission/1`，metric
+`longmemeval-submission@harness-card@committed-arm/1`）与 `submission/longmemeval-s/README.md`（Hugging Face
+dataset card）；两者都是已提交字节的纯函数——派生任务元数据夹具（sha256 `48fd9bae…`，来自 full release
+sha256 `fbad039f…`）加八条已提交 500 题臂记录——`pnpm eval:longmemeval-submission -- --check --record
+poc-longmemeval-submission-r490` 重算记录与卡片，任一漂移即拒。**0 调用、¥0。**
+
+1. **明确不宣称。** `board.officialSubmission = false`、`board.claimed = false`：LongMemEval 结果表没有本项目
+   的行，本 lane 不宣称任何记忆增益（R486 预注册对照为 null；R488 关闭读侧准入）。摘要行逐臂给 386–401/500
+   （77.2–80.2pp），八臂合计 CNY 19.0448 / 7,988 calls（历史已付，非新增），temperature 0 每臂一次。
+2. **Dataset card。** `submission/longmemeval-s/README.md` 描述 500 行派生元数据（`id`、`type`、
+   `answerSessions`；题型分布 multi-session 133 / temporal-reasoning 133 / knowledge-update 78 /
+   single-session-user 70 / single-session-assistant 56 / single-session-preference 30），明确不重分发
+   对话文本与答案，给出 `--derive` 重建命令与上游 release 引用。
+3. **质量。** 模块 272 行、9 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-submission -- --check`
+   接入 `pnpm check` 与 `ci.yml`；README 层表 eval **332 → 333 / 152,923 → 153,196**；耦合账本重扫
+   **482 modules**；外部文档更新 README、`docs/BENCHMARKS.md` R490 节、`docs/USER-GUIDE.md` §45。
+4. **未做。** 未派发任何付费调用、未 npm publish、未做 P4（未向任何榜方提交）。
+   **下一步 R491：** 待定——下一笔付费只在出现新的预注册正信号后才提；当前主线剩余为 P1（npm 凭据发布）
+   与 P4（暂停），以及写侧/读侧残余的零调用研究。
+
+**CI。** （待回填）

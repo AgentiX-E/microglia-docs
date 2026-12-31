@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="262" viewBox="0 0 680 262" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="262" fill="#ffffff"/>
+<text x="16" y="26" font-size="13.5" font-weight="600" fill="#111827">R488 - read-side admission preflight on 8 committed LME arms (CNY 0)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R488 start (GMT+8). Paid this round: CNY 0. Evidence in pack 96.8-98.0%; placement gap 18.46pp but mechanism 8/25 -&gt; no dispatch.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="222" stroke="#eef2f7"/>
+<text x="300.0" y="242" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="358.3" y1="58" x2="358.3" y2="222" stroke="#eef2f7"/>
+<text x="358.3" y="242" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="416.7" y1="58" x2="416.7" y2="222" stroke="#eef2f7"/>
+<text x="416.7" y="242" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="475.0" y1="58" x2="475.0" y2="222" stroke="#eef2f7"/>
+<text x="475.0" y="242" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="533.3" y1="58" x2="533.3" y2="222" stroke="#eef2f7"/>
+<text x="533.3" y="242" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="591.7" y1="58" x2="591.7" y2="222" stroke="#eef2f7"/>
+<text x="591.7" y="242" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="650.0" y1="58" x2="650.0" y2="222" stroke="#eef2f7"/>
+<text x="650.0" y="242" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<text x="16" y="69" font-size="10.5" fill="#111827">R488 prereg + derived task metadata (done, CNY 0)</text>
+<rect x="300.0" y="58" width="29.2" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="99" font-size="10.5" fill="#111827">R488 read-admission module + 38 tests + record (done, CNY 0)</text>
+<rect x="323.3" y="88" width="46.7" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="129" font-size="10.5" fill="#111827">R488 docs + CI green + issue comment</text>
+<rect x="381.7" y="118" width="29.2" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="159" font-size="10.5" fill="#111827">R490 submission pack + HF dataset card (CNY 0, 2d)</text>
+<rect x="416.7" y="148" width="116.7" height="16" rx="3" fill="#10b981" opacity="0.88"/>
+<text x="16" y="189" font-size="10.5" fill="#111827">next paid arm only if a future preflight is positive (CNY 4-6.4, 2d)</text>
+<rect x="545.0" y="178" width="116.7" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+</svg>
