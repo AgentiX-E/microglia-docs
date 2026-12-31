@@ -23677,9 +23677,9 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    `widerWindowRecovers = false`、`smallerChunksRecover = false`、`budgetRecovers = true`、
    `budgetDoublesPrompt = true`、**`dispatchRecommended = false`**（next pair CNY 5.3237）：不买写形式臂，
    预算臂先写成规格再提 CNY 6.63 付费确认。
-6. **质量。** 新模块 747 行、17 测试、四维 **100/100/100/100**；
+6. **质量。** 新模块 748 行、17 测试、四维 **100/100/100/100**；
    `pnpm eval:longmemeval-write-shadow -- --check --record poc-longmemeval-write-shadow-r494` 接入
-   `pnpm check` 与 `ci.yml`；README 层表 eval **336 → 337 / 154,396 → 155,144**；耦合账本 **486 modules**；
+   `pnpm check` 与 `ci.yml`；README 层表 eval **336 → 337 / 154,396 → 155,145**；耦合账本 **486 modules**；
    `eval:protocol`（prereg-pack 0 problem）、`eval:resolution`（109 行不变）、`eval:claim-check`（320
    artefact）、`eval:arm-coverage`（23/23）、`eval:coupling-check`（12 checks / 486 modules）、`audit:repo`、
    `audit:vocabulary` 全部通过；外部文档更新 README、`docs/BENCHMARKS.md` R494 节、`docs/USER-GUIDE.md` §49。
