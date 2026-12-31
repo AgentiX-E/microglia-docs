@@ -37962,3 +37962,55 @@ kept 5 / broke 2），`external gate valid` 为 **false**。**0 模型调用、�
    P0-A′ AG-UI 16 事件（¥0，3 天）。
 
 **CI。** microglia `dd543611` → ci `52665949587` success（02:49:40Z→03:06:43Z，17m03s；635 files / 12,084 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `2eb842f9` → docs ci `52665992198` success；issue #1 评论 `8207845660`。
+
+## R486 — 预注册对照回来是 null：+3.00pp 没有复现，polarity read 退役（¥4.6815）
+
+**做了什么。** 12-30 用 `memory-lanes.yml` 派发预注册文件 `prereg/R486-longmemeval-confirm.md` 的两臂
+（`workflow_dispatch`，`fixture=full`、`judge=true`、`concurrency=1`、`limit=0`、`offset=0`、`stride=1`、
+`deadline_min=200`、`model=deepseek-flash`、`read_policy=none`，逐臂 ceiling 1,100 calls / ¥3.2）：
+run **52668336090** 基线 `cortex-notes-window-stem-time`、run **52668339307** 处理
+`cortex-notes-window-stem-time-polarity`。本轮新增 `packages/microglia/src/eval/longmemeval-confirm.ts`、
+`bin/longmemeval-confirm.ts`、`eval/fixtures/longmemeval-confirm.json`、
+`eval/results/poc-longmemeval-confirm-r486.json`（schema `microglia.longmemeval-confirm/1`，
+metric `longmemeval-confirm@preregistered-contrast@fresh-pair/1`），并把两条 fresh 原始记录
+（`poc-memory-lane-full-lme-window-r486.json`、`…-polarity-r486.json`）落进 `eval/results`。
+
+1. **两臂（fresh，逐臂 ceiling 内）：** 基线 394/500 = 0.788，¥2.1665，1,000 calls，0 answer-parse
+   failure；处理 393/500 = 0.786，¥2.5150，997 calls，3 answer-parse failure。相对已提交臂：
+   基线 vs R391 386/500 **+1.60pp**、处理 vs R395 401/500 **−1.60pp**，都在预注册的 ±2.5pp 反驳条款内
+   （不是 drift finding）。
+2. **配对表：** 12 胜 13 负、both 381、neither 94、net −1，**Δ −0.20pp**、discordance **0.05**、
+   精确双侧 McNemar **p = 1**、95% 区间 **[−2.00, +1.65]pp**。预注册决策规则要求「p < 0.05 且 Δ > 0」，
+   读数 **retire** —— 不再买第三次 run；R485 功效表（n=500 的 MDE80 **2.9115pp**）说明这个 null 把
+   效应压到 2.91pp 以下。
+3. **反驳条款逐项通过（先于决策规则）：** drift 1.60 ≤ 2.50；discordance 0.05 ≤ 0.10；两条记录
+   **逐题重放 0/500 失配**（用 lane 自己的 `parseMemoryLaneCandidate` / `parseJudgeVerdict` 从
+   stored reply 重算 parsed/verdict/judgeCorrect/correct 与 totals，逐字段相符）；两条记录
+   `verdicts` 4/4 为真；花费 **¥4.6815**（ceiling ¥6.4），**1,997 calls**（ceiling 2,200）。
+4. **不是解析噪声（诊断块，非第二次检验）：** lane 把未解析答案或未解析判官回复记为错；基线 3 题、
+   处理 7 题（3 个 answer-parse + 4 个 judge-unparsed，1 题重叠）没有可读判决。剔除两臂并集 9 题后
+   剩 491 对：**10 胜 10 负、Δ 0.00pp、p = 1** —— null 不是判官/解析器造成的。
+5. **null 对旧读数的含义。** 单臂 fresh 重抽相对各自已提交 run 各漂 1.6pp（一正一负）；配对 fresh
+   对照把漂移抵消后读数为 0。+3.00pp 是六个已提交臂 15 对里最小的 p（R485：置换 p 0.10725、
+   Bonferroni 0.088875），复现不过去。README 的 R428 段落与 `docs/BENCHMARKS.md` 的 R428 小节已改为
+   「superseded by R486」并引用本读数，README 不再把这 +3.00pp 当结论主张。
+6. **修复的真实缺陷（诚实记录）。** R486 预注册 `edf34385` 推送后 ci **52668329044 failure**：
+   `prereg-pack` 门禁报该文件 **6 个 problem**——header 缺 `arms` / `sample` / `gates`，且
+   `**p < 0.05** and **delta > 0**` 被占位符检测读成 `< 0.05** and **delta >`。修复：`prereg.ts` 增加
+   `MEMORY_LANE_GATE_NAMES`（`ceilingRespected` / `planComplete` / `judgeComplete` / `promptsHashed`）
+   与 `isGateToken`，让 memory-lane 记录的四条 verdict 名成为合法的 gate token；补齐 header
+   （`arms` 为两条 memory layer、`sample: 500`、`gates` 四条 verdict）、改写比较措辞，并在文件尾追加
+   「Amendment (2026-12-31)」说明 header 是派发后补齐、**只修格式、未改 claim/prediction/decision/refutation**；
+   `prereg.test.ts` 增删相应断言。
+7. **质量。** 20 测试、模块四维 **100/100/100/100**；`--check` 重哈希两条 fresh 原始记录（变化即要求
+   re-derive）并逐字复算记录；`pnpm eval:longmemeval-confirm` 接入 `pnpm check` 与 `ci.yml`；README 层表
+   eval **331 / 152,299**；耦合账本重扫 **477 modules**；`audit:repo` / `audit:vocabulary` 通过。
+8. **成本。** 本轮新增付费 **¥4.6815**（两臂合计，低于 R485 预估 ¥5.3237、ceiling ¥6.4、ceiling 2,200 calls）；
+   读数/重放/文档 **¥0** 模型调用；未 npm publish、未做 P4、未派发新的付费臂。
+   **下一步 R487：** LongMemEval polarity 分支按预注册关闭；并行推进产品面两个 ¥0 项：
+   (a) P0-A：MCP `2026-07-28` 无状态传输 + `server/discover`（4 天）；
+   (b) P0-A′：AG-UI 16 事件 + A2UI JSON（3 天）；
+   之后以「读侧准入」为下一条可排名主张，先在已提交 fold 上做 ¥0 预注册读数，再决定是否付费。
+
+**CI。** 预注册提交 `edf34385` → ci `52668329044` **failure**（`prereg-pack`：R486 预注册缺 header 三键 + 占位符）；
+修复后 microglia `99e3c6b1` → ci `52871830464` success（00:36:52Z→00:57:24Z，20m32s；636 files / 12,105 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs 推送见下方回填；issue #1 评论见回填。
