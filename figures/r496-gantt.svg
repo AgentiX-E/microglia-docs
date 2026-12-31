@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="232" viewBox="0 0 680 232" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="232" fill="#ffffff"/>
+<text x="16" y="26" font-size="13.5" font-weight="600" fill="#111827">R496 - budget arm vs fresh baseline: 415/500 vs 396/500, +3.8 pp, claimed (CNY 4.0745)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R496 start (GMT+8). Paid CNY 4.0745 of 8.50 ceiling; off-peak; exact McNemar p 0.007943; 12 truncated-&gt;full, full net +20.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="192" stroke="#eef2f7"/>
+<text x="300.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="358.3" y1="58" x2="358.3" y2="192" stroke="#eef2f7"/>
+<text x="358.3" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="416.7" y1="58" x2="416.7" y2="192" stroke="#eef2f7"/>
+<text x="416.7" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="475.0" y1="58" x2="475.0" y2="192" stroke="#eef2f7"/>
+<text x="475.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="533.3" y1="58" x2="533.3" y2="192" stroke="#eef2f7"/>
+<text x="533.3" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="591.7" y1="58" x2="591.7" y2="192" stroke="#eef2f7"/>
+<text x="591.7" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="650.0" y1="58" x2="650.0" y2="192" stroke="#eef2f7"/>
+<text x="650.0" y="212" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<text x="16" y="70" font-size="10.5" fill="#111827">R496 pre-registration (off-peak pair, CNY 8.50 ceiling) — before any spend (done)</text>
+<rect x="300.0" y="58" width="46.7" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="98" font-size="10.5" fill="#111827">Off-peak wait; dispatch 10:00 UTC (18:00 GMT+8), two runs in parallel 27m01s / 26m59s</text>
+<rect x="346.7" y="86" width="64.2" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="126" font-size="10.5" fill="#111827">R496 readback: exact McNemar p 0.007943, +3.8 pp, mechanism confirmed (12 -&gt; full)</text>
+<rect x="410.8" y="114" width="64.2" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+<text x="16" y="154" font-size="10.5" fill="#111827">Claim: default moves to budget32k; README / BENCHMARKS / USER-GUIDE / docs / CI</text>
+<rect x="475.0" y="142" width="64.2" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="182" font-size="10.5" fill="#111827">Next: numeric computed-answer and unretGold retrieval-depth follow-ups (zero-call design)</text>
+<rect x="539.2" y="170" width="64.2" height="16" rx="3" fill="#9ca3af" opacity="0.88"/>
+</svg>

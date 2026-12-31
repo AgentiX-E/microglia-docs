@@ -38349,3 +38349,15 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    **下一步 R496：** 用户已批准 off-peak 配对（预算臂 `cortex-notes-window-stem-time-budget32k` + 新鲜基线，各 500 题，上限 CNY 8.50、预期中位 CNY 7.05），在 18:00 GMT+8（10:00 UTC）off-peak 窗口开启后派发并做配对精确 McNemar 读回。
 
 **CI。** microglia `882c0c4a` → ci `52928312190` success（08:05:28Z→08:18:40Z，13m12s；646 files / 12,268 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `c597bb14` → docs ci `52928421664` success；issue #1 评论 `8248501432`。
+
+## R496 — 预算臂 vs 新鲜基线：415/500 对 396/500，+3.8pp，claim（CNY 4.0745 / 上限 8.50）
+
+**做了什么。** R496 预注册（`prereg/R496-longmemeval-budget-pair.md`，`e8876f79`）在 10:00 UTC off-peak 窗口开启后经 `memory-lanes.yml` 并行新鲜派发两臂（runs `52944151126` 基线 10:00:17 UTC、`52944174101` 预算臂 10:00:26 UTC；各 500 题、judge on、concurrency 1、off-peak）：`cortex-notes-window-stem-time`（上限 1,100 calls / CNY 3.10）与 `cortex-notes-window-stem-time-budget32k`（上限 1,100 calls / CNY 5.40）。两臂分别运行 27m01s / 26m59s，全部完成并回放通过。新增 `packages/microglia/src/eval/longmemeval-budget-confirm.ts`（681 行）、`bin/longmemeval-budget-confirm.ts`、夹具 `eval/fixtures/longmemeval-budget-confirm.json`、记录 `eval/results/poc-longmemeval-budget-confirm-r496.json`（schema `microglia.longmemeval-budget-confirm/1`，metric `longmemeval-budget-confirm@preregistered-budget-pair@fresh-pair/1`）。**新钱 CNY 4.0745**，0 嵌入。
+
+1. **配对结果。** 基线 **396/500 = 79.2%**，预算臂 **415/500 = 83.0%**；配对 **33 gains / 14 losses / 净 +19 = +3.8pp**（95% CI +1.1322..+5.8936pp），discordance 0.094，exact two-sided McNemar **p = 0.007943**。
+2. **漂移与成本。** 新鲜基线相对 R486 394/500 漂移 +0.4pp（限 2.5pp，`driftOk`）；成本 CNY 1.0512 + 3.0233 = **CNY 4.0745**（1,999 calls，上限 8.50 / 2,200），两臂全部 off-peak（999 / 1,000 turns）。
+3. **机理。** 从渲染 pack 重派生 R493 类：基线 64 truncated / 9 unretGold / 26 unretOther / 5 computed / 42 numeric / 244 full；处理 57 / 2 / 14 / 12 / 41 / 264（110 unscored）。**12 个 truncated→full**、full 净增 **+20**（门禁 ≥6 与 ≥5 通过）→ 影子 12-of-66 / +19 预测确认。
+4. **判定。** 五门禁（replay / band / ceiling / drift / discordance）全通过；预注册规则 **claim 预算臂**。按预注册，本车道产品默认移至 `cortex-notes-window-stem-time-budget32k`：更新 `memory-lane-defaults.ts`、`eval/manifests/memory-lane-defaults.json`（defaults / provenance / fullSplit / notYet）与 `memory-lane-defaults.test.ts`，board 行引用这对新鲜配对。
+5. **质量。** 新模块 20 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-budget-confirm -- --check --record poc-longmemeval-budget-confirm-r496` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **339 → 340 / 156,088 → 156,767**；耦合账本 **488 → 489 modules**；`eval:protocol`、`eval:resolution`（109 行不变）、`eval:claim-check`、`eval:arm-coverage`、`eval:coupling-check`、`audit:repo`、`audit:vocabulary` 全部通过；外部文档更新 README R496 段、`docs/BENCHMARKS.md` R496 节、`docs/USER-GUIDE.md` §52。
+6. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
+   **下一步 R498：** 依据 R497 的两个机制类别设计下一轮零调用归因/设计（numeric 的可见证据计算整形；unretGold 的检索深度），并评估是否需要新的付费配对。
