@@ -38180,3 +38180,40 @@ metric `longmemeval-interference@interference-dose@committed-arm/1`）；复用 
    否则保持 ¥0 只读。
 
 **CI。** microglia `860827b2` → ci `52894822001` success（03:34:24Z→03:49:35Z，15m11s；641 files / 12,202 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `c21c596a` → docs ci `52894873855` success；回填 docs `a27cf0a0` → docs ci `52897456927` success；记录 comment `f68707ab` → docs ci `52897497348` success；issue #1 评论 `8243560967`。
+
+## R492 — 事实到底在不在 pack 里：词面 gold 覆盖把 answerable 头部错误一分为二，八臂覆盖向量完全相同（¥0）
+
+**做了什么。** 先在 `prereg/R492-longmemeval-fact-coverage.md` 固定覆盖分类与四条判定，再新增
+`packages/microglia/src/eval/longmemeval-fact-coverage.ts`、`bin/longmemeval-fact-coverage.ts`、
+派生夹具 `eval/fixtures/longmemeval-fact-coverage.json`（500 题：题号 / 题型 / 官方 answer session ids /
+`abstention` 标记 / **仅存金答案内容 token 的排序 SHA-256 哈希**，不写 token 原文，来自官方 release
+sha256 `fbad039f…`，`--derive --full-fixture` 重建）与
+`eval/results/poc-longmemeval-fact-coverage-r492.json`（schema `microglia.longmemeval-fact-coverage/1`，
+metric `longmemeval-fact-coverage@lexical-gold-coverage@committed-arm/1`）；`--check` 重哈希八臂、
+逐题重算覆盖与剂量、逐字节比对。**0 调用、¥0。**
+
+1. **总体（390 个 answerable 题，110 个 unscored：`_abs`、rubric preference、无内容 token）。**
+   fresh R486 基线：`full`（金答案每个 token 都在 pack 里）**218/244 = 89.34%**，`partial` 67/92 = 72.83%，
+   `none` 29/54 = 53.70%；**full − none = 35.64pp，精确双侧 Fisher p = 1.356e-8**；其余 7 臂 **7/7 同号**
+   （gap 35.42–38.10pp）。
+2. **answerable 头部错（剂量 0）57 个一分为二：** `full` 24 个（事实在场仍错：聚合 / 计数 / 时间算术）、
+   `partial` 17 个、`none` 16 个 ⇒ **33/57 = 57.89% 不是 full**（`headFactMissing = true`）。
+3. **覆盖向量 244/92/54 在八条臂上完全相同**（`coverageStructural = true`）⇒ 每条臂渲染的是同一检索集合，
+   臂间差异只在读形式（window / hybrid / polarity），没有任何读形式能补上检索集合没带进来的事实。
+4. **判定。** `coverageGradient = true`、`replicated = true`、`headFactMissing = true`、
+   `coverageStructural = true`、**`dispatchRecommended = false`**（Amendment 已声明探索性读数后写定分类，
+   任何结果不授权购买）：下一对 LongMemEval 付费（CNY 5.3237）**不买**，直到零调用预检能点名一项
+   **检索集合或写形式**的改动。answerable 头部错的两半需要两种不同的修法：not-full 那一半要补事实，
+   full 那一半是答题时推理。
+5. **质量。** 新模块 344 行、11 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-fact-coverage -- --check
+   --record poc-longmemeval-fact-coverage-r492` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval
+   **334 → 335 / 153,564 → 153,906**；耦合账本重扫 **484 modules**；`eval:protocol`（prereg-pack 0 problem）、
+   `eval:resolution`（15/15，109 行不变）、`eval:claim-check`（318 artefact）、`eval:arm-coverage`、
+   `audit:repo`、`audit:vocabulary` 全部通过；外部文档更新 README、`docs/BENCHMARKS.md` R492 节、
+   `docs/USER-GUIDE.md` §47。
+6. **未做。** 未派发任何付费调用（新钱 ¥0）、**未发布 npm 包**（用户本轮明确暂缓）、未做 P4。
+   **下一步 R493：** 在已提交记录上做「检索集合」的零调用预检——用同一批 500 题检查金答案 token 落在
+   哪些 session / bullet（是否在 pack 之外但存在于官方 haystack），量化「召回深度不足」与「写形式截断」
+   各占多少，从而为下一笔付费（CNY 5.3237）写出具体臂规格或继续 ¥0 只读。
+
+**CI。** （待回填）
