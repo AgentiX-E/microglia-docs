@@ -16668,3 +16668,15 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 5. **质量。** 新模块 415 行、8 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-error-audit -- --check --record poc-longmemeval-error-audit-r498` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **340 → 341 / 156,767 → 157,183**；耦合账本 **489 → 490 modules**（199,057 行）；`eval:protocol`、`eval:resolution`（109 行不变）、`eval:claim-check`、`eval:arm-coverage`、`eval:coupling-check`、`audit:repo`、`audit:vocabulary` 全部通过；外部文档更新 README R498 段、`docs/BENCHMARKS.md` R498 节、`docs/USER-GUIDE.md` §53。
 6. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
    **下一步 R499：** judge-tail 修复的预注册与重判（≤ CNY 0.20）；并行做下一预算阶（maxChars 64k）的影子与配对申请。
+
+## R499 — judge 尾修复：thinking-off@512 解析 49/49、控制一致 19/20，首选 A；修复后已认领臂 421/500 = 84.2%（CNY 0.14832）
+
+**做了什么。** 预注册 `prereg/R499-judge-tail-repair.md`（先固定两门禁——尾解析率 ≥0.80、控制一致率 ≥0.90——再派发）；新增 `packages/microglia/src/eval/judge-tail-repair.ts`、`bin/judge-tail-repair.ts`、18 测试、工作流 `.github/workflows/judge-repair.yml` 与记录 `eval/results/poc-judge-tail-repair-r499.json`（schema `microglia.judge-tail-repair/1`，metric `judge-tail-repair@tail-resolution-and-control-agreement@deepseek-flash/1`）。输入为十条已提交记录：49 个 judge 尾项 + 每臂 2 个控制项（最小 task id 的 non-tail yes 与 no）= 20，共 69 条 prompt；从完整 LongMemEval-S 夹具重建并逐条校验 sha256 等于存储的 `judge.promptSha256`，全部匹配后才发起第一次调用。off-peak 派发：**138 调用、CNY 0.14832**（上限 160 调用 / CNY 0.20，stop completed，138 条全 off_peak）。
+
+1. **方法 A（thinking-off-512）。** 49/49 尾项全部解析（45 yes、4 no、0 unparsed；completion 中位数 1），控制一致 19/20，1 个翻转（`r391-window/01493427` 存 no → 判 yes），69 调用、**CNY 0.0180**。
+2. **方法 B（thinking-on-2048）。** 48/49 尾项解析（34 yes、14 no、1 仍为空且 completion 恰为 2048，`r496-budget32k/4baee567`），控制一致 20/20，69 调用、**CNY 0.13032**。
+3. **判定。** 两法均过两门禁（A 尾解析 1.0 / 控制一致 0.95；B 尾解析 0.979592 / 控制一致 1.0）；`prefer = thinking-off-512`（更便宜、解析更全、记录 1 个控制翻转）、`repairRecommended = true`、`dispatchRecommended = false`（本轮不买内存臂）。
+4. **修复后看板（方法 A 仅作用于尾项）。** `r496-budget32k` **415 → 421 = 84.2%**（7 个尾项 6 yes / 1 no，no 为 `1c0ddc50`）；`r496-window` 396 → 397 = 79.4%；R496 配对 delta **+3.8 → +4.8pp**。其余八臂：r391 386→394（78.8）、r394 396→400（80.0）、r395 401→406（81.2）、r397 394→397（79.4）、r407 401→406（81.2）、r410 394→400（80.0）、r486-window 394→397（79.4）、r486-polarity 393→397（79.4）。
+5. **质量。** 新模块四维 **100/100/100/100**（18 测试）；记录顶层臂清单字段改名 `sources` 避免被 `eval:resolution` 当作臂行（V69 pass，109 行 / 23 产物不变）；`pnpm eval:judge-tail-repair -- --check --record poc-judge-tail-repair-r499` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **341 → 342 / 157,183 → 157,726**；耦合账本 **490 → 491 modules**（199,600 行）；`eval:protocol`、`eval:resolution`、`eval:claim-check`（327 产物）、`eval:arm-coverage`（23/23）、`eval:coupling-check` 全通过；外部文档更新 README R499 段、`docs/BENCHMARKS.md` R499 节、`docs/USER-GUIDE.md` §54。
+6. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
+   **下一步 R500：** 下一预算阶（maxChars 64k / limit 48，影子投影 +~1–1.5pp，预计 CNY 6–9）的预注册与配对申请；此后所有付费臂把 judge 固定为 thinking off@512 以消除尾项。
