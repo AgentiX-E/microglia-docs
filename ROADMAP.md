@@ -16758,5 +16758,5 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 7. **判定。** 无候选过门；best `window-400-limit192` +0.06pp @ x1.0004、投影处理臂 CNY 3 / 配对 CNY 4.03；`dispatchRecommended=false`；五条预注册预测全部成立；本轮 CNY 0、0 调用。
 8. **质量。** 新模块 19 测试 100/100/100/100；R501 重构未破坏其 22 测试；`eval:longmemeval-unit-budget-shadow -- --check --record poc-longmemeval-unit-budget-shadow-r504` 通过；`prereg-pack`、`memory-lane-defaults`、`readme-layers` 通过。
 9. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
-**CI 与巡检。** microglia 提交 `07a6d34f` → ci `PENDING`；docs 提交 `PENDING` → docs ci `PENDING`；R504 读数评论 `PENDING`。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
+**CI 与巡检。** microglia 提交 `07a6d34f` → ci `53023632594` **success**（19:15:16Z–19:33:06Z，约 17m50s）；docs 提交 `9b108d6b` → docs ci `53023666769` **success**；R504 读数评论 `8263247448`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8263247448）。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
    **下一步 R505：** a) 读侧拒答校准影子（在已提交 48k 包上做阈值扫描，零调用，R502 天花板 1.8pp）；b) 写侧 fact index 设计并为「每写单元一次抽取调用」定价；c) 仅对投影 ≥ +1.5pp 的机制预注册付费配对（off-peak、judge thinking off@512、上限按预算批准）。图：`figures/r504-gantt.svg`。
