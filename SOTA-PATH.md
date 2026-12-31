@@ -1014,3 +1014,17 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    **下一步 R501：** 下一杠杆的影子评估（64k 阶影子投影仅 ~+0.6pp；读侧/检索侧杠杆与 64k 的成本效益比较）——先离线影子、再按预注册申请付费配对。
 
 **CI 回填（R500）。** microglia `e5cf4b76` → ci `52975532769` **success**（13:45:07Z→14:06:59Z，21m52s；650 files / 12,334 passed / 3 skipped，覆盖率 99.91 / 99.69 / 99.96 / 99.91）；前一提交 `eb868e1e` → ci `52968101864` 仅因 README 层表滞后（157,726 对 157,752）失败，已修复。docs `703e909e` → docs ci `52974197440` success；issue #1 评论 `8255656048`（R500 读数与判定）。
+
+## R501 — 48k 阶还剩哪条杠杆？十配置零调用影子：无候选越过 +1.5pp 门（64k 仅投影 +0.58pp），不购买（CNY 0）
+
+**做了什么。** 预注册 `prereg/R501-longmemeval-lever-shadow.md`（先写定十配置、门禁 +1.5pp / ×1.6 / netFull≥0 与判定规则）；新增 `packages/microglia/src/eval/longmemeval-lever-shadow.ts`（schema `microglia.longmemeval-lever-shadow/1`，metric `longmemeval-lever-shadow@next-lever@zero-call/1`）、`bin/longmemeval-lever-shadow.ts`、22 测试（四维 100/100/100/100）、夹具 `eval/fixtures/longmemeval-lever-shadow.json` 与记录 `eval/results/poc-longmemeval-lever-shadow-r501.json`；接入 `pnpm check` 与 `ci.yml`；耦合账本 493 modules / 201,119 lines；README 层表 eval 344 / 159,245。
+
+1. **影子基线。** 对照 R500 已认领 48k 记录（440/500 = 88.0%，scored 349/390 = 89.49%）：影子基线类一致 **98pp**（490/500，10 处不一致）；类 `44/2/9/20/38/277`，平均 pack 46,326 字符、30.3 条、gold 可见 497（首位 433，平均 dose 0.78），token 覆盖 83.95pp，投影 89.45pp。
+2. **64k 阶。** 平均 61,854 字符（×1.3352），`truncated→full` 8/44（0.1818），`full` 净 +9（类 `33/2/7/25/37/286`），投影 **+0.58pp**，投影处理臂 CNY 4.0、配对 CNY 5.03——低于 +1.5pp 门，不购买。
+3. **深度单变量。** `limit 64 @ 48k`：×1.0006、类向量完全相同（48 条已填满 48k 预算，深度非约束项）。
+4. **写侧窗口。** `window-3200-48k` 回收 6/44 但净失 1 full（−0.07pp，×0.9957）；`window-800-48k` 回收 3/44、净 0 full（+0.06pp，×0.9941）。
+5. **读侧。** polarity head/tail、validity、head+validity 类向量与基线逐项相同（投影 0pp）；head 策略把 gold 推离首条（433→100，dose 0.78→2.59）；validity 增 2.49% 字符（47,480）。
+6. **判定。** baselineReproduces true；rung/writeForm/readSide 均 false；depthOnlyDiffers false；best `window-1600-64k` +0.58pp ×1.3352 投影配对 CNY 5.03；`dispatchRecommended=false`；五条预测全中；本轮 CNY 0、0 调用。
+7. **残余。** 48k 臂 60 错：full 19、unscored 19、truncated 10、numeric 10、unretGold 2；题型 multi-session 35、temporal 17、preference 3、knowledge-update 3、single-session-user 2。下一杠杆必须改变「写什么/怎么读已有证据」，而非加字符。
+8. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
+   **下一步 R502：** 零调用残余审计 + 竞品/文献调研锁定预期 ≥+1.5pp 的写侧或读侧机制（如结构化事实抽取、时间轴读侧组织、答案策略），预注册后再付费配对（估算 CNY 6–12）。

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="300" viewBox="0 0 680 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="300" fill="#ffffff"/>
+<text x="16" y="26" font-size="13.5" font-weight="600" fill="#111827">R501 - lever shadow at the claimed 48k rung: no candidate clears the +1.5 pp gate (best 64k +0.58 pp), CNY 0</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R501 start (GMT+8). Paid: CNY 0 (0 calls). Ten configurations replayed offline over 500 tasks; baseline agreement 98 pp.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="256" stroke="#eef2f7"/>
+<text x="300.0" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="358.3" y1="58" x2="358.3" y2="256" stroke="#eef2f7"/>
+<text x="358.3" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="416.7" y1="58" x2="416.7" y2="256" stroke="#eef2f7"/>
+<text x="416.7" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="475.0" y1="58" x2="475.0" y2="256" stroke="#eef2f7"/>
+<text x="475.0" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="533.3" y1="58" x2="533.3" y2="256" stroke="#eef2f7"/>
+<text x="533.3" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="591.7" y1="58" x2="591.7" y2="256" stroke="#eef2f7"/>
+<text x="591.7" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="650.0" y1="58" x2="650.0" y2="256" stroke="#eef2f7"/>
+<text x="650.0" y="276" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<text x="16" y="70" font-size="10.5" fill="#111827">R501 prereg + lever-shadow module + bin + 22 tests 100/100/100/100 (done)</text>
+<rect x="300.0" y="58" width="58.3" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="98" font-size="10.5" fill="#111827">Fixture derive: 500 tasks x 10 configs, fresh in-memory store (5m12s, 0 calls); record + verdict (done)</text>
+<rect x="300.0" y="86" width="58.3" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="126" font-size="10.5" fill="#111827">check + CI wiring; coupling ledger 493 modules; README/BENCHMARKS/USER-GUIDE; push + CI green (done)</text>
+<rect x="300.0" y="114" width="58.3" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="154" font-size="10.5" fill="#111827">R502 zero-call residual audit of the 48k 60 errors + competitor/literature review (planned)</text>
+<rect x="358.3" y="142" width="58.3" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="182" font-size="10.5" fill="#111827">R502 prereg a write-side or read-side mechanism projected >= +1.5 pp (planned)</text>
+<rect x="416.7" y="170" width="58.3" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+<text x="16" y="210" font-size="10.5" fill="#111827">R502 paid pair in the off-peak band, ceiling CNY 6-12 (planned)</text>
+<rect x="475.0" y="198" width="116.7" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+<text x="16" y="238" font-size="10.5" fill="#111827">R502 readback, claim or retire, default and docs, CI green (planned)</text>
+<rect x="591.7" y="226" width="116.7" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+</svg>
