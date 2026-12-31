@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="302" viewBox="0 0 680 302" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="302" fill="#ffffff"/>
+<text x="16" y="26" font-size="13" font-weight="600" fill="#111827">R505 - write-side fact index pricing: CNY 98.65 at session (16.44x the CNY 6 ceiling); only the 22-task pilot fits at CNY 4.28 (CNY 0)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R505 start (GMT+8). Paid: CNY 0 (0 calls). One extraction call per write unit priced at the committed deepseek-flash off-peak row.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="258" stroke="#eef2f7"/>
+<text x="300.0" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="343.75" y1="58" x2="343.75" y2="258" stroke="#eef2f7"/>
+<text x="343.75" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="387.5" y1="58" x2="387.5" y2="258" stroke="#eef2f7"/>
+<text x="387.5" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="431.25" y1="58" x2="431.25" y2="258" stroke="#eef2f7"/>
+<text x="431.25" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="475.0" y1="58" x2="475.0" y2="258" stroke="#eef2f7"/>
+<text x="475.0" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="518.75" y1="58" x2="518.75" y2="258" stroke="#eef2f7"/>
+<text x="518.75" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="562.5" y1="58" x2="562.5" y2="258" stroke="#eef2f7"/>
+<text x="562.5" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<line x1="606.25" y1="58" x2="606.25" y2="258" stroke="#eef2f7"/>
+<text x="606.25" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+7</text>
+<line x1="650.0" y1="58" x2="650.0" y2="258" stroke="#eef2f7"/>
+<text x="650.0" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+8</text>
+<text x="16" y="74" font-size="10.5" fill="#111827">R505 prereg pricing ledger + module + 17 tests 100/100/100/100; push + CI green (done)</text>
+<rect x="300.0" y="62" width="43.75" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="102" font-size="10.5" fill="#111827">Fixture derive over 500 tasks x 3 granularities, 0 calls; record + verdict (done)</text>
+<rect x="300.0" y="90" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="130" font-size="10.5" fill="#111827">Verdict: full index CNY 98.65 session = 16.44x ceiling, CNY 374 turn; only 22-task pilot fits at CNY 4.28 (done)</text>
+<rect x="321.875" y="118" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="158" font-size="10.5" fill="#111827">Coupling 497 modules, README/BENCHMARKS/USER-GUIDE §60, push + CI green (done)</text>
+<rect x="343.75" y="146" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="186" font-size="10.5" fill="#111827">R506a prereg + extraction arm: per-session fact extraction, recorded replies, ceilings, tests (planned)</text>
+<rect x="365.625" y="174" width="65.625" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="214" font-size="10.5" fill="#111827">R506b targeted 22-task pilot at session granularity: CNY 4.28 extraction + answer/judge ~ CNY 4.5, off-peak, ceiling CNY 6 (planned)</text>
+<rect x="431.25" y="202" width="43.75" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="242" font-size="10.5" fill="#111827">R506c pilot projects >= +1.5 pp: bounded in-budget index design; else retire write-side index (planned)</text>
+<rect x="475.0" y="230" width="87.5" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+</svg>

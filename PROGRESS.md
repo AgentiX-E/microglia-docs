@@ -38467,3 +38467,18 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 9. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
 **CI 与巡检。** microglia 提交 `07a6d34f` → ci `53023632594` **success**（19:15:16Z–19:33:06Z，约 17m50s）；docs 提交 `9b108d6b` → docs ci `53023666769` **success**；R504 读数评论 `8263247448`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8263247448）。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
    **下一步 R505：** a) 读侧拒答校准影子（在已提交 48k 包上做阈值扫描，零调用，R502 天花板 1.8pp）；b) 写侧 fact index 设计并为「每写单元一次抽取调用」定价；c) 仅对投影 ≥ +1.5pp 的机制预注册付费配对（off-peak、judge thinking off@512、上限按预算批准）。图：`figures/r504-gantt.svg`。
+
+## R505 — 写侧 fact index 定价：全量最低 CNY 98.65（16.44× 臂上限），仅 22 题定向试点 CNY 4.28 可负担（CNY 0）
+
+**做了什么。** 预注册 `prereg/R505-longmemeval-write-index-feasibility.md`（三粒度先写定、费率与 token 规划常数先写定、上限与判定规则先写定）；新增 `packages/microglia/src/eval/longmemeval-write-index-feasibility.ts`（schema `microglia.longmemeval-write-index-feasibility/1`，metric `longmemeval-write-index-feasibility@write-side-price@zero-call/1`）、`bin/longmemeval-write-index-feasibility.ts`、17 测试（四维 100/100/100/100）；夹具 `eval/fixtures/longmemeval-write-index-r505.json` 与记录 `eval/results/poc-longmemeval-write-index-r505.json`；接入 `pnpm check` 与 `ci.yml`；耦合账本 **497 modules / 203,315 lines**；README 层表 eval **348 / 161,441**；README R505 段、`docs/BENCHMARKS.md` R505 节、`docs/USER-GUIDE.md` §60；图 `figures/r505-gantt.svg`。
+
+1. **问题。** R502 把写侧 fact index 定为最大未测候选（22 个覆盖错、天花板 4.4pp、`extraCall: true`，每写单元一次抽取调用）；R503 已退役读侧复述；R504 已关掉同预算确定性写单元杠杆。构建会调用模型的写入管线前，价可以精确算出：lane 的 intake 是确定性的。
+2. **口径。** `laneChunkItems(task, granularity, time=true, windowChars=1600)` 在 500 题上数 write 单元与字符数，并按 R502 残余账本的 22 个覆盖错（答错且 class 为 truncated/unretGold/unretOther/numeric）限定子集；每单元一次抽取调用，deepseek-flash off-peak（miss 0.15 / out 0.6 USD/M，固定 7.2 换算），prompt = ceil(chars/4) + 120/调用，output = 256/调用，另报 input-only floor；上限全量 ¥6、试点 ¥6。
+3. **全量价。** `turn` 246,750 calls / ¥373.9867（floor ¥101.101）；`window` 191,831 calls / ¥306.1476（floor ¥93.9982）；`session` 23,854 calls / **¥98.6544**（floor **¥72.2736**）。
+4. **判定。** 三粒度全量均超 ¥6 上限；最便宜 `session` = **16.44×** 上限，按 4.4pp 天花板折算 **¥22.42/pp**，单 input floor 就 12.05× 上限——因为每种粒度都读同一约 256M 字符 haystack：**贵的是 haystack 不是调用数**，批处理或更小窗口无法把全量帐降进上限。
+5. **定向试点。** 22 题子集 `session` 1,006 calls / 11,238,011 chars / **¥4.2775** ≤ ¥6 可负担；`turn` ¥16.2086、`window` ¥13.3726 超限（细粒度被每调用指令与输出配额主导）。`pilotRecommended=true`、`dispatchRecommended=false`：本轮只建议 R506 做该定向机制试点，不买全量臂。
+6. **局限。** 定价是 rate card 价 × token 规划下界，不是实测账单、不是准确率；真实 tokenizer、抽取输出长度、抽取事实精度未建模；试点帐未含答案与判分调用。
+7. **质量。** 新模块 17 测试 100/100/100/100；`eval:longmemeval-write-index-feasibility -- --check --record poc-longmemeval-write-index-r505` 通过；`prereg-pack`、`memory-lane-defaults`、`readme-layers` 通过；本地全量 **655 files / 12,467 passed / 3 skipped**，覆盖 **99.92 / 99.69 / 99.96 / 99.92**；`pnpm check` 全链 exit 0。
+8. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 0，累计付费约 **¥11.6345**。
+**CI 与巡检。** microglia 提交 `4ddb2129` → ci `PENDING`；docs 提交 `PENDING` → docs ci `PENDING`；R505 读数评论 `PENDING`。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
+   **下一步 R506：** a) 写侧抽取臂（每 session 一次抽取调用、记录回复与调用/成本上限、测试与 `--check` 复算）；b) 22 题 `session` 定向机制试点（抽取 CNY 4.28 + answer/judge ≈ CNY 4.5，off-peak、judge thinking off@512、上限 CNY 6）；c) 试点投影 ≥ +1.5pp 才设计预算内全量索引，否则退役写侧 fact index。
