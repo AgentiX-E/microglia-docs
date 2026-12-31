@@ -38331,3 +38331,15 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    做配对精确 McNemar 读回；否则继续 ¥0 只读（`numeric` 42 题、`unretGold` 9 题仍待归因）。
 
 **CI。** microglia `ec618a70` → ci `52923021511` success（07:23:28Z→07:41:10Z，17m42s；645 files / 12,261 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `319414f8` → docs ci `52924383004` success；issue #1 评论 `8247889799`。
+
+## R497 — 残差普查：numeric 是「推导答案」类，unretGold 是「检索深度」类（¥0）
+
+**做了什么。** 在 `prereg/R497-longmemeval-residuals.md` 固定对 R493 两类残差题（`numeric` 42 题、`unretGold` 9 题）的零调用普查与八条门禁（Amendment 声明阈值在探索性读数后写定，全部为描述性计数，不声称概率）；新增 `packages/microglia/src/eval/longmemeval-residuals.ts`（385 行）、`bin/longmemeval-residuals.ts`、夹具 `eval/fixtures/longmemeval-residuals.json` 与记录 `eval/results/poc-longmemeval-residuals-r497.json`（schema `microglia.longmemeval-residuals/1`，metric `longmemeval-residuals@residual-class-mechanism@committed-arm/1`）。**0 调用、¥0。**
+
+1. **numeric 不是「缺记忆」类。** 42 题全部（42/42）的金答案会话 `(id)` 标记在 pack 中可见；只有 **4/42（9.52%）** 是缺失数字被 `$`/`%` 装饰差异掩盖的 digit twin（其中 2/4 正确）；**38/42（90.48%）** 的答案数字在 pack 中根本不出现（其中 20/38 正确）。44 个缺失 numeric token 分布为 40 题缺 1 个、2 题缺 2 个；40/42 为 multi-session 题。R494 八种写形式配置最多只回收 **3/42**（`session-4`；双倍预算配置 2/42），八臂准确率 20–23/42（跨度 7.14pp）→ `numericSessionVisible / numericValueAbsent / numericDigitTwinMinority / numericWriteFormBlind / numericArmStable` 全 true。
+2. **unretGold 是检索深度尾部。** 9 题全部（9/9）打满 16 bullet 检索上限；4/9 有至少一个其它金答案会话可见（金答案会话可见 10/24）；双倍预算配置 `window-1600-budget32k` 让 **6/9** 离开 unretGold（2 full、4 truncated），仍留 **3/9** 不可见；八条已提交臂全部 0/9 → `unretDepthRecoverable / unretDepthResidual / unretZeroAllArms` 全 true。
+3. **值恢复有界。** 0–200,000 的 plain / `$…` / `…%` 整数枚举恢复 89/91 个 distinct numeric gold-token 哈希（仅哈希匹配，夹具不存 token 文本）；夹具只存计数与布尔。
+4. **判定。** 八条门禁全 true，`dispatchRecommended = false`（不买任何付费臂）：numeric 的下一步是「可见证据上的计算/作答整形」而非写形式；unretGold 的下一步是检索深度（预算/排序）而非窗口宽度。
+5. **质量。** 新模块 385 行、7 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-residuals -- --check --record poc-longmemeval-residuals-r497` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **338 → 339 / 155,702 → 156,088**；耦合账本 **487 → 488 modules**；`eval:protocol`、`eval:resolution`（109 行不变）、`eval:claim-check`（322 artefact）、`eval:arm-coverage`（23/23）、`eval:coupling-check`（12 checks / 488 modules）、`audit:repo`、`audit:vocabulary` 全部通过；外部文档更新 README、`docs/BENCHMARKS.md` R497 节、`docs/USER-GUIDE.md` §51。
+6. **未做。** 未派发任何付费调用（新钱 ¥0）、**未发布 npm 包**（用户明确暂缓）、未做 P4。
+   **下一步 R496：** 用户已批准 off-peak 配对（预算臂 `cortex-notes-window-stem-time-budget32k` + 新鲜基线，各 500 题，上限 CNY 8.50、预期中位 CNY 7.05），在 18:00 GMT+8（10:00 UTC）off-peak 窗口开启后派发并做配对精确 McNemar 读回。
