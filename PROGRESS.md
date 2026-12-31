@@ -38013,4 +38013,4 @@ metric `longmemeval-confirm@preregistered-contrast@fresh-pair/1`），并把两�
    之后以「读侧准入」为下一条可排名主张，先在已提交 fold 上做 ¥0 预注册读数，再决定是否付费。
 
 **CI。** 预注册提交 `edf34385` → ci `52668329044` **failure**（`prereg-pack`：R486 预注册缺 header 三键 + 占位符）；
-修复后 microglia `99e3c6b1` → ci `52871830464` success（00:36:52Z→00:57:24Z，20m32s；636 files / 12,105 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs 推送见下方回填；issue #1 评论见回填。
+修复后 microglia `99e3c6b1` → ci `52871830464` success（00:36:52Z→00:57:24Z，20m32s；636 files / 12,105 passed / 3 skipped；覆盖 99.91 / 99.67 / 99.96 / 99.91）；docs `912b4fce` → docs ci `52874814691` success（00:58:32Z→00:59:10Z）；issue #1 评论 `8239977812`。
