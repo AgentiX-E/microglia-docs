@@ -16623,4 +16623,4 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
    **下一步 R496：** 用户确认 off-peak 配对上限 **CNY 8.50**（预期 CNY 7.05，投影 +1.72pp）后派发预算臂 + 新鲜基线，
    做配对精确 McNemar 读回；否则继续 ¥0 只读（`numeric` 42 题、`unretGold` 9 题仍待归因）。
 
-**CI。** 待回填。
+**CI。** microglia `ec618a70` → ci `52923021511` success（07:23:28Z→07:41:10Z，17m42s；645 files / 12,261 passed / 3 skipped；覆盖 99.91 / 99.69 / 99.96 / 99.91）；docs `319414f8` → docs ci `52924383004` success；issue #1 评论 `8247889799`。
