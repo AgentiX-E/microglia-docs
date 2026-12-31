@@ -23608,4 +23608,4 @@ metric `longmemeval-fact-coverage@lexical-gold-coverage@committed-arm/1`）；`-
    哪些 session / bullet（是否在 pack 之外但存在于官方 haystack），量化「召回深度不足」与「写形式截断」
    各占多少，从而为下一笔付费（CNY 5.3237）写出具体臂规格或继续 ¥0 只读。
 
-**CI。** （待回填）
+**CI。** microglia `12194506` → ci `52905239173` success（04:59:54Z→05:14:00Z，14m06s；642 files / 12,213 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `574952e0` → docs ci `52905312629` success；issue #1 评论 `8245191153`。
