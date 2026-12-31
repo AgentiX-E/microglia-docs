@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="330" fill="#ffffff"/>
+<text x="16" y="26" font-size="13" font-weight="600" fill="#111827">R503 - read-side Chain-of-Note rehearsal on the claimed 48k arm: 423/500 vs 440/500, net -17 (-3.4 pp, p = 0.003327), retired (CNY 2.7842)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R503 start (GMT+8). Paid: CNY 2.7842 (987 calls, off-peak, judge thinking off at 512). Baseline staged from R500, not rebought.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="286" stroke="#eef2f7"/>
+<text x="300.0" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="343.75" y1="58" x2="343.75" y2="286" stroke="#eef2f7"/>
+<text x="343.75" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="387.5" y1="58" x2="387.5" y2="286" stroke="#eef2f7"/>
+<text x="387.5" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="431.25" y1="58" x2="431.25" y2="286" stroke="#eef2f7"/>
+<text x="431.25" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="475.0" y1="58" x2="475.0" y2="286" stroke="#eef2f7"/>
+<text x="475.0" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="518.75" y1="58" x2="518.75" y2="286" stroke="#eef2f7"/>
+<text x="518.75" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="562.5" y1="58" x2="562.5" y2="286" stroke="#eef2f7"/>
+<text x="562.5" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<line x1="606.25" y1="58" x2="606.25" y2="286" stroke="#eef2f7"/>
+<text x="606.25" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+7</text>
+<line x1="650.0" y1="58" x2="650.0" y2="286" stroke="#eef2f7"/>
+<text x="650.0" y="306" font-size="10" fill="#6b7280" text-anchor="middle">D+8</text>
+<text x="16" y="74" font-size="10.5" fill="#111827">R503 prereg read-rehearsal style + preset + tests + dispatch wiring; push + CI green (done)</text>
+<rect x="300.0" y="62" width="43.75" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="102" font-size="10.5" fill="#111827">R503 paid pair, off-peak, judge thinking off at 512, 987 calls, CNY 2.7842, 49 minutes (done)</text>
+<rect x="300.0" y="90" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="130" font-size="10.5" fill="#111827">Fixture derive from both committed records (0 calls), pair module + 49 tests 100/100/100/100 (done)</text>
+<rect x="300.0" y="118" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="158" font-size="10.5" fill="#111827">Verdict answer_allowance (13 parse failures over the cap of 10), retire rehearsal, 48k stays default (done)</text>
+<rect x="321.875" y="146" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="186" font-size="10.5" fill="#111827">Coupling ledger 495 modules, README/BENCHMARKS/USER-GUIDE, push + CI green (done)</text>
+<rect x="343.75" y="174" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="214" font-size="10.5" fill="#111827">R504a shadow write-side fact index at 48k: projection and cost on committed packs (CNY 0) (planned)</text>
+<rect x="365.625" y="202" width="43.75" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="242" font-size="10.5" fill="#111827">R504b shadow abstention policy: the 30 abstention items and the refusal guard (CNY 0) (planned)</text>
+<rect x="409.375" y="230" width="43.75" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="270" font-size="10.5" fill="#111827">R504c prereg and paid pair for the >= +1.5 pp mechanism only (off-peak, ceiling from budget) (planned)</text>
+<rect x="453.125" y="258" width="87.5" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+</svg>
