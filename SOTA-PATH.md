@@ -1058,5 +1058,21 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 7. **文献与负效应。** TEPA（arXiv 2608.07429）记忆污染：规则全反转下 append-only / last-write-wins 跌到 0.210（低于无记忆 0.309），显式 validity 撤销维持 0.950；PACMI（arXiv 2610.05732）provenance 级联失效 0.99 对 A-MEM-style 0.90，原地 LLM 改写破坏历史查询（0.42）；Memory Trust Gap（arXiv 2609.01852）过期证据依赖；OpenRouter 12 会话实测建议把计数/状态外置到结构化数据库（跨会话计数 22/30）——与本轮 multi-session 9 损失和 R502 的 2 次拒答翻转一致。
 8. **质量。** `pnpm eval:longmemeval-rehearsal-pair -- --check --record poc-longmemeval-rehearsal-pair-r503` 接入 `pnpm check` 与 `ci.yml`；耦合账本 495 modules / 202,449 lines（12 检查通过）；README 层表 eval 346 / 160,575；`eval:protocol` pass；`eval:resolution` 109 行/23 产物 V69–V71 pass；`eval:claim-check` 334 产物；`eval:arm-coverage` 23/23。
 9. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
-**CI 与巡检。** R503 预注册与预设提交 `fb30589c` → ci `52997945229` **success**（2026-12-31T16:16:56Z–16:37:59Z，约 21m03s）；结果与文档提交 `PENDING` → ci `PENDING`；docs 提交 `PENDING` → docs ci `PENDING`；R503 读数评论 `PENDING`。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
+**CI 与巡检。** R503 预注册与预设提交 `fb30589c` → ci `52997945229` **success**（2026-12-31T16:16:56Z–16:37:59Z，约 21m03s）；结果与文档提交 `2491e5bb` → ci `53008719755` **success**（17:30:04Z–17:44:01Z，约 13m57s）；docs 提交 `088cc1f0` → docs ci `53006662626` **success**；R503 读数评论 `8262188326`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8262188326）。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
    **下一步 R504：** a) 零调用影子写侧 fact index（写侧原子事实/时间索引，每写单元一次抽取调用，R502 天花板 4.4pp）的成本/投影；b) 零调用影子 abstention-policy（拒答校准，天花板 1.8pp）；c) 仅对投影 ≥ +1.5pp 的机制预注册付费配对（off-peak、judge thinking off@512、上限按预算批准）。图：`figures/r503-gantt.svg`。
+
+## R504 — 48k 预算下的「更小写入单元」零调用影子：深度无差、细粒度族饱和在 +0.06pp，无候选过门（CNY 0）
+
+**做了什么。** 预注册 `prereg/R504-longmemeval-unit-budget-shadow.md`（六配置先写定、门禁沿用 R501：投影 delta ≥ +1.5pp、字符比 ≤ 1.6、net full ≥ 0、基线一致率 ≥ 0.90，判定规则与 refutation 先写定）；新增 `packages/microglia/src/eval/longmemeval-unit-budget-shadow.ts`（schema `microglia.longmemeval-unit-budget-shadow/1`，metric `longmemeval-unit-budget-shadow@write-unit-budget@zero-call/1`）、`bin/longmemeval-unit-budget-shadow.ts`、19 测试（四维 100/100/100/100）；把 R501 的 `deriveLeverShadowFixture` 重构为 `deriveLeverShadowFixtureFor(configs, …)` 以便复用回放（R501 22 测试保持通过）；夹具 `eval/fixtures/longmemeval-unit-budget-shadow-r504.json` 与记录 `eval/results/poc-longmemeval-unit-budget-shadow-r504.json`；接入 `pnpm check` 与 `ci.yml`；耦合账本 **496 modules / 202,873 lines**；README 层表 eval **347 / 160,999**。
+
+1. **问题。** R501 已关掉 48k 的确定性杠杆（64k 投影 +0.58pp、深度无差、800 字符窗口 @48 hits 回收 3 题但 net full 0）；R502 把覆盖机制定为 22 错（truncated 10、numeric 10、unretGold 2）并给写侧 fact index 4.4pp 天花板。fact index 每个写单元要一次抽取调用，其零调用影子就是「同预算下更小的窗口配更深的命中数」。
+2. **六配置（预算均 48,000 字符）。** `window-1600-limit48`（已认领预设基线）、`window-1600-limit96`（仅深度对照）、`window-800-limit96`、`window-400-limit192`、`window-200-limit384`、`window-3200-limit24`（粗糙对照）。
+3. **基线。** 影子基线与已提交 48k 记录类一致 **98pp**（10 不一致）。
+4. **深度对照。** `window-1600-limit96` 类向量与基线完全相同（44/2/9/20/38/277）：48 条已填满 48,000 字符，深度在 48k 不是约束项。
+5. **细粒度族。** 800/96、400/192、200/384 全部收敛到同一类向量 42/2/8/22/39/277：投影 **+0.06pp**，truncated 回收 3–4/44，**net full 0**（每回收一个 truncated 就丢一个 full）。
+6. **粗糙对照。** 3200/24：投影 −0.07pp、net full −1。
+7. **判定。** 无候选过门；best `window-400-limit192` +0.06pp @ x1.0004、投影处理臂 CNY 3 / 配对 CNY 4.03；`dispatchRecommended=false`；五条预注册预测全部成立；本轮 CNY 0、0 调用。
+8. **质量。** 新模块 19 测试 100/100/100/100；R501 重构未破坏其 22 测试；`eval:longmemeval-unit-budget-shadow -- --check --record poc-longmemeval-unit-budget-shadow-r504` 通过；`prereg-pack`、`memory-lane-defaults`、`readme-layers` 通过。
+9. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
+**CI 与巡检。** microglia 提交 `07a6d34f` → ci `PENDING`；docs 提交 `PENDING` → docs ci `PENDING`；R504 读数评论 `PENDING`。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
+   **下一步 R505：** a) 读侧拒答校准影子（在已提交 48k 包上做阈值扫描，零调用，R502 天花板 1.8pp）；b) 写侧 fact index 设计并为「每写单元一次抽取调用」定价；c) 仅对投影 ≥ +1.5pp 的机制预注册付费配对（off-peak、judge thinking off@512、上限按预算批准）。图：`figures/r504-gantt.svg`。
