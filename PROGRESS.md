@@ -38179,4 +38179,4 @@ metric `longmemeval-interference@interference-dose@committed-arm/1`）；复用 
    记忆相反的值」的可复算代理，若能点名一个可改的答题侧脚手架（引证后再作答），再按 R485 价格提付费确认；
    否则保持 ¥0 只读。
 
-**CI。** microglia `860827b2` → ci `52894822001` success（03:34:24Z→03:49:35Z，15m11s；641 files / 12,202 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `c21c596a` → docs ci `52894873855` success。
+**CI。** microglia `860827b2` → ci `52894822001` success（03:34:24Z→03:49:35Z，15m11s；641 files / 12,202 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `c21c596a` → docs ci `52894873855` success；回填 docs `a27cf0a0` → docs ci 待确认；issue #1 评论 `8243560967`。
