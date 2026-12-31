@@ -38145,3 +38145,38 @@ poc-longmemeval-submission-r490` 重算记录与卡片，任一漂移即拒。**
    `poc-resolution.json` 与修复前逐字节一致（109 行 / 23 artefacts / 15/15 checks 通过，self-test 8 变异逐个命中）。
 
 **CI。** 修复后 microglia `9ae29ec8` → ci `52890473189` success（03:00:11Z→03:15:16Z，15m05s；640 files / 12,191 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `9d4c73ae` → docs ci `52887874051` success；回填 docs `f8e6ab65` → docs ci `52892621245` success；issue #1 评论 `8242812521`。
+
+## R491 — 干扰剂量：91 个读侧错里 74 个（81.3%）正确的记忆已经排在第一条，排序不是原因（¥0）
+
+**做了什么。** 先在 `prereg/R491-longmemeval-interference.md` 固定干扰剂量与四条判定，再新增
+`packages/microglia/src/eval/longmemeval-interference.ts`、`bin/longmemeval-interference.ts`、
+`eval/results/poc-longmemeval-interference-r491.json`（schema `microglia.longmemeval-interference/1`，
+metric `longmemeval-interference@interference-dose@committed-arm/1`）；复用 R488 派生的任务元数据夹具
+`eval/fixtures/longmemeval-read-admission.json`（不新增夹具、不重分发答案文本）。`--check` 重新哈希八条臂记录、
+逐题从渲染 pack 重算剂量、重建记录逐字节比对。**0 调用、¥0。**
+
+1. **剂量定义。** 渲染 pack 拆成窗口单元 bullet（`- [` 行）；`k` = 首个携带官方 `answer_session_ids`
+   标记的 bullet 之前的 bullet 数（`k = 0` 即正确会话就在第一条）；无标记记 `absent`。
+2. **头部承担错误。** fresh R486 基线：`k = 0` **366/440（83.18%）** 对，`k >= 1` **27/44（61.36%）** 对，
+   差 **21.82pp，精确双侧 Fisher p = 0.001044**；但 **91 个读侧错里 74 个（81.32%）在 `k = 0`**——正确记忆
+   已经排第一仍答错。`k >= 1` 的符号在其余 7 臂中 **6/7 复现**（r407-hybrid-polarity −0.44pp 为例外）。
+3. **排序非因果（fresh 对）。** fresh polarity 臂按构造把正确会话推后（`k >= 1` 有 223 题，基线只有 44 题），
+   却在这些题上答 **176/223（78.92%）** 对，基线只有 **27/44（61.36%）**，**极性臂高 +17.56pp，Fisher
+   p = 0.019365**（同 500 题、同模型、同判官）。被其他记忆压在后面并不损失准确率；基线 `k >= 1` 样本小只是题更难。
+4. **74 个头部错是什么。** 仅用夹具元数据分类：官方弃答 `_abs` 3 个、rubric 计分的
+   `single-session-preference` 4 个、**answerable 67 个（90.5%）**——读侧亏空全在 answerable。
+5. **判定。** `k0Dominant = true`、`doseGradient = true`、`replicated = true`、`orderingNotCausal = true`、
+   **`dispatchRecommended = false`**（预注册 Amendment 已声明探索性读数，任何结果都不授权购买）：
+   准入、位置、覆盖三条杠杆全部关闭，下一对 LongMemEval 付费（R485 定价 CNY 5.3237）**不买**，直到零调用预检
+   能指名一项**答题时使用记忆**的改动。
+6. **质量。** 新模块 367 行、11 测试、四维 **100/100/100/100**；`pnpm eval:longmemeval-interference -- --check
+   --record poc-longmemeval-interference-r491` 接入 `pnpm check` 与 `ci.yml`；README 层表 eval **333 → 334 /
+   153,196 → 153,564**；耦合账本重扫 **483 modules**；`eval:protocol`（prereg-pack 0 problem）、`eval:resolution`
+   （15/15，109 行不变）、`eval:claim-check`、`eval:verifiers`、`eval:arm-coverage`、`audit:repo`、
+   `audit:vocabulary` 全部通过；外部文档更新 README、`docs/BENCHMARKS.md` R491 节、`docs/USER-GUIDE.md` §46。
+7. **未做。** 未派发任何付费调用（新钱 ¥0）、**未发布 npm 包**（用户本轮明确暂缓）、未做 P4。
+   **下一步 R492：** 答题时使用的零调用预检——在已提交记录里量化「模型是否引用了支持 bullet / 是否给出与
+   记忆相反的值」的可复算代理，若能点名一个可改的答题侧脚手架（引证后再作答），再按 R485 价格提付费确认；
+   否则保持 ¥0 只读。
+
+**CI。** （待回填）
