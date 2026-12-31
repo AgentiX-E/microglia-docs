@@ -16405,7 +16405,7 @@ metric `longmemeval-read-admission@evidence-placement@committed-arm/1`）；`--c
    产品面不引入任何测评逻辑；读侧准入在 LME 上的零调用结论已关闭（位置=检索症状），下一条可排名主张
    回到「写什么」/ 写侧字段级纠错与 LoCoMo 读侧策略（R483/R416 残余分类）。
 
-**CI。** （待回填）
+**CI。** 首推 microglia `7a077fec` → ci `52887819637` failure（`The range was the instrument, and the ledger says so`：resolution 账本把 R490 提交包投影的 8 条臂当 dropped published arms，V69 FAIL；修复见 R490）→ 修复后 microglia `9ae29ec8` → ci `52890473189` success（03:00:11Z→03:15:16Z，15m05s；640 files / 12,191 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `9d4c73ae` → docs ci `52887874051` success。
 
 ## R490 — 公开可复现提交包：Harness Card + HF dataset card，`officialSubmission: false`、`claimed: false`（¥0）
 
@@ -16430,4 +16430,11 @@ poc-longmemeval-submission-r490` 重算记录与卡片，任一漂移即拒。**
    **下一步 R491：** 待定——下一笔付费只在出现新的预注册正信号后才提；当前主线剩余为 P1（npm 凭据发布）
    与 P4（暂停），以及写侧/读侧残余的零调用研究。
 
-**CI。** （待回填）
+5. **修复的真实缺陷。** 首推 ci `52887819637` 在 `The range was the instrument, and the ledger says so` 失败：
+   `pnpm eval:resolution` 把 `microglia.longmemeval-submission/1` 的 8 条投影臂当 dropped published arms
+   （V69 FAIL，artefacts 23→24、skipped 0→8）。修复：`bin/resolution.ts` 按 schema 跳过
+   `microglia.longmemeval-submission/1`（照 `alfworld-submission` 先例在注释里写明理由：投影臂是已扫描 lane 记录的
+   绝对准确率与账单，没有配对 discordant 计数，扫它会把同一条臂算两次）；修复提交 `9ae29ec8`，重生成
+   `poc-resolution.json` 与修复前逐字节一致（109 行 / 23 artefacts / 15/15 checks 通过，self-test 8 变异逐个命中）。
+
+**CI。** 修复后 microglia `9ae29ec8` → ci `52890473189` success（03:00:11Z→03:15:16Z，15m05s；640 files / 12,191 passed / 3 skipped；覆盖 99.91 / 99.68 / 99.96 / 99.91）；docs `9d4c73ae` → docs ci `52887874051` success。
