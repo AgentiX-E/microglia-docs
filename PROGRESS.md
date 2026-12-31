@@ -38418,4 +38418,5 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 6. **判定。** baselineReproduces true；rung/writeForm/readSide 均 false；depthOnlyDiffers false；best `window-1600-64k` +0.58pp ×1.3352 投影配对 CNY 5.03；`dispatchRecommended=false`；五条预测全中；本轮 CNY 0、0 调用。
 7. **残余。** 48k 臂 60 错：full 19、unscored 19、truncated 10、numeric 10、unretGold 2；题型 multi-session 35、temporal 17、preference 3、knowledge-update 3、single-session-user 2。下一杠杆必须改变「写什么/怎么读已有证据」，而非加字符。
 8. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动。
+**CI 与巡检。** microglia 提交 `f0bf3215` → ci `52985828857` **success**（2026-12-31T14:55:49Z–15:17:27Z，约 21m38s）；docs 提交 `dd997f2e` → docs ci `52985873103` **success**；R501 读数评论发于 issue #1：comment `8257865839`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8257865839）。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
    **下一步 R502：** 零调用残余审计 + 竞品/文献调研锁定预期 ≥+1.5pp 的写侧或读侧机制（如结构化事实抽取、时间轴读侧组织、答案策略），预注册后再付费配对（估算 CNY 6–12）。
