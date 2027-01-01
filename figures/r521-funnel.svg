@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="30" font-size="16" font-weight="700" fill="#111827">R521 — the 22-task paid probe note funnel (zero calls, CNY 0)</text>
+<text x="24" y="50" font-size="10.5" fill="#6b7280">Every pack rebuilt locally through the probe pipeline and matched to the paid record on 22 of 22 tasks. Outcome: candidacy-bound.</text>
+<text x="24" y="100" font-size="12" font-weight="600" fill="#111827">extracted</text>
+<rect x="140" y="84" width="380.0" height="26" rx="4" fill="#0f766e" opacity="0.88"/>
+<text x="530.0" y="102" font-size="12" font-weight="700" fill="#0f766e">193</text>
+<text x="140" y="126" font-size="9.5" fill="#6b7280">notes parsed from the 22 paid extraction replies</text>
+<text x="24" y="166" font-size="12" font-weight="600" fill="#111827">admitted</text>
+<rect x="140" y="150" width="380.0" height="26" rx="4" fill="#0f766e" opacity="0.88"/>
+<text x="530.0" y="168" font-size="12" font-weight="700" fill="#0f766e">193</text>
+<text x="140" y="192" font-size="9.5" fill="#6b7280">cortex value gate 0.5 — every note carries 0.6851</text>
+<text x="620" y="164" font-size="11" fill="#94a3b8" font-weight="700">admission: -0</text>
+<text x="24" y="232" font-size="12" font-weight="600" fill="#111827">candidates</text>
+<rect x="140" y="216" width="96.5" height="26" rx="4" fill="#0f766e" opacity="0.88"/>
+<text x="246.5" y="234" font-size="12" font-weight="700" fill="#0f766e">49</text>
+<text x="140" y="258" font-size="9.5" fill="#6b7280">shares &gt;= 1 Porter stem with the question</text>
+<text x="620" y="230" font-size="11" fill="#dc2626" font-weight="700">candidacy: -144</text>
+<text x="620" y="245" font-size="10" fill="#dc2626">74.6% never candidate</text>
+<text x="24" y="298" font-size="12" font-weight="600" fill="#111827">hits</text>
+<rect x="140" y="282" width="96.5" height="26" rx="4" fill="#0f766e" opacity="0.88"/>
+<text x="246.5" y="300" font-size="12" font-weight="700" fill="#0f766e">49</text>
+<text x="140" y="324" font-size="9.5" fill="#6b7280">top-48 stemmed BM25 search hits</text>
+<text x="620" y="296" font-size="11" fill="#94a3b8" font-weight="700">rank: -0</text>
+<text x="24" y="364" font-size="12" font-weight="600" fill="#111827">rendered</text>
+<rect x="140" y="348" width="96.5" height="26" rx="4" fill="#0f766e" opacity="0.88"/>
+<text x="246.5" y="366" font-size="12" font-weight="700" fill="#0f766e">49</text>
+<text x="140" y="390" font-size="9.5" fill="#6b7280">pack ids inside the 48,000-character budget</text>
+<text x="620" y="362" font-size="11" fill="#94a3b8" font-weight="700">budget: -0</text>
+<rect x="734" y="70" width="232" height="290" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="750" y="88" font-size="12" font-weight="700" fill="#111827">7 empty packs of 22</text>
+<text x="750" y="110" font-size="11" fill="#b91c1c">6 selector miss</text>
+<text x="750" y="126" font-size="9.5" fill="#6b7280">top-1 session is not a gold session</text>
+<text x="750" y="150" font-size="11" fill="#b45309">1 gold read, no bridge</text>
+<text x="750" y="166" font-size="9.5" fill="#6b7280">gold session read; notes share no stem</text>
+<text x="750" y="196" font-size="12" font-weight="700" fill="#111827">answer tokens visible</text>
+<text x="750" y="216" font-size="11" fill="#334155">in notes: 4 of 22</text>
+<text x="750" y="232" font-size="11" fill="#334155">in pack: 4 of 22</text>
+<text x="750" y="248" font-size="11" fill="#059669">lost by rendering: 0</text>
+<text x="750" y="278" font-size="12" font-weight="700" fill="#111827">registered prediction</text>
+<text x="750" y="296" font-size="10.5" fill="#334155">funnel 193/193/49/49/49 hit</text>
+<text x="750" y="312" font-size="10.5" fill="#b91c1c">answer tokens 5 vs 4: MISS</text>
+<text x="750" y="336" font-size="9.5" fill="#6b7280">next: R522 zero-call read-gate simulation</text>
+<text x="24" y="446" font-size="9.5" fill="#6b7280">Source: eval/results/poc-longmemeval-read-loss-anatomy-r521.json; registration prereg/R521-longmemeval-read-loss-anatomy.md; no model call was made.</text>
+</svg>
