@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="320" viewBox="0 0 780 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="780" height="320" fill="#ffffff"/>
+<text x="16" y="26" font-size="13" font-weight="600" fill="#111827">R519 - a shared write-side fact index bills CNY 68.38, shares 18.1%, caps at 448/500 (CNY 0)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Hours, GMT+8, 2027-01-01. Zero API calls: a census of 23,854 statements and a fit on 1,006 already-paid calls.</text>
+<line x1="380.8" y1="58" x2="380.8" y2="282" stroke="#eef2f7"/>
+<text x="380.8" y="300" font-size="10" fill="#6b7280" text-anchor="middle">21:00</text>
+<line x1="432.6" y1="58" x2="432.6" y2="282" stroke="#eef2f7"/>
+<text x="432.6" y="300" font-size="10" fill="#6b7280" text-anchor="middle">21:15</text>
+<line x1="484.5" y1="58" x2="484.5" y2="282" stroke="#eef2f7"/>
+<text x="484.5" y="300" font-size="10" fill="#6b7280" text-anchor="middle">21:30</text>
+<line x1="536.4" y1="58" x2="536.4" y2="282" stroke="#eef2f7"/>
+<text x="536.4" y="300" font-size="10" fill="#6b7280" text-anchor="middle">21:45</text>
+<line x1="588.3" y1="58" x2="588.3" y2="282" stroke="#eef2f7"/>
+<text x="588.3" y="300" font-size="10" fill="#6b7280" text-anchor="middle">22:00</text>
+<line x1="640.2" y1="58" x2="640.2" y2="282" stroke="#eef2f7"/>
+<text x="640.2" y="300" font-size="10" fill="#6b7280" text-anchor="middle">22:15</text>
+<line x1="692.1" y1="58" x2="692.1" y2="282" stroke="#eef2f7"/>
+<text x="692.1" y="300" font-size="10" fill="#6b7280" text-anchor="middle">22:30</text>
+<text x="16" y="78" font-size="10.2" fill="#111827">R519 prereg + module + bin + 109 tests + fixtures + records (done)</text>
+<rect x="374.5" y="66" width="54.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="105" font-size="10.2" fill="#111827">pnpm check full 13m54s, EXIT 0, 674 files / 12,784 tests (done)</text>
+<rect x="428.5" y="93" width="47.7" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="132" font-size="10.2" fill="#111827">microglia push 608dfad2 -> CI 53145025152 green 17m56s (done)</text>
+<rect x="476.2" y="120" width="62.3" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="159" font-size="10.2" fill="#111827">issue #1 comment 8282366758 + figures + docs block (done)</text>
+<rect x="542.7" y="147" width="12.5" height="16" rx="3" fill="#dc2626" opacity="0.88"/>
+<text x="16" y="186" font-size="10.2" fill="#111827">docs sync: PROGRESS/ROADMAP/SOTA-PATH/AUDIT + docs CI (now)</text>
+<rect x="557.2" y="174" width="45.7" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="213" font-size="10.2" fill="#111827">R520: excluded-19 anatomy, zero calls (next)</text>
+<rect x="609.1" y="201" width="93.4" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+</svg>
