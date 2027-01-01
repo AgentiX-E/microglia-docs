@@ -38675,4 +38675,4 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 8. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；密钥未入库；产品侧零改动（模块只在 eval 层）。
 9. **时间。** 22:03–22:15 GMT+8 预注册 + Arm B 模块/bin/58 测试/夹具/工作流 + 推送 `cdd067c6`；22:16:16Z–22:18:13Z 付费探针；22:17–22:22 Arm A 模块/bin/51 测试/夹具/记录；22:22–22:36 接线、文档、首推 CI 失败诊断与修复；22:40 全量 `pnpm check` EXIT 0；22:41 推送 `4f21431f`。
 10. **产物。** 预注册 `prereg/R520-longmemeval-excluded-and-selective-probe.md`；记录 `eval/results/poc-longmemeval-excluded-anatomy-r520.json`、`eval/results/poc-longmemeval-selective-probe-r520.json`；夹具 `eval/fixtures/longmemeval-excluded-anatomy-r520.json`、`eval/fixtures/longmemeval-selective-probe-r520.json`；工作流 `memory-selective-probe.yml`；图 `figures/r520-gantt.svg`、`figures/r520-cost-ladder.svg`。
-    **docs 同步：** _待回填_
+    **docs 同步：** 提交 `deeec389` → docs ci `53160913362` **success**（2027-01-01T15:46:05Z–15:46:20Z）。
