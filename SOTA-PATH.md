@@ -1250,4 +1250,4 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 10. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 1.0505（累计约 **¥24.1504**）；密钥未入库；未新增产品侧代码（模块只在 eval 层）。
 11. **时间。** 19:35–19:46 GMT+8 预注册/模块/测试/夹具/工作流；19:46–20:11 代码 CI（24m22s）；20:11:57 派发、20:14:14 success（2m17s）；20:14–20:18 下载/回放/文档/推送；20:18 起读数提交 CI；20:20 起评论与 docs。
 12. **产物。** 记录 `eval/results/poc-longmemeval-strong-reader-r518.json`（26 KB）、预注册 `prereg/R518-longmemeval-strong-reader-pilot.md`、夹具 `eval/fixtures/longmemeval-strong-reader-targets-r518.json`、图 `figures/r518-gantt.svg`、成本阶梯图 `r518-cost-ladder.svg`。
-    **docs 同步：** _待回填_
+    **docs 同步：** 提交 `708dba8c` → docs ci `53141027837` **success**（2027-01-01T12:51:36Z–12:51:53Z）。
