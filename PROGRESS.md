@@ -38607,3 +38607,4 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 10. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 0，累计约 **¥17.1966** 未变；密钥未入库。
 11. **成本与窗口。** 当前 06:37 UTC 落在 06:00–10:00 UTC 峰段（双倍价），R517 付费派发必须等 10:00 UTC 之后的 off-peak 边界再触发，预算 CNY 4.4–6.0、预计 ~30 分钟。
 12. **下一步 R517：** 先落 `decompose-then-answer` 两段式 reader 的代码路径（模块 + bin + workflow + 测试，零调用可回放），预注册 500 题配对（门 ≥8 恢复 = 1.6 pp、上限 CNY 6），在 10:00 UTC 后 off-peak 派发；读回后若 ≤2 pp 需 R518 复制（R511 带宽 ±2.2 pp）。
+    **docs 同步：** 提交 `a3e57f66` → docs ci `53103342026` **success**（2027-01-01T06:53:45Z–06:53:59Z）。
