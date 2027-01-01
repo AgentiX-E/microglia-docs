@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="302" viewBox="0 0 680 302" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="680" height="302" fill="#ffffff"/>
+<text x="16" y="26" font-size="13" font-weight="600" fill="#111827">R510 - R502 candidate targets above the family floor: read-rehearsal 20, write-fact-index 20, abstention-policy 4 of 9 (CNY 0)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R510 start (GMT+8). Paid: CNY 0 (0 calls). Targets re-scored on the committed R509 fixture; structural = solved by no arm.</text>
+<line x1="300.0" y1="58" x2="300.0" y2="258" stroke="#eef2f7"/>
+<text x="300.0" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="343.75" y1="58" x2="343.75" y2="258" stroke="#eef2f7"/>
+<text x="343.75" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="387.5" y1="58" x2="387.5" y2="258" stroke="#eef2f7"/>
+<text x="387.5" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="431.25" y1="58" x2="431.25" y2="258" stroke="#eef2f7"/>
+<text x="431.25" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="475.0" y1="58" x2="475.0" y2="258" stroke="#eef2f7"/>
+<text x="475.0" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="518.75" y1="58" x2="518.75" y2="258" stroke="#eef2f7"/>
+<text x="518.75" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="562.5" y1="58" x2="562.5" y2="258" stroke="#eef2f7"/>
+<text x="562.5" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<line x1="606.25" y1="58" x2="606.25" y2="258" stroke="#eef2f7"/>
+<text x="606.25" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+7</text>
+<line x1="650.0" y1="58" x2="650.0" y2="258" stroke="#eef2f7"/>
+<text x="650.0" y="278" font-size="10" fill="#6b7280" text-anchor="middle">D+8</text>
+<text x="16" y="74" font-size="10.5" fill="#111827">R510 prereg candidate-floor predicates + module + 8 tests 100/100/100/100; record replayed (done)</text>
+<rect x="300.0" y="62" width="43.75" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="102" font-size="10.5" fill="#111827">Check chain + CI green; README/BENCHMARKS/USER-GUIDE 63, coupling 502/206,266 (done)</text>
+<rect x="321.875" y="90" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="130" font-size="10.5" fill="#111827">Verdict: read-rehearsal 20 structural, write-fact-index 20, abstention-policy 4 of 9 (done)</text>
+<rect x="343.75" y="118" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="158" font-size="10.5" fill="#111827">Docs four files, issue comment, report (done)</text>
+<rect x="365.625" y="146" width="43.75" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="186" font-size="10.5" fill="#111827">R506 paid write-side extract pilot: 22 tasks, 1,050 calls, ceiling CNY 6, waits for 04:00 UTC off-peak (in flight)</text>
+<rect x="409.375" y="174" width="65.625" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+<text x="16" y="214" font-size="10.5" fill="#111827">R508 paid read-side self-check pilot: 60 tasks, ceiling CNY 3, waits for 04:00 UTC off-peak (in flight)</text>
+<rect x="409.375" y="202" width="65.625" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+<text x="16" y="242" font-size="10.5" fill="#111827">R511 design: read both pilot records against the pre-registered gates and pick the next lever (planned)</text>
+<rect x="496.875" y="230" width="87.5" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+</svg>
