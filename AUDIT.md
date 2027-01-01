@@ -23983,3 +23983,19 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 11. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 0（累计约 **¥17.1966** 未变）；密钥未入库。
     **下一步 R516：** 零调用定价 `reader-reasoning` 三候选（更强 reader、两段式分解作答、族外检索对照），在 R500 包与 19 题上投影覆盖上界与 CNY 成本；过门再预注册一次 off-peak 新鲜配对（估 CNY 3–6）。
     **docs 同步：** 提交 `489c6ef6` → docs ci `53100490446` **success**（2027-01-01T06:26:44Z–06:26:59Z）。
+## R516 — 只有 decompose-then-answer 落在 CNY 6 天花板内（CNY 4.3917 vs 基线 CNY 2.9955，本轮 CNY 0）
+
+**做了什么。** 预注册 `prereg/R516-longmemeval-reader-pricing.md`（三候选、token 流、CNY 6 门、预测与反驳）；新增 `packages/microglia/src/eval/longmemeval-reader-pricing.ts`（schema `microglia.longmemeval-reader-pricing/1`、metric `longmemeval-reader-pricing@zero-call/1`、7 条局限、导出 `deriveReaderPricingFixture / validateReaderPricingFixture / buildReaderPricingRecord / checkReaderPricingRecord / readerPricingVerdict / readerRatesOf / readerPricingLines`）、`bin/longmemeval-reader-pricing.ts`（`--derive / --write / --check`）、**16 个模块测试（四维 100/100/100/100）+ 4 个 bin 测试**；夹具 `eval/fixtures/longmemeval-reader-pricing-r516.json`（500 行 × 7 个整数 token 计数，无任何文本）、记录 `eval/results/poc-longmemeval-reader-pricing-r516.json`；接入 `pnpm check` 与 `ci.yml`；耦合账本 **506 modules / 208,790 lines**（eval **357 / 166,916**）；README R516 段、`docs/BENCHMARKS.md` R516 节、`docs/USER-GUIDE.md` §68、`memory-lane-defaults.json` notYet 追加；docs 仓 `figures/r516-gantt.svg` 与 `/workspace/r516-accuracy-cost.svg`。
+
+1. **问题。** R515 把 19 个 comprehension 漏答定为 reader 上限（金标 15/19 在首条、51/51 答案 token 在包内、5/19 拒答）。此前所有定价过的机制都在写侧或检索侧（R505 CNY 98.6544、R514 最多 6/8 恢复、R503 13/29 未解析、R508 净 −19），reader 侧从未定价。本轮要回答：哪个 reader 候选能落进 CNY 6 的臂天花板。
+2. **基线复算。** 用 R500 逐题 token 流（500 答案调用 + 499 judge 调用；5,293,185 prompt 中 3,438,848 命中缓存；187,804 completion）按 committed off-peak 费率重算：答案 CNY 2.8883 + judge CNY 0.1072 = **CNY 2.9955**，与记录 CNY 2.9952 差 0.0003（在 0.01 容差内），基线复现成立。
+3. **stronger-reader 越界。** `deepseek-v4-pro` 跑同一 token 流：**CNY 12.1411**（4.05× 基线，+9.1456），无缓存 CNY 27.9377，越天花板 2 倍。
+4. **decompose-then-answer 达标。** pass 1 在包上产 384 token 计划、pass 2 只读 504 token（120 指令 + 384 计划）并最多 512 token 作答、不回读包：**CNY 4.3917**（1.47×，+1.3962），无缓存 CNY 8.0314；余量 **CNY 1.6083**，按 8 题门折算每 pp 增量 CNY 0.872625。
+5. **second-read 越界且已被否证。** 两次完整 flash 读：**CNY 6.1784**（2.06×，+3.1829），无缓存 CNY 13.4577；`mechanismRefuted` true（R503 13/29 未解析、R508 净 −19）。
+6. **判定。** 唯一可负担且未被否证的候选是 `decompose-then-answer`：`outcome` `proceed`、`recommended` `decompose-then-answer`、`dispatchRecommended` false（账本不授权购买）。投影：8 题门 448/500 = 89.6%；19 题全收 459/500 = 91.8%（族 oracle 91.2%）。
+7. **对竞品与记忆负效应的含义。** 竞品领先普遍靠更强 reader（supermemory 用 Claude Sonnet 5.5、Mem0 用 gpt-5、Honcho 用 Haiku 4.5）；但本臂强模型价 12.14 已越界 2 倍，最省的仍是「分解后作答」而不是换模型或重读，说明负效应瓶颈在读侧推理组织，不是记忆量。
+8. **局限。** 无生成/无嵌入；两段式输出上限 384/512 为计划常数；强模型候选沿用 flash 缓存行为并另报无缓存上界；两段式假设 pass 2 无缓存；judge 账单沿用 499 次 flash 实测；投影是纯算术、未计对已对 440 题的损失；账本不授权购买。
+9. **质量与 CI。** 模块 16 测试 100/100/100/100；bin 4 测试（提交版账本逐字节复算、`--derive` 从已提交记录重现提交版夹具、`--write` 字节一致、缺/篡改/异 schema/坏夹具/坏 JSON 拒绝）；`eval:longmemeval-reader-pricing -- --check --record poc-longmemeval-reader-pricing-r516` 进 `pnpm check` 与 `ci.yml`；`prereg-pack`、`memory-lane-defaults`、`readme-layers`、`coupling-check`、`audit:repo`、`audit:vocabulary` 通过；首推 `7498d2e3` CI **一次全绿**（run `53101750286` success，2027-01-01T06:38:33Z–06:52:57Z，14m24s）；R516 读数评论 `8275318778`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8275318778）。巡检：microglia 仅 issue #1（开放）、无开放 PR；docs 无开放 issue/PR；两仓 secret scanning / dependabot 仍 disabled（需 Org 管理员）。
+10. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 0，累计约 **¥17.1966** 未变；密钥未入库。
+11. **成本与窗口。** 当前 06:37 UTC 落在 06:00–10:00 UTC 峰段（双倍价），R517 付费派发必须等 10:00 UTC 之后的 off-peak 边界再触发，预算 CNY 4.4–6.0、预计 ~30 分钟。
+12. **下一步 R517：** 先落 `decompose-then-answer` 两段式 reader 的代码路径（模块 + bin + workflow + 测试，零调用可回放），预注册 500 题配对（门 ≥8 恢复 = 1.6 pp、上限 CNY 6），在 10:00 UTC 后 off-peak 派发；读回后若 ≤2 pp 需 R518 复制（R511 带宽 ±2.2 pp）。

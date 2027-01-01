@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="16" y="26" font-size="13" font-weight="600" fill="#111827">R516 — only decompose-then-answer fits the CNY 6 ceiling (CNY 4.3917 vs CNY 2.9955 baseline); CNY 0 spent</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R516 start (GMT+8). Paid: CNY 0. R517 dispatching waits for the 10:00 UTC off-peak boundary (06:37 UTC is peak: 2x).</text>
+<line x1="340.00" y1="58" x2="340.00" y2="340" stroke="#eef2f7"/>
+<text x="340.00" y="358" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="400.00" y1="58" x2="400.00" y2="340" stroke="#eef2f7"/>
+<text x="400.00" y="358" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="460.00" y1="58" x2="460.00" y2="340" stroke="#eef2f7"/>
+<text x="460.00" y="358" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="520.00" y1="58" x2="520.00" y2="340" stroke="#eef2f7"/>
+<text x="520.00" y="358" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="580.00" y1="58" x2="580.00" y2="340" stroke="#eef2f7"/>
+<text x="580.00" y="358" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="640.00" y1="58" x2="640.00" y2="340" stroke="#eef2f7"/>
+<text x="640.00" y="358" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="700.00" y1="58" x2="700.00" y2="340" stroke="#eef2f7"/>
+<text x="700.00" y="358" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<text x="16" y="86" font-size="10.5" fill="#111827">R516 prereg + module + 16 tests (100/100/100/100) (done)</text>
+<rect x="340.00" y="74" width="21.00" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="114" font-size="10.5" fill="#111827">Fixture derived: 500 token-flow rows, baseline CNY 2.9955 (done)</text>
+<rect x="361.00" y="102" width="18.00" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="142" font-size="10.5" fill="#111827">Coupling 506/208,790; README/docs/CI push + CI green (done)</text>
+<rect x="379.00" y="130" width="21.00" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="170" font-size="10.5" fill="#111827">Verdict: decompose-then-answer CNY 4.3917 fits CNY 6 (done)</text>
+<rect x="400.00" y="158" width="15.00" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="198" font-size="10.5" fill="#111827">Report, issue comment, docs four files sync (done)</text>
+<rect x="415.00" y="186" width="18.00" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="226" font-size="10.5" fill="#111827">R517 prereg: decompose-then-answer paid pair, 500 tasks, CNY 6 (planned)</text>
+<rect x="433.00" y="214" width="24.00" height="16" rx="3" fill="#7c3aed" opacity="0.88"/>
+<text x="16" y="254" font-size="10.5" fill="#111827">R517 module + bin + workflow + tests, CI green (planned)</text>
+<rect x="457.00" y="242" width="48.00" height="16" rx="3" fill="#7c3aed" opacity="0.88"/>
+<text x="16" y="282" font-size="10.5" fill="#111827">R517 off-peak dispatch 10:00 UTC, ~30 min, CNY 4.4 (planned)</text>
+<rect x="505.00" y="270" width="24.00" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="310" font-size="10.5" fill="#111827">R517 readback: recoveries vs 8-gate, replicate if <=2pp (planned)</text>
+<rect x="529.00" y="298" width="48.00" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="338" font-size="10.5" fill="#111827">R518 19 excluded (abstention/preference) + oracle gap 91.2->94.0 (planned)</text>
+<rect x="577.00" y="326" width="123.00" height="16" rx="3" fill="#6b7280" opacity="0.88"/>
+</svg>
