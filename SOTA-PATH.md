@@ -1165,6 +1165,6 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 6. **成本。** 本轮实际 CNY 5.5621（R506 3.6850 + R508 0.7402 + R512 1.1369，均在各自上限内），**累计约 ¥17.1966**；读回本身 CNY 0。
 7. **质量。** 新增 3 条 bin 测试；模块 `longmemeval-replicate-noise` 仍 14 测试 100/100/100/100；本地全量 `pnpm check` 全绿：**662 files / 12,564 passed / 3 skipped**，四维覆盖 **99.92 / 99.70 / 99.96 / 99.92**。
 8. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动；密钥未入库。
-**CI 与巡检。** microglia 提交 `ec419f44` → ci `53089504941` **success**（2027-01-01T04:38:09Z–04:52:13Z，约 14m04s）；docs 提交 `PENDING` → docs ci `PENDING`；R513 读数评论 `8273457685`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8273457685）。巡检：microglia 仅 issue #1（开放）、无开放 PR；docs 无开放 issue/PR。
+**CI 与巡检。** microglia 提交 `ec419f44` → ci `53089504941` **success**（2027-01-01T04:38:09Z–04:52:13Z，约 14m04s）；docs 提交 `41fcaa3f` → docs ci `53091304025` **success**（04:56:27Z–04:56:44Z）；R513 读数评论 `8273457685`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8273457685）。巡检：microglia 仅 issue #1（开放）、无开放 PR；docs 无开放 issue/PR。
    **编号说明：** 上轮 docs 记「下一步 R512 读 R506/R508」；因 R512 改用于登记并派发认领 48k 臂的第二次抽样（`prereg/R512-longmemeval-budget48k-replicate.md`，提交 `1b67cb68`，ci `53083024902` success 03:35:18Z–03:51:13Z），三者读回顺延记为 **R513**（本轮）。
    **下一步 R514：** 零调用设计选择性写侧方案（top-k 会话萃取，按 R506 实测单价定价、用 R493 事实定位投影覆盖），并在预注册门禁通过前不再产生付费。
