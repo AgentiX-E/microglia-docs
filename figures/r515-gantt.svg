@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="390" viewBox="0 0 720 390" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="720" height="390" fill="#ffffff"/>
+<text x="16" y="26" font-size="13" font-weight="600" fill="#111827">R515 — comprehension misses are a reader ceiling (readerCeiling true, next lever reader-reasoning); CNY 0</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Days from R515 start (GMT+8). Paid: CNY 0 (0 calls). 19 comprehension misses: head 15/19, 51/51 tokens, 10/19 verbatim, 5/19 refusals, 16/19 replicate misses.</text>
+<line x1="340.00" y1="58" x2="340.00" y2="330" stroke="#eef2f7"/>
+<text x="340.00" y="348" font-size="10" fill="#6b7280" text-anchor="middle">D+0</text>
+<line x1="395.38" y1="58" x2="395.38" y2="330" stroke="#eef2f7"/>
+<text x="395.38" y="348" font-size="10" fill="#6b7280" text-anchor="middle">D+1</text>
+<line x1="450.77" y1="58" x2="450.77" y2="330" stroke="#eef2f7"/>
+<text x="450.77" y="348" font-size="10" fill="#6b7280" text-anchor="middle">D+2</text>
+<line x1="506.15" y1="58" x2="506.15" y2="330" stroke="#eef2f7"/>
+<text x="506.15" y="348" font-size="10" fill="#6b7280" text-anchor="middle">D+3</text>
+<line x1="561.54" y1="58" x2="561.54" y2="330" stroke="#eef2f7"/>
+<text x="561.54" y="348" font-size="10" fill="#6b7280" text-anchor="middle">D+4</text>
+<line x1="616.92" y1="58" x2="616.92" y2="330" stroke="#eef2f7"/>
+<text x="616.92" y="348" font-size="10" fill="#6b7280" text-anchor="middle">D+5</text>
+<line x1="672.31" y1="58" x2="672.31" y2="330" stroke="#eef2f7"/>
+<text x="672.31" y="348" font-size="10" fill="#6b7280" text-anchor="middle">D+6</text>
+<line x1="727.69" y1="58" x2="727.69" y2="330" stroke="#eef2f7"/>
+<text x="727.69" y="348" font-size="10" fill="#6b7280" text-anchor="middle">D+7</text>
+<text x="16" y="86" font-size="10.5" fill="#111827">R515 prereg + module + 18 tests (100/100/100/100) (done)</text>
+<rect x="340.00" y="74" width="19.38" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="114" font-size="10.5" fill="#111827">Fixture derived: 19 comprehension misses of 60; record built (done)</text>
+<rect x="359.38" y="102" width="16.62" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="142" font-size="10.5" fill="#111827">Coupling ledger 505/208,097; README/docs/CI push (done)</text>
+<rect x="376.00" y="130" width="19.38" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="170" font-size="10.5" fill="#111827">Verdict: readerCeiling true; next lever reader-reasoning (done)</text>
+<rect x="395.38" y="158" width="13.85" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="198" font-size="10.5" fill="#111827">Report, issue comment, docs four files sync (done)</text>
+<rect x="409.23" y="186" width="16.62" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="226" font-size="10.5" fill="#111827">R516 zero-call: price embedding/rerank + reader-reasoning lever (planned)</text>
+<rect x="425.85" y="214" width="58.15" height="16" rx="3" fill="#7c3aed" opacity="0.88"/>
+<text x="16" y="254" font-size="10.5" fill="#111827">R516 prereg (gates, ceiling) + CI (planned)</text>
+<rect x="484.00" y="242" width="22.15" height="16" rx="3" fill="#7c3aed" opacity="0.88"/>
+<text x="16" y="282" font-size="10.5" fill="#111827">R517 paid pair: reader-reasoning candidate, 500 tasks, CNY 3-6 (planned)</text>
+<rect x="506.15" y="270" width="27.69" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="310" font-size="10.5" fill="#111827">R517 readback + replicate if <=2pp (planned)</text>
+<rect x="533.85" y="298" width="44.31" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="338" font-size="10.5" fill="#111827">R518 oracle gap 91.2% -> 94.0%: beyond-family mechanism (planned)</text>
+<rect x="578.15" y="326" width="121.85" height="16" rx="3" fill="#6b7280" opacity="0.88"/>
+</svg>
