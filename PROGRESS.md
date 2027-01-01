@@ -38543,3 +38543,19 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 9. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 0，累计付费约 **¥11.6345**（R506 上限 CNY 6、R508 上限 CNY 3 在途）。
 **CI 与巡检。** microglia 提交 `80118447` → ci `53080284853` **success**（2027-01-01T03:09:31Z–03:31:33Z，约 22m02s）；docs 提交 `a7e28155` → docs ci `53082740982` **success**；R511 读数评论 `8272156371`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8272156371）。巡检：microglia 仅 issue #1（开放，host integration contract）、无开放 PR；docs 无开放 issue/PR；两仓的 secret scanning / dependabot 仍为 disabled（需 Org 管理员开启，记录在案）。
    **下一步 R512：** 原计划的「读 R506/R508」顺延为 R512（两者在等 04:00 UTC off-peak 窗口，R511 因该阻塞插入零调用研究）：读两份记录对其预注册门禁记 outcome；若 R506 `proceed` 则设计选择性写侧方案；并安排对认领 48k 臂的一次复制（CNY ~3、off-peak）为它的单抽区间定界。
+
+## R513 — 三次付费运行读回：R506 过门（8/22 恢复）、R508 退役（净 −19）、R512 复现 48k 臂（439/500）；四对重测带仍为 11 题（CNY 5.5621）
+
+**做了什么。** 读回 2027-01-01 04:00 UTC off-peak 窗口内三个预注册运行：R506 写侧抽取试点（`memory-extract-pilot`，run `53062092601`，04:17:20Z 完成）、R508 读侧自检试点（`memory-selfcheck-pilot`，run `53063714210`，04:02:30Z 完成）、R512 认领 48k 臂第二次抽样（`memory-lanes`，run `53085584379`，04:28:46Z 完成）；两试点在本地按 `--fixture` 逐字节复算通过；新增 `bin/longmemeval-48k-replicate.ts`（`--derive / --write / --check`）把 R512 并入四对重测账本（夹具 `longmemeval-replicate-noise-r513.json`，记录 `poc-longmemeval-replicate-noise-r513.json`），新增 3 条 bin 测试；接入 `pnpm check` 与 `ci.yml`；README R513 段、`docs/BENCHMARKS.md` R513 节、`docs/USER-GUIDE.md` §65、`memory-lane-defaults.json` notYet 追加；图 `figures/r513-gantt.svg`。
+
+1. **R508 自检 → `retire`。** 60 题（30 abstention + 30 preference，9 目标/51 对照）：自检 `yes` 3、`no` 57、未解析 0。按类型拆开：30 道 abstention 上 30 个 `no` 全部判对——**6 个 abstention 目标全部恢复、24 个对照 0 损失**；30 道 preference 上 27 个 `no` **打掉 27 个对照中的 25 个**、3 个 preference 目标仍错。合计 recovered 6、lost 25、**net −19（投影 −3.8pp）**，对 8 题门；成本 CNY 0.7402 / 123 calls。
+2. **R506 事实索引 → `proceed`。** 22 个覆盖型漏答：1,006 次会话抽取 → 5,837 条 note；22 答案 + 22 判决、0 解析失败；**恢复 8/22**（`truncated` 3/10、`numeric` 5/10、`unretGold` 0/2），恰好达到 8 恢复门（投影 +1.6pp）；成本 CNY 3.6850 / 1,050 calls（CNY 6 上限内）。**预注册预测（少于 8）被推翻**，`proceed` 仅授权「在预算内设计全量 500 题的选择性/查询时萃取方案」（R505 已测无选择全量价 CNY 98.65），不主张任何全量准确率。
+3. **R512 第二次抽样 → 复现。** 439/500 = 87.8% 对 R500 的 440/500 = 88.0%；prompt 哈希 500/500 相同；17 题分歧（3.40pp）、净 −1 题、双侧符号检验 p 1.0；成本 CNY 1.1369（5,392,548 prompt token 中 5,202,625 命中前缀缓存）。四对重测 band 仍为 **11 题（2.20pp）**、最大分歧 23 题，R511 的 rung/门位置不变。
+4. **R508 的机制读法（回应第 8 点「记忆负效应」）。** 失败全部来自「把 preference 题当成『信息未陈述』而拒答」：拒答闸门对 abstention 精确（0 损失）却对 preference 灾难性（25/27 对照被误杀），说明负效应来自「同一策略跨题型误用」而非记忆内容本身；要落地必须带题型分类器并计量其误差。
+5. **R506 的机制读法。** 22 题共 1,006 会话（约 45.7/题），逐会话抽取成本约 CNY 0.00366/call（2,780 prompt token/call），折算 500 题全量约 CNY 83.8——要在 CNY 6 量级内做成，必须对每题只抽取少量会话（例如词面检索 top-k，CNY 6 约可买 ~1,640 次调用 ≈ 3.3 次/题）；这是 R514 零调用设计要量化的（用 R493 事实定位夹具投影覆盖）。
+6. **成本。** 本轮实际 CNY 5.5621（R506 3.6850 + R508 0.7402 + R512 1.1369，均在各自上限内），**累计约 ¥17.1966**；读回本身 CNY 0。
+7. **质量。** 新增 3 条 bin 测试；模块 `longmemeval-replicate-noise` 仍 14 测试 100/100/100/100；本地全量 `pnpm check` 全绿：**662 files / 12,564 passed / 3 skipped**，四维覆盖 **99.92 / 99.70 / 99.96 / 99.92**。
+8. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动；密钥未入库。
+**CI 与巡检。** microglia 提交 `ec419f44` → ci `53089504941` **success**（2027-01-01T04:38:09Z–04:52:13Z，约 14m04s）；docs 提交 `PENDING` → docs ci `PENDING`；R513 读数评论 `8273457685`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8273457685）。巡检：microglia 仅 issue #1（开放）、无开放 PR；docs 无开放 issue/PR。
+   **编号说明：** 上轮 docs 记「下一步 R512 读 R506/R508」；因 R512 改用于登记并派发认领 48k 臂的第二次抽样（`prereg/R512-longmemeval-budget48k-replicate.md`，提交 `1b67cb68`，ci `53083024902` success 03:35:18Z–03:51:13Z），三者读回顺延记为 **R513**（本轮）。
+   **下一步 R514：** 零调用设计选择性写侧方案（top-k 会话萃取，按 R506 实测单价定价、用 R493 事实定位投影覆盖），并在预注册门禁通过前不再产生付费。
