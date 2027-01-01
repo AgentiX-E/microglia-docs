@@ -38624,4 +38624,4 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 10. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 5.9033（累计约 **¥23.0999**）；密钥未入库。
 11. **时间。** 06:59–07:15Z R517 代码 CI 16m05s；07:15–10:00Z off-peak 等待；10:00–10:29Z 付费运行 28m；10:29–10:42Z 下载/回放/接线/推送；10:42–11:05Z 首推 CI 失败；11:11Z 起修复提交 CI。
 12. **产物。** 记录 `eval/results/poc-longmemeval-decompose-r517.json`（21.8 MB）、预注册 `prereg/R517-longmemeval-decompose-pilot.md`、夹具 `eval/fixtures/longmemeval-decompose-targets-r517.json`、图 `figures/r517-gantt.svg`。
-    **docs 同步：** _待回填_
+    **docs 同步：** 提交 `f64460e4` → docs ci `53132268191` **success**（2027-01-01T11:30:35Z–11:30:50Z）。
