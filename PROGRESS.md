@@ -38480,5 +38480,5 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 6. **局限。** 定价是 rate card 价 × token 规划下界，不是实测账单、不是准确率；真实 tokenizer、抽取输出长度、抽取事实精度未建模；试点帐未含答案与判分调用。
 7. **质量。** 新模块 17 测试 100/100/100/100；`eval:longmemeval-write-index-feasibility -- --check --record poc-longmemeval-write-index-r505` 通过；`prereg-pack`、`memory-lane-defaults`、`readme-layers` 通过；本地全量 **655 files / 12,467 passed / 3 skipped**，覆盖 **99.92 / 99.69 / 99.96 / 99.92**；`pnpm check` 全链 exit 0。
 8. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 0，累计付费约 **¥11.6345**。
-**CI 与巡检。** microglia 提交 `4ddb2129` → ci `PENDING`；docs 提交 `PENDING` → docs ci `PENDING`；R505 读数评论 `PENDING`。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
+**CI 与巡检。** microglia 提交 `4ddb2129` → ci `53058188762` **success**（2026-12-31T23:52:43Z–2027-01-01T00:10:41Z，约 17m58s）；docs 提交 `c4cb2c3a` → docs ci `53058212508` **success**（23:52:56Z–23:53:16Z）；R505 读数评论 `8268413443`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8268413443）。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
    **下一步 R506：** a) 写侧抽取臂（每 session 一次抽取调用、记录回复与调用/成本上限、测试与 `--check` 复算）；b) 22 题 `session` 定向机制试点（抽取 CNY 4.28 + answer/judge ≈ CNY 4.5，off-peak、judge thinking off@512、上限 CNY 6）；c) 试点投影 ≥ +1.5pp 才设计预算内全量索引，否则退役写侧 fact index。
