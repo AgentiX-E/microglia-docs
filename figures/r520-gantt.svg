@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="800" height="330" fill="#ffffff"/>
+<text x="16" y="26" font-size="13" font-weight="600" fill="#111827">R520 — excluded-19 anatomy (CNY 0) and k=1 paid probe (CNY 0.0511, 0/8 recovered)</text>
+<text x="16" y="44" font-size="10.5" fill="#6b7280">Hours, GMT+8, 2027-01-01. Two registered arms run in parallel; the probe stopped before any 500-task buy.</text>
+<line x1="370.0" y1="58" x2="370.0" y2="282" stroke="#eef2f7"/>
+<text x="370.0" y="300" font-size="10" fill="#6b7280" text-anchor="middle">22:00</text>
+<line x1="414.3" y1="58" x2="414.3" y2="282" stroke="#eef2f7"/>
+<text x="414.3" y="300" font-size="10" fill="#6b7280" text-anchor="middle">22:15</text>
+<line x1="458.6" y1="58" x2="458.6" y2="282" stroke="#eef2f7"/>
+<text x="458.6" y="300" font-size="10" fill="#6b7280" text-anchor="middle">22:30</text>
+<line x1="503.0" y1="58" x2="503.0" y2="282" stroke="#eef2f7"/>
+<text x="503.0" y="300" font-size="10" fill="#6b7280" text-anchor="middle">22:45</text>
+<line x1="547.3" y1="58" x2="547.3" y2="282" stroke="#eef2f7"/>
+<text x="547.3" y="300" font-size="10" fill="#6b7280" text-anchor="middle">23:00</text>
+<line x1="591.6" y1="58" x2="591.6" y2="282" stroke="#eef2f7"/>
+<text x="591.6" y="300" font-size="10" fill="#6b7280" text-anchor="middle">23:15</text>
+<line x1="635.9" y1="58" x2="635.9" y2="282" stroke="#eef2f7"/>
+<text x="635.9" y="300" font-size="10" fill="#6b7280" text-anchor="middle">23:30</text>
+<line x1="680.2" y1="58" x2="680.2" y2="282" stroke="#eef2f7"/>
+<text x="680.2" y="300" font-size="10" fill="#6b7280" text-anchor="middle">23:45</text>
+<line x1="724.5" y1="58" x2="724.5" y2="282" stroke="#eef2f7"/>
+<text x="724.5" y="300" font-size="10" fill="#6b7280" text-anchor="middle">0:00</text>
+<text x="16" y="78" font-size="10.2" fill="#111827">R520 prereg + k=1 module/bin/58 tests + fixture + workflow (done)</text>
+<rect x="373.5" y="66" width="28.4" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="105" font-size="10.2" fill="#111827">push cdd067c6 -> CI 53150428871 + paid run 53150464146 (done)</text>
+<rect x="401.9" y="93" width="21.3" height="16" rx="3" fill="#059669" opacity="0.88"/>
+<text x="16" y="132" font-size="10.2" fill="#111827">paid probe CNY 0.0511, 0/8 recovered, artifact + replay (done)</text>
+<rect x="417.9" y="120" width="10.6" height="16" rx="3" fill="#dc2626" opacity="0.88"/>
+<text x="16" y="159" font-size="10.2" fill="#111827">Arm A excluded-19 module/bin/51 tests + fixture + record (done)</text>
+<rect x="417.9" y="147" width="21.3" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="16" y="186" font-size="10.2" fill="#111827">full pnpm check + docs + final push + CI (active)</text>
+<rect x="440.9" y="174" width="70.9" height="16" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="16" y="213" font-size="10.2" fill="#111827">R521: read-side evidence-sufficiency gate (next, zero calls)</text>
+<rect x="520.7" y="201" width="88.6" height="16" rx="3" fill="#6366f1" opacity="0.88"/>
+</svg>

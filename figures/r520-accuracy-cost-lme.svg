@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="18" y="26" font-size="15" font-weight="600" fill="#111827">R520 — LongMemEval-S accuracy x token cost (published token figures only)</text>
+<text x="18" y="46" font-size="10.5" fill="#6b7280">Cross-system numbers are NOT one harness: solid = paper/controlled, hollow = vendor self-report. microglia = 440/500, 10,785 prompt tok/q, CNY 2.9952 on off-peak deepseek-flash (R500 48k arm).</text>
+<line x1="82" y1="464.0" x2="966" y2="464.0" stroke="#f1f5f9"/>
+<text x="74" y="467.5" font-size="10" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="82" y1="415.2" x2="966" y2="415.2" stroke="#f1f5f9"/>
+<text x="74" y="418.8" font-size="10" fill="#6b7280" text-anchor="end">65%</text>
+<line x1="82" y1="366.5" x2="966" y2="366.5" stroke="#f1f5f9"/>
+<text x="74" y="370.0" font-size="10" fill="#6b7280" text-anchor="end">70%</text>
+<line x1="82" y1="317.8" x2="966" y2="317.8" stroke="#f1f5f9"/>
+<text x="74" y="321.2" font-size="10" fill="#6b7280" text-anchor="end">75%</text>
+<line x1="82" y1="269.0" x2="966" y2="269.0" stroke="#f1f5f9"/>
+<text x="74" y="272.5" font-size="10" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="82" y1="220.2" x2="966" y2="220.2" stroke="#f1f5f9"/>
+<text x="74" y="223.8" font-size="10" fill="#6b7280" text-anchor="end">85%</text>
+<line x1="82" y1="171.5" x2="966" y2="171.5" stroke="#f1f5f9"/>
+<text x="74" y="175.0" font-size="10" fill="#6b7280" text-anchor="end">90%</text>
+<line x1="82" y1="122.8" x2="966" y2="122.8" stroke="#f1f5f9"/>
+<text x="74" y="126.2" font-size="10" fill="#6b7280" text-anchor="end">95%</text>
+<line x1="82" y1="74.0" x2="966" y2="74.0" stroke="#f1f5f9"/>
+<text x="74" y="77.5" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<line x1="82.0" y1="74" x2="82.0" y2="464" stroke="#f1f5f9"/>
+<text x="82.0" y="482.0" font-size="10" fill="#6b7280" text-anchor="middle">500</text>
+<line x1="184.3" y1="74" x2="184.3" y2="464" stroke="#f1f5f9"/>
+<text x="184.3" y="482.0" font-size="10" fill="#6b7280" text-anchor="middle">1,000</text>
+<line x1="346.4" y1="74" x2="346.4" y2="464" stroke="#f1f5f9"/>
+<text x="346.4" y="482.0" font-size="10" fill="#6b7280" text-anchor="middle">3,000</text>
+<line x1="471.4" y1="74" x2="471.4" y2="464" stroke="#f1f5f9"/>
+<text x="471.4" y="482.0" font-size="10" fill="#6b7280" text-anchor="middle">7,000</text>
+<line x1="550.9" y1="74" x2="550.9" y2="464" stroke="#f1f5f9"/>
+<text x="550.9" y="482.0" font-size="10" fill="#6b7280" text-anchor="middle">12,000</text>
+<line x1="686.1" y1="74" x2="686.1" y2="464" stroke="#f1f5f9"/>
+<text x="686.1" y="482.0" font-size="10" fill="#6b7280" text-anchor="middle">30,000</text>
+<line x1="811.1" y1="74" x2="811.1" y2="464" stroke="#f1f5f9"/>
+<text x="811.1" y="482.0" font-size="10" fill="#6b7280" text-anchor="middle">70,000</text>
+<line x1="923.6" y1="74" x2="923.6" y2="464" stroke="#f1f5f9"/>
+<text x="923.6" y="482.0" font-size="10" fill="#6b7280" text-anchor="middle">150,000</text>
+<line x1="82" y1="464" x2="966" y2="464" stroke="#94a3b8"/>
+<line x1="82" y1="74" x2="82" y2="464" stroke="#94a3b8"/>
+<text x="524.0" y="514" font-size="11" fill="#334155" text-anchor="middle">prompt tokens per query (log scale)</text>
+<circle cx="92" cy="64" r="5" fill="#2563eb" stroke="#1e3a8a"/>
+<text x="103" y="68" font-size="10" fill="#334155">open-source / paper artifact</text>
+<rect x="312" y="59" width="10" height="10" fill="#7c3aed" stroke="#4c1d95"/>
+<text x="327" y="68" font-size="10" fill="#334155">closed-source / hosted service</text>
+<path d="M572 64 l6 -6 l6 6 l-6 6 z" fill="#dc2626"/>
+<text x="590" y="68" font-size="10" fill="#334155">microglia (this repo, committed record)</text>
+<circle cx="842" cy="64" r="5" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<text x="853" y="68" font-size="10" fill="#334155">self-reported</text>
+<rect x="82" y="200.8" width="884" height="44.8" fill="#fef3c7" opacity="0.55"/>
+<text x="958" y="226.2" font-size="9.5" fill="#92400e" text-anchor="end">Oracle (evidence-only sessions) 82.4–87.0%</text>
+<line x1="82" y1="132.5" x2="966" y2="132.5" stroke="#b91c1c" stroke-dasharray="6 4" opacity="0.8"/>
+<text x="90" y="127.5" font-size="9.5" fill="#b91c1c">94.0% reference line (not SOTA; +6.0 pp vs microglia)</text>
+<rect x="130.8" y="98.2" width="10" height="10" fill="#ffffff" stroke="#4c1d95" stroke-width="1.3"/>
+<text x="145.8" y="97.2" font-size="9.5" fill="#1f2937" text-anchor="start">Supermemory 97% / 720</text>
+<rect x="474.6" y="111.9" width="10" height="10" fill="#ffffff" stroke="#4c1d95" stroke-width="1.3"/>
+<text x="489.6" y="150.9" font-size="9.5" fill="#1f2937" text-anchor="start">MaxiMem Synap 95.6% / 7,400</text>
+<rect x="681.1" y="119.0" width="10" height="10" fill="#ffffff" stroke="#4c1d95" stroke-width="1.3"/>
+<text x="676.1" y="108.0" font-size="9.5" fill="#1f2937" text-anchor="end">Mastra Observational Memory 94.87% / 30,000</text>
+<circle cx="466.8" cy="128.6" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.3"/>
+<text x="456.8" y="142.6" font-size="9.5" fill="#1f2937" text-anchor="end">Mem0 (Apr 2026) 94.4% / 6,787</text>
+<circle cx="364.5" cy="187.1" r="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.3"/>
+<text x="354.5" y="177.1" font-size="9.5" fill="#1f2937" text-anchor="end">SmartSearch (gpt-4.1-mini) 88.4% / 3,392</text>
+<circle cx="341.4" cy="196.8" r="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.3"/>
+<text x="351.4" y="210.8" font-size="9.5" fill="#1f2937" text-anchor="start">Memora (same harness) 87.4% / 2,900</text>
+<circle cx="253.6" cy="354.8" r="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.3"/>
+<text x="263.6" y="346.8" font-size="9.5" fill="#1f2937" text-anchor="start">Zep / Graphiti (gpt-4o) 71.2% / 1,600</text>
+<circle cx="198.3" cy="401.6" r="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.3"/>
+<text x="208.3" y="415.6" font-size="9.5" fill="#1f2937" text-anchor="start">Mem0 old (reproduced) 66.4% / 1,100</text>
+<circle cx="884.4" cy="409.4" r="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.3"/>
+<text x="874.4" y="401.4" font-size="9.5" fill="#1f2937" text-anchor="end">Full-context baseline 65.6% / 115,000</text>
+<path d="M535.2 183.0 l2.5 5.5 l6 0.8 l-4.5 4 l1.2 6 l-5.2 -3 l-5.2 3 l1.2 -6 l-4.5 -4 l6 -0.8 z" fill="#dc2626" stroke="#7f1d1d"/>
+<text x="547.2" y="203.0" font-size="10.5" font-weight="700" fill="#b91c1c">microglia 88.0% / 10,785</text>
+<text x="547.2" y="216.0" font-size="9.5" fill="#b91c1c">R500 48k arm, CNY 2.9952</text>
+<text x="18" y="538" font-size="9.5" fill="#6b7280">Omitted (no comparable tokens/query figure): MemCog 95.8, Agent Zero Memory 95.60, Engram 95.8, Hindsight 91.4, Memoria 88.78, MemOS 89.2, Full-context 92.0 (Vectorize board).</text>
+</svg>

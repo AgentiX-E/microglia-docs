@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="940" height="430" fill="#ffffff"/>
+<text x="18" y="26" font-size="14" font-weight="600" fill="#111827">R520 — write-side facts: the cheap k=1 probe recovers 0 of 8 and costs CNY 0.0511</text>
+<text x="18" y="46" font-size="10.5" fill="#6b7280">Off-peak deepseek-flash rates, log scale CNY. The k=1 probe stopped the 500-task purchase before it started.</text>
+<line x1="340.0" y1="62" x2="340.0" y2="350" stroke="#eef2f7"/>
+<text x="340.0" y="368" font-size="10" fill="#6b7280" text-anchor="middle">CNY 0.01</text>
+<line x1="480.0" y1="62" x2="480.0" y2="350" stroke="#eef2f7"/>
+<text x="480.0" y="368" font-size="10" fill="#6b7280" text-anchor="middle">CNY 0.1</text>
+<line x1="620.0" y1="62" x2="620.0" y2="350" stroke="#eef2f7"/>
+<text x="620.0" y="368" font-size="10" fill="#6b7280" text-anchor="middle">CNY 1</text>
+<line x1="760.0" y1="62" x2="760.0" y2="350" stroke="#eef2f7"/>
+<text x="760.0" y="368" font-size="10" fill="#6b7280" text-anchor="middle">CNY 10</text>
+<line x1="900.0" y1="62" x2="900.0" y2="350" stroke="#eef2f7"/>
+<text x="900.0" y="368" font-size="10" fill="#6b7280" text-anchor="middle">CNY 100</text>
+<line x1="577.9" y1="62" x2="577.9" y2="350" stroke="#b45309" stroke-dasharray="6 4"/>
+<text x="581.9" y="58" font-size="10" fill="#b45309">probe cap 0.50</text>
+<line x1="728.9" y1="62" x2="728.9" y2="350" stroke="#b91c1c" stroke-dasharray="6 4"/>
+<text x="732.9" y="58" font-size="10" fill="#b91c1c">arm ceiling 6</text>
+<text x="18" y="100" font-size="10.5" fill="#111827">R520 A excluded-19 anatomy (zero calls)</text>
+<rect x="340.0" y="86" width="4.0" height="20" rx="3" fill="#059669" opacity="0.88"/>
+<text x="348.0" y="101" font-size="10.5" fill="#111827">actual CNY 0</text>
+<text x="18" y="154" font-size="10.5" fill="#111827">R520 B k=1 22-task probe (66 calls)</text>
+<rect x="340.0" y="140" width="93.2" height="20" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="441.2" y="155" font-size="10.5" fill="#111827">CNY 0.0511 / cap 0.50</text>
+<text x="18" y="208" font-size="10.5" fill="#111827">R514 k=1 full-split projection (500 calls)</text>
+<rect x="340.0" y="194" width="328.5" height="20" rx="3" fill="#7c3aed" opacity="0.88"/>
+<text x="676.5" y="209" font-size="10.5" fill="#111827">CNY 2.4514</text>
+<text x="18" y="262" font-size="10.5" fill="#111827">R506 22-task all-session pilot (1,050 calls)</text>
+<rect x="340.0" y="248" width="353.3" height="20" rx="3" fill="#d97706" opacity="0.88"/>
+<text x="701.3" y="263" font-size="10.5" fill="#111827">CNY 3.6850</text>
+<text x="18" y="316" font-size="10.5" fill="#111827">R519 shared-content full index (19,540 calls)</text>
+<rect x="340.0" y="302" width="530.9" height="20" rx="3" fill="#dc2626" opacity="0.88"/>
+<text x="878.9" y="317" font-size="10.5" fill="#111827">CNY 68.3774</text>
+<text x="18" y="396" font-size="10" fill="#6b7280">Recovery ladder on the 22 coverage misses: R506 all-session oracle 8/22, R514 k=1 covered upper bound 6/8, R520 realised 0/8.</text>
+<text x="18" y="416" font-size="10" fill="#6b7280">7 of 22 rendered notes packs were empty (31.8%) despite 193 extracted notes, discarding 55 notes; 74,365 of 85,922 prompt tokens were cached (86.55%).</text>
+</svg>
