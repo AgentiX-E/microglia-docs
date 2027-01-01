@@ -1136,3 +1136,19 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 7. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 0，累计付费约 **¥11.6345**（R506 上限 CNY 6、R508 上限 CNY 3 在途）。
 **CI 与巡检。** microglia 提交 `aab5307b` → ci `53073466277` **success**（2027-01-01T02:06:04Z–02:28:17Z，约 22m13s）；docs 提交 `2f5dde77` → docs ci `53076013997` **success**（2027-01-01T02:29:02Z–02:29:17Z，约 15s）；R510 读数评论 `8271137495`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8271137495）。巡检：microglia 仅 issue #1、无开放 PR；docs 无 issue/PR。
    **下一步 R511：** 读 R506 写侧抽取试点与 R508 读侧自检试点的产物（04:00 UTC off-peak 窗口），按各自预注册门禁记 outcome；若两试点均不过门，则对 20 个写侧结构目标（truncated/numeric）与 20 个 read-rehearsal 结构目标重排下一候选。
+
+## R511 — 同臂重测噪音带：20–23/500 题分歧、净漂移 ≤11 题（2.20pp）；两条 rung 在带外、8 题门在带内（CNY 0）
+
+**做了什么。** 预注册 `prereg/R511-longmemeval-replicate-noise.md`（三条同臂重测对、band 定义与四类反驳先写定）；新增 `packages/microglia/src/eval/longmemeval-replicate-noise.ts`（schema `microglia.longmemeval-replicate-noise/1`，metric `longmemeval-replicate-noise@same-arm-replicate-band@zero-call/1`，5 条局限）、`bin/longmemeval-replicate-noise.ts`（`--derive / --write / --check`）、14 测试（四维 100/100/100/100）；夹具 `eval/fixtures/longmemeval-replicate-noise.json`（7 份记录 × 500 题的 prompt sha256 与判定，不含答案文本）、记录 `eval/results/poc-longmemeval-replicate-noise-r511.json`；接入 `pnpm check` 与 `ci.yml`；耦合账本 **503 modules / 206,748 lines**；README 层表 eval **354 / 164,874**；README R511 段、`docs/BENCHMARKS.md` R511 节、`docs/USER-GUIDE.md` §64；图 `figures/r511-gantt.svg`（docs）。
+
+1. **问题。** 14 个已提交 LME 臂里有 3 个被跑过两次（同 arm id、同 500 题、同模型同 judge）：window 394/396、budget32k 415/426、polarity 401/393；而预算梯子的两条 rung（R496 +19、R500 +14）与两个候选门（R508 8 题、R509 16 题）都是按「题数」写的。不知道同臂重测本身有多少分歧，就无法把机制与 provider 非确定性分开。
+2. **口径。** 以 `promptSha256` 为同一性检验：哈希相同的题，送给模型的上下文逐字节相同，此时判定翻转只能是噪声。三条重测对与两条梯子对按题 id 对齐，统计 promptMatched / bothCorrect / bothWrong / aOnly / bOnly / discordant / 净差 / 双侧精确符号检验（等价于 McNemar 精确检验）；每个计数同时给全量 500 与 prompt 匹配子集两份，并带每份记录的 CNY 成本。
+3. **结果。** 身份：budget32k 500/500、window 500/500 匹配；polarity 486/500（该臂在部分题重渲染后重跑）。分歧：budget32k 23 题（4.60pp，净 +11，p 0.0347）、polarity 22 题（4.40pp，净 −8，p 0.1338）、window 20 题（4.00pp，净 +2，p 0.8238）；匹配子集上为 23/21/20 题、净 +11/−7/+2。
+4. **判定。** band = 11 题（2.20pp），最大分歧 23 题（4.60pp）；两条梯子 rung（+19、+14）都在带外；**8 题 R508 自检门落在带内**、16 题 R509 可翻转池落在 23 题分歧内且高于 band；`ladderOutsideBand=true`、`dispatchRecommended=false`。
+5. **反直觉一条。** budget32k 同臂重测的 11 题净漂移单独就有 p=0.0347：在本车道上，单次 500 题抽样的朴素 p<0.05 可以被纯非确定性满足——这正是每个 rung 必须先注册的原因。
+6. **成本。** 同一 prompt 两次花费不同：budget32k CNY 3.0233/1.0253、window 2.1665/1.0512、polarity 2.8649/2.5150；命中前缀缓存的是第二抽。
+7. **局限。** band 是 3 对重测在单一夹具/单一模型/单一 judge 上的观测区间，不是置信区间；哈希相同只证明上下文一致，未比较答案文本；polarity 有 14 题重渲染；梯子每条仍是单抽，超过 band 不等于证明机制；零调用、`dispatchRecommended` 恒 false。
+8. **质量。** 新模块 14 测试 100/100/100/100；`eval:longmemeval-replicate-noise -- --check --record poc-longmemeval-replicate-noise-r511` 通过；`prereg-pack`、`memory-lane-defaults`、`readme-layers`、`docs-commands`、`resolution`、`coupling-check`、`claim-check` 通过；本地全量 `pnpm check` 全绿：**661 files / 12,561 passed / 3 skipped**，四维覆盖 **99.92 / 99.70 / 99.96 / 99.92**。
+9. **未做。** 未发布 npm 包（按用户要求暂缓）、未做 P4、未做 R481；版本 1.0.0、`release.yml` 未动；本轮 CNY 0，累计付费约 **¥11.6345**（R506 上限 CNY 6、R508 上限 CNY 3 在途）。
+**CI 与巡检。** microglia 提交 `80118447` → ci `53080284853` **success**（2027-01-01T03:09:31Z–03:31:33Z，约 22m02s）；docs 提交 `PENDING` → docs ci `PENDING`；R511 读数评论 `8272156371`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8272156371）。巡检：microglia 仅 issue #1（开放，host integration contract）、无开放 PR；docs 无开放 issue/PR；两仓的 secret scanning / dependabot 仍为 disabled（需 Org 管理员开启，记录在案）。
+   **下一步 R512：** 原计划的「读 R506/R508」顺延为 R512（两者在等 04:00 UTC off-peak 窗口，R511 因该阻塞插入零调用研究）：读两份记录对其预注册门禁记 outcome；若 R506 `proceed` 则设计选择性写侧方案；并安排对认领 48k 臂的一次复制（CNY ~3、off-peak）为它的单抽区间定界。
