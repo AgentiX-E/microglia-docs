@@ -38659,4 +38659,4 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 10. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；**本轮 CNY 0**（累计约 **¥24.1504**）；密钥未入库；产品侧零改动（模块只在 eval 层）。
 11. **时间。** 20:58–21:13 GMT+8 预注册/模块/bin/测试/夹具/记录/文档；21:14–21:27 全量 `pnpm check`（13m54s，EXIT 0）；21:27:11Z 推送（`608dfad2`）；21:28Z 起 CI 监控；21:50 前后评论与 docs 同步。
 12. **产物。** 预注册 `prereg/R519-longmemeval-shared-index-ledger.md`；模块 `packages/microglia/src/eval/longmemeval-shared-index-ledger.ts`；bin `.../bin/longmemeval-shared-index-ledger.ts`；测试 `longmemeval-shared-index-ledger.test.ts`（104）、`...-bin.test.ts`（5）；夹具 `eval/fixtures/longmemeval-shared-index-ledger-r519.json`（191 KB）；记录 `eval/results/poc-longmemeval-shared-index-ledger-r519.json`（5.9 KB）；图 `figures/r519-gantt.svg`。
-    **docs 同步：** _待回填_
+    **docs 同步：** 提交 `1dcca346` → docs ci `53147142567` **success**（2027-01-01T13:46:46Z–13:47:00Z）。
