@@ -4,7 +4,7 @@
 
 > **Abstract (EN).** The mechanism half of Microglia ships today; the product half — the layers a host
 > needs to run an evaluation and analytics loop on top of it — does not. This plan converts the
-> product design into 38 single-round deliverables (`PR1`–`PR38`) under seven phases (`P0`–`P7`), with a
+> product design into 38 single-round deliverables (`PR1`–`PR38`) as phase `P0` plus six parallel lines (`A`–`F`), with a
 > stateless server, one storage contract, a single-node default backend, a competitor parity matrix over
 > 42 named cases, an authoritative-method test matrix, and a CNY cap of 8. Engineering is CNY 0; paid
 > runs are capped per round and only after a zero-cost gate. The SOTA line (`R528` onward) runs in
@@ -17,7 +17,7 @@
 1. **产品侧缺的不是骨架，而是六层能力**：`./ingest`（OTLP 归一化 + 宿主 profile）、`./factory`（评测集资产）、`./annotate`（标注队列 + 在线评估）、`./grader`（评分器 + 校准）、`./runner`（执行 + 比较）、`./analytics`（产品度量）。现有 13 条业务子路径、控制面 13 条命令、服务端 6 类存储适配器全部保留。
 2. **服务端必须先变成「无状态 + 存储端口注入」**：`createMicrogliaApp({ storage, clock })` 返回一个自带 `fetch` 的 Hono 应用，不持有模块级可变状态，可独立监听，也可直接挂到 Express / Fastify / Next Route Handler / 任何 Node 后端；重启后状态只由存储决定。
 3. **存储层一条契约**：`@agentix-e/microglia-server/storage` 定义能力切分的端口（`kv` / `log` / `tx?` / `scan`），宿主可实现并注入；**默认单机后端** `sqliteStorage` 默认走 `node:sqlite`（零依赖，仓库已在用），`better-sqlite3` 作为**可选 peer**（Node 20 宿主、需要扩展函数或事务助手时）。
-4. **并行结构**：`P0`（5 轮，11.5 h，¥0）串行阻塞全部；之后 A–D 四条线可并行，E 跟随接口、F 跟随 A/B/C；产品侧合计 **38 轮 / 85.5 h 工作量 / 关键路径约 44 h（≈4 个工作日）/ CNY ≤ 8.0**。
+4. **并行结构**：`P0`（5 轮，11.5 h，¥0）串行阻塞全部；之后 A–D 四条线可并行，E 跟随接口、F 跟随 A/B/C；产品侧合计 **38 轮 / 85.5 h 工作量 / 关键路径约 45 h（≈4 个工作日）/ CNY ≤ 8.0**。
 5. **与 SOTA 线同跑**：`R528` 零调用 48k 残差解剖（3 h，¥0）与 `P0` 并行；付费臂仍按原门禁，单臂 ≤¥3。两线共享付费预算上限，任一超限即停。
 
 ---
@@ -395,7 +395,7 @@ gantt
 | E | 与 A/B/C/D 并行，PR32 需各线接口 | PR31 只需 PR5 | 8.0 h |
 | F | 可在 A/B/C 完成后立即开始；PR38 需 D 完成 | PR35 需 PR11/17/21 | 9.0 h |
 
-**时间结论**：单执行器串行 85.5 h；双并行槽约 48 h；四并行槽关键路径 **11.5 + 19 + 9 + 合并/CI ≈ 44 h（≈4 个工作日，按 11 h/日）**。加 S 线的 R528（3 h，¥0，可与 P0 并行）不改变关键路径。
+**时间结论**：单执行器串行 85.5 h；双并行槽约 48 h；四并行槽关键路径 **11.5 + 19 + 9 + 合并/CI ≈ 45 h（≈4 个工作日，按 11 h/日）**。加 S 线的 R528（3 h，¥0，可与 P0 并行）不改变关键路径。
 
 ---
 
@@ -470,7 +470,7 @@ gantt
 | 8 | S | R529 影子定价确认（条件：R528 过门） | 与 P 并行 | 2 h | 0 |
 | 9 | P | F 通用装配指南 + 示例宿主 + conformance + 试点（PR35–PR38） | 需 A/B/C 完成；PR38 需 D | 9.0 h | ≤5.0 |
 | 10 | S | R530 / R531 付费配对臂与复现（条件：影子门通过） | 与 P 并行，付费串行 | 4 h | ≤6.0 |
-| 11 | 合并 | 汇合里程碑 M1–M7 + 发布门 + 两仓文档同步与巡检 | 每轮尾随 | 约 6 h | 0 |
+| 11 | 合并 | 汇合里程碑 M1–M7 + 发布门 + 两仓文档同步与巡检 | 每轮尾随 | 约 5.5 h | 0 |
 
 **合计**：P 线 38 轮 / 85.5 h / ≤¥8.0；S 线最多 4 轮 / 11 h / ≤¥6.0；并行后墙钟约 44–48 h。
 

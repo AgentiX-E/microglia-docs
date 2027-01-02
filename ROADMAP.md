@@ -15,7 +15,7 @@ Status as of **2026-11-08**.
 | **S2 Public benchmarks** | Does it beat the same backbone on published data? | **read at n=352: no benefit (−2.84pp)** | BIRD-Interact +5pp at n=600; nvBench 2.0 +3pp; no memory-substrate regression |
 | **S3 SOTA push** | Can it lead a named benchmark, not merely improve on a baseline? | **frozen** (2026-11-08) | preregistered result beating the published best under the same protocol |
 | **S2c Lane roles** | Which lane may supply product evidence, and which may only falsify? | **fixed 2026-11-08** | a number from one lane may not be quoted as the other's; τ² same-domain is the evidence lane, BIRD the hostile case |
-| **P0–P7 Product lines** | Does the host get a stateless server, a storage contract, six product subpaths and a parity suite? | **planned 2027-01-02, 38 rounds (`PR1`–`PR38`)** | `PRODUCT-ROADMAP.md`: all 42 competitor cases and the seven release gates green; product-side paid cap CNY 8 |
+| **P0 + A–F Product lines** | Does the host get a stateless server, a storage contract, six product subpaths and a parity suite? | **planned 2027-01-02, 38 rounds (`PR1`–`PR38`)** | `PRODUCT-ROADMAP.md`: all 42 competitor cases and the seven release gates green; product-side paid cap CNY 8 |
 
 The product line has its own execution document: **`PRODUCT-ROADMAP.md`** carries the storage contract, the
 stateless-server rules, the npm choice for the single-node backend, the 42-case competitor parity matrix

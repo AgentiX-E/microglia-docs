@@ -29,7 +29,7 @@ An iteration is only recorded as closed when its CI is green and its artefacts a
 | R23 Evidence ablation (positive control) | **closed** — the hint is worth **+24.86pp** (96/9, p < 0.0001, CI [19.71, 30.00]), three times the registered bar, so the panel is calibrated and the twenty-two nulls above it stand; and the pack is **−4.86pp with the hint present but +1.14pp without it**, with an interaction of **−6.00pp [−10.57, −1.71]**, so the cost was always the competition and never the note | R24: the same 2×2 in the literature's units |
 | R24 Dev 2×2 (n = 1,534) | **closed** — the hint is worth **+17.60pp [15.38, 19.82]** on the whole split and **+22.99pp [19.21, 26.77]** on the moderate-and-challenging mixture minidev keeps, so 24.86 was **composition, not inflation**; the pack is **+0.59pp** with the hint and **−0.72pp** without it, both indistinguishable from zero and from each other; and the interaction is **−1.30pp [−3.06, +0.46]**, so the competition mechanism is **demoted to a single-run observation** under R24's own clause | R25: redirected to selection work — the substitution question lost its premise |
 
-| Product lines P0–P7 (`PRODUCT-ROADMAP.md`) | **planned 2027-01-02**: 38 rounds `PR1`–`PR38`, 85.5 h, CNY ≤ 8; P0 (stateless server + storage contract + default SQLite backend) blocks A–F | P0.0 plan landed; next is PR1 (storage contract + conformance + memory adapter) |
+| Product lines P0 + A–F (`PRODUCT-ROADMAP.md`) | **planned 2027-01-02**: 38 rounds `PR1`–`PR38`, 85.5 h, CNY ≤ 8; P0 (stateless server + storage contract + default SQLite backend) blocks A–F | P0.0 plan landed; next is PR1 (storage contract + conformance + memory adapter) |
 
 ## Iteration log
 
@@ -38852,7 +38852,7 @@ gold-selected 127/150；角色构成 assistant-only 33 / user-only 5 / both 60 /
 
 ## 产品侧推进（PRODUCT-ROADMAP）
 
-**写于 2027-01-02 GMT+8。** 产品侧执行计划已并入本仓库：`PRODUCT-ROADMAP.md`。它把产品设计文档落成 38 个单轮交付（`PR1`–`PR38`，七阶段 `P0`–`P7`），并写清三件用户特别指定的事：服务端无状态与嵌入形态、`microglia-server/storage` 单一存储契约、默认单机后端与 npm 选型。
+**写于 2027-01-02 GMT+8。** 产品侧执行计划已并入本仓库：`PRODUCT-ROADMAP.md`。它把产品设计文档落成 38 个单轮交付（`PR1`–`PR38`，`P0` + 六条线路 `A`–`F`），并写清三件用户特别指定的事：服务端无状态与嵌入形态、`microglia-server/storage` 单一存储契约、默认单机后端与 npm 选型。
 
 | 项 | 结论 |
 |---|---|
