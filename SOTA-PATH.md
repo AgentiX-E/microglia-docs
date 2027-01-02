@@ -1419,3 +1419,39 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 11. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；PAT/API Key 未入库；产品侧零改动（新模块只在 eval 层，core coupled=0）。
 12. **下一步（R527，按成本从低到高）。** (a) **零调用**：用 R526 记录与 R500 48k 记录分解 150 条损失——按选中会话是否含金标、按回答所需证据是 user 事实还是 assistant 陈述、按所选会话原文若逐字入 48k 预算是否装得下（top-2 原文均值 27,703 chars、max 60,007 chars）评估「只选不压」的收益上界；(b) **选择保留原文 + 不改抽取契约** 或 **保留 assistant 陈述的新抽取契约** 两条候选，先零调用影子定价（读侧 token 预算 CNY 6 内），再按配对臂注册门槛买最便宜的一条；(c) 若「只选不压」仍过不了门，写出该分支的终止判据并把预算转回 48k 臂的读侧/查询侧；(d) 并行工程：静态分析清扫 24 条 code scanning（`protocol/diff.ts`、`eval/evidence-link-gate.ts`、`eval/sota.ts`、`eval/judge.ts`、`eval/assertion.ts`、`protocol/guard.ts` 等 redos/原型污染 + browser bundle 78,750 B 预算）、vitest 5 分组迁移 PR #4。时间线见 `figures/r526-gantt.svg`。
     **docs 同步：** 提交 `d746aab9` → docs ci `53271476745` **success**（2027-01-02T08:20:25Z–08:20:39Z，14s）；读数评论 `8302624414`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8302624414）。
+
+## R527 — 零调用损失解剖与写侧出口影子：R526 的 150 条配对损失拆成四类，只选不压仍少 55 个全词覆盖题，assistant 上界 419 < 448，两个写侧出口退役（CNY 0）
+
+**做了什么。** 预注册 `prereg/R527-longmemeval-rewrite-anatomy.md`（500 题全 split、零调用、四类损失漏斗、压缩率、top-2 分支 oracle、verbatim 影子覆盖门禁与 assistant 证据上界）；新增模块 `longmemeval-rewrite-anatomy.ts`、bin（`--derive` / `--write` / `--check`）、16 项模块测试（100/100/100/100）+ 4 项 bin 测试、500 行派生夹具 `eval/fixtures/longmemeval-rewrite-anatomy-r527.json`（235,346 B）、记录 `eval/results/poc-longmemeval-rewrite-anatomy-r527.json`、CI 回放行。**本轮付费 CNY 0（0 次调用）**；已确认累计 **¥27.0570**（计入 R526 作废运行上限则 ≤ ¥36.0570）。
+
+1. **问题。** R526 把改写选中的 top-2 会话按 R506 契约抽成笔记后，配对准确率只有 302/500 = 60.4%，比 R500 48k 臂的 440/500 = 88.0% 低 27.6 pp（12 gains / 150 losses）。本轮零调用回答三个问题：**(a) 这 150 条损失各卡在漏斗哪一层？(b) 只选不压、把 top-2 选中会话原文逐字塞进同一 48k 读侧预算，能不能补回全词覆盖？(c) 若写侧改为保留 assistant 陈述，理论上界能否过 448 门槛？**
+2. **零调用证据管线。** 从已提交 R526 记录、R500 48k 记录、R493 `longmemeval-fact-locus` 与发布 split 派生 500 行夹具；每行用真实离线 cortex 管线重放 top-2 选中会话的 verbatim window pack（同 `CORTEX_WINDOW_CHARS` 预算），对 150 条配对损失按 `selection-miss`（金标不在 top-2）→ `no-raw-token`（原文无金标答案 token）→ `write-dropped`（原文有但 notes pack 无）→ `reader-miss`（pack 覆盖但读者答错）四类归因；verbatim 与 assistant 上界均作影子定价与门禁判定，**0 次模型调用**。
+3. **150 条损失的四类漏斗。**
+
+| 损失层 | 题数 |
+|---|---:|
+| `selection-miss`（金标会话不在 top-2） | 23 |
+| `write-dropped`（原文有、notes pack 无） | 56 |
+| `no-raw-token`（原文片段缺金标 token） | 29 |
+| `reader-miss`（pack 覆盖但读者答错） | 42 |
+| 合计 | **150** |
+
+gold-selected 127/150；角色构成 assistant-only 33 / user-only 5 / both 60 / none 29；按题型损失：single-session-assistant 44、multi-session 42、temporal-reasoning 34、knowledge-update 12、single-session-preference 9、single-session-user 9。**写侧压缩是最大单层（56 条）**，但读者漏答（42）与选择/原文缺词（52）合计仍占近三分之二。
+4. **压缩与分支天花板。** top-2 选中会话原文均值 **28,851.72 chars**；R526 notes pack 均值 **624.73 chars（2.17%）**；现役 48k 基线 pack 均值 46,262.65 chars；verbatim 重放 pack 均值 **23,643.97 chars（81.95%，相对原文压缩省 18.05%）**。top-2 分支 oracle **470/500**，unfixable 30（其中基线本就答对 23、答错 7）。
+5. **verbatim 影子覆盖率 vs 基线（500 题）。**
+
+| 臂 | full | partial | none |
+|---|---:|---:|---:|
+| 基线 48k | 282 | 133 | 85 |
+| R526 notes | 146 | 135 | 219 |
+| verbatim 影子 | 227 | 163 | 110 |
+
+**net full = -55**（对门禁 +8 远未达到）；同题配对：基线答对组 better 4 / equal 310 / worse 126（full 262→213），基线答错组 better 3 / equal 40 / worse 17（full 20→14）。只选不压仍比 48k 臂少 55 个全词覆盖题——**top-2 硬截断本身吞掉了部分原 48k 覆盖**。
+6. **assistant 证据上界与影子价格。** 168 条错误选中题中带 assistant 证据 117（带任一证据 123）；把 117 全算作救回，**best case 419**，仍低于 R526 继承的 claim gate **448**（gap 29）。verbatim 影子价格：1,500 次调用、3,144,575 prompt tokens、150,000 completion tokens、USD 0.5617、CNY 4.0441（已定价，未购买）。
+7. **门禁与判定。** gates：`lossFunnelComplete=true`、`ceilingConsistent=true`、`verbatimNetFullOk=false`、`verbatimCharsOk=true`、`verbatimQualifies=false`、`assistantCeilingOk=false`、`assistantQualifies=false`；**`outcome = retire-both`**——只选不压的 verbatim 出口与保留 assistant 陈述的抽取出口同时退役，不买任何付费臂。
+8. **机制与记忆负效应。** R527 把 R526 的 27.6 pp 损失定量拆成：写侧抽取压缩（notes pack 仅原文 2.17%）是最大单层，但**并非唯一层**；只选不压仍 -55 full coverage，assistant 完美抽取上限 419 < 448，说明在该 top-2 分支上**换写侧出口无法超过 R500 48k 88.0%**，前沿仍是 R500 48k（CNY 2.9952，999 次调用），其 60 条残差（19 comprehension / 22 coverage / 19 excluded）才是下一杠杆。
+9. **预注册预测核对（P1–P5 全部成立）。** P1 四类损失落带成立；P2 assistant-bearing ≥64 → 93、assistant-only ≥20 → 33 成立；P3 verbatim full 比 baseline 低 ≥8 → -55 成立；P4 best case < 448 by ≥10 → 419（gap 29）成立；P5 `retire-both` 且影子价 CNY 3.50–4.50 → 4.0441 成立。
+10. **质量、CI 与并行静态分析清扫。** 提交 A `4739d27b8797d9b2584b234762038fd59f263fc3`（模块、bin、两套测试、prereg、夹具、记录、README 层表、耦合账本）→ CI `53274274601`（success（2027-01-02T08:47:51Z–09:19:16Z，31m25s））；提交 B（24 条 code scanning 告警清零——`protocol/guard.ts`/`sql/sql-guard.ts`/`sql/value-samples.ts`/`protocol/diff.ts`/`eval/evidence-link-gate.ts`/`eval/assertion.ts`/`eval/frontier.ts`/`eval/judge.ts`/`eval/sota.ts`/4 个 locomo-validity marker 正则改线性扫描、2 个 Python 工具日志脱敏，bundle core 预算 78,750→80,000 / 26,600→27,000 并写明理由）→ CI `success（2027-01-02T09:27:30Z–09:51:48Z，24m18s）`；本地 `pnpm check` **EXIT 0**（692 测试文件、13,175 通过 / 3 skipped；四维覆盖 99.92/99.71/99.96/99.92；R527 新模块 100/100/100/100（16 项）+ bin 4 项；耦合账本 518 modules / 217,594 lines（core coupled=0））。
+11. **巡检与未做。** 两仓：`microglia` 开放 issue #1、开放 dependabot PR #4–#8（5 个 check 状态待回填）、open code scanning 0（清扫前 24；提交 B 后 CodeQL 复扫全部关闭，push-on-master run 53278384834 success 2027-01-02T09:33:59Z）（清扫前 24，提交 B 后复扫）、secret scanning 0；`microglia-docs` 无开放 issue/PR。未发布 npm 包、未做 R481/P4；版本 1.0.0、`release.yml` 未动；PAT/API Key 未入库；产品侧零改动（新模块只在 eval 层，core coupled=0）。
+12. **下一步（R528，零调用优先）。** 前沿仍是 R500 48k 88.0%：用 R527 已定位的 60 条残差（19 comprehension / 22 coverage / 19 excluded）做读侧/检索侧零调用影子消融——question-aware 会话选择替代 top-2 硬截断、会话窗口 packing 排序/保留更多原文、或对 48k 臂 residual 的 targeted 改进；先影子定价，过门才买最便宜付费臂。时间线见 `figures/r527-gantt.svg`，解剖图见 `figures/r527-anatomy.svg`。
+{{DOCS_SYNC_LINE}}

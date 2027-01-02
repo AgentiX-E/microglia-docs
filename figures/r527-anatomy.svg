@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="620" viewBox="0 0 1240 620" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="30" font-size="15" font-weight="700" fill="#111827">R527 - R526 lost on the write-side funnel, and select-only verbatim still misses 55 full-coverage tasks (zero-call, CNY 0)</text>
+<text x="24" y="48" font-size="10.5" fill="#6b7280">500 paired tasks. Losses decomposed on the recorded R526/R500 records; verbatim and assistant ceilings are shadow prices, not a paid run.</text>
+<text x="40" y="91" font-size="11.5" font-weight="600" fill="#374151">150 paired losses by funnel class</text>
+<text x="40" y="117" font-size="10.2" fill="#374151">selection-miss (gold session not in top-2)</text>
+<rect x="40" y="124" width="84.3" height="16" rx="3" fill="#b45309" opacity="0.88"/>
+<text x="134.6" y="137" font-size="10.5" font-weight="700" fill="#111827">23</text>
+<text x="40" y="175" font-size="10.2" fill="#374151">write-dropped (raw has gold, pack does not)</text>
+<rect x="40" y="182" width="205.3" height="16" rx="3" fill="#b91c1c" opacity="0.88"/>
+<text x="258.9" y="195" font-size="10.5" font-weight="700" fill="#111827">56</text>
+<text x="40" y="233" font-size="10.2" fill="#374151">no-raw-token (gold token absent from raw)</text>
+<rect x="40" y="240" width="106.3" height="16" rx="3" fill="#6b7280" opacity="0.88"/>
+<text x="157.2" y="253" font-size="10.5" font-weight="700" fill="#111827">29</text>
+<text x="40" y="291" font-size="10.2" fill="#374151">reader-miss (pack covers, reader misses)</text>
+<rect x="40" y="298" width="154.0" height="16" rx="3" fill="#2563eb" opacity="0.88"/>
+<text x="206.2" y="311" font-size="10.5" font-weight="700" fill="#111827">42</text>
+<text x="40" y="367" font-size="9.8" fill="#4b5563">gold-selected 127/150 | assistant-only 33 | user-only 5 | both 60 | none 29</text>
+<text x="40" y="383" font-size="9.8" fill="#4b5563">top-2 branch oracle 470/500 | unfixable 30 (base-correct 23, wrong 7)</text>
+<text x="400" y="91" font-size="11.5" font-weight="600" fill="#374151">full / partial / none coverage over 500 answers</text>
+<text x="400" y="125" font-size="10.5" font-weight="600" fill="#111827">baseline 48k</text>
+<rect x="400.0" y="133" width="203.0" height="24" fill="#0f766e" opacity="0.78"/>
+<text x="501.5" y="149" font-size="10" text-anchor="middle" fill="#ffffff">282</text>
+<rect x="603.0" y="133" width="95.8" height="24" fill="#f59e0b" opacity="0.65"/>
+<text x="650.9" y="149" font-size="10" text-anchor="middle" fill="#111827">133</text>
+<rect x="698.8" y="133" width="61.2" height="24" fill="#e5e7eb" opacity="1"/>
+<text x="729.4" y="149" font-size="10" text-anchor="middle" fill="#111827">85</text>
+<text x="400" y="171" font-size="9.5" fill="#6b7280">full 282 | partial 133 | none 85</text>
+<text x="400" y="203" font-size="10.5" font-weight="600" fill="#111827">R526 notes</text>
+<rect x="400.0" y="211" width="105.1" height="24" fill="#b91c1c" opacity="0.78"/>
+<text x="452.6" y="227" font-size="10" text-anchor="middle" fill="#ffffff">146</text>
+<rect x="505.1" y="211" width="97.2" height="24" fill="#f59e0b" opacity="0.65"/>
+<text x="553.7" y="227" font-size="10" text-anchor="middle" fill="#111827">135</text>
+<rect x="602.3" y="211" width="157.7" height="24" fill="#e5e7eb" opacity="1"/>
+<text x="681.2" y="227" font-size="10" text-anchor="middle" fill="#111827">219</text>
+<text x="400" y="249" font-size="9.5" fill="#6b7280">full 146 | partial 135 | none 219</text>
+<text x="400" y="281" font-size="10.5" font-weight="600" fill="#111827">verbatim shadow</text>
+<rect x="400.0" y="289" width="163.4" height="24" fill="#4f46e5" opacity="0.78"/>
+<text x="481.7" y="305" font-size="10" text-anchor="middle" fill="#ffffff">227</text>
+<rect x="563.4" y="289" width="117.4" height="24" fill="#f59e0b" opacity="0.65"/>
+<text x="622.1" y="305" font-size="10" text-anchor="middle" fill="#111827">163</text>
+<rect x="680.8" y="289" width="79.2" height="24" fill="#e5e7eb" opacity="1"/>
+<text x="720.4" y="305" font-size="10" text-anchor="middle" fill="#111827">110</text>
+<text x="400" y="327" font-size="9.5" fill="#6b7280">full 227 | partial 163 | none 110</text>
+<text x="400" y="357" font-size="10.5" font-weight="700" fill="#b91c1c">net full coverage vs baseline: -55 tasks (verbatim 227 vs 282)</text>
+<text x="400" y="375" font-size="9.8" fill="#4b5563">on base-correct: better 4 / equal 310 / worse 126 | full 262 -> 213</text>
+<text x="400" y="391" font-size="9.8" fill="#4b5563">on base-wrong: better 3 / equal 40 / worse 17 | full 20 -> 14</text>
+<text x="840" y="91" font-size="11.5" font-weight="600" fill="#374151">correct tasks against gates (500 total)</text>
+<text x="840" y="117" font-size="10" fill="#374151">R526 write arm</text>
+<rect x="840" y="123" width="145.0" height="14" rx="3" fill="#b91c1c" opacity="0.85"/>
+<text x="995.6" y="134" font-size="10.5" font-weight="700" fill="#111827">302</text>
+<text x="840" y="160" font-size="10" fill="#374151">assistant ceiling</text>
+<rect x="840" y="166" width="201.1" height="14" rx="3" fill="#7c3aed" opacity="0.85"/>
+<text x="1053.1" y="177" font-size="10.5" font-weight="700" fill="#111827">419</text>
+<text x="840" y="203" font-size="10" fill="#374151">claim gate</text>
+<rect x="840" y="209" width="215.0" height="14" rx="3" fill="#111827" opacity="0.85"/>
+<text x="1067.4" y="220" font-size="10.5" font-weight="700" fill="#111827">448</text>
+<text x="840" y="246" font-size="10" fill="#374151">R500 48k baseline</text>
+<rect x="840" y="252" width="211.2" height="14" rx="3" fill="#0f766e" opacity="0.85"/>
+<text x="1063.5" y="263" font-size="10.5" font-weight="700" fill="#111827">440</text>
+<text x="840" y="289" font-size="10" fill="#374151">top-2 oracle</text>
+<rect x="840" y="295" width="225.6" height="14" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="1078.2" y="306" font-size="10.5" font-weight="700" fill="#111827">470</text>
+<line x1="840" y1="216" x2="1080" y2="216" stroke="#111827" stroke-dasharray="4 3"/>
+<text x="840" y="345" font-size="9.8" fill="#4b5563">assistant ceiling 419 vs gate 448 (gap 29; evidence 117/168, any 123)</text>
+<text x="840" y="391" font-size="11.5" font-weight="600" fill="#374151">what the write side kept (mean chars / task)</text>
+<text x="840" y="419" font-size="9.8" fill="#374151">raw selected</text>
+<rect x="840" y="424" width="149.7" height="12" rx="3" fill="#374151" opacity="0.8"/>
+<text x="1000.4" y="434" font-size="9.8" font-weight="600" fill="#111827">28,852</text>
+<text x="840" y="453" font-size="9.8" fill="#374151">baseline pack</text>
+<rect x="840" y="458" width="240.0" height="12" rx="3" fill="#0f766e" opacity="0.8"/>
+<text x="1093.0" y="468" font-size="9.8" font-weight="600" fill="#111827">46,263</text>
+<text x="840" y="487" font-size="9.8" fill="#374151">verbatim shadow</text>
+<rect x="840" y="492" width="122.7" height="12" rx="3" fill="#4f46e5" opacity="0.8"/>
+<text x="972.7" y="502" font-size="9.8" font-weight="600" fill="#111827">23,644</text>
+<text x="840" y="521" font-size="9.8" fill="#374151">R526 notes pack</text>
+<rect x="840" y="526" width="3.2" height="12" rx="3" fill="#b91c1c" opacity="0.8"/>
+<text x="850.3" y="536" font-size="9.8" font-weight="600" fill="#111827">625</text>
+<rect x="32" y="544" width="1176" height="46" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+<text x="48" y="566" font-size="11.5" font-weight="700" fill="#991b1b">outcome: retire-both | 0 model calls | CNY 0</text>
+<text x="48" y="583" font-size="10" fill="#7f1d1d">verbatim net full -55 (gate +8), chars ok; assistant ceiling 419 &lt; 448; shadow price CNY 4.0441 for 1500 calls was priced but not bought.</text>
+<text x="24" y="608" font-size="9.5" fill="#6b7280">Record poc-longmemeval-rewrite-anatomy-r527 | fixture sha256 f4f39c62... | replay: pnpm eval:longmemeval-rewrite-anatomy -- --check --record poc-longmemeval-rewrite-anatomy-r527</text>
+</svg>
