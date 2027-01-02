@@ -38693,3 +38693,18 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 10. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；密钥未入库；产品侧零改动（新模块只在 eval 层，core coupled=0）。
 11. **产物与时间。** 预注册 `prereg/R521-longmemeval-read-loss-anatomy.md`；模块 `packages/microglia/src/eval/longmemeval-read-loss-anatomy.ts` 与 bin；夹具 `eval/fixtures/longmemeval-read-loss-anatomy-r521.json`；记录 `eval/results/poc-longmemeval-read-loss-anatomy-r521.json`；图 `figures/r521-funnel.svg`、`figures/r521-gantt.svg`。00:30–00:36 预注册 + 模块/测试；00:36–00:40 bin/夹具/记录；00:40–01:03 文档、耦合账本与全量 `pnpm check`；17:09Z 推送 `78efb376` → CI 绿；17:21Z–17:30Z R521.1 安全修补与推送 `baf27795`；17:44Z CI 失败定位（protocol 行数漂移）→ 17:46Z 推送 R521.2 `5aa8dc51`（README 7,938、耦合账本 212,909、dependabot 分组）；17:59Z 第二个 CI 失败定位（bundle `core` 78,804 / 78,750 B）→ 18:02Z 推送 R521.3 `bd8f80cb`（守卫收紧到 78,748 B）。
     **docs 同步：** 提交 `64b736af` → docs ci `53181174927` **success**（2027-01-01T18:32:39Z–18:32:53Z，14s）。
+
+## R522 — 放开读门也看不到新答案：四种候选策略全部停在 4/22，损耗在写入侧
+
+**做了什么。** 预注册 `prereg/R522-longmemeval-read-gate-relaxation.md`（零调用、CNY 0）回答 R521 留下的问题：144 条被读门丢掉的 note 里是否有 reader 能用的东西。新增模块 `longmemeval-read-gate-relaxation.ts`、bin（`--derive` / `--write` / `--check`）、72 项单元测试 + 4 项 bin 测试、夹具 `eval/fixtures/longmemeval-read-gate-relaxation-r522.json`（22 行）、记录 `eval/results/poc-longmemeval-read-gate-relaxation-r522.json`（模块与 bin 四维 **100/100/100/100**）。本轮付费 **CNY 0**，累计约 **¥24.2015**。
+
+1. **问题。** R521 把 74.6% 的损耗定位在候选生成，但没回答被丢掉的 144 条 note 是否携带答案或证据。两个读法都成立：读门是杠杆；或读门对答案惰性（notes 本身从未写下答案 token，任何读门都救不回来）。
+2. **方法：四个策略 + 缺失的上一阶段。** 全部确定性、零调用，仅用已提交的 R520 探针夹具与付费记录、R521 损失夹具派生 22 行。P0 走真实管线（`packOfNotesWithHits` + R521 候选谓词）并要求 22/22 行与 R521 逐字段一致；P1 全 notes；P2 内容 token 字符 3-gram Jaccard ≥ 0.05；P3 问题前导疑问词的固定 cue 表茎扩展（6 行表，最后一行兜底）。三个模拟策略共用同一排序（共享茎数降序、note 序号升序）与同一渲染器（`renderPackHits`、48 hit 上限、48,000 字符预算），唯一差异是候选集。新增 `answerInSession`：答案内容 token 是否出现在 R520 探针夹具 `selected[].statement`（即喂给抽取的会话原文）。
+3. **阶段表实测。** 答案 token 在**选中会话 9/22 → notes 4/22 → 全 notes pack 4/22**。即 5 道题在「会话 → note」之间丢了答案，13 道题的选中会话本就无答案 token。
+4. **四策略实测。** P0（shipped）：**49 candidates → 49 hits → 49 rendered，7 空包，answerInPack 4**（22/22 复现 R521）。P1 全 notes：**193 → 193 → 193，0 空包，answerInPack 4**。P2 模糊门：**47 → 47 → 47，6 空包，4**。P3 cue 扩展：**66 → 66 → 66，4 空包，4**。渲染**全部** 193 条 note 把 7 个空包清零，却仍不新增任何答案 token。
+5. **判定与预测证伪。** `outcome = write-bound`（每条策略 answerInPack 与 P0 相等、P1 渲染 193/193 且 0 空包、session 9 > notes 4，五条 verdict 全过），**不授权任何付费读门臂**，读门作为杠杆退役。预注册 5 条预测中：`answerInSession ≥ 8`（实测 9）、`answerInNotes = 4`、P0 复现、P1 = 193/0/4 均确认；**P2、P3 的候选量预测（60–90 / 70–110）被证伪为 47 / 66**——机制成立，幅度被高估。
+6. **对「记忆负效应」的含义。** 第九条量化线索：**读侧的「更多候选」并不能买回答案，写入阶段（抽取 note 时保留什么）与选择阶段（喂给抽取的会话是否含答案）才是瓶颈**。与 MEMFAIL 的 summary-bottlenecked 分支一致；也与 R521 一起把 microglia 的优化重心从检索策略移向「记忆写什么」。
+7. **质量与 CI。** 本地 `pnpm check` 退出码 0（**682 测试文件、13,030 通过 / 3 skipped**；四维覆盖 **99.92 / 99.71 / 99.96 / 99.92**）；新模块 + bin 四维 **100/100/100/100**（72+4 测试）；`prereg`(241)、`readme-layers`(7)、`check-chain`(2)、`memory-lane-defaults`(7) 通过；耦合账本重生成 **513 modules / 213,552 lines**（eval **364 / 171,662**，core coupled=0）。主提交 `67880703` CI `53221830408` **success**（2027-01-02T00:17:50Z–00:44:31Z，26m41s）。读数评论 `8294983903`。
+8. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；密钥未入库；产品侧零改动（新模块只在 eval 层）。
+9. **产物。** 预注册 `prereg/R522-longmemeval-read-gate-relaxation.md`；模块 `packages/microglia/src/eval/longmemeval-read-gate-relaxation.ts` 与 bin；夹具 `eval/fixtures/longmemeval-read-gate-relaxation-r522.json`；记录 `eval/results/poc-longmemeval-read-gate-relaxation-r522.json`；文档 `README.md` / `docs/BENCHMARKS.md` / `docs/USER-GUIDE.md` §74 / `eval/manifests/memory-lane-defaults.json`；图 `figures/r522-policies.svg`、`figures/r522-gantt.svg`。
+    **docs 同步：** _待回填_

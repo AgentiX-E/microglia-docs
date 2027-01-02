@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="396" viewBox="0 0 1080 396" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="30" font-size="15" font-weight="700" fill="#111827">R522 — relaxing the read gate adds candidates, never answers (22 tasks, zero calls)</text>
+<text x="24" y="48" font-size="10.5" fill="#6b7280">Left: candidate notes per policy (max 193). Right: tasks whose answer token survives each stage and each policy (max 22).</text>
+<text x="24" y="78" font-size="11" font-weight="700" fill="#111827">Candidates admitted / rendered notes (0-193)</text>
+<text x="24" y="109" font-size="10.5" fill="#111827">P0-gate (shipped)</text>
+<rect x="239" y="96" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="239" y="96" width="60.9" height="16" fill="#0f766e" rx="2" opacity="0.85"/>
+<text x="305.9" y="109" font-size="10" fill="#374151">49 cand</text>
+<text x="24" y="155" font-size="10.5" fill="#111827">P1-all-notes</text>
+<rect x="239" y="142" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="239" y="142" width="240.0" height="16" fill="#0f766e" rx="2" opacity="0.85"/>
+<text x="485.0" y="155" font-size="10" fill="#374151">193 cand</text>
+<text x="24" y="201" font-size="10.5" fill="#111827">P2-fuzzy (3-gram Jaccard&gt;=0.05)</text>
+<rect x="239" y="188" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="239" y="188" width="58.4" height="16" fill="#0f766e" rx="2" opacity="0.85"/>
+<text x="303.4" y="201" font-size="10" fill="#374151">47 cand</text>
+<text x="24" y="247" font-size="10.5" fill="#111827">P3-question-cue</text>
+<rect x="239" y="234" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="239" y="234" width="82.1" height="16" fill="#0f766e" rx="2" opacity="0.85"/>
+<text x="327.1" y="247" font-size="10" fill="#374151">66 cand</text>
+<text x="560" y="78" font-size="11" font-weight="700" fill="#111827">Answer token survives: stage (0-22 tasks)</text>
+<text x="560" y="109" font-size="10.5" fill="#111827">answer token in selected session</text>
+<rect x="790" y="96" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="790" y="96" width="98.2" height="16" fill="#2563eb" rx="2" opacity="0.85"/>
+<text x="894.2" y="109" font-size="10" fill="#374151">9/22</text>
+<text x="560" y="143" font-size="10.5" fill="#111827">answer token in notes</text>
+<rect x="790" y="130" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="790" y="130" width="43.6" height="16" fill="#2563eb" rx="2" opacity="0.85"/>
+<text x="839.6" y="143" font-size="10" fill="#374151">4/22</text>
+<text x="560" y="177" font-size="10.5" fill="#111827">answer token in pack (all notes)</text>
+<rect x="790" y="164" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="790" y="164" width="43.6" height="16" fill="#2563eb" rx="2" opacity="0.85"/>
+<text x="839.6" y="177" font-size="10" fill="#374151">4/22</text>
+<text x="560" y="218" font-size="11" font-weight="700" fill="#111827">answerInPack per policy (0-22 tasks)</text>
+<text x="560" y="249" font-size="10.5" fill="#111827">P0-gate</text>
+<rect x="790" y="236" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="790" y="236" width="43.6" height="16" fill="#b91c1c" rx="2" opacity="0.85"/>
+<text x="839.6" y="249" font-size="10" fill="#374151">4/22</text>
+<text x="560" y="283" font-size="10.5" fill="#111827">P1-all-notes</text>
+<rect x="790" y="270" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="790" y="270" width="43.6" height="16" fill="#b91c1c" rx="2" opacity="0.85"/>
+<text x="839.6" y="283" font-size="10" fill="#374151">4/22</text>
+<text x="560" y="317" font-size="10.5" fill="#111827">P2-fuzzy</text>
+<rect x="790" y="304" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="790" y="304" width="43.6" height="16" fill="#b91c1c" rx="2" opacity="0.85"/>
+<text x="839.6" y="317" font-size="10" fill="#374151">4/22</text>
+<text x="560" y="351" font-size="10.5" fill="#111827">P3-question-cue</text>
+<rect x="790" y="338" width="240.0" height="16" fill="#e5e7eb" rx="2"/>
+<rect x="790" y="338" width="43.6" height="16" fill="#b91c1c" rx="2" opacity="0.85"/>
+<text x="839.6" y="351" font-size="10" fill="#374151">4/22</text>
+<text x="24" y="380" font-size="10" fill="#6b7280">Outcome: write-bound — P1 renders all 193 notes into 0 empty packs and still surfaces no answer token the notes did not carry.</text>
+</svg>
