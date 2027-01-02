@@ -1316,4 +1316,4 @@ cortex store 重放 `ingestion → lexical search → renderPackHits`，不调�
 7. **质量与 CI。** 本地 `pnpm check` 退出码 0（**682 测试文件、13,030 通过 / 3 skipped**；四维覆盖 **99.92 / 99.71 / 99.96 / 99.92**）；新模块 + bin 四维 **100/100/100/100**（72+4 测试）；`prereg`(241)、`readme-layers`(7)、`check-chain`(2)、`memory-lane-defaults`(7) 通过；耦合账本重生成 **513 modules / 213,552 lines**（eval **364 / 171,662**，core coupled=0）。主提交 `67880703` CI `53221830408` **success**（2027-01-02T00:17:50Z–00:44:31Z，26m41s）。读数评论 `8294983903`。
 8. **未做。** 未发布 npm 包、未做 P4/R481；版本 1.0.0、`release.yml` 未动；密钥未入库；产品侧零改动（新模块只在 eval 层）。
 9. **产物。** 预注册 `prereg/R522-longmemeval-read-gate-relaxation.md`；模块 `packages/microglia/src/eval/longmemeval-read-gate-relaxation.ts` 与 bin；夹具 `eval/fixtures/longmemeval-read-gate-relaxation-r522.json`；记录 `eval/results/poc-longmemeval-read-gate-relaxation-r522.json`；文档 `README.md` / `docs/BENCHMARKS.md` / `docs/USER-GUIDE.md` §74 / `eval/manifests/memory-lane-defaults.json`；图 `figures/r522-policies.svg`、`figures/r522-gantt.svg`。
-    **docs 同步：** _待回填_
+    **docs 同步：** 提交 `3bdf4d0a` → docs ci `53224858305` **success**（2027-01-02T00:45:13Z–00:45:28Z，15s）。

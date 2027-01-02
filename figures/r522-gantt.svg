@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="340" viewBox="0 0 1320 340" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="28" font-size="15" font-weight="700" fill="#111827">R522 — measured timeline, GMT+8 2027-01-02 (CNY 0)</text>
+<text x="24" y="46" font-size="10.5" fill="#6b7280">Minutes from 07:52 GMT+8. Green = build, blue = verification/CI, purple = close-out, dashed red = next round.</text>
+<text x="24" y="77" font-size="10.5" fill="#111827">prereg R522 + module + 72 unit tests (zero calls)</text>
+<rect x="360.0" y="64" width="28.0" height="18" rx="3" fill="#0f766e" opacity="0.85"/>
+<text x="394.0" y="77" font-size="9.5" fill="#475569">4m</text>
+<text x="24" y="107" font-size="10.5" fill="#111827">bin + 4 tests + derive fixture (22 rows) + record</text>
+<rect x="381.0" y="94" width="21.0" height="18" rx="3" fill="#0f766e" opacity="0.85"/>
+<text x="408.0" y="107" font-size="9.5" fill="#475569">3m</text>
+<text x="24" y="137" font-size="10.5" fill="#111827">docs (README / BENCHMARKS / USER-GUIDE) + coupling ledger</text>
+<rect x="395.0" y="124" width="14.0" height="18" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="415.0" y="137" font-size="9.5" fill="#475569">2m</text>
+<text x="24" y="167" font-size="10.5" fill="#111827">full pnpm check: 682 files, 13,030 tests, EXIT 0 (20m37s)</text>
+<rect x="395.0" y="154" width="147.0" height="18" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="548.0" y="167" font-size="9.5" fill="#475569">21m</text>
+<text x="24" y="197" font-size="10.5" fill="#111827">push 67880703 -&gt; CI 53221830408 green (26m41s)</text>
+<rect x="535.0" y="184" width="189.0" height="18" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="730.0" y="197" font-size="9.5" fill="#475569">27m</text>
+<text x="24" y="227" font-size="10.5" fill="#111827">issue #1 comment 8294983903 + docs sync x2 + figures</text>
+<rect x="724.0" y="214" width="42.0" height="18" rx="3" fill="#7c3aed" opacity="0.85"/>
+<text x="772.0" y="227" font-size="9.5" fill="#475569">6m</text>
+<text x="24" y="257" font-size="10.5" fill="#111827">dependabot #4-#8 triage: merge green, rebase #8</text>
+<rect x="766.0" y="244" width="84.0" height="18" rx="3" fill="#0f766e" opacity="0.85"/>
+<text x="856.0" y="257" font-size="9.5" fill="#475569">12m</text>
+<text x="24" y="287" font-size="10.5" fill="#111827">NEXT R523 write-stage paid pilot (CNY &lt;= 1)</text>
+<rect x="850.0" y="274" width="280.0" height="18" rx="3" fill="none" stroke="#dc2626" stroke-dasharray="4 3" stroke-width="1.2"/>
+<text x="1136.0" y="287" font-size="9.5" fill="#475569">40m</text>
+<line x1="360.0" y1="56" x2="360.0" y2="310" stroke="#e2e8f0"/>
+<text x="346.0" y="326" font-size="9" fill="#6b7280">07:52</text>
+<line x1="465.0" y1="56" x2="465.0" y2="310" stroke="#e2e8f0"/>
+<text x="451.0" y="326" font-size="9" fill="#6b7280">08:07</text>
+<line x1="570.0" y1="56" x2="570.0" y2="310" stroke="#e2e8f0"/>
+<text x="556.0" y="326" font-size="9" fill="#6b7280">08:22</text>
+<line x1="675.0" y1="56" x2="675.0" y2="310" stroke="#e2e8f0"/>
+<text x="661.0" y="326" font-size="9" fill="#6b7280">08:37</text>
+<line x1="780.0" y1="56" x2="780.0" y2="310" stroke="#e2e8f0"/>
+<text x="766.0" y="326" font-size="9" fill="#6b7280">08:52</text>
+<line x1="885.0" y1="56" x2="885.0" y2="310" stroke="#e2e8f0"/>
+<text x="871.0" y="326" font-size="9" fill="#6b7280">09:07</text>
+<line x1="990.0" y1="56" x2="990.0" y2="310" stroke="#e2e8f0"/>
+<text x="976.0" y="326" font-size="9" fill="#6b7280">09:22</text>
+<line x1="1095.0" y1="56" x2="1095.0" y2="310" stroke="#e2e8f0"/>
+<text x="1081.0" y="326" font-size="9" fill="#6b7280">09:37</text>
+</svg>
