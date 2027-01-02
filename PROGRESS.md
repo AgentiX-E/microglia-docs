@@ -29,6 +29,8 @@ An iteration is only recorded as closed when its CI is green and its artefacts a
 | R23 Evidence ablation (positive control) | **closed** — the hint is worth **+24.86pp** (96/9, p < 0.0001, CI [19.71, 30.00]), three times the registered bar, so the panel is calibrated and the twenty-two nulls above it stand; and the pack is **−4.86pp with the hint present but +1.14pp without it**, with an interaction of **−6.00pp [−10.57, −1.71]**, so the cost was always the competition and never the note | R24: the same 2×2 in the literature's units |
 | R24 Dev 2×2 (n = 1,534) | **closed** — the hint is worth **+17.60pp [15.38, 19.82]** on the whole split and **+22.99pp [19.21, 26.77]** on the moderate-and-challenging mixture minidev keeps, so 24.86 was **composition, not inflation**; the pack is **+0.59pp** with the hint and **−0.72pp** without it, both indistinguishable from zero and from each other; and the interaction is **−1.30pp [−3.06, +0.46]**, so the competition mechanism is **demoted to a single-run observation** under R24's own clause | R25: redirected to selection work — the substitution question lost its premise |
 
+| Product lines P0–P7 (`PRODUCT-ROADMAP.md`) | **planned 2027-01-02**: 38 rounds `PR1`–`PR38`, 85.5 h, CNY ≤ 8; P0 (stateless server + storage contract + default SQLite backend) blocks A–F | P0.0 plan landed; next is PR1 (storage contract + conformance + memory adapter) |
+
 ## Iteration log
 
 ### 1 — Repository split
@@ -38846,3 +38848,21 @@ gold-selected 127/150；角色构成 assistant-only 33 / user-only 5 / both 60 /
 11. **巡检与未做。** 两仓：`microglia` 开放 issue #1、开放 dependabot PR #4–#8（5 个 check 状态待回填）、open code scanning 0（清扫前 24；提交 B 后 CodeQL 复扫全部关闭，push-on-master run 53278384834 success 2027-01-02T09:33:59Z）（清扫前 24，提交 B 后复扫）、secret scanning 0；`microglia-docs` 无开放 issue/PR。未发布 npm 包、未做 R481/P4；版本 1.0.0、`release.yml` 未动；PAT/API Key 未入库；产品侧零改动（新模块只在 eval 层，core coupled=0）。
 12. **下一步（R528，零调用优先）。** 前沿仍是 R500 48k 88.0%：用 R527 已定位的 60 条残差（19 comprehension / 22 coverage / 19 excluded）做读侧/检索侧零调用影子消融——question-aware 会话选择替代 top-2 硬截断、会话窗口 packing 排序/保留更多原文、或对 48k 臂 residual 的 targeted 改进；先影子定价，过门才买最便宜付费臂。时间线见 `figures/r527-gantt.svg`，解剖图见 `figures/r527-anatomy.svg`。
 **docs 同步：** 提交 `418872a4` → docs ci `53280980831` **success**（2027-01-02T09:52:50Z–09:53:05Z，15s）；读数评论 `8304174430`（https://github.com/AgentiX-E/microglia/issues/1#issuecomment-8304174430）。
+
+
+## 产品侧推进（PRODUCT-ROADMAP）
+
+**写于 2027-01-02 GMT+8。** 产品侧执行计划已并入本仓库：`PRODUCT-ROADMAP.md`。它把产品设计文档落成 38 个单轮交付（`PR1`–`PR38`，七阶段 `P0`–`P7`），并写清三件用户特别指定的事：服务端无状态与嵌入形态、`microglia-server/storage` 单一存储契约、默认单机后端与 npm 选型。
+
+| 项 | 结论 |
+|---|---|
+| 服务端形态 | `createMicrogliaApp({ storage, clock, ids })` 返回带 `fetch` 的 Hono 应用；无模块级可变状态；同进程多实例隔离；嵌入独立 / raw `http` / Express / Next Route Handler 四形态同输入同输出（PR2） |
+| 存储契约 | `@agentix-e/microglia-server/storage`：`kv`（`get`/`put` 带 `ifVersion`/`del`/`scan` 游标）+ `log`（`append` 幂等键 + 单调 `seq`、`read`）+ 可选 `tx`；领域存储（控制面、评测集、摄入、标注、分析）只经此契约读写（PR1） |
+| 默认后端 | `sqliteStorage` 默认 `node:sqlite`，`better-sqlite3`（v13.0.3）为可选 peer（Node 20 宿主 / 需要事务助手与扩展函数）；明确放弃 `sqlite3`、`sql.js`、`@libsql/client`、`lowdb`/`nedb`（PR3；理由与 2026 年公开实测数据见文档 §3.3–§3.4） |
+| 竞品复刻 | 42 例：LangSmith LS-1..12、LangFuse LF-1..8、CopilotKit CK-1..14、EvalOpt EO-1..8；只按公开文档与协议验收，不依赖竞品运行时 |
+| 权威方法 | OTLP/GenAI + Collector 往返、JudgeBench/RM-Bench/MT-Bench、τ² `pass^k`、SWE-bench Verified、BIRD EX、BFCL、LongMemEval/LoCoMo/ALFWorld、第一类错误与功效模拟、Harness Card |
+| 时间与成本 | P 线 38 轮 / 85.5 h 工作量 / CNY ≤ 8.0；P0 串行 11.5 h 阻塞全部，之后 A（ingest 13 h）/ B（factory 14 h）/ C（grader→annotate→runner→EvalOpt 19 h，¥3）/ D（analytics 11 h）四线并行，E（server/MCP/UI 8 h）、F（指南+试点 9 h，¥5）汇合；四并行槽关键路径 ≈ 44 h |
+| 与 SOTA 线 | `R528`（零调用 48k 残差解剖，3 h，¥0）与 P0 并行；S 线条件付费臂仍单臂 ≤¥3；两线共享付费上限池，任意时刻只跑一条付费任务 |
+| 当前状态 | **P0.0 计划已入档**；下一步 `PR1`（存储契约 + conformance + `memoryStorage`），随后 `PR2`（无状态装配）与 `PR3`（默认 SQLite 后端）；S 线 `R528` 同时可开 |
+
+本轮为**计划轮**：未改代码，未发布 npm，未动版本与 `release.yml`，未新增任何凭据；`microglia` 仓无改动（外部文档只描述已发布能力）。

@@ -2,7 +2,7 @@
 
 **以验收数字驱动的落地路线：从六个包到三个发布单元，从「注入了什么」到「这次该不该用」**
 
-作者：Lambertyan · 配套文档：`PRODUCT-WHITEPAPER.md`（定义是什么、为什么）、`TECH-DESIGN.md`（定义怎么实现）、`ROADMAP.md`（历史阶段与判定）
+作者：Lambertyan · 配套文档：`PRODUCT-WHITEPAPER.md`（定义是什么、为什么）、`TECH-DESIGN.md`（定义怎么实现）、`ROADMAP.md`（历史阶段与判定）、**`PRODUCT-ROADMAP.md`（产品侧执行计划：无状态服务端、存储契约与默认后端、六个新子路径、竞品复刻与 38 轮账本）**
 
 > **Abstract (EN).** Nine milestones, each with the command that proves it finished and the number it
 > must produce. M0 hardens the portable barrel and is complete; M1 collapses six packages into three
