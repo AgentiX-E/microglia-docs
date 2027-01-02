@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="370" viewBox="0 0 1320 370" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="28" font-size="15" font-weight="700" fill="#111827">R523 — measured timeline, GMT+8 2027-01-02 (paid CNY 0.1303)</text>
+<text x="24" y="46" font-size="10.5" fill="#6b7280">Minutes from 08:55 GMT+8. Green = build, red = paid dispatch, blue = verification/CI, purple = close-out.</text>
+<text x="24" y="77" font-size="10.5" fill="#111827">read R520/R521/R522 artefacts, re-price the 22 targets (zero calls)</text>
+<rect x="420.0" y="64" width="38.4" height="18" rx="3" fill="#0f766e" opacity="0.85"/>
+<text x="464.4" y="77" font-size="9.5" fill="#475569">6m</text>
+<text x="24" y="107" font-size="10.5" fill="#111827">prereg R523 + module + 19 unit tests (100/100/100/100)</text>
+<rect x="458.4" y="94" width="12.8" height="18" rx="3" fill="#0f766e" opacity="0.85"/>
+<text x="477.2" y="107" font-size="9.5" fill="#475569">2m</text>
+<text x="24" y="137" font-size="10.5" fill="#111827">bin + derive fixture (69 gold sessions) + paid workflow</text>
+<rect x="471.2" y="124" width="12.8" height="18" rx="3" fill="#0f766e" opacity="0.85"/>
+<text x="490.0" y="137" font-size="9.5" fill="#475569">2m</text>
+<text x="24" y="167" font-size="10.5" fill="#111827">push 3301924e -&gt; CI 53226976001 green (25m49s)</text>
+<rect x="482.1" y="154" width="165.1" height="18" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="653.2" y="167" font-size="9.5" fill="#475569">26m</text>
+<text x="24" y="197" font-size="10.5" fill="#111827">paid probe 53229800847: 113 calls, CNY 0.1303, 8/22 (2m58s)</text>
+<rect x="648.5" y="184" width="19.2" height="18" rx="3" fill="#b91c1c" opacity="0.85"/>
+<text x="673.7" y="197" font-size="9.5" fill="#475569">3m</text>
+<text x="24" y="227" font-size="10.5" fill="#111827">record readback + 6 bin tests + gate tests</text>
+<rect x="667.7" y="214" width="27.5" height="18" rx="3" fill="#0f766e" opacity="0.85"/>
+<text x="701.2" y="227" font-size="9.5" fill="#475569">4m</text>
+<text x="24" y="257" font-size="10.5" fill="#111827">full pnpm check: 684 files, 13,055 tests, EXIT 0 (20m49s)</text>
+<rect x="695.2" y="244" width="133.1" height="18" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="834.3" y="257" font-size="9.5" fill="#475569">21m</text>
+<text x="24" y="287" font-size="10.5" fill="#111827">push ea3f8b41 -&gt; CI 53232750983 green (25m55s)</text>
+<rect x="829.0" y="274" width="165.8" height="18" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="1000.7" y="287" font-size="9.5" fill="#475569">26m</text>
+<text x="24" y="317" font-size="10.5" fill="#111827">docs sync + issue #1 readout + report</text>
+<rect x="996.0" y="304" width="64.0" height="18" rx="3" fill="#7c3aed" opacity="0.85"/>
+<text x="1066.0" y="317" font-size="9.5" fill="#475569">10m</text>
+<line x1="420.0" y1="56" x2="420.0" y2="340" stroke="#e2e8f0"/>
+<text x="406.0" y="356" font-size="9" fill="#6b7280">08:55</text>
+<line x1="484.0" y1="56" x2="484.0" y2="340" stroke="#e2e8f0"/>
+<text x="470.0" y="356" font-size="9" fill="#6b7280">09:05</text>
+<line x1="548.0" y1="56" x2="548.0" y2="340" stroke="#e2e8f0"/>
+<text x="534.0" y="356" font-size="9" fill="#6b7280">09:15</text>
+<line x1="612.0" y1="56" x2="612.0" y2="340" stroke="#e2e8f0"/>
+<text x="598.0" y="356" font-size="9" fill="#6b7280">09:25</text>
+<line x1="676.0" y1="56" x2="676.0" y2="340" stroke="#e2e8f0"/>
+<text x="662.0" y="356" font-size="9" fill="#6b7280">09:35</text>
+<line x1="740.0" y1="56" x2="740.0" y2="340" stroke="#e2e8f0"/>
+<text x="726.0" y="356" font-size="9" fill="#6b7280">09:45</text>
+<line x1="804.0" y1="56" x2="804.0" y2="340" stroke="#e2e8f0"/>
+<text x="790.0" y="356" font-size="9" fill="#6b7280">09:55</text>
+<line x1="868.0" y1="56" x2="868.0" y2="340" stroke="#e2e8f0"/>
+<text x="854.0" y="356" font-size="9" fill="#6b7280">10:05</text>
+<line x1="932.0" y1="56" x2="932.0" y2="340" stroke="#e2e8f0"/>
+<text x="918.0" y="356" font-size="9" fill="#6b7280">10:15</text>
+<line x1="996.0" y1="56" x2="996.0" y2="340" stroke="#e2e8f0"/>
+<text x="982.0" y="356" font-size="9" fill="#6b7280">10:25</text>
+<line x1="1060.0" y1="56" x2="1060.0" y2="340" stroke="#e2e8f0"/>
+<text x="1046.0" y="356" font-size="9" fill="#6b7280">10:35</text>
+</svg>

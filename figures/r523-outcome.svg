@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="470" viewBox="0 0 1080 470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="30" font-size="15" font-weight="700" fill="#111827">R523 — with all 69 gold evidence sessions fed, the 22 coverage misses recover 8 where k=1 recovered 0</text>
+<text x="24" y="48" font-size="10.5" fill="#6b7280">Same extraction contract, pack builder, reader and judge; the only change is the sessions the extractor was given. Bars are scaled to each row&#39;s own maximum.</text>
+<text x="24" y="104" font-size="10.5" fill="#111827">sessions fed</text>
+<rect x="254" y="84" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="84" width="95.7" height="13" fill="#9ca3af" rx="2"/>
+<text x="562" y="95" font-size="9.5" fill="#374151">k=1 (R520): 22</text>
+<rect x="254" y="101" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="101" width="300.0" height="13" fill="#0f766e" rx="2"/>
+<text x="562" y="112" font-size="9.5" fill="#374151">oracle breadth (R523): 69</text>
+<text x="24" y="150" font-size="10.5" fill="#111827">notes written</text>
+<rect x="254" y="130" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="130" width="100.0" height="13" fill="#9ca3af" rx="2"/>
+<text x="562" y="141" font-size="9.5" fill="#374151">k=1 (R520): 193</text>
+<rect x="254" y="147" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="147" width="300.0" height="13" fill="#0f766e" rx="2"/>
+<text x="562" y="158" font-size="9.5" fill="#374151">oracle breadth (R523): 579</text>
+<text x="24" y="196" font-size="10.5" fill="#111827">notes rendered</text>
+<rect x="254" y="176" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="176" width="77.0" height="13" fill="#9ca3af" rx="2"/>
+<text x="562" y="187" font-size="9.5" fill="#374151">k=1 (R520): 49</text>
+<rect x="254" y="193" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="193" width="300.0" height="13" fill="#0f766e" rx="2"/>
+<text x="562" y="204" font-size="9.5" fill="#374151">oracle breadth (R523): 191</text>
+<text x="24" y="242" font-size="10.5" fill="#111827">empty packs</text>
+<rect x="254" y="222" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="222" width="300.0" height="13" fill="#9ca3af" rx="2"/>
+<text x="562" y="233" font-size="9.5" fill="#374151">k=1 (R520): 7</text>
+<rect x="254" y="239" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="239" width="85.7" height="13" fill="#0f766e" rx="2"/>
+<text x="562" y="250" font-size="9.5" fill="#374151">oracle breadth (R523): 2</text>
+<text x="24" y="288" font-size="10.5" fill="#111827">answer tokens in notes</text>
+<rect x="254" y="268" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="268" width="92.3" height="13" fill="#9ca3af" rx="2"/>
+<text x="562" y="279" font-size="9.5" fill="#374151">k=1 (R520): 4</text>
+<rect x="254" y="285" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="285" width="300.0" height="13" fill="#0f766e" rx="2"/>
+<text x="562" y="296" font-size="9.5" fill="#374151">oracle breadth (R523): 13</text>
+<text x="24" y="334" font-size="10.5" fill="#111827">answer tokens in pack</text>
+<rect x="254" y="314" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="314" width="150.0" height="13" fill="#9ca3af" rx="2"/>
+<text x="562" y="325" font-size="9.5" fill="#374151">k=1 (R520): 4</text>
+<rect x="254" y="331" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="331" width="300.0" height="13" fill="#0f766e" rx="2"/>
+<text x="562" y="342" font-size="9.5" fill="#374151">oracle breadth (R523): 8</text>
+<text x="24" y="380" font-size="10.5" fill="#111827">recovered (judge yes)</text>
+<rect x="254" y="360" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="360" width="0.0" height="13" fill="#9ca3af" rx="2"/>
+<text x="562" y="371" font-size="9.5" fill="#374151">k=1 (R520): 0</text>
+<rect x="254" y="377" width="300" height="13" fill="#f3f4f6" rx="2"/>
+<rect x="254" y="377" width="300.0" height="13" fill="#0f766e" rx="2"/>
+<text x="562" y="388" font-size="9.5" fill="#374151">oracle breadth (R523): 8</text>
+<text x="720" y="82" font-size="11" font-weight="700" fill="#111827">Recovered of 22, by class</text>
+<text x="720" y="109" font-size="10.5" fill="#111827">numeric (5/10)</text>
+<rect x="720" y="114" width="300" height="14" fill="#e5e7eb" rx="2"/>
+<rect x="720" y="114" width="150.0" height="14" fill="#2563eb" rx="2"/>
+<text x="720" y="155" font-size="10.5" fill="#111827">truncated (3/10)</text>
+<rect x="720" y="160" width="300" height="14" fill="#e5e7eb" rx="2"/>
+<rect x="720" y="160" width="90.0" height="14" fill="#2563eb" rx="2"/>
+<text x="720" y="201" font-size="10.5" fill="#111827">unretGold (0/2)</text>
+<rect x="720" y="206" width="300" height="14" fill="#e5e7eb" rx="2"/>
+<rect x="720" y="206" width="0.0" height="14" fill="#2563eb" rx="2"/>
+<text x="720" y="248" font-size="10" fill="#374151">113 calls, CNY 0.1303 (ceiling CNY 0.6)</text>
+<text x="720" y="264" font-size="10" fill="#374151">5 of the 8 recoveries carry no answer token in the pack:</text>
+<text x="720" y="278" font-size="10" fill="#374151">the reader sums 43, 33, 99, $720 and $185 from the notes.</text>
+<text x="24" y="454" font-size="10" fill="#6b7280">Outcome: breadth-confirmed — the write contract and reader work when the evidence is present; R514 top-5 covers all gold sessions of 1 of the 8 recovered tasks.</text>
+</svg>
