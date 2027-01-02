@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="560" viewBox="0 0 1240 560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="30" font-size="15" font-weight="700" fill="#111827">R526 — timeline (GMT+8, 2027-01-02): paired rewrite-extraction arm, one invalid run, one clean retire</text>
+<text x="24" y="48" font-size="10.5" fill="#6b7280">From the module first line to the report; total about 3 h including one red local check, one red paid record from a concurrency billing bug, and two CI cycles.</text>
+<line x1="470.0" y1="70" x2="470.0" y2="530" stroke="#e5e7eb"/>
+<text x="470.0" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">13:30</text>
+<line x1="531.2" y1="70" x2="531.2" y2="530" stroke="#e5e7eb"/>
+<text x="531.2" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">13:45</text>
+<line x1="592.5" y1="70" x2="592.5" y2="530" stroke="#e5e7eb"/>
+<text x="592.5" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">14:00</text>
+<line x1="653.8" y1="70" x2="653.8" y2="530" stroke="#e5e7eb"/>
+<text x="653.8" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">14:15</text>
+<line x1="715.0" y1="70" x2="715.0" y2="530" stroke="#e5e7eb"/>
+<text x="715.0" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">14:30</text>
+<line x1="776.2" y1="70" x2="776.2" y2="530" stroke="#e5e7eb"/>
+<text x="776.2" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">14:45</text>
+<line x1="837.5" y1="70" x2="837.5" y2="530" stroke="#e5e7eb"/>
+<text x="837.5" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">15:00</text>
+<line x1="898.8" y1="70" x2="898.8" y2="530" stroke="#e5e7eb"/>
+<text x="898.8" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">15:15</text>
+<line x1="960.0" y1="70" x2="960.0" y2="530" stroke="#e5e7eb"/>
+<text x="960.0" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">15:30</text>
+<line x1="1021.2" y1="70" x2="1021.2" y2="530" stroke="#e5e7eb"/>
+<text x="1021.2" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">15:45</text>
+<line x1="1082.5" y1="70" x2="1082.5" y2="530" stroke="#e5e7eb"/>
+<text x="1082.5" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">16:00</text>
+<line x1="1143.8" y1="70" x2="1143.8" y2="530" stroke="#e5e7eb"/>
+<text x="1143.8" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">16:15</text>
+<line x1="1205.0" y1="70" x2="1205.0" y2="530" stroke="#e5e7eb"/>
+<text x="1205.0" y="64" font-size="9.5" text-anchor="middle" fill="#6b7280">16:30</text>
+<text x="460" y="93" font-size="10.3" text-anchor="end" fill="#374151">module, 29 tests, prereg, workflow</text>
+<rect x="470.0" y="80" width="171.5" height="18" rx="4" fill="#0f766e" opacity="0.85"/>
+<text x="476.0" y="93" font-size="9.5" fill="#ffffff">42m</text>
+<text x="460" y="129" font-size="10.3" text-anchor="end" fill="#374151">local check red: prereg placeholder; fix; commit A b50d6655</text>
+<rect x="641.5" y="116" width="77.6" height="18" rx="4" fill="#b45309" opacity="0.85"/>
+<text x="647.5" y="129" font-size="9.5" fill="#ffffff">19m</text>
+<text x="460" y="165" font-size="10.3" text-anchor="end" fill="#374151">CI A 53260529917: success (24m48s)</text>
+<rect x="719.1" y="152" width="102.1" height="18" rx="4" fill="#2563eb" opacity="0.85"/>
+<text x="725.1" y="165" font-size="9.5" fill="#ffffff">25m</text>
+<text x="460" y="201" font-size="10.3" text-anchor="end" fill="#374151">paid run 1 53263072661: 299/500, bill overcounted</text>
+<rect x="825.2" y="188" width="57.2" height="18" rx="4" fill="#b91c1c" opacity="0.85"/>
+<text x="831.2" y="201" font-size="9.5" fill="#ffffff">14m</text>
+<text x="460" y="237" font-size="10.3" text-anchor="end" fill="#374151">diagnose concurrency billing bug; regression test; Amendment; commit F e7e4b858</text>
+<rect x="882.4" y="224" width="16.3" height="18" rx="4" fill="#b91c1c" opacity="0.85"/>
+<text x="888.4" y="237" font-size="9.5" fill="#ffffff">4m</text>
+<text x="460" y="273" font-size="10.3" text-anchor="end" fill="#374151">CI F 53264925820: success (22m21s)</text>
+<rect x="898.8" y="260" width="89.8" height="18" rx="4" fill="#2563eb" opacity="0.85"/>
+<text x="904.8" y="273" font-size="9.5" fill="#ffffff">22m</text>
+<text x="460" y="309" font-size="10.3" text-anchor="end" fill="#374151">paid rerun 53267199146: clean record 302/500, CNY 2.5193</text>
+<rect x="992.7" y="296" width="49.0" height="18" rx="4" fill="#0f766e" opacity="0.85"/>
+<text x="998.7" y="309" font-size="9.5" fill="#ffffff">12m</text>
+<text x="460" y="345" font-size="10.3" text-anchor="end" fill="#374151">commit B eccbcd46: record, docs, CI replay child test</text>
+<rect x="1041.7" y="332" width="16.3" height="18" rx="4" fill="#0f766e" opacity="0.85"/>
+<text x="1047.7" y="345" font-size="9.5" fill="#ffffff">4m</text>
+<text x="460" y="381" font-size="10.3" text-anchor="end" fill="#374151">CI B 53268804585: success (20m52s)</text>
+<rect x="1058.0" y="368" width="85.8" height="18" rx="4" fill="#2563eb" opacity="0.85"/>
+<text x="1064.0" y="381" font-size="9.5" fill="#ffffff">21m</text>
+<text x="460" y="417" font-size="10.3" text-anchor="end" fill="#374151">internal docs, figures, issue #1 readout, report</text>
+<rect x="1143.8" y="404" width="61.2" height="18" rx="4" fill="#7c3aed" opacity="0.85"/>
+<text x="1149.8" y="417" font-size="9.5" fill="#ffffff">15m</text>
+<text x="24" y="546" font-size="9.5" fill="#6b7280">Clean run: 2,500 calls off-peak, 302/500 = 60.4% vs 440/500 = 88.0%, net -138, delta -27.6 pp, exact McNemar p 0, outcome retire.</text>
+</svg>
